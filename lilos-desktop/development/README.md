@@ -26,6 +26,21 @@ npm run dist       # gli installer del sistema su cui sei, in dist/ (dist:win, d
 - `npm run runtime` accetta `--platform win32|darwin|linux`, `--arch x64|arm64`, `--out <cartella>` e `--lilos <tag>|latest`. Quello che c'è già non si riscarica.
 - In sviluppo `npm start` non registra il programma per i link `lilos://`, non cambia l'avvio con il computer e non cerca aggiornamenti: lo fa solo il programma installato (`app.isPackaged`).
 
+## Opzioni della riga di comando
+
+| Opzione | Cosa fa |
+| --- | --- |
+| `--hidden` | parte senza mostrare la finestra (è l'opzione di «Avvia con il computer», `autostart.js`); in kiosk la finestra si apre lo stesso, dopo una reinstallazione si apre la pagina di benvenuto |
+| `--session` | lilOS è tutto il desktop (la sessione «lilOS» di Linux, dentro `cage`): kiosk e niente area di notifica per questo avvio, uscire dal kiosk chiude il programma |
+| `lilos://open?path=<percorso>` | mostra la finestra e apre quel file o quella cartella di lilOS; con il programma già aperto lo riceve l'istanza aperta |
+| `--version` | stampa la versione del programma (`package.json`, la stessa di `app.getVersion()`) |
+| `--modules` | stampa i moduli del kernel del lilOS di questo computer, uno per riga: nome, versione in uso, `(obbligatorio)`, `(non in uso)` o `(in uso, ma manca la sua cartella)`, e le altre versioni installate |
+| `--module <nome>` | stampa tutto del modulo (anche `--module=<nome>`): versione, stato, versioni installate, cartella, i campi di `module.json` (descrizione, kernel, obbligatorio, fornisce, richiede, dipendenze, file di dati, gli altri campi così come sono), le impostazioni con il valore attuale, la configurazione predefinita e quella di `config.json` |
+
+Le ultime tre (`src/cli.js`) leggono solo i file del lilOS installato (`config.json` e `modules/<nome>_<versione>/module.json` in `<dati>/lilos`, o nella cartella di `installer.dir`), mai un server remoto. Non aprono finestre, non toccano l'area di notifica e non avviano kernel e database. Vengono prima del blocco dell'istanza unica, quindi funzionano anche con il programma aperto. Escono con codice `0`; con `1` se manca il lilOS locale, se il modulo non c'è o se manca il nome, e il motivo va su stderr. I testi sono nella lingua del computer (`cli.*` in `locales.json`). Password e chiavi della configurazione non si stampano: `••••` al posto del valore, e negli URL resta l'utente ma non la password. Una chiave è segreta se il nome contiene `pass`, `secret`, `token`, `apikey`, `api_key` o `private`, oppure se la sua impostazione è `type: "password"` o `secret: true`.
+
+In sviluppo: `npx electron . --modules`. Su Windows il programma è un'applicazione grafica: cmd e PowerShell non aspettano che finisca, e il testo compare dopo il prompt. Con una pipe aspettano (`lilOS.exe --modules | more`), oppure si usa `Start-Process -Wait -NoNewWindow`.
+
 ## Struttura
 
 ```
@@ -42,6 +57,7 @@ build/
   linux/                la sessione «lilOS» per la schermata di accesso (lilos-session, install-session.sh)
 src/
   main.js               avvio: istanza unica, protocollo lilos://, menu di macOS, avvio del kernel, uscita
+  cli.js                --version, --modules, --module <nome>: stampano e chiudono, senza finestra né kernel
   windows.js            le finestre di lilOS (una per server): limiti, schermo intero e kiosk, F11, navigazione
   bridge.js             risponde a window.lilosHost e applica le regole di fiducia
   web.js                le pagine web di NetWave Browser (programma 0.5.0, corretto nella 0.5.1): una vista, un processo e una sessione per pagina

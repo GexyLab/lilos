@@ -2748,6 +2748,22 @@ Un server è **di fiducia** se lo segni tu. Il lilOS di questo computer lo è se
 
 Un server **non di fiducia** può solo mostrare il numero di notifiche sull'icona, portare la finestra in primo piano, farti scegliere un dispositivo, controllare gli aggiornamenti del programma e salvare un file sul computer con la finestra «Salva» (**Esporta**). Non può cambiare le impostazioni del programma, aprire file, vedere i percorsi del computer né vedere o aggiungere altri server. Segna di fiducia solo server tuoi: **un server di fiducia può cambiare cosa fa il tuo computer**.
 
+### Dalla riga di comando
+
+Dal terminale del computer il programma può dirti com'è fatto il lilOS di questo computer, senza aprire la finestra e senza avviare lilOS. Funziona anche con il programma già aperto. Il programma è `lilOS.exe` su Windows (di solito in `%LOCALAPPDATA%\Programs\lilOS`), `/Applications/lilOS.app/Contents/MacOS/lilOS` su macOS e `/opt/lilOS/lilos` su Linux.
+
+| Comando | Cosa stampa |
+| --- | --- |
+| `lilOS --version` | la versione del programma, per esempio `0.6.0` |
+| `lilOS --modules` | i moduli del kernel, uno per riga, con la versione in uso. Accanto: «obbligatorio», «non in uso» oppure «in uso, ma manca la sua cartella», e le altre versioni installate |
+| `lilOS --module <nome>` | tutto di un modulo: versione, stato, versioni installate, cartella, descrizione, cosa fornisce e cosa richiede, file di dati, impostazioni con il valore attuale e configurazione |
+
+`--modules` e `--module` guardano solo il lilOS installato su questo computer, non i server collegati. Se il programma apre solo server remoti, o se il modulo non c'è, lo dicono e finiscono con un errore (codice 1). Le password della configurazione non si vedono: al loro posto c'è `••••`.
+
+Su Windows il terminale non aspetta che il programma finisca, quindi il testo può comparire dopo il prompt. Per leggerlo con calma, aggiungi `| more` (per esempio `lilOS.exe --modules | more`).
+
+Le altre opzioni del programma: `--hidden` lo avvia senza finestra, come fa «Avvia con il computer», e `--session` lo usa come desktop intero (la sessione «lilOS» di Linux).
+
 ### Installare lilOS già pronto (per chi amministra)
 
 Se devi installare lilOS su molti computer, o su un server, puoi preparare in anticipo come deve essere. Si fa con un file di testo chiamato `lilos-install.json` (disponibile da lilOS 1.24.0 e dal programma 0.2.0). Nel file puoi scrivere:

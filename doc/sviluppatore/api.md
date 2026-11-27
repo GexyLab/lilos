@@ -4406,6 +4406,16 @@ Da programma 0.3.0. Disinstallare il programma non cancella `%APPDATA%\lilOS`: r
 - La pagina `welcome.html?previous=1` ha i gestori di `pages.js` `welcome.previous` (`{ profiles: [{ name, kind, url }], local: { version, dir } | null }`), `welcome.keep` (cancella il segno, `resume()`, chiude la pagina) e `welcome.fresh` (`{ erase }`): `local.discard({ erase })` ferma kernel e database e **rinomina** `LILOS_DIR` e `PG_DIR` in `<cartella>.old-AAAAMMGGhhmm` (ora del computer), oppure con `erase: true` li **cancella**; se `PG_DIR` è dentro `LILOS_DIR` (`installer.dir`) segue la cartella. Poi `useLilosDir()` senza argomento (cartelle predefinite), `setAutostart(false)` se `startAtLogin`, `store.reset()` (impostazioni predefinite, salvate) e `firstStart()`. La pagina chiede conferma in più prima di `erase`.
 - Testi: `welcome.previous*` in `locales.json` (inglese e italiano).
 
+### Opzioni della riga di comando (`src/cli.js`)
+
+Da programma 0.6.0. `main.js` chiama `cliCommand()` prima di `requestSingleInstanceLock()`: se tra gli argomenti c'è `--version`, `--modules` o `--module <nome>` (anche `--module=<nome>`), `runCli()` aspetta `app.whenReady()` (per la lingua di `app.getLocale()`), stampa su stdout e chiude con `app.exit(0)`. Su un errore scrive su stderr e chiude con `app.exit(1)`. Non apre finestre, non crea l'area di notifica, non avvia kernel e database, non registra `lilos://`. Gli argomenti sono `process.argv.slice(1)` nel programma impacchettato e `slice(2)` con `electron .`.
+
+- `--version`: `app.getVersion()`.
+- `--modules`: unisce i moduli di `config.json` (quelli in uso, con la loro versione) e le cartelle `modules/<nome>_<versione>` (installati). Il nome è quello che c'è prima dell'ultimo `_`. Le versioni si ordinano per numero.
+- `--module <nome>`: il `module.json` della versione in uso, o se il modulo non è in uso quello della versione installata più alta, più `config` da `config.json`. I campi conosciuti hanno un'etichetta, gli altri si stampano così come sono. Le chiavi segrete sono nascoste (vedi il [README del programma](../../lilos-desktop/development/README.md#opzioni-della-riga-di-comando)).
+
+La cartella è `LILOS_DIR` (`useLilosDir(settings.local.dir)` se l'installazione ne ha scelta un'altra). Senza `config.json` il lilOS locale non c'è e il comando dà errore. I testi sono `cli.*` in `locales.json`.
+
 ### Dati del programma
 
 Le impostazioni sono in `settings.json` nella cartella dei dati del programma (permessi `0600`: ci sono la password del database e le porte): `profiles` (`[{ id, name, kind: 'local' \| 'remote', url, trusted }]`), `last`, `local` (`{ installed, port, pgPort, pgPassword }`), le otto impostazioni sopra, `updating` (la versione del programma scaricata dall'aggiornamento automatico, `null` altrimenti: vedi sotto), `devices` (i dispositivi scelti con la regola `ask`) e `bounds`. Accanto: `lilos/` (il lilOS installato), `postgres/` (il database) e `logs/`.

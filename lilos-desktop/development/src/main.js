@@ -1,6 +1,7 @@
 import { Menu, app, session } from 'electron';
 import { setAutostart } from './autostart.js';
 import { broadcast, setupBridge } from './bridge.js';
+import { cliCommand, runCli } from './cli.js';
 import { forget, setupBluetooth, setupSession } from './devices.js';
 import { cleanOpened } from './files.js';
 import { t } from './i18n.js';
@@ -26,11 +27,15 @@ import { hasRuntime } from './runtime.js';
  *   --hidden   start without showing the window (start with the computer)
  *   --session  lilOS is the whole desktop (the Linux session «lilOS»): kiosk, no tray, quitting ends it
  *   lilos://open?path=/Documenti/x.txt   opens a file of lilOS (event 'open' to the page)
+ *   --version, --modules, --module <name>   print and quit (cli.js), also with the program open
  */
 const PROTOCOL = 'lilos';
 const SESSION = process.argv.includes('--session');
+const CLI = cliCommand();
 
-if (!app.requestSingleInstanceLock()) {
+if (CLI) {
+  runCli(CLI);
+} else if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   start();
