@@ -76,6 +76,13 @@ La mappa mostra tutti gli elementi della scrivania. Il rettangolo blu è la part
 
 **Shift 1**, oppure il pulsante con le quattro frecce nel pannello, inquadra tutti gli elementi della scrivania. Se la scrivania è vuota, torna al punto di partenza. Se stai lavorando in una [workarea](#le-workarea), inquadra solo quella.
 
+### Schermo intero o finestra
+
+Il pulsante con le quattro frecce diagonali nel pannello, accanto a Mostra tutto, porta lilOS a **schermo intero**; a schermo intero il pulsante ha le frecce verso l'interno e riporta lilOS in una **finestra**.
+
+- Nel [programma lilOS](#il-programma-lilos) cambia lo stesso modo del **Pannello di controllo → Computer → Schermo** e di **F11** (vedi [Schermo intero e kiosk](#schermo-intero-e-kiosk)), e il programma lo ricorda. In kiosk il pulsante non c'è.
+- Nel browser lilOS copre tutto lo schermo del browser; **Esc** o di nuovo il pulsante lo riportano nella finestra. Al prossimo avvio lilOS torna nella finestra.
+
 Il pulsante **?** nel pannello ricorda i comandi principali.
 
 ## Cartelle, file e app
@@ -2691,7 +2698,7 @@ Nel **Pannello di controllo → Computer → Schermo** scegli come si vede lilOS
 | Modo | Cosa fa |
 | --- | --- |
 | **Finestra** | Una finestra del computer, con la sua cornice. Il programma ricorda posizione e dimensione. |
-| **Schermo intero** | lilOS copre tutto lo schermo, anche la barra o il Dock. **F11** entra ed esce. |
+| **Schermo intero** | lilOS copre tutto lo schermo, anche la barra o il Dock. **F11**, o il pulsante [Schermo intero](#schermo-intero-o-finestra) nel pannello dello zoom, entra ed esce. |
 | **Kiosk** | Schermo intero che **non si chiude**: la finestra non si può chiudere, F11 non fa niente e il menu dell'icona ha solo **Apri lilOS**. Serve per un computer dedicato a lilOS. |
 
 Se hai più monitor, **Monitor** decide su quale va lilOS a schermo intero e in kiosk. Con l'interruttore **Tasti di sistema a lilOS a schermo intero** il tasto Windows, Alt+Tab ed Esc arrivano a lilOS invece che al sistema. Questa funzione dipende dal sistema e non è garantita ovunque.

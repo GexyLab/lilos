@@ -5,6 +5,8 @@
   "zoomReset": "Zoom al 100%",
   "help": "Comandi",
   "withKey": "{text} ({keys})",
+  "fullscreen": "Schermo intero",
+  "window": "Finestra",
   "help.wheel": "Rotella: zoom",
   "help.move": "Spazio + trascina o tasto centrale: sposta",
   "help.select": "Trascina lo sfondo: seleziona",

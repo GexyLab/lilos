@@ -2024,7 +2024,9 @@ Il rettangolo che contiene tutti quelli dati. L'array non deve essere vuoto.
 
 ### `createHud(canvas)` → `HTMLElement`
 
-Il pannello completo: minimappa, pulsanti −/+, percentuale (clic = 100%), "Mostra tutto" e aiuto. Con la classe `no-minimap` la minimappa è nascosta.
+Il pannello completo: minimappa, pulsanti −/+, percentuale (clic = 100%), "Mostra tutto", schermo intero / finestra e aiuto. Con la classe `no-minimap` la minimappa è nascosta.
+
+Il pulsante `.zoom-screen` (da lilOS 1.56.0) passa tra schermo intero e finestra; `aria-pressed` è `true` a schermo intero, e il simbolo è `fullscreen` o `fullscreenExit`. Nel programma lilOS di fiducia (`host.native && host.trusted`) cambia l'impostazione `display` del programma (`host.settings.set('display', 'fullscreen' | 'window')`, come F11) e segue gli eventi `display` e `settings`; in kiosk è nascosto. Altrimenti usa lo schermo intero del browser (`requestFullscreen` sull'elemento radice, `fullscreenchange`), ed è nascosto se `document.fullscreenEnabled` è falso.
 
 ---
 
@@ -3941,7 +3943,7 @@ Le finestre hanno un `host` per le componenti: `openWindow`, `closeWindow`, `con
 - `icon(name, className = 'ico')`: simbolo SVG 24×24 disegnato con `currentColor`. Con un nome sconosciuto mostra `help`.
 - `logo(className = 'logo')`: il logo di lilOS.
 
-Simboli disponibili: `search`, `plus`, `minus`, `x`, `fit`, `zoom`, `grid`, `folder`, `folderPlus`, `file`, `filePlus`, `open`, `pencil`, `trash`, `globe`, `code`, `terminal`, `gear`, `calendar`, `clock`, `image`, `music`, `mail`, `power`, `help`, `info`, `max`, `palette`, `disk`, `user`, `window`, `keyboard`, `accessibility`, `arrowLeft`, `arrowRight`, `arrowDown`, `arrowUp`, `list`, `home`, `download`, `monitor`, `check`, `save`, `star`, `grip`, `lasso`, `folderOpen`, `sidebar`, `workarea`, `workspace`, `undo`, `redo`, `bell`, `tag`, `eyeOff`, `link`, `logout`, `restart`, `camera`, `calculator`, `chip`, `note` (da SDK 0.19.0), `archive`, `cloud`, `warning`, `error`.
+Simboli disponibili: `search`, `plus`, `minus`, `x`, `fit`, `zoom`, `grid`, `folder`, `folderPlus`, `file`, `filePlus`, `open`, `pencil`, `trash`, `globe`, `code`, `terminal`, `gear`, `calendar`, `clock`, `image`, `music`, `mail`, `power`, `help`, `info`, `max`, `palette`, `disk`, `user`, `window`, `keyboard`, `accessibility`, `arrowLeft`, `arrowRight`, `arrowDown`, `arrowUp`, `list`, `home`, `download`, `monitor`, `check`, `save`, `star`, `grip`, `lasso`, `folderOpen`, `sidebar`, `workarea`, `workspace`, `undo`, `redo`, `bell`, `tag`, `eyeOff`, `link`, `logout`, `restart`, `camera`, `calculator`, `chip`, `note` (da SDK 0.19.0), `archive`, `cloud`, `warning`, `error`, `fullscreen` e `fullscreenExit` (da SDK 0.40.0).
 
 ### `toast.js`
 

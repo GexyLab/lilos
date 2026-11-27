@@ -5,6 +5,8 @@
   "zoomReset": "Zoom ke 100%",
   "help": "Kontrol",
   "withKey": "{text} ({keys})",
+  "fullscreen": "Layar penuh",
+  "window": "Jendela",
   "help.wheel": "Roda: zoom",
   "help.move": "Spasi + seret atau tombol tengah: geser",
   "help.select": "Seret latar belakang: pilih",

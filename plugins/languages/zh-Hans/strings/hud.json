@@ -5,6 +5,8 @@
   "zoomReset": "缩放到 100%",
   "help": "操作方式",
   "withKey": "{text}（{keys}）",
+  "fullscreen": "全屏",
+  "window": "窗口",
   "help.wheel": "滚轮：缩放",
   "help.move": "空格键 + 拖动或鼠标中键：移动",
   "help.select": "拖动背景：选择",

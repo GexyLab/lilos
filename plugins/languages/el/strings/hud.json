@@ -5,6 +5,8 @@
   "zoomReset": "Ζουμ στο 100%",
   "help": "Χειρισμός",
   "withKey": "{text} ({keys})",
+  "fullscreen": "Πλήρης οθόνη",
+  "window": "Παράθυρο",
   "help.wheel": "Ροδέλα: ζουμ",
   "help.move": "Space + σύρσιμο ή μεσαίο κουμπί: μετακίνηση",
   "help.select": "Σύρσιμο στο φόντο: επιλογή",

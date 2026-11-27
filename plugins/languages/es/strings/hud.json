@@ -5,6 +5,8 @@
   "zoomReset": "Zoom al 100 %",
   "help": "Controles",
   "withKey": "{text} ({keys})",
+  "fullscreen": "Pantalla completa",
+  "window": "Ventana",
   "help.wheel": "Rueda: zoom",
   "help.move": "Espacio + arrastrar o botón central: desplazar",
   "help.select": "Arrastrar el fondo: seleccionar",

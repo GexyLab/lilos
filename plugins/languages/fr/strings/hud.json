@@ -5,6 +5,8 @@
   "zoomReset": "Zoom à 100 %",
   "help": "Commandes",
   "withKey": "{text} ({keys})",
+  "fullscreen": "Plein écran",
+  "window": "Fenêtre",
   "help.wheel": "Molette : zoom",
   "help.move": "Espace + glisser ou bouton du milieu : se déplacer",
   "help.select": "Glisser sur l’arrière-plan : sélectionner",

@@ -5,6 +5,8 @@
   "zoomReset": "100% पर ज़ूम करें",
   "help": "नियंत्रण",
   "withKey": "{text} ({keys})",
+  "fullscreen": "पूर्ण स्क्रीन",
+  "window": "विंडो",
   "help.wheel": "व्हील: ज़ूम",
   "help.move": "Space + खींचें या मध्य बटन: खिसकाएँ",
   "help.select": "पृष्ठभूमि खींचें: चुनें",

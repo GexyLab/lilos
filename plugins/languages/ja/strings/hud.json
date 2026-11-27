@@ -5,6 +5,8 @@
   "zoomReset": "100% に戻す",
   "help": "操作方法",
   "withKey": "{text}（{keys}）",
+  "fullscreen": "全画面表示",
+  "window": "ウィンドウ",
   "help.wheel": "ホイール：ズーム",
   "help.move": "Space + ドラッグまたは中ボタン：移動",
   "help.select": "背景をドラッグ：選択",

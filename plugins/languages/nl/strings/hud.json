@@ -5,6 +5,8 @@
   "zoomReset": "Zoomen naar 100%",
   "help": "Bediening",
   "withKey": "{text} ({keys})",
+  "fullscreen": "Volledig scherm",
+  "window": "Venster",
   "help.wheel": "Scrollwiel: zoomen",
   "help.move": "Spatiebalk + slepen of middelste knop: verplaatsen",
   "help.select": "Achtergrond slepen: selecteren",

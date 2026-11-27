@@ -5,6 +5,8 @@
   "zoomReset": "تكبير/تصغير إلى 100%",
   "help": "عناصر التحكم",
   "withKey": "{text} ({keys})",
+  "fullscreen": "ملء الشاشة",
+  "window": "نافذة",
   "help.wheel": "العجلة: تكبير/تصغير",
   "help.move": "Space + السحب أو الزر الأوسط: تحريك",
   "help.select": "سحب الخلفية: تحديد",

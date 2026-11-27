@@ -5,6 +5,8 @@
   "zoomReset": "Powiększenie 100%",
   "help": "Sterowanie",
   "withKey": "{text} ({keys})",
+  "fullscreen": "Pełny ekran",
+  "window": "Okno",
   "help.wheel": "Kółko: powiększenie",
   "help.move": "Spacja + przeciąganie lub środkowy przycisk: przesuwanie",
   "help.select": "Przeciąganie tła: zaznaczanie",

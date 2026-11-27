@@ -5,6 +5,8 @@
   "zoomReset": "%100 yakınlaştır",
   "help": "Denetimler",
   "withKey": "{text} ({keys})",
+  "fullscreen": "Tam ekran",
+  "window": "Pencere",
   "help.wheel": "Tekerlek: yakınlaştırma",
   "help.move": "Boşluk + sürükleme veya orta düğme: hareket",
   "help.select": "Arka planı sürükleme: seçim",

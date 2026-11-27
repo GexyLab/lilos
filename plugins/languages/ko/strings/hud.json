@@ -5,6 +5,8 @@
   "zoomReset": "100%로 확대/축소",
   "help": "조작 방법",
   "withKey": "{text}({keys})",
+  "fullscreen": "전체 화면",
+  "window": "창",
   "help.wheel": "휠: 확대/축소",
   "help.move": "Space + 끌기 또는 가운데 버튼: 이동",
   "help.select": "배경 끌기: 선택",

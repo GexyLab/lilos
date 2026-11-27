@@ -5,6 +5,8 @@
   "zoomReset": "100% پر زوم کریں",
   "help": "کنٹرولز",
   "withKey": "{text} ({keys})",
+  "fullscreen": "پوری اسکرین",
+  "window": "ونڈو",
   "help.wheel": "وہیل: زوم",
   "help.move": "Space + گھسیٹیں یا درمیانی بٹن: حرکت دیں",
   "help.select": "پس منظر کو گھسیٹیں: منتخب کریں",

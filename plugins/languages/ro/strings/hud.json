@@ -5,6 +5,8 @@
   "zoomReset": "Zoom la 100%",
   "help": "Comenzi",
   "withKey": "{text} ({keys})",
+  "fullscreen": "Ecran complet",
+  "window": "Fereastră",
   "help.wheel": "Rotiță: zoom",
   "help.move": "Spațiu + glisare sau butonul din mijloc: deplasare",
   "help.select": "Glisare pe fundal: selectare",
