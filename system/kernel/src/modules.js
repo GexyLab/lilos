@@ -77,6 +77,8 @@ const compare = (a, b) => {
 /**
  * Modules installed under modules/, one folder each named '<name>_<version>' with:
  *   module.json  { name, version, description, kernel: "1", provides: [service], requires: [service],
+ *                  uses?: [service],      services it works with when present (since lilOS 1.57.0):
+ *                                         it starts after their provider, ctx.service gives null without
  *                  replaces?: [name],     modules it takes the place of (a merge of modules: their
  *                                         configuration comes to it and they go, modulePackage.js)
  *                  settings?: [field] }   what an admin may change of its configuration (Control
@@ -104,19 +106,22 @@ async function readManifest(mod) {
   const list = v => (Array.isArray(v) ? v : []);
   if (raw.name !== mod.name || raw.version !== mod.version) throw error(t('folder', { folder: `${mod.name}_${mod.version}` }));
   if (String(raw.kernel) !== String(KERNEL_API)) throw error(t('kernel', { name: mod.name, kernel: String(raw.kernel), api: KERNEL_API }));
-  const services = [...list(raw.provides), ...list(raw.requires)];
+  const services = [...list(raw.provides), ...list(raw.requires), ...list(raw.uses)];
   if (services.some(s => typeof s !== 'string' || !SERVICE.test(s))) throw error(t('services', { name: mod.name }));
   const settings = list(raw.settings);
   if (settings.some(f => !f || typeof f !== 'object' || !SETTING_KEY.test(f.key ?? '') || !SETTING_TYPES.has(f.type))) throw error(t('settings', { name: mod.name }));
   const replaces = list(raw.replaces);
   if (replaces.some(n => typeof n !== 'string' || !NAME.test(n) || n === mod.name)) throw error(t('replaces', { name: mod.name }));
-  return { ...mod, description: String(raw.description ?? ''), provides: list(raw.provides), requires: list(raw.requires), replaces, settings };
+  return { ...mod, description: String(raw.description ?? ''), provides: list(raw.provides), requires: list(raw.requires), uses: list(raw.uses), replaces, settings };
 }
 
 /**
  * Loads the modules listed in the configuration ({ name, version?, config }; without a version
  * the highest installed), in the order their services need: a module that requires a service
- * starts after the module that provides it. Returns the loaded modules, in start order.
+ * starts after the module that provides it. A module that only uses one ("uses": optional) starts
+ * after its provider when there is one, and without it otherwise; a loop made only of optional
+ * services does not stop the start (the one met first starts first). Returns the loaded modules,
+ * in start order.
  */
 export async function resolveModules(modulesDir, wanted) {
   const installed = await scanModules(modulesDir);
@@ -153,6 +158,10 @@ export async function resolveModules(modulesDir, wanted) {
       if (!provider) throw error(t('missing', { name: mod.name, service: s }));
       if (provider !== mod) visit(provider);
     }
+    for (const s of mod.uses) {
+      const provider = providers.get(s);
+      if (provider && provider !== mod && state.get(provider) !== 'visiting') visit(provider);
+    }
     state.set(mod, 'done');
     ordered.push(mod);
   };
@@ -170,7 +179,8 @@ export async function resolveModules(modulesDir, wanted) {
  *   ctx.log                           logger
  *   ctx.fail(code, message)           throws a KernelError (codes in errors.js: 'invalid', 'forbidden'…)
  *   ctx.provide(service, impl)        only services listed in "provides"
- *   ctx.service(name)                 only services listed in "requires"
+ *   ctx.service(name)                 only services listed in "requires", or in "uses" (since lilOS
+ *                                     1.57.0: optional, null when no active module provides it)
  *   ctx.route(method, path, handler)  an HTTP endpoint at /api/modules/<name><path>, for signed-in
  *                                     users only: handler({ principal, params, query, json() }) → JSON
  *   ctx.socket(path, handler)         a WebSocket at /api/modules/<name><path> (GET), for signed-in
@@ -212,6 +222,7 @@ export async function startModule(mod, services, { route, emit, socket, dataDir,
       services.set(service, value);
     },
     service(name) {
+      if (mod.uses.includes(name)) return services.get(name) ?? null;
       if (!mod.requires.includes(name)) throw new Error(`${mod.name} non dichiara di richiedere "${name}"`);
       return services.get(name);
     },

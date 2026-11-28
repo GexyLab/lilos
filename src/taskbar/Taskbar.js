@@ -5,6 +5,7 @@ import { createPendingUpdates } from './PendingUpdates.js';
 import { StartMenu } from './StartMenu.js';
 import { NotificationBell } from '../notifications/NotificationBell.js';
 import { TransfersButton } from '../net/TransfersButton.js';
+import { slot as appTray } from './tray.js';
 
 const { t } = locale.define('lilos:taskbar', {
   en: { strings: { start: 'lilOS menu', menu: 'Menu', menuKeys: 'Menu ({keys})', taskbar: 'Taskbar', tray: 'Notification area' } },
@@ -13,7 +14,7 @@ const { t } = locale.define('lilos:taskbar', {
 /**
  * The taskbar (barra delle applicazioni), at the bottom: start button · a button per window ·
  * notification area (system tray: updates to finish, apps in the background, the network transfers,
- * the notifications' bell) · clock. The user page opens from the start menu.
+ * the buttons of system apps (tray.js), the notifications' bell) · clock. The user page opens from the start menu.
  */
 export class Taskbar {
   constructor(parent) {
@@ -42,6 +43,7 @@ export class Taskbar {
           createPendingUpdates(),
           createBackgroundApps(),
           this.transfersButton.button,
+          appTray,
           this.notificationBell.button),
         createClock(),
       ),

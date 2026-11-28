@@ -32,6 +32,7 @@ import { connectProperties } from './items/properties.js';
 import { connectAppProperties } from './apps/appProperties.js';
 import { Canvas } from './canvas/Canvas.js';
 import { createHud } from './canvas/Hud.js';
+import { mountDeskCorners } from './canvas/deskCorners.js';
 import { Desktop } from './desktop/Desktop.js';
 import { openLink, connectWebLinks } from './items/deskLinks.js';
 import { preloadWallpaper, connectWallpaper } from './desktop/wallpaper.js';
@@ -87,6 +88,7 @@ const key = part => workspaceKey(space.id, part);
 
 const canvas = new Canvas(root, { key: key('camera') });
 connectWallpaper(canvas);
+mountDeskCorners(canvas);
 const hud = createHud(canvas);
 root.append(hud);
 registerItemCommands();

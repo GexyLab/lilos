@@ -2706,3 +2706,19 @@ Conseguenze: se tutte le schede si chiudono non parte niente; un'automazione con
 - Le pagine delle costanti (174, it e en) sono fatte da uno script che legge `blocks.js`: quando cambia un valore si rifanno con lo stesso script.
 
 **Quando ripensarla.** Se un pacchetto dovrà sostituire molti blocchi, o se gli schemi con blocchi obsoleti diventeranno tanti: allora servirà la conversione automatica.
+
+## D99. Servizi facoltativi, pulsanti nell'area di notifica e angoli della scrivania per le app di sistema
+
+**Contesto.** Synergy4Lilos (progetto a parte, repository `GexyLab/synergy`) porta in lilOS sessioni di IA con nome, chiamate a voce. Il suo modulo `synergy-voice` ascolta e fa parlare, e un modulo IA si aggancia a lui se c'è. La sua app mostra un'icona accanto alla campanella e il nome della sessione in alto a destra della scrivania. lilOS non dava niente di questo a un pacchetto: i servizi del kernel erano solo obbligatori (`requires`), l'area di notifica era fissa (`Taskbar.js`) e non c'era uno strato sopra la scrivania che non seguisse pan e zoom.
+
+**Decisione.** Decisa il 28 novembre 2026: lilOS 1.57.0. Tre pezzi generici nel core, non legati a Synergy:
+
+1. **`uses` nel `module.json`**: servizi facoltativi. Il modulo parte dopo il fornitore se c'è, e senza altrimenti. `ctx.service` dà `null` se manca. Un giro fatto solo di servizi facoltativi non è un errore.
+2. **`tray` in `@lilos/system`**: un'app di sistema mette un suo elemento nell'area di notifica, prima della campanella. lilOS lo posiziona, l'app lo disegna e lo aggiorna.
+3. **`deskCorners` in `@lilos/system`**: un elemento fisso in un angolo della scrivania, sopra lo sfondo e sotto elementi e finestre. Il puntatore premuto lì non diventa una selezione o un pan.
+
+Solo per le app di sistema (`@lilos/system`): sono elementi del DOM della pagina, che un'app isolata non può dare.
+
+**Alternative scartate.** Un'API nell'SDK con stati predefiniti (icona, colore, animazione): troppo stretta per l'icona che pulsa con la voce, e ogni app vorrebbe la sua. Mettere l'icona della voce nel core: Synergy è un progetto a parte e deve restarlo.
+
+**Quando ripensarla.** Se un'app isolata deve mostrare qualcosa nell'area di notifica o in un angolo: allora serve una versione dichiarativa nell'SDK (icona, testo, stato), disegnata da lilOS.

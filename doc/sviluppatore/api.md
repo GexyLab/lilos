@@ -37,6 +37,7 @@ Gli altri moduli (`src/`) sono il sistema: scrivania, desktop, barra.
 - [sdk/core/history.js](#sdkcorehistoryjs)
 - [sdk/core/fileTypes.js](#sdkcorefiletypesjs)
 - [canvas/Canvas.js](#canvascanvasjs)
+- [canvas/deskCorners.js](#canvasdeskcornersjs)
 - [canvas/Minimap.js e canvas/Hud.js](#canvasminimapjs-e-canvashudjs)
 - [desktop/Desktop.js](#desktopdesktopjs)
 - [desktop/DesktopItem.js](#desktopdesktopitemjs)
@@ -2014,6 +2015,17 @@ Il rettangolo che contiene tutti quelli dati. L'array non deve essere vuoto.
 
 ---
 
+## canvas/deskCorners.js
+
+`deskCorners` (esportato da `@lilos/system`, da lilOS 1.57.0) fissa un elemento di un'app di sistema in un angolo della scrivania: non segue pan e zoom, sta sopra lo sfondo e sotto gli elementi e le finestre (lo strato è il primo figlio del canvas dopo `.canvas-wallpaper`). Più elementi nello stesso angolo si mettono uno sotto l'altro, nell'ordine in cui arrivano. Un tasto del puntatore premuto su uno di loro (anche il destro e il doppio clic) è suo: la scrivania non comincia una selezione né un pan.
+
+```js
+import { deskCorners } from '@lilos/system';
+const label = deskCorners.add(el, { corner: 'top-right', id: 'synergy-name' });   // → { remove() }
+```
+
+`corner`: `'top-right'` (predefinito) o `'top-left'`. È fisico, come il pannello dello zoom: la scrivania è un piano e non si specchia. Uno per `id`, come `tray`. `mountDeskCorners(canvas)` mette lo strato nella scrivania (`system.js`); quello che arriva prima aspetta lì. CSS: `.desk-corner`, `.desk-corner-top-right`, `.desk-corner-top-left` in `canvas.css`. Lo usa Synergy4Lilos per l'etichetta con il nome della sessione.
+
 ## canvas/Minimap.js e canvas/Hud.js
 
 ### `class Minimap`
@@ -2742,6 +2754,8 @@ Permessi dichiarati nei manifesti ufficiali: File Manager `fs.write:~`, `fs.work
 | `fileApps`, `appFor`, `defaultAppFor`, `setAppFor`, `resetAppsFor`, `knownExtensions`, `openFile` | `apps/open.js` | Quale app apre quale file |
 | `handleCommand` | `apps/commands.js` | Un'app gestisce un suo comando |
 | `sendKey` | `input/sendKey.js` | Manda un tasto all'elemento con il focus, come un tasto vero ([input/sendKey.js](#inputsendkeyjs)) |
+| `tray` | `taskbar/tray.js` | Da lilOS 1.57.0. Un pulsante dell'app nell'area di notifica, prima della campanella ([taskbar/tray.js](#taskbartrayjs)) |
+| `deskCorners` | `canvas/deskCorners.js` | Da lilOS 1.57.0. Un elemento fisso in un angolo della scrivania, sotto le finestre ([canvas/deskCorners.js](#canvasdeskcornersjs)) |
 | `callEntrypoint`, `connectEntrypoint`, `entrypointsOf` | `apps/entrypoints.js` | Avviare un punto d'ingresso di un'app, collegarsi a uno in background, elencare quelli di un'app (vedi [Punti d'ingresso](#punti-dingresso-entrypointsjs)) |
 | `fileThumbnail`, `canThumbnail` | `apps/thumbnails.js` | La miniatura di un file fatta dalla sua app (object URL o `null`) e se può averne una (vedi [Miniature dei file](#miniature-dei-file-thumbnailsjs)) |
 | `filePreview`, `previewAppFor`, `PREVIEW_ENTRY` | `apps/filePreview.js` | L'anteprima di un file fatta dall'app che lo apre, l'app che la fa e il nome del punto d'ingresso (`'filePreview'`; vedi [Anteprima dei file fatta dalle app](#anteprima-dei-file-fatta-dalle-app-filepreviewjs)) |
@@ -3489,8 +3503,19 @@ Stili in `src/styles/tags.css` (`.tag-dots`, `.tag-dot`, `.ditem-tags`, `.fm-tag
 | `el` | `nav.taskbar`, con `aria-label` «Barra delle applicazioni». |
 | `startButton` | Pulsante con il logo. |
 | `startMenu` | L'istanza di `StartMenu`. |
-| `notificationBell` | La `NotificationBell` ([notifications/](#notifications-le-notifiche-nellinterfaccia)): il suo `button` sta nell'area di notifica, in `.tb-notify-area` (`role="group"`, `aria-label` «Area di notifica»), con gli aggiornamenti da riavviare (`createPendingUpdates()`) e le app in background (`createBackgroundApps()`), in quest'ordine. L'area sta nel `div.tb-tray` prima dell'orologio. |
+| `notificationBell` | La `NotificationBell` ([notifications/](#notifications-le-notifiche-nellinterfaccia)): il suo `button` sta nell'area di notifica, in `.tb-notify-area` (`role="group"`, `aria-label` «Area di notifica»), con gli aggiornamenti da riavviare (`createPendingUpdates()`), le app in background (`createBackgroundApps()`), i trasferimenti e i pulsanti delle app di sistema (`.tb-app-tray`, [taskbar/tray.js](#taskbartrayjs)), in quest'ordine, e la campanella per ultima. L'area sta nel `div.tb-tray` prima dell'orologio. |
 | `tasks` | Contenitore `.tb-tasks` dei pulsanti delle finestre (`.tb-task`), gestito dal `WindowManager`. |
+
+### taskbar/tray.js
+
+`tray` (esportato da `@lilos/system`, da lilOS 1.57.0) mette nell'area di notifica il pulsante di un'app di sistema, tra i trasferimenti e la campanella, nell'ordine in cui arrivano. L'elemento lo fa e lo aggiorna l'app (di solito un `button` con la classe `tb-bg`, come gli altri dell'area); lilOS lo mette solo al suo posto, nel contenitore `.tb-app-tray`, nascosto quando è vuoto.
+
+```js
+import { tray } from '@lilos/system';
+const item = tray.add(button, { id: 'synergy-voice' });   // → { remove() }
+```
+
+Uno per `id`: aggiungerne un altro con lo stesso `id` prende il posto del vecchio. Senza `id` ne fa uno nuovo. `remove()` lo toglie (non fa niente se al suo posto ce n'è già un altro). Lo usa Synergy4Lilos per l'icona della voce.
 
 ### `class StartMenu`
 
@@ -4611,7 +4636,7 @@ All'avvio il kernel carica i moduli, registra le rotte e prima di ascoltare **in
 
 Cartella `modules/<nome>_<x.y.z>/` con:
 
-- `module.json`: `{ name, version, description, kernel: "1", provides: [servizio], requires: [servizio], replaces?: [nome], settings?: [campo] }`. `name` e `version` devono corrispondere alla cartella e `kernel` a quello del kernel (`1`). `replaces` (da lilOS 1.22.0): i moduli di cui prende il posto (due moduli fusi in uno): se nella lista dei moduli c'è anche uno di questi, quello non parte (nessun conflitto sui servizi) e il kernel lo toglie (vedi [Sostituzione](#moduli-come-pacchetti-modulepackagejs)). `settings`: ciò che un amministratore può cambiare della configurazione del modulo (Pannello di controllo), descritto come i campi di un protocollo di rete: `{ key, type, label, hint?, placeholder?, default?, options?, when?, min?, max? }`, con `key` `[a-z][a-zA-Z0-9]{0,30}` e `type` `text`, `textarea`, `number`, `select`, `checkbox` o `password`. Un `module.json` con una voce diversa fa fallire il caricamento del modulo («impostazioni non valide»). Un campo `password` è **segreto** (`isSecretSetting`, per esempio il segreto client di Google): `config.json` lo tiene cifrato (`v1:…`, con la chiave `net/secret.key`, come le password delle connessioni), il kernel lo apre prima di avviare il modulo (`openSecretSettings`; uno che non si apre si toglie, con un avviso) e il modulo lo riceve in chiaro in `ctx.config`; la pagina non lo riceve mai.
+- `module.json`: `{ name, version, description, kernel: "1", provides: [servizio], requires: [servizio], uses?: [servizio], replaces?: [nome], settings?: [campo] }`. `uses` (da lilOS 1.57.0, D99): i servizi **facoltativi**, che il modulo usa se un modulo attivo li fornisce. Il modulo parte dopo quel fornitore quando c'è, e senza di lui altrimenti; `ctx.service(nome)` dà `null` se manca. Un giro fatto solo di servizi facoltativi non ferma l'avvio: parte prima quello incontrato per primo. `name` e `version` devono corrispondere alla cartella e `kernel` a quello del kernel (`1`). `replaces` (da lilOS 1.22.0): i moduli di cui prende il posto (due moduli fusi in uno): se nella lista dei moduli c'è anche uno di questi, quello non parte (nessun conflitto sui servizi) e il kernel lo toglie (vedi [Sostituzione](#moduli-come-pacchetti-modulepackagejs)). `settings`: ciò che un amministratore può cambiare della configurazione del modulo (Pannello di controllo), descritto come i campi di un protocollo di rete: `{ key, type, label, hint?, placeholder?, default?, options?, when?, min?, max? }`, con `key` `[a-z][a-zA-Z0-9]{0,30}` e `type` `text`, `textarea`, `number`, `select`, `checkbox` o `password`. Un `module.json` con una voce diversa fa fallire il caricamento del modulo («impostazioni non valide»). Un campo `password` è **segreto** (`isSecretSetting`, per esempio il segreto client di Google): `config.json` lo tiene cifrato (`v1:…`, con la chiave `net/secret.key`, come le password delle connessioni), il kernel lo apre prima di avviare il modulo (`openSecretSettings`; uno che non si apre si toglie, con un avviso) e il modulo lo riceve in chiaro in `ctx.config`; la pagina non lo riceve mai.
 - `index.js`: `export default { init(ctx), stop?(), commands? }`.
 
 `ctx` (il contesto di `init`):
@@ -4623,7 +4648,7 @@ Cartella `modules/<nome>_<x.y.z>/` con:
 | `log` | Logger. |
 | `fail(codice, messaggio)` | Lancia un errore voluto (i codici sono quelli della tabella degli errori). |
 | `provide(servizio, impl)` | Fornisce un servizio dichiarato in `provides`; per `auth`, `users`, `fs`, `runtime`, `notifications` e `scheduler` il kernel controlla che `impl` abbia tutti i metodi. |
-| `service(nome)` | Un servizio dichiarato in `requires`. |
+| `service(nome)` | Un servizio dichiarato in `requires`, oppure in `uses` (da lilOS 1.57.0): per questi `null` se nessun modulo attivo lo fornisce. Un nome che non è in nessuno dei due lancia un errore. |
 | `emit(userId, evento, dati = {})` | Dice qualcosa alle pagine lilOS aperte da quell'utente, sul flusso `/api/services-events` (evento `<parola>.<parola>`, per esempio `notification.new`: `[a-z][a-z0-9-]{0,30}\.[a-z][a-zA-Z0-9.-]{0,40}`; `dati` JSON, copiati). Un nome non valido lancia un errore. Arriva solo a chi è collegato in quel momento: chi si collega dopo non lo riceve. |
 | `route(metodo, percorso, handler)` | Endpoint `/api/modules/<nome><percorso>`, solo per utenti con l'accesso fatto. `handler({ principal, params, query, json(limite?), req, res })` restituisce JSON (nulla = 204). Il percorso è `/parola/:param`, con `[\w:-]`; `/update` e `/settings` sono del kernel e `ctx.route` lancia un errore se un modulo li usa. |
 | `socket(percorso, handler)` | Un WebSocket a `/api/modules/<nome><percorso>` (richiesta `GET` con `Upgrade`), solo per utenti con l'accesso fatto (senza, il kernel risponde «Accesso richiesto»). `handler({ principal, params, query, accept })` parte prima della risposta: `accept({ maxMessage = 1048576 })` accetta la connessione e restituisce il WebSocket (`ws.js` del kernel; una seconda chiamata restituisce lo stesso). Un handler che lancia, o che non chiama `accept`, rifiuta la connessione («Connessione rifiutata»). Il percorso ha la stessa forma di quello di `route` (`/parola/:param`, con `[\w:-]`). Dalla pagina si raggiunge con `kernel.module(nome).channel(percorso)`. |

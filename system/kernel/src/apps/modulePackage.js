@@ -69,7 +69,7 @@ export function checkModule(raw) {
   if (!NAME.test(m.name ?? '')) fail('invalid', t('badName'));
   if (!parseVersion(m.version)) fail('invalid', t('badVersion'));
   if (String(m.kernel) !== String(KERNEL_API)) fail('invalid', t('needsKernel', { kernel: String(m.kernel) }));
-  for (const k of ['provides', 'requires']) {
+  for (const k of ['provides', 'requires', 'uses']) {
     if (m[k] !== undefined && (!Array.isArray(m[k]) || m[k].some(s => typeof s !== 'string' || !SERVICE.test(s)))) bad(k);
   }
   if (m.data !== undefined && (!Array.isArray(m.data) || m.data.some(f => typeof f !== 'string' || !DATA.test(f)))) bad('data');
@@ -312,7 +312,7 @@ export class ModuleAdmin {
   }
 
   /**
-   * [{ name, version, description, icon, provides, requires, replaces, replacedBy, dependencies, dependency, enabled, running, versions, source }]
+   * [{ name, version, description, icon, provides, requires, uses, replaces, replacedBy, dependencies, dependency, enabled, running, versions, source }]
    * replacedBy: the module turned on that replaces it (it runs until the restart, then it goes), or null;
    * dependency: installed only because a package needed it
    */
@@ -329,7 +329,7 @@ export class ModuleAdmin {
       const running = this.#kernel.modules.find(m => m.name === name);
       out.push({
         name, version: shown.version, description: String(manifest.description ?? ''), icon: validIcon(manifest.icon) ? manifest.icon : null,
-        provides: manifest.provides ?? [], requires: manifest.requires ?? [], required: Object.hasOwn(REQUIRED_MODULES, name),
+        provides: manifest.provides ?? [], requires: manifest.requires ?? [], uses: manifest.uses ?? [], required: Object.hasOwn(REQUIRED_MODULES, name),
         replaces: Array.isArray(manifest.replaces) ? manifest.replaces : [], replacedBy: by.get(name)?.name ?? null,
         dependencies: Array.isArray(manifest.dependencies) ? manifest.dependencies : [],
         enabled, running: running?.version ?? null, versions: versions.map(v => v.version),
@@ -339,7 +339,7 @@ export class ModuleAdmin {
     // Removed (folder gone) but still running until the restart
     for (const m of this.#kernel.modules) {
       if (out.some(o => o.name === m.name)) continue;
-      out.push({ name: m.name, version: m.version, description: m.description, icon: null, provides: m.provides, requires: m.requires, replaces: m.replaces ?? [], replacedBy: by.get(m.name)?.name ?? null, dependencies: [], dependency: false, enabled: null, running: m.version, versions: [], source: null });
+      out.push({ name: m.name, version: m.version, description: m.description, icon: null, provides: m.provides, requires: m.requires, uses: m.uses ?? [], replaces: m.replaces ?? [], replacedBy: by.get(m.name)?.name ?? null, dependencies: [], dependency: false, enabled: null, running: m.version, versions: [], source: null });
     }
     return out;
   }

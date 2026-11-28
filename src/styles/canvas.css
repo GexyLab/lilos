@@ -13,6 +13,12 @@
 .canvas.space, .canvas.space * { cursor: grab !important; }
 .canvas.panning, .canvas.panning * { cursor: grabbing !important; }
 
+/* Corners fixed over the desk (canvas/deskCorners.js): above the wallpaper, below items and windows */
+.desk-corner { position: absolute; top: 10px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.desk-corner-top-right { right: 12px; align-items: flex-end; }
+.desk-corner-top-left { left: 12px; align-items: flex-start; }
+.desk-corner > * { pointer-events: auto; }
+
 /* Physical on purpose: the desk is a plane, items and windows have left / top from the JS */
 .world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
 .obj { position: absolute; }

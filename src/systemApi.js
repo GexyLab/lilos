@@ -41,5 +41,7 @@ export { recordCreated, renameNode, moveNode, restoreNodes, removeNodes } from '
 export { confirmRemove, confirmMenu, confirmPurge, confirmEmptyTrash, deleteLabel } from './items/confirmRemove.js';
 export { tagDots, tagSubmenu, setTag } from './tags/tagUi.js';
 export { sendKey } from './input/sendKey.js';
+export { tray } from './taskbar/tray.js';
+export { deskCorners } from './canvas/deskCorners.js';
 export { automations } from './automation/index.js';
 export { logicHost } from './logic/host.js';
