@@ -1,4 +1,4 @@
-import { Window, h, icon, fs, logic, messageBox, actionButton, resizeHandle, storage } from '@lilos/sdk';
+import { Window, h, icon, fs, logic, messageBox, actionButton, resizeHandle, storage, setLogicTypeColors } from '@lilos/sdk';
 import { pickFile } from '@lilos/system';
 import * as system from '@lilos/system';   // logicHost: lilOS ≥ 1.37.0
 import { TabBar } from '../shared/TabBar.js';
@@ -113,9 +113,12 @@ class Studio {
     this.#applyCollapsed();
     // The tabs and the bar of the tab shown belong to the middle column: the side panels are full height
     this.main = h('div', { class: 'ls-main' }, this.tabBar.el, this.barHost, this.center, this.bottom.el);
-    this.win.body.append(h('div', { class: 'ls lgc-scope' },
+    this.root = h('div', { class: 'ls lgc-scope' },
       h('div', { class: 'ls-work' }, this.left, leftGrip, this.main, rightGrip, this.right),
-      this.status));
+      this.status);
+    this.win.body.append(this.root);
+    // the colours of the types (Impostazioni → Schemi) on the ports of the palette and of Proprietà too
+    setLogicTypeColors(this.root, prefs.get().typeColors);
     this.leftTab = 'project';
     this.home = new Home(this);
     this.explorer.render();
@@ -433,6 +436,35 @@ class Studio {
   }
 
   /** Impostazioni di Logic Studio → Blocchi e componenti changed: the panel, the bars and the window follow. */
+  /** How the schemas show links and values (Impostazioni → Schemi, Visualizza → Collegamenti): for a new canvas. */
+  get linkDisplay() {
+    const p = prefs.get();
+    return { display: { portValues: p.portValues, linkValues: p.linkValues, arrows: p.linkArrows }, typeColors: p.typeColors };
+  }
+
+  /**
+   * Changes the way links and values are shown (a patch of prefs), saved, and applies it at once to every
+   * open schema and map, the palette and Proprietà; values hidden: the test stops sending them.
+   */
+  setLinkPrefs(patch) {
+    prefs.set(patch);
+    this.applyLinkPrefs();
+    this.refreshBar();
+  }
+
+  applyLinkPrefs() {
+    const { display, typeColors } = this.linkDisplay;
+    setLogicTypeColors(this.root, typeColors);
+    if (this.paletteWindow && !this.paletteWindow.closed) this.paletteWindow.applyPrefs();
+    for (const tab of this.tabs) {
+      const canvas = (tab.kind === 'schema' || tab.kind === 'map') ? tab.view?.canvas : null;
+      if (!canvas) continue;
+      canvas.setDisplay(display);
+      canvas.setTypeColors(typeColors);
+    }
+    this.runner.live?.values(display.portValues || display.linkValues);
+  }
+
   applyPrefs() {
     const p = prefs.get(), was = this.#paletteMode;
     this.#paletteMode = p.palette;
@@ -443,6 +475,7 @@ class Studio {
     this.renderLeft();
     // «Blocchi in una finestra» comes and goes in Visualizza
     for (const tab of this.tabs) if (tab.bar) rebuildBar(this, tab);
+    this.applyLinkPrefs();
     this.refreshBar();
   }
 

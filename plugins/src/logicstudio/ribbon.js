@@ -5,6 +5,7 @@ import { openStudioSettings } from './settings.js';
 import { createApp } from './createApp.js';
 import { blockDocAddress } from './docs.js';
 import { t } from './i18n.js';
+import { prefs } from './prefs.js';
 
 /**
  * The bar of a tab: each schema, window and the project's map has its own Ribbon (SDK) above it,
@@ -125,6 +126,15 @@ function viewGroups(studio, tab) {
     ] });
   } else if (tab.kind === 'map') {
     groups.push({ label: t('bar.zoom'), icon: 'search', items: [{ label: t('tb.fit'), icon: 'fit', tone: 'teal', size: 'large', action: () => canvas.fit() }] });
+  }
+  // How links and values are shown (Impostazioni → Schemi too): values on the ports, on the links (both off: hidden), arrows
+  if (tab.kind === 'schema') {
+    const p = () => prefs.get();
+    groups.push({ label: t('bar.links'), icon: 'link', items: [
+      { label: t('bar.portValues'), icon: 'portIn', tone: 'teal', tip: t('bar.portValuesHint'), checked: () => p().portValues, action: () => studio.setLinkPrefs({ portValues: !p().portValues }) },
+      { label: t('bar.linkValues'), icon: 'tag', tone: 'teal', tip: t('bar.linkValuesHint'), checked: () => p().linkValues, action: () => studio.setLinkPrefs({ linkValues: !p().linkValues }) },
+      { label: t('bar.linkArrows'), icon: 'arrowRight', tone: 'blue', tip: t('bar.linkArrowsHint'), checked: () => p().linkArrows, action: () => studio.setLinkPrefs({ linkArrows: !p().linkArrows }) },
+    ] });
   }
   const panels = [
     { label: t('bar.leftPanel'), icon: 'sidebar', checked: () => !studio.collapsed.left, action: () => studio.setCollapsed('left', !studio.collapsed.left) },

@@ -1,4 +1,4 @@
-import { Window, h, icon, storage } from '@lilos/sdk';
+import { Window, h, icon, storage, setLogicTypeColors } from '@lilos/sdk';
 import { t } from './i18n.js';
 import { prefs } from './prefs.js';
 import { paletteItems, matches, byCategory, subgroups, byLabel, categoryLabel, wireItem, CATEGORY_ICONS } from './paletteItems.js';
@@ -97,6 +97,7 @@ export class PaletteWindow {
   /** The preferences that change how it looks (icon size, names) or where it stays (on top). */
   applyPrefs() {
     const p = prefs.get();
+    setLogicTypeColors(this.#root, p.typeColors);
     this.#root.classList.remove('s', 'm', 'l');
     this.#root.classList.add(p.iconSize);
     this.#root.classList.toggle('no-names', !p.names);

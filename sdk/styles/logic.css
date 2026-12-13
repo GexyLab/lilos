@@ -37,6 +37,12 @@
 .lgc-link.t-number { stroke: var(--lt-number); } .lgc-link.t-bool { stroke: var(--lt-bool); } .lgc-link.t-text { stroke: var(--lt-text); }
 .lgc-link.t-object { stroke: var(--lt-object); } .lgc-link.t-list { stroke: var(--lt-list); } .lgc-link.t-matrix { stroke: var(--lt-matrix); }
 .lgc-link.t-pulse { stroke: var(--lt-pulse); } .lgc-link.error { stroke: var(--lt-error); }
+/* The direction of the links: small arrows in screen pixels, over the drawing and under the labels on the edge */
+.lgc-arrows { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: hidden; }
+.lgc-arrow { fill: var(--lt-any); opacity: .95; }
+.lgc-arrow.t-number { fill: var(--lt-number); } .lgc-arrow.t-bool { fill: var(--lt-bool); } .lgc-arrow.t-text { fill: var(--lt-text); }
+.lgc-arrow.t-object { fill: var(--lt-object); } .lgc-arrow.t-list { fill: var(--lt-list); } .lgc-arrow.t-matrix { fill: var(--lt-matrix); }
+.lgc-arrow.t-pulse { fill: var(--lt-pulse); } .lgc-arrow.t-error { fill: var(--lt-error); }
 
 .lgc-block {
   position: absolute; min-width: 132px; max-width: 240px; background: var(--lg-block); border: 1px solid var(--lg-block-border);
@@ -81,6 +87,7 @@
 .lgc-p.t-pulse { --pc: var(--lt-pulse); } .lgc-p.error { --pc: var(--lt-error); }
 .lgc-v { font: 10px var(--mono); font-style: normal; color: var(--lg-live); margin-left: auto; padding-left: 6px; }
 .lgc-p.out .lgc-v { display: none; }
+.lgc-noportv .lgc-v { display: none; }
 /* a mirrored block: inputs on the right (their value on the left of the name), outputs on the left */
 .lgc-block.mirror .lgc-p.in { flex-direction: row-reverse; }
 .lgc-block.mirror .lgc-p.out { justify-content: flex-start; }

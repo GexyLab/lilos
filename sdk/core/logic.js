@@ -59,6 +59,13 @@ export class LiveProgram extends Emitter {
 
   #send(msg) { if (!this.#closed) this.#port.postMessage(JSON.stringify(msg)); }
 
+  /**
+   * Whether this connection wants the values on the ports ('values' events; on by default). Off: the
+   * engine stops collecting and sending them when no one watching the program wants them (states,
+   * consoles and windows go on); on again: the current values come at once. Engine ≥ 1.13.0.
+   */
+  values(on) { this.#send({ t: 'values', on: !!on }); }
+
   /** A value on an input of a block (the IDE's test panel). */
   input(schema, block, port, value) { this.#send({ t: 'input', schema, block, port, value }); }
   /** The user acted on a Componente UI. */

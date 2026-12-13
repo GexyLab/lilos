@@ -72,6 +72,9 @@ export class Runner {
     }
     if (problems.length) studio.bottom.setProblems(problems);
     this.live = logic.live(this.program.id);
+    // values hidden (Impostazioni → Schemi): the engine does not even collect them
+    const { display } = studio.linkDisplay;
+    if (!display.portValues && !display.linkValues) this.live.values(false);
     this.consoles = new LogicConsoles(this.live);
     this.live.on('status', ({ status, error }) => {
       if (status === 'running') return;

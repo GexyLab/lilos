@@ -333,6 +333,8 @@
 
 /* Impostazioni di Logic Studio (settings.js) */
 .ls-set-bar { display: grid; gap: 4px; min-width: 160px; justify-items: end; }
+/* Impostazioni → Schemi: the colour of a type */
+.ls-set-color.ctl-text { width: 56px; min-width: 56px; height: 26px; padding: 2px; cursor: pointer; }
 .ls-set-bar > i { display: block; width: 160px; height: 5px; border-radius: 3px; background: var(--hover); overflow: hidden; }
 .ls-set-bar > i > i { display: block; height: 100%; background: var(--accent); }
 .ls-set-table { width: 100%; border-collapse: collapse; font-size: 12px; }

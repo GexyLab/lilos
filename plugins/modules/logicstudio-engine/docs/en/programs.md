@@ -203,6 +203,10 @@ A program with windows talks to its components through their **objects** in the 
 
 Active programs with windows appear in the apps menu, **Projects** tab: a click opens the main window, without opening the IDE.
 
+## The values on the ports
+
+While you watch a program in the IDE, the engine sends the IDE the values that pass on the ports: the IDE shows them next to the ports or on the links. If the values are **hidden** in the IDE (View → Links, or Logic Studio settings → Schemas), the engine stops collecting and sending them: the program does less work. Block states, consoles and windows go on as before. When you show them again, the current values come at once.
+
 ## Examples
 
 ### 1. A test that stops by itself

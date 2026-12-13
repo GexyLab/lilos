@@ -33,7 +33,8 @@ import { Secrets } from './lib/secrets.js';
  *   GET    /logs[?program=]              my log
  *   GET    /admin/users                  (admins) programs and quotas of each user
  *   PUT    /admin/quotas/:user           (admins) { maxActive, … } | null
- *   WS     /live/:id                     a program live: status, values, states, ui, consoles; in: input,
+ *   WS     /live/:id                     a program live: status, values, states, ui, consoles; in: values { on }
+ *                                        (this connection wants the values or not: on by default), input,
  *                                        component, answer, cancel
  */
 
@@ -212,7 +213,11 @@ export default {
         let msg;
         try { msg = JSON.parse(String(data)); } catch { return; }
         try {
-          if (msg.t === 'input') supervisor.input(p.id, { schema: String(msg.schema), block: String(msg.block), port: String(msg.port), value: value(msg.value) });
+          if (msg.t === 'values') {
+            // values hidden in the IDE: the engine collects them only while someone wants them
+            supervisor.wantValues(p.id, send, !!msg.on);
+            if (msg.on && (p.status === 'running' || p.status === 'starting')) supervisor.snapshot(p.id).then(values => send({ t: 'values', values })).catch(() => {});
+          } else if (msg.t === 'input') supervisor.input(p.id, { schema: String(msg.schema), block: String(msg.block), port: String(msg.port), value: value(msg.value) });
           else if (msg.t === 'component') supervisor.component(p.id, { window: String(msg.window), component: String(msg.component), port: String(msg.port), value: value(msg.value) });
           else if (msg.t === 'answer') send({ t: 'answered', ask: msg.ask, result: p.consoles?.answer(String(msg.console), Number(msg.ask), String(msg.value ?? '').slice(0, 4000)) ?? 'stale' });
           else if (msg.t === 'cancel') p.consoles?.cancel(String(msg.console), Number(msg.ask));

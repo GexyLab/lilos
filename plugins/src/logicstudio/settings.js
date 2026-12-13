@@ -12,6 +12,7 @@ import { prefs } from './prefs.js';
  *   Blocchi e componenti   where they are (the list in the left panel, or a window with icons) and how
  *                   that window looks (prefs.js: per user, every project)
  *   Pannelli        Proprietà and the consoles open by themselves
+ *   Schemi          values on the ports and on the links (or hidden), the direction of the links, the colours of the types
  * What administrators decide for everybody (limits, quotas, every user's programs, hardware) is in
  * Control Panel → Logic Studio (Control Panel ≥ 1.27.0; it was here from IDE 1.21.0 to 1.25.x).
  * Everything is read again each time a tab is shown.
@@ -143,6 +144,46 @@ function panelSections(rerender) {
   }];
 }
 
+/** Schemi: how links and values are shown, and the colours of the types (a preference of the person; Visualizza → Collegamenti too). */
+function schemaSections(studio, rerender) {
+  const p = prefs.get();
+  const set = patch => { studio.setLinkPrefs(patch); rerender(); };
+  const toggleRow = (key, label, hint) => ({
+    label: t(label), description: t(hint),
+    control: () => sdk.toggle({ value: p[key], label: t(label), onChange: v => set({ [key]: v }) }),
+  });
+  const colors = { ...sdk.LOGIC_TYPE_COLORS, ...p.typeColors };
+  const changed = Object.keys(p.typeColors).length > 0;
+  return [
+    {
+      title: t('settings.schemas.values'),
+      rows: [
+        toggleRow('portValues', 'settings.schemas.portValues', 'settings.schemas.portValuesHint'),
+        toggleRow('linkValues', 'settings.schemas.linkValues', 'settings.schemas.linkValuesHint'),
+        ...(!p.portValues && !p.linkValues ? [{ label: t('settings.schemas.hidden'), description: t('settings.schemas.hiddenHint') }] : []),
+      ],
+    },
+    { title: t('settings.schemas.links'), rows: [toggleRow('linkArrows', 'settings.schemas.arrows', 'settings.schemas.arrowsHint')] },
+    {
+      title: t('settings.schemas.colors'),
+      rows: [
+        ...Object.keys(sdk.LOGIC_TYPE_COLORS).map(type => ({
+          label: t(`settings.schemas.type.${type}`),
+          control: () => sdk.textField({
+            type: 'color', value: colors[type], label: t(`settings.schemas.type.${type}`), className: 'ls-set-color',
+            onChange: v => {
+              const next = { ...p.typeColors };
+              if (String(v).toLowerCase() === sdk.LOGIC_TYPE_COLORS[type]) delete next[type]; else next[type] = String(v).toLowerCase();
+              set({ typeColors: next });
+            },
+          }),
+        })),
+        ...(changed ? [{ label: t('settings.schemas.reset'), description: t('settings.schemas.resetHint'), control: () => actionButton({ label: t('settings.schemas.resetButton'), onClick: () => set({ typeColors: {} }) }) }] : []),
+      ],
+    },
+  ];
+}
+
 /** The settings window of Logic Studio (one for the IDE), opened or brought forward on a tab. */
 export function openStudioSettings(studio, tab) {
   let win = studio.settingsWindow;
@@ -156,6 +197,7 @@ export function openStudioSettings(studio, tab) {
         { id: 'packages', icon: 'blocks', get label() { return t('settings.packages.label'); }, get description() { return t('settings.packages.description'); }, sections: () => packageSections(rerender) },
         { id: 'palette', icon: 'grid', get label() { return t('settings.palette.label'); }, get description() { return t('settings.palette.description'); }, sections: () => paletteSections(studio, rerender) },
         { id: 'panels', icon: 'sidebar', get label() { return t('settings.panels.label'); }, get description() { return t('settings.panels.description'); }, sections: () => panelSections(rerender) },
+        { id: 'schemas', icon: 'link', get label() { return t('settings.schemas.label'); }, get description() { return t('settings.schemas.description'); }, sections: () => schemaSections(studio, rerender) },
       ],
     });
     // Fresh numbers on each tab: programs start and stop, an admin changes the limits meanwhile

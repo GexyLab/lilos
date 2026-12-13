@@ -52,6 +52,10 @@ Ogni porta ha un **tipo**, che si vede dal colore del pallino e del collegamento
 | impulso | rosa | un segnale «adesso»: `true` per un istante, poi di nuovo `false` |
 | (Exception) | rosso | l'oggetto dell'errore `{ message, block, type, schema, at }` |
 
+Questi sono i colori di partenza: puoi cambiarli in **Impostazioni di Logic Studio → Schemi → Colori dei tipi** (valgono per i pallini e per i collegamenti, solo per te). **Ripristina i colori** torna a quelli di partenza.
+
+Un collegamento che parte da un'uscita **qualsiasi** prende il colore della porta a cui arriva (per esempio una [Costante](core.value) collegata a un ingresso di testo è verde). Se anche quella è qualsiasi, durante la prova prende il colore del valore che ci passa (un testo: verde; un numero: blu); senza valori resta grigio.
+
 Il tipo è un **accordo**, non un obbligo: il motore non blocca un valore perché è del tipo «sbagliato». È il blocco che lo riceve a decidere cosa farne. Quasi tutti i blocchi convertono: una **Somma** accetta `"2,5"` come 2,5 e `true` come 1; se proprio non ci riesce manda un errore sull'uscita **Exception** (per esempio «Serve un numero»).
 
 ## Quando un collegamento è segnato
@@ -91,6 +95,17 @@ Gli altri segni sui collegamenti:
 | linea più spessa, illuminata | selezionato |
 | tratteggio rosso | parte da un'uscita **Exception** |
 | tratteggio che scorre, con un'etichetta a metà | durante la prova: ci è passato un valore; l'etichetta è l'ultimo valore |
+| piccole frecce | il verso in cui passa il valore (vedi sotto) |
+
+### La direzione
+
+Con **Direzione** accesa (Visualizza → Collegamenti, o Impostazioni di Logic Studio → Schemi; accesa di serie) piccole frecce del colore del collegamento dicono in che verso passa il valore. Le distanze sono in pixel dello schermo, uguali a ogni zoom:
+
+- **Tutti e due i blocchi in vista**: una freccia a 20 px dal blocco da cui parte e una a 20 px dal blocco a cui arriva.
+- **Un blocco fuori vista**: la freccia a 20 px dal blocco in vista, e una dal lato del blocco fuori vista, a 50 px dal bordo della vista. Se sul bordo c'è l'etichetta con il nome del blocco fuori vista, la freccia sta almeno 12 px dopo l'etichetta.
+- **Tutti e due fuori vista**: una freccia a 50 px da ciascuno dei due bordi da cui il collegamento entra ed esce.
+- **Un collegamento più corto di 200 px** (sullo schermo) ha una freccia sola: a 20 px dal blocco da cui parte se esce dalla vista, a 20 px dal blocco a cui arriva se entra nella vista o se tutti e due i blocchi sono in vista. Sotto i 30 px non ha frecce.
+- Se un collegamento entra nella vista per meno di 50 px (sfiora un angolo), da quel lato non ha la freccia.
 
 ## I valori dal vivo
 
@@ -107,6 +122,15 @@ Durante una **Prova** (vedi [Prova e programmi attivi](ide/run)) ogni collegamen
 | `null` | `∅` |
 
 Accanto a ogni ingresso compare il suo ultimo valore (tagliato a 12 caratteri). I valori si aggiornano circa 10 volte al secondo.
+
+Dove vedere i valori lo scegli in **Visualizza → Collegamenti** (o in Impostazioni di Logic Studio → Schemi), solo per te, in tutti i progetti:
+
+| Interruttore | Cosa mostra |
+|---|---|
+| **Valori sulle porte** | l'ultimo valore accanto al nome di ogni ingresso |
+| **Valori sui collegamenti** | l'etichetta a metà di ogni collegamento |
+
+Si possono accendere insieme (come di serie). Con almeno uno acceso, passando il mouse su un collegamento compare il suo ultimo valore. Con **tutti e due spenti** i valori sono **nascosti**: non si vedono da nessuna parte, nemmeno con il mouse, e il motore non li manda nemmeno all'IDE, così la prova lavora meno. Quando li riaccendi arrivano subito i valori di adesso.
 
 ## Collegamenti tra schemi
 

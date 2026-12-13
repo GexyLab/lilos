@@ -203,6 +203,10 @@ Un programma con finestre parla con le sue componenti attraverso i loro **oggett
 
 I programmi attivi con finestre compaiono nel menu delle applicazioni, scheda **Progetti**: un clic apre la finestra main, senza aprire l'IDE.
 
+## I valori sulle porte
+
+Mentre guardi un programma nell'IDE, il motore manda all'IDE i valori che passano sulle porte: l'IDE li mostra accanto alle porte o sui collegamenti. Se nell'IDE i valori sono **nascosti** (Visualizza → Collegamenti, oppure Impostazioni di Logic Studio → Schemi), il motore smette di raccoglierli e di mandarli: il programma lavora meno. Stati dei blocchi, console e finestre continuano come prima. Quando li mostri di nuovo, arrivano subito i valori di adesso.
+
 ## Esempi
 
 ### 1. Una prova che si ferma da sola

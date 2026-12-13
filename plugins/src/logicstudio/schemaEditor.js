@@ -23,6 +23,7 @@ export class SchemaEditor {
         error: t('port.error'), missing: t('block.missing'), run: t('group.run'), group: t('group.name'), blocks: t('group.blocks'),
         thread: t('group.thread'), collapse: t('group.collapse'), runOff: t('group.runOff'),
       },
+      ...studio.linkDisplay,
     });
     this.el = h('div', { class: 'ls-editor ls-schema' }, this.canvas.el);
     // the bar too: its contextual tabs and «Allinea», from 2 selected blocks

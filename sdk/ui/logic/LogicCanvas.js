@@ -2,7 +2,7 @@ import { h } from '../../core/dom.js';
 import { Emitter } from '../../core/events.js';
 import { icon } from '../icons.js';
 import { selectionGesture } from '../selectionGesture.js';
-import { portsOf, linkKey, typesMatch, logicText, GROUP_RUN } from '../../core/logicModel.js';
+import { portsOf, linkKey, typesMatch, logicText, GROUP_RUN, PORT_TYPES } from '../../core/logicModel.js';
 import { formatLogicValue } from './format.js';
 import { drawShape, drawColor, drawTextStyle } from './shapes.js';
 
@@ -40,6 +40,23 @@ import { drawShape, drawColor, drawTextStyle } from './shapes.js';
  *   labels        { error, missing, run, group, blocks, thread } the host app's texts (defaults: lilOS's;
  *                 blocks: '{n} blocks')
  *   readOnly      no editing (a program shown live)
+ *   display       { portValues, linkValues, arrows } how links and values are shown (setDisplay; all true by default)
+ *   typeColors    { <type>: '#rrggbb' } the colours of the port types (setTypeColors; LOGIC_TYPE_COLORS are the defaults)
+ *
+ * Values of a running program (attach): next to the name of each input (portValues), and on each link,
+ * in a label halfway (linkValues). With either one on, the pointer over a link shows its last value. With
+ * both off the values are hidden: the canvas does not listen to them at all (and does not show them on hover).
+ *
+ * The colour of a link is its type: the type of its output; for an output of any type, the type of the
+ * input it reaches; when that is any type too, the type of the last value that passed (values on).
+ *
+ * Direction (arrows): small arrows on the links, in screen pixels (the same at any zoom). A link whose
+ * blocks are both in view has one 20 px from each block. An end out of view gets one where the link
+ * comes in from that side, 50 px from the edge of the view and at least 12 px past the label on the
+ * edge; a link that never gets that far into the view has none on that side. A link shorter than 200 px
+ * on the screen has one arrow only: 20 px from the block it leaves when it goes out of the view, 20 px
+ * from the block it reaches when it comes into the view or both blocks are in view (shorter than 30 px:
+ * none), on the side of the block it reaches when neither is in view.
  *
  * Mouse: drag a block to move it (the selected ones together); drag a group by its header (or a
  * collapsed one) to move it with its blocks; a block dropped inside an open group goes into it;
@@ -64,10 +81,40 @@ import { drawShape, drawColor, drawTextStyle } from './shapes.js';
  */
 
 const MIN_ZOOM = 0.2, MAX_ZOOM = 2.5, GRID = 20;
+const ARROW_NEAR = 20, ARROW_EDGE = 50, ARROW_PAST_LABEL = 12, ARROW_SHORT = 200, ARROW_NONE = 30;
+
+/** The colours of the port types (and of the error links) when an app sets none: the ones of logic.css. */
+export const LOGIC_TYPE_COLORS = Object.freeze({
+  number: '#58a6ff', bool: '#f0b429', text: '#3fb950', object: '#bc8cff', list: '#39c5bb',
+  matrix: '#2fb7a5', any: '#9aa1ad', pulse: '#f778ba', error: '#ff2b2b',
+});
+const COLOR = /^#[0-9a-f]{6}$/i;
+
+/**
+ * Sets the colours of the port types on an element that holds Logic Studio drawings (a canvas, a palette,
+ * a scope): the CSS variables --lt-<type>. A type missing (or not a #rrggbb colour) goes back to its default.
+ */
+export function setLogicTypeColors(el, colors = {}) {
+  for (const type of Object.keys(LOGIC_TYPE_COLORS)) {
+    const c = colors?.[type];
+    if (typeof c === 'string' && COLOR.test(c)) el.style.setProperty(`--lt-${type}`, c);
+    else el.style.removeProperty(`--lt-${type}`);
+  }
+}
+
+/** The port type of a value (for the links of ports of any type): null when it has none. */
+function typeOfValue(v) {
+  if (typeof v === 'number') return 'number';
+  if (typeof v === 'boolean') return 'bool';
+  if (typeof v === 'string') return 'text';
+  if (Array.isArray(v)) return v.length && v.every(r => Array.isArray(r)) ? 'matrix' : 'list';
+  if (v && typeof v === 'object') return 'object';
+  return null;
+}
 const PAD = 16, HEAD = 28;   // a group's frame: space around its blocks, height of its header
 
 export class LogicCanvas extends Emitter {
-  el; #world; #svg; #band;
+  el; #world; #svg; #band; #arrows;
   #schema; #catalog; #lang; #componentOf; #labels; #readOnly;
   #defs = new Map();
   #view = { x: 0, y: 0, zoom: 1 };
@@ -80,10 +127,13 @@ export class LogicCanvas extends Emitter {
   #drawing = false; #space = false; #temp = null;
   #pick = null;            // Ctrl + clicks on ports: { first: { bid, side, port }, picked: [...], rubber, off }
   #edges;                  // the labels of the links that leave the view
-  #ends = [];              // the links drawn: [{ a, b, type, from, to }], world points of their ends (for #edges)
+  #ends = [];              // the links drawn: [{ a, b, type, from, to }], world points of their ends (for #edges and the arrows)
+  #display = { portValues: true, linkValues: true, arrows: true };
+  #onValues = null;        // the listener of the values while attached and values are shown
+  #listening = false;      // #onValues is on the live program
   #offs = [];
 
-  constructor({ schema, catalog, lang = 'en', componentOf = () => null, labels = {}, readOnly = false } = {}) {
+  constructor({ schema, catalog, lang = 'en', componentOf = () => null, labels = {}, readOnly = false, display = {}, typeColors = null } = {}) {
     super();
     this.#schema = schema;
     this.#lang = lang;
@@ -98,7 +148,12 @@ export class LogicCanvas extends Emitter {
     this.#svg.setAttribute('class', 'lgc-links');
     this.#world = h('div', { class: 'lgc-world' }, this.#svg);
     this.#edges = h('div', { class: 'lgc-edges' });
-    this.el = h('div', { class: 'lgc', tabIndex: 0, dataset: { wheel: 'native', pan: 'native' } }, this.#world, this.#edges);
+    this.#arrows = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    this.#arrows.setAttribute('class', 'lgc-arrows');
+    this.#arrows.setAttribute('aria-hidden', 'true');
+    this.el = h('div', { class: 'lgc', tabIndex: 0, dataset: { wheel: 'native', pan: 'native' } }, this.#world, this.#arrows, this.#edges);
+    this.#setDisplay(display);
+    if (typeColors) setLogicTypeColors(this.el, typeColors);
     this.#view = { ...(schema.data.view ?? { x: 0, y: 0, zoom: 1 }) };
     this.#bind();
     if (typeof ResizeObserver === 'function') {
@@ -124,6 +179,32 @@ export class LogicCanvas extends Emitter {
   def(type) { return this.#defs.get(type) ?? null; }
 
   setReadOnly(on) { this.#readOnly = !!on; this.el.classList.toggle('lgc-ro', this.#readOnly); }
+
+  get display() { return { ...this.#display }; }
+
+  /**
+   * How links and values are shown: { portValues, linkValues, arrows } (booleans; the ones left out stay).
+   * Both values off: the values of an attached program are not listened to any more (and are forgotten).
+   */
+  setDisplay(patch = {}) {
+    const before = this.#valuesShown;
+    this.#setDisplay(patch);
+    if (this.#live && before !== this.#valuesShown) {
+      if (this.#valuesShown) this.#listenValues(); else this.#forgetValues();
+    }
+    this.#showValues();
+    this.#drawLinks();
+  }
+
+  #setDisplay(patch) {
+    for (const k of ['portValues', 'linkValues', 'arrows']) if (typeof patch?.[k] === 'boolean') this.#display[k] = patch[k];
+    this.el.classList.toggle('lgc-noportv', !this.#display.portValues);
+  }
+
+  get #valuesShown() { return this.#display.portValues || this.#display.linkValues; }
+
+  /** The colours of the port types (setLogicTypeColors on this canvas): { <type>: '#rrggbb' }, {} for the defaults. */
+  setTypeColors(colors = {}) { setLogicTypeColors(this.el, colors); }
 
   destroy() {
     this.#endPick(false);
@@ -528,6 +609,9 @@ export class LogicCanvas extends Emitter {
       const key = linkKey(l);
       const type = this.#portEl(l.from[0], 'out', l.from[1])?.dataset.type ?? 'any';
       const toType = this.#portEl(l.to[0], 'in', l.to[1])?.dataset.type ?? 'any';
+      const value = this.#values.get(`${l.from[0]}.${l.from[1]}`);
+      // its colour: an output of any type takes the type of the input, else of the value passing
+      const shown = type !== 'any' ? type : toType !== 'any' ? toType : typeOfValue(value) ?? 'any';
       const d = curve(a, b);
       const hit = document.createElementNS(ns, 'path');
       hit.setAttribute('d', d);
@@ -535,15 +619,20 @@ export class LogicCanvas extends Emitter {
       hit.dataset.link = key;
       const path = document.createElementNS(ns, 'path');
       path.setAttribute('d', d);
-      path.setAttribute('class', `lgc-link t-${type}${this.#selLinks.has(key) ? ' sel' : ''}${l.from[1] === 'error' ? ' error' : ''}${typesMatch(type, toType) ? '' : ' mismatch'}`);
+      path.setAttribute('class', `lgc-link t-${shown}${this.#selLinks.has(key) ? ' sel' : ''}${l.from[1] === 'error' ? ' error' : ''}${typesMatch(type, toType) ? '' : ' mismatch'}`);
       path.dataset.link = key;
       this.#svg.append(hit, path);
-      this.#ends.push({ a, b, type: l.from[1] === 'error' ? 'error' : type, from: [l.from[0], l.from[1]], to: [l.to[0], l.to[1]] });
-      const value = this.#values.get(`${l.from[0]}.${l.from[1]}`);
+      this.#ends.push({ a, b, type: l.from[1] === 'error' ? 'error' : shown, from: [l.from[0], l.from[1]], to: [l.to[0], l.to[1]] });
       if (value !== undefined) {
         path.classList.add('live');
-        const pill = h('span', { class: `lgc-val${l.from[1] === 'error' ? ' error' : ''}`, style: `left:${(a.x + b.x) / 2}px;top:${(a.y + b.y) / 2}px` }, formatLogicValue(value, this.#lang));
-        this.#world.append(pill);
+        // its last value under the pointer (values shown on the ports, on the links, or both)
+        const tip = document.createElementNS(ns, 'title');
+        tip.textContent = formatLogicValue(value, this.#lang);
+        hit.append(tip);
+        if (this.#display.linkValues) {
+          const pill = h('span', { class: `lgc-val${l.from[1] === 'error' ? ' error' : ''}`, style: `left:${(a.x + b.x) / 2}px;top:${(a.y + b.y) / 2}px` }, formatLogicValue(value, this.#lang));
+          this.#world.append(pill);
+        }
       }
     }
     if (this.#temp) this.#svg.append(this.#temp);
@@ -561,6 +650,7 @@ export class LogicCanvas extends Emitter {
     const box = this.#edges;
     if (!box) return;
     box.replaceChildren();
+    this.#arrows.replaceChildren();
     const W = this.el.clientWidth, H = this.el.clientHeight;
     if (!W || !H || !this.#ends.length) return;
     const M = 6;   // the labels stay this far from the edge
@@ -617,6 +707,72 @@ export class LogicCanvas extends Emitter {
       }
     }
     for (const p of placed) Object.assign(p.el.style, { left: `${p.x}px`, top: `${p.y}px` });
+    if (this.#display.arrows) this.#drawArrows(W, H, M, screen, inView, placed);
+  }
+
+  /** The arrows of the direction, in screen pixels over the drawing (see the class comment). */
+  #drawArrows(W, H, M, screen, inView, labels) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const dist = (p, side) => (side === 'l' ? p.x : side === 'r' ? W - p.x : side === 't' ? p.y : H - p.y);
+    // how far from the edge an arrow goes on a side: 50 px, or 12 px past a label there
+    const needOn = (side, p) => {
+      let need = ARROW_EDGE;
+      for (const l of labels) {
+        if (l.side !== side) continue;
+        const across = side === 'l' || side === 'r' ? p.y >= l.y - 3 && p.y <= l.y + l.h + 3 : p.x >= l.x - 3 && p.x <= l.x + l.w + 3;
+        if (!across) continue;
+        const span = side === 'l' ? l.x + l.w : side === 'r' ? W - l.x : side === 't' ? l.y + l.h : H - l.y;
+        need = Math.max(need, span + ARROW_PAST_LABEL);
+      }
+      return need;
+    };
+    const out = [];
+    for (const e of this.#ends) {
+      const a = screen(e.a), b = screen(e.b);
+      const aIn = inView(a), bIn = inView(b);
+      // the curve on the screen, sampled, with the length so far
+      const n = Math.min(400, Math.max(24, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 4)));
+      const pts = [];
+      let len = 0;
+      for (let i = 0; i <= n; i++) {
+        const p = screen(bezier(e.a, e.b, i / n));
+        if (i) len += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+        pts.push({ x: p.x, y: p.y, s: len });
+      }
+      const atLength = s => { const i = pts.findIndex(p => p.s >= s); return i < 0 ? n : i; };
+      const put = i => out.push({ i, pts, type: e.type });
+      const short = len < ARROW_SHORT;
+      if (aIn && bIn) {
+        if (!short) put(atLength(ARROW_NEAR));
+        if (len >= ARROW_NONE) put(atLength(len - ARROW_NEAR));
+        continue;
+      }
+      // a short link: one arrow, near the block in view (going out of the view: the one it leaves)
+      if (short && (aIn || bIn)) { put(aIn ? atLength(ARROW_NEAR) : atLength(len - ARROW_NEAR)); continue; }
+      if (aIn) put(atLength(ARROW_NEAR));
+      if (bIn) put(atLength(len - ARROW_NEAR));
+      // each end out of view: from that end, where the curve comes into the view, then far enough in
+      // (a short link with neither block in view: only on the side of the block it reaches)
+      for (const [far, order] of [[!aIn && !short, [...pts.keys()]], [!bIn, [...pts.keys()].reverse()]]) {
+        if (!far) continue;
+        const first = order.findIndex(k => inView(pts[k]));
+        if (first <= 0) continue;
+        const prev = pts[order[first - 1]];
+        const side = prev.x < M ? 'l' : prev.x > W - M ? 'r' : prev.y < M ? 't' : 'b';
+        const need = needOn(side, pts[order[first]]);
+        const k = order.slice(first).find(k => inView(pts[k]) && dist(pts[k], side) >= need);
+        if (k !== undefined) put(k);
+      }
+    }
+    for (const { i, pts, type } of out) {
+      const p = pts[i], q = pts[Math.min(pts.length - 1, i + 1)], r = pts[Math.max(0, i - 1)];
+      const deg = Math.atan2(q.y - r.y, q.x - r.x) * 180 / Math.PI;
+      const tri = document.createElementNS(ns, 'path');
+      tri.setAttribute('d', 'M4 0L-4 -4L-2.3 0L-4 4Z');
+      tri.setAttribute('class', `lgc-arrow t-${type}`);
+      tri.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${deg.toFixed(1)})`);
+      this.#arrows.append(tri);
+    }
   }
 
   /** The name a label shows for the end of a link: the block, or the group it is drawn as. */
@@ -779,10 +935,12 @@ export class LogicCanvas extends Emitter {
     this.#live = live;
     this.#schemaName = schemaName;
     const prefix = `${schemaName}/`;
-    const onValues = ({ values }) => {
+    this.#onValues = ({ values }) => {
       for (const [key, v] of Object.entries(values)) if (key.startsWith(prefix)) this.#values.set(key.slice(prefix.length), v);
       this.#showValues();
     };
+    // values hidden: not listened to at all
+    if (this.#valuesShown) this.#listenValues();
     const onStates = ({ states }) => {
       for (const [key, s] of Object.entries(states)) if (key.startsWith(prefix)) this.#states.set(key.slice(prefix.length), s);
       for (const [id, entry] of this.#blocks) {
@@ -792,16 +950,32 @@ export class LogicCanvas extends Emitter {
       }
       for (const [id, entry] of this.#groups) entry.el.classList.toggle('run', this.#states.get(id) === 'run');
     };
-    live.on('values', onValues);
     live.on('states', onStates);
-    this.#liveOff = [() => live.off('values', onValues), () => live.off('states', onStates)];
+    this.#liveOff = [() => this.#forgetValues(), () => live.off('states', onStates)];
     this.el.classList.add('lgc-live');
+  }
+
+  #listenValues() {
+    if (this.#listening || !this.#live || !this.#onValues) return;
+    this.#live.on('values', this.#onValues);
+    this.#listening = true;
+  }
+
+  /** Values hidden (or detached): no more listening, the values kept are forgotten and wiped off the drawing. */
+  #forgetValues() {
+    if (this.#listening) this.#live?.off('values', this.#onValues);
+    this.#listening = false;
+    this.#values.clear();
+    for (const entry of [...this.#blocks.values(), ...this.#groups.values()]) {
+      for (const p of entry.ports.values()) { const v = p.querySelector('.lgc-v'); if (v) v.textContent = ''; }
+    }
   }
 
   detach() {
     this.#liveOff.forEach(f => f());
     this.#liveOff = [];
     this.#live = null;
+    this.#onValues = null;
     this.#values.clear();
     this.#states.clear();
     this.el.classList.remove('lgc-live');
@@ -816,10 +990,12 @@ export class LogicCanvas extends Emitter {
     if (this._valuesFrame) return;
     this._valuesFrame = requestAnimationFrame(() => {
       this._valuesFrame = 0;
+      // the values next to the inputs only when they are shown there
+      const onPorts = this.#display.portValues;
       for (const entry of [...this.#blocks.values(), ...this.#groups.values()]) {
         for (const [key, el] of entry.ports) {
           if (!key.startsWith('in:')) continue;
-          const v = this.#values.get(el.dataset.vkey);
+          const v = onPorts ? this.#values.get(el.dataset.vkey) : undefined;
           const out = el.querySelector('.lgc-v');
           if (out) out.textContent = v === undefined ? '' : formatLogicValue(v, this.#lang, 12);
         }

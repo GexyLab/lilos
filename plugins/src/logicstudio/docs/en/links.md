@@ -52,6 +52,10 @@ Every port has a **type**, which you see from the colour of the dot and of the l
 | pulse | pink | a «now» signal: `true` for an instant, then `false` again |
 | (Exception) | red | the error object `{ message, block, type, schema, at }` |
 
+These are the starting colours: you can change them in **Logic Studio settings → Schemas → Colours of the types** (they apply to the dots and to the links, only for you). **Reset the colours** goes back to the starting ones.
+
+A link that starts from an **any** output takes the colour of the port it reaches (for example a [Constant](core.value) linked to a text input is green). If that one is any too, during the test it takes the colour of the value going through (a text: green; a number: blue); with no values it stays grey.
+
 The type is an **agreement**, not an obligation: the engine does not block a value because it is of the «wrong» type. It is the block that receives it that decides what to do with it. Almost all blocks convert: an **Add** accepts `"2,5"` as 2.5 and `true` as 1; if it really cannot, it sends an error on the **Exception** output (for example «Serve un numero», "A number is needed").
 
 ## When a link is marked
@@ -91,6 +95,17 @@ The other signs on links:
 | thicker, lit line | selected |
 | red dashes | starts from an **Exception** output |
 | flowing dashes, with a label halfway | during the test: a value has gone through; the label is the last value |
+| small arrows | the way the value goes (see below) |
+
+### The direction
+
+With **Direction** on (View → Links, or Logic Studio settings → Schemas; on by default) small arrows in the colour of the link show which way the value goes. The distances are in screen pixels, the same at any zoom:
+
+- **Both blocks in view**: one arrow 20 px from the block it starts from and one 20 px from the block it reaches.
+- **One block out of view**: the arrow 20 px from the block in view, and one on the side of the block out of view, 50 px from the edge of the view. If the label with the name of the block out of view is on that edge, the arrow is at least 12 px past the label.
+- **Both out of view**: one arrow 50 px from each of the two edges the link comes in and goes out from.
+- **A link shorter than 200 px** (on the screen) has one arrow only: 20 px from the block it starts from if it goes out of the view, 20 px from the block it reaches if it comes into the view or both blocks are in view. Under 30 px it has no arrows.
+- If a link comes into the view by less than 50 px (it grazes a corner), it has no arrow on that side.
 
 ## Live values
 
@@ -107,6 +122,15 @@ During a **Test** (see [Test and active programs](ide/run)) every link that some
 | `null` | `∅` |
 
 Next to each input its last value appears (cut at 12 characters). The values update about 10 times a second.
+
+Where you see the values is up to you in **View → Links** (or in Logic Studio settings → Schemas), only for you, in every project:
+
+| Switch | What it shows |
+|---|---|
+| **Values on the ports** | the last value next to the name of each input |
+| **Values on the links** | the label halfway along each link |
+
+They can be on together (as by default). With at least one on, the pointer over a link shows its last value. With **both off** the values are **hidden**: they are not shown anywhere, not even with the pointer, and the engine does not even send them to the IDE, so the test does less work. When you turn them on again the current values come at once.
 
 ## Links between schemas
 

@@ -226,15 +226,34 @@ export class Supervisor {
     return u ? u.call({ t: 'snapshot', id }, `snapshot:${id}`, 3000) : {};
   }
 
+  /** Someone watches a program (fn gets its messages); they want its values too until wantValues(…, false). */
   watch(id, fn) {
     const p = this.#programs.get(id);
     if (!p) return () => {};
     p.watchers.add(fn);
-    if (p.watchers.size === 1) this.#users.get(p.owner)?.worker.postMessage({ t: 'watch', id, on: true });
+    (p.valueWatchers ??= new Set()).add(fn);
+    this.#watching(p);
     return () => {
       p.watchers.delete(fn);
-      if (!p.watchers.size) this.#users.get(p.owner)?.worker.postMessage({ t: 'watch', id, on: false });
+      p.valueWatchers.delete(fn);
+      this.#watching(p);
     };
+  }
+
+  /** A watcher wants the values on the ports, or not (the IDE with values hidden): the worker collects them only for someone. */
+  wantValues(id, fn, on) {
+    const p = this.#programs.get(id);
+    if (!p || !p.watchers.has(fn)) return;
+    if (on) p.valueWatchers.add(fn); else p.valueWatchers.delete(fn);
+    this.#watching(p);
+  }
+
+  /** Tells the worker whether anyone watches the program, and whether anyone wants its values. */
+  #watching(p) {
+    const state = `${p.watchers.size > 0}:${(p.valueWatchers?.size ?? 0) > 0}`;
+    if (state === p.watchState) return;
+    p.watchState = state;
+    this.#users.get(p.owner)?.worker.postMessage({ t: 'watch', id: p.id, on: p.watchers.size > 0, values: (p.valueWatchers?.size ?? 0) > 0 });
   }
 
   /** Counts a network request of a user: false when over their quota for this minute. */
@@ -286,7 +305,9 @@ export class Supervisor {
   }
 
   #tell(program, msg) {
-    for (const fn of program.watchers) { try { fn(msg); } catch { /* a watcher gone */ } }
+    // the values only to who wants them
+    const to = msg.t === 'values' ? program.valueWatchers ?? program.watchers : program.watchers;
+    for (const fn of to) { try { fn(msg); } catch { /* a watcher gone */ } }
   }
 
   #remember(program, window, component, port, value) {

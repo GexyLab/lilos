@@ -7,7 +7,7 @@ import { Program } from './lib/runtime.js';
  * or the outside (actions of the packages, consoles, windows), checked and counted as the user.
  *
  * In:  load { files }   start { id, spec, limits, lang }   stop { id, reason }   input { id, schema, block, port, value }
- *      component { id, window, component, port, value }   watch { id, on }   snapshot { id, rid }   reply { rid, ok, value, error }
+ *      component { id, window, component, port, value }   watch { id, on, values }   snapshot { id, rid }   reply { rid, ok, value, error }
  * Out: ready   started { id }   failed { id, message }   stopped { id }   call { rid, id, action, args }
  *      finished { id, value } (a block closed the program: Exit)
  *      console { id, op, data, rid? }   ui { id, window, component, port, value }   values { id, values }
@@ -84,7 +84,7 @@ function hostFor(id, lang, limits) {
     ui: (window, component, port, value) => post({ t: 'ui', id, window, component, port, value }),
     value(key, value) {
       const e = entry();
-      if (!e?.watching) return;
+      if (!e?.watching || !e.wantValues) return;
       e.values.set(key, value);
       later(e);
     },
@@ -244,7 +244,7 @@ function userMain() {
             post({ t: 'failed', id: msg.id, message: err.message });
             break;
           }
-          programs.set(msg.id, { program, watching: !!msg.watch, values: new Map(), states: new Map(), timer: null });
+          programs.set(msg.id, { program, watching: !!msg.watch, wantValues: true, values: new Map(), states: new Map(), timer: null });
           post({ t: 'started', id: msg.id });
           await program.start();
           break;
@@ -266,7 +266,12 @@ function userMain() {
           break;
         case 'watch': {
           const e = programs.get(msg.id);
-          if (e) e.watching = !!msg.on;
+          if (e) {
+            e.watching = !!msg.on;
+            // values: false, no one watching wants the values (values hidden in the IDE)
+            e.wantValues = msg.values !== false;
+            if (!e.wantValues) e.values.clear();
+          }
           break;
         }
         case 'snapshot':
