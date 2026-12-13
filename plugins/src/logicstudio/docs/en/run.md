@@ -176,7 +176,7 @@ The **Logic Studio settings** window opens with **File → Settings** or with **
 | **Panels** | Everybody | **Open the panels when needed** (on by default, from Logic Studio IDE 1.25.0): Properties and the consoles start folded; Properties opens when you select something, the consoles when a line arrives. Off, the panels stay as you leave them. Questions and problems always open the consoles. |
 The numbers are read again each time you change tab.
 
-What administrators decide for everybody is in the **Control Panel → Logic Studio** (Control Panel 1.27.0; from Logic Studio IDE 1.21.0 to 1.25.x it was in this window, **Administration** group). An administrator also opens it from here: **My use** tab, **Administration** section, **Open Control Panel**.
+What administrators decide for everybody is in the **Control Panel → Logic Studio** (Control Panel 1.27.0; from Logic Studio IDE 1.21.0 to 1.25.x it was in this window, **Administration** group). An administrator also opens it from here: **My use** tab, **Administration** section, **Open Control Panel**. Logic Studio IDE 1.26.0 needs Control Panel 1.27.0: the AppStore updates the two together.
 
 | Control Panel tab | What is in it |
 |---|---|

@@ -176,7 +176,7 @@ La finestra **Impostazioni di Logic Studio** si apre con **File → Impostazioni
 | **Pannelli** | Tutti | **Apri i pannelli quando servono** (acceso di serie, da Logic Studio IDE 1.25.0): Proprietà e le console partono chiusi; Proprietà si apre quando selezioni qualcosa, le console quando arriva una riga. Spento, i pannelli restano come li lasci. Domande e problemi aprono sempre le console. |
 I numeri si rileggono ogni volta che cambi scheda.
 
-Quello che gli amministratori decidono per tutti sta nel **Pannello di controllo → Logic Studio** (Pannello di controllo 1.27.0; da Logic Studio IDE 1.21.0 alla 1.25.x era in questa finestra, gruppo **Amministrazione**). Un amministratore lo apre anche da qui: scheda **Il mio uso**, sezione **Amministrazione**, **Apri il Pannello di controllo**.
+Quello che gli amministratori decidono per tutti sta nel **Pannello di controllo → Logic Studio** (Pannello di controllo 1.27.0; da Logic Studio IDE 1.21.0 alla 1.25.x era in questa finestra, gruppo **Amministrazione**). Un amministratore lo apre anche da qui: scheda **Il mio uso**, sezione **Amministrazione**, **Apri il Pannello di controllo**. Logic Studio IDE 1.26.0 chiede il Pannello di controllo 1.27.0: l'AppStore aggiorna i due insieme.
 
 | Scheda del Pannello di controllo | Cosa c'è |
 |---|---|

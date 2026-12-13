@@ -1938,7 +1938,7 @@ Le impostazioni di Logic Studio hanno una finestra loro, **Impostazioni di Logic
 | Blocchi e componenti | Se i blocchi e le componenti stanno in una finestra a parte, come icone, o nel pannello a sinistra, e come appare quella finestra |
 | Pannelli | Se Proprietà e le console si aprono da sole quando servono |
 
-Quello che gli amministratori decidono per tutti gli utenti di Logic Studio sta nel **Pannello di controllo → Logic Studio**, che vedono solo loro (Pannello di controllo 1.27.0; da Logic Studio IDE 1.21.0 alla 1.25.x era nella finestra delle impostazioni, gruppo **Amministrazione**). I numeri si rileggono ogni volta che apri la scheda:
+Quello che gli amministratori decidono per tutti gli utenti di Logic Studio sta nel **Pannello di controllo → Logic Studio**, che vedono solo loro (Pannello di controllo 1.27.0; da Logic Studio IDE 1.21.0 alla 1.25.x era nella finestra delle impostazioni, gruppo **Amministrazione**). Logic Studio IDE 1.26.0 chiede il Pannello di controllo 1.27.0, e l'AppStore li aggiorna insieme. I numeri si rileggono ogni volta che apri la scheda:
 
 | Scheda | Cosa c'è |
 | --- | --- |

@@ -30,6 +30,11 @@
     {
       "module": "logicstudio-core",
       "reason": "The base blocks"
+    },
+    {
+      "app": "settings",
+      "version": ">=1.27.0",
+      "reason": "Shows the administrators' settings of Logic Studio (limits, quotas, programs, hardware)"
     }
   ],
   "permissions": [
