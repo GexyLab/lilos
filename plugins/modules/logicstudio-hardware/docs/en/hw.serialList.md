@@ -50,10 +50,10 @@ With **Watch** the **changed** output sends a pulse only when the list changes c
 ### 1. Choosing the port from a window
 
 ```
-[On start (main)] pulse ──▶ list [SerialPort.list (serial ports)] paths ──▶ options [Selection: select1] value ──▶ path [SerialPort (COM port)]
+[On start (main)] pulse ──▶ list [SerialPort.list (serial ports)] paths ──▶ options [Selection: select1] value ──▶ port [SerialPort (COM port)]
 ```
 
-At start the [Selection](ui.select) of the window fills with the ports; the chosen one goes to the **path** input (hidden: show it in the Properties with **Link** beside **Port**, or with the eye) of the serial port, which then opens with **open**.
+At start the [Selection](ui.select) of the window fills with the ports; the chosen one goes to the **port** input (hidden: show it in the Properties with **Link** beside **Port**, or with the eye) of the serial port, which then opens with **open**.
 
 ### 2. Warning when an Arduino is plugged in
 

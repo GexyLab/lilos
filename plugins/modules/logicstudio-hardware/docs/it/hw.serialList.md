@@ -50,10 +50,10 @@ Con **Sorveglia** l'uscita **cambiate** manda un impulso solo quando l'elenco ca
 ### 1. Scegliere la porta da una finestra
 
 ```
-[All'avvio (main)] impulso ──▶ elenca [SerialPort.list (porte seriali)] percorsi ──▶ opzioni [Selezione: select1] valore ──▶ percorso [SerialPort (porta seriale COM)]
+[All'avvio (main)] impulso ──▶ elenca [SerialPort.list (porte seriali)] percorsi ──▶ opzioni [Selezione: select1] valore ──▶ porta [SerialPort (porta seriale COM)]
 ```
 
-All'avvio la [Selezione](ui.select) della finestra si riempie con le porte; quella scelta va sull'ingresso **percorso** (nascosto: mostralo nelle Proprietà con **Collega** accanto a **Porta**, o con l'occhio) della porta seriale, che poi si apre con **apri**.
+All'avvio la [Selezione](ui.select) della finestra si riempie con le porte; quella scelta va sull'ingresso **porta** (nascosto: mostralo nelle Proprietà con **Collega** accanto a **Porta**, o con l'occhio) della porta seriale, che poi si apre con **apri**.
 
 ### 2. Avvisare quando si collega un Arduino
 
