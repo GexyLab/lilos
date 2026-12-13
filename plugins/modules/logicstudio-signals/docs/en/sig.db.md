@@ -88,7 +88,7 @@ A list `[1, 0.5, 0.1]` with **Amplitude → dB** gives `[0, −6.02, −20]`; th
 | Il valore: il valore … non è un numero ("The value: value … is not a number") | A list or a signal holds something that is not a number. |
 | Il valore ha una frequenza di campionamento (fs) non valida ("The value has an invalid sampling rate (fs)") | A signal with fs 0, negative or not a number. |
 | Il valore ha samples e im di lunghezze diverse ("The value has samples and im of different lengths") | A complex signal with real and imaginary parts of different length. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long: … samples, at most …") | More samples than the limit (see [Engine limits](logicstudio-engine/limits)). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) ("Signal too long: … samples, at most …") | More samples than the limit (see [Engine limits](logicstudio-engine/limits)). |
 | Conversione sconosciuta: … ("Unknown conversion") | The conversion saved in the project does not exist (it does not happen when choosing it from the menu). |
 
 ## See also

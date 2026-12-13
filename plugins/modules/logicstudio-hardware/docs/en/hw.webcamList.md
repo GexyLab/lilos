@@ -51,7 +51,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare la webcam: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use the webcam: ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for the webcam. |
+| Non hai il permesso di usare la webcam: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use the webcam: ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for the webcam. |
 | Manca ffmpeg: installalo sul computer dove gira lilOS (Windows: winget install ffmpeg; Debian, Ubuntu, Raspberry Pi: sudo apt install ffmpeg; macOS: brew install ffmpeg), poi riavvia lilOS ("ffmpeg is missing: install it on the computer where lilOS runs (Windows: winget install ffmpeg; Debian, Ubuntu, Raspberry Pi: sudo apt install ffmpeg; macOS: brew install ffmpeg), then restart lilOS") | Windows and macOS without ffmpeg. |
 | ffmpeg non ha finito in tempo (15 s) ("ffmpeg did not finish in time (15 s)") | ffmpeg did not answer. |
 

@@ -51,7 +51,7 @@ La console scrive le voci installate, con la lingua: scegline una per [speechSyn
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per l'audio. |
+| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per l'audio. |
 | Manca ffmpeg: installalo sul computer dove gira lilOS (…), poi riavvia lilOS | Solo i microfoni non si elencano. |
 
 ## Vedi anche

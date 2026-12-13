@@ -2,7 +2,7 @@
 
 I blocchi di Logic Studio per la **teoria dei segnali**, tutti nella categoria «Segnali».
 
-Un segnale viaggia **a finestre di campioni**, non un messaggio per campione: un oggetto `{ fs, t0, samples }` (frequenza di campionamento in Hz, tempo del primo campione in secondi, i campioni; `im` per la parte immaginaria di un segnale complesso). Anche una lista di numeri è un segnale, alla «fs delle liste semplici» del blocco. Il segnale più lungo è un limite del motore (Pannello di controllo → Logic Studio → Limiti, 65.536 campioni di serie).
+Un segnale viaggia **a finestre di campioni**, non un messaggio per campione: un oggetto `{ fs, t0, samples }` (frequenza di campionamento in Hz, tempo del primo campione in secondi, i campioni; `im` per la parte immaginaria di un segnale complesso). Anche una lista di numeri è un segnale, alla «fs delle liste semplici» del blocco. Il segnale più lungo è un limite del motore (Logic Studio → Impostazioni → Limiti, 65.536 campioni di serie).
 
 - **Generazione**: Generatore (seno, quadra, triangolo, dente di sega, treno di impulsi), Rumore (bianco gaussiano o uniforme, rosa, marrone, con seme), Impulso · Gradino · Rampa (anche esponenziale, rettangolo, sinc, gaussiana), Chirp (lineare o logaritmico).
 - **Segnale ↔ dati**: Segnale da lista, Scomponi segnale, Buffer (valori singoli → finestre, con sovrapposizione), Riproduci campioni (una finestra → un valore alla volta), Per grafico (segnali e spettri → dati per i Grafici).

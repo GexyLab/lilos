@@ -88,7 +88,7 @@ Le cambia un amministratore, nelle impostazioni del modulo `logicstudio-elastics
 | Nome di un indice | 255 byte |
 | Id di un documento | 512 byte |
 | Ingressi aggiunti (campi della ricerca) | 16 (meno se il limite generale del motore è più basso: vedi [Limiti](logicstudio-engine/limits)) |
-| Tempo massimo di un blocco | 30 secondi di serie (Pannello di controllo → Logic Studio → **Limiti**): vale anche se il tempo dell'operazione è più lungo |
+| Tempo massimo di un blocco | 30 secondi di serie (Logic Studio → Impostazioni → **Limiti**): vale anche se il tempo dell'operazione è più lungo |
 
 ### I nomi degli indici e gli id
 

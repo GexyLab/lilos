@@ -71,7 +71,7 @@ Con `[1, 2, 3]` e `[0, 1, 0]` esce `{ "samples": [1, 2, 3], "im": [0, 1, 0], …
 | La frequenza di campionamento deve essere più di 0 | La **fs** delle Proprietà è 0 o negativa e nessun numero maggiore di 0 arriva dalla porta **fs**. |
 | I campioni devono essere una lista di numeri | **campioni** non è una lista (un testo, un numero, un oggetto). |
 | I campioni: il valore N non è un numero | L'elemento N della lista non è un numero. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | La lista ha più elementi del limite del motore (65536 di serie). Vedi [Limiti](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | La lista ha più elementi del limite del motore (65536 di serie). Vedi [Limiti](logicstudio-engine/limits). |
 | La parte immaginaria deve essere una lista di numeri | **parte immaginaria** non è una lista. |
 | La parte immaginaria: il valore N non è un numero | L'elemento N della parte immaginaria non è un numero. |
 | La parte immaginaria deve avere tanti valori quanti i campioni | Le due liste hanno lunghezze diverse. |

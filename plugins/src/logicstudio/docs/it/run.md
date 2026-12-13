@@ -162,7 +162,22 @@ Se un programma attivo si ferma per un errore, ricevi una **notifica** con il mo
 | **Richieste di rete in questo minuto** | 120 |
 | **Registro** | 20 MB |
 
-E sotto: «Al massimo il 25% della CPU e 128 MB di memoria per tutti i miei programmi.» Le quote le può cambiare un amministratore, anche per un solo utente (Pannello di controllo → Logic Studio → Quote). Vedi [Limiti](logicstudio-engine/limits).
+E sotto: «Al massimo il 25% della CPU e 128 MB di memoria per tutti i miei programmi.» Le quote le può cambiare un amministratore, anche per un solo utente (Logic Studio → Impostazioni → Quote). Vedi [Limiti](logicstudio-engine/limits). Il pulsante **Impostazioni**, sotto, apre la finestra delle impostazioni sulla scheda **Il mio uso**.
+
+## Le impostazioni di Logic Studio
+
+La finestra **Impostazioni di Logic Studio** si apre con il pulsante ≡ nella barra in alto (c'è sempre, anche senza un progetto aperto) o con **Impostazioni** nella Home. Se è già aperta, torna davanti. Prima di Logic Studio IDE 1.21.0 queste impostazioni erano una sezione del Pannello di controllo.
+
+| Scheda | Chi la vede | Cosa c'è |
+|---|---|---|
+| **Il mio uso** | Tutti | Quanto usano i tuoi programmi delle tue quote; i tuoi programmi, con **Ferma** e **Togli** |
+| **Pacchetti** | Tutti | I pacchetti di blocchi e componenti installati, con quanti blocchi e componenti danno |
+| **Limiti** | Amministratori | I limiti del motore per tutti: vedi [Limiti](logicstudio-engine/limits). Valgono per i programmi che partono dopo |
+| **Quote** | Amministratori | Le quote di ogni utente e, per un utente, quote sue; **Predefinita** toglie le sue |
+| **In esecuzione** | Amministratori | I programmi di tutti gli utenti, da fermare |
+| **Hardware** | Amministratori | Chi può usare quali dispositivi del computer con i blocchi Hardware |
+
+Le schede degli amministratori stanno nel gruppo **Amministrazione**. I numeri si rileggono ogni volta che cambi scheda.
 
 ## Esempi
 

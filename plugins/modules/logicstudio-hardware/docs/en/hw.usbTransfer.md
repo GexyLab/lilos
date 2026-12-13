@@ -81,7 +81,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare i dispositivi USB: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use the USB devices: ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for the USB devices. |
+| Non hai il permesso di usare i dispositivi USB: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use the USB devices: ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for the USB devices. |
 | Servono VID e PID del dispositivo USB (4 cifre esadecimali, come nell'elenco) ("The VID and PID of the USB device are needed (4 hex digits, as in the list)") | VID or PID are missing. |
 | Nessun dispositivo USB con VID 1209 e PID 0001 ("No USB device with VID 1209 and PID 0001") | The device is not plugged in. |
 | Questo dispositivo USB è di tipo memoria di massa: non si usa con trasferimenti diretti ("This USB device is a mass storage device: it is not used with direct transfers") | USB drives and disks, hubs, HID. |

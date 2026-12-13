@@ -6,7 +6,7 @@ A **program** is a project (or a schema alone) that the engine is running. This 
 
 ## The kinds
 
-| Kind | In the Control Panel | Where it starts | Is it saved? |
+| Kind | In the settings | Where it starts | Is it saved? |
 |---|---|---|---|
 | Test | **Test** | **Test** or **F5** in the IDE | No |
 | Active program | **Active** | **Activate** in the IDE, or `lilos logic run --active` | Yes: it starts again with the kernel |
@@ -77,7 +77,7 @@ From here on the program goes on by itself: every value that arrives at an input
 You see your programs in two places:
 
 - in the **Home** of Logic Studio, **My programs** section, with **Open its window**, **Open the project**, **Stop** and **Remove**;
-- in the **Control Panel → Logic Studio → My use**, with **Stop** and **Remove**.
+- in **Logic Studio → Settings → My use**, with **Stop** and **Remove**.
 
 ## Why a program stops by itself
 
@@ -101,10 +101,10 @@ An error inside a block does **not** stop the program: it comes out of the **Exc
 
 - **Stop** stops the program. The engine stops the timers, cancels the questions in the console, gives every block 2 seconds to close what it was doing (for example a web request in progress is interrupted) and waits at most 3 seconds.
 - A stopped active program **stays in the list** as **Stopped** and **does not start again** when the kernel restarts. To start it again open it in the IDE and press **Activate**.
-- **Remove** removes it from the list (and an active program also from the saved programs). In the Home and in the Control Panel **Remove** appears only for programs that are not running.
+- **Remove** removes it from the list (and an active program also from the saved programs). In the Home and in the Logic Studio settings **Remove** appears only for programs that are not running.
 - Stopped tests and apps disappear from the list by themselves after a minute.
 
-An administrator can stop everybody's programs from the **Control Panel → Logic Studio → Running**. The reason that stays is «Fermato da un amministratore» ("Stopped by an administrator").
+An administrator can stop everybody's programs from **Logic Studio → Settings → Running**. The reason that stays is «Fermato da un amministratore» ("Stopped by an administrator").
 
 ### Replacing an active program
 

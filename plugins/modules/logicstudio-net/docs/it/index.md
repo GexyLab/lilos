@@ -40,14 +40,14 @@ Le cambia un amministratore, nelle impostazioni del modulo `logicstudio-net`, e 
 
 | Cosa | Limite |
 |---|---|
-| Richieste al minuto, per utente | 120 di serie (Pannello di controllo → Logic Studio → **Quote**, **Richieste/min**); ogni reindirizzamento conta come una richiesta |
+| Richieste al minuto, per utente | 120 di serie (Logic Studio → Impostazioni → **Quote**, **Richieste/min**); ogni reindirizzamento conta come una richiesta |
 | Reindirizzamenti seguiti | 5 |
 | Indirizzo (URL) | 8192 caratteri |
 | Corpo della richiesta | 5 MB |
 | Intestazioni | 50, nomi fino a 64 caratteri, valori fino a 8192 |
-| Tempo massimo di un blocco | 30 secondi di serie (Pannello di controllo → Logic Studio → **Limiti**): vale anche se il tempo massimo di una richiesta è più lungo |
+| Tempo massimo di un blocco | 30 secondi di serie (Logic Studio → Impostazioni → **Limiti**): vale anche se il tempo massimo di una richiesta è più lungo |
 
-La quota di rete è dell'utente: vale per tutti i suoi programmi insieme, prove comprese. **Quello che uso**, nella Home dell'IDE, e **Il mio uso**, nel Pannello di controllo, mostrano quante richieste hai fatto in questo minuto. Vedi anche [Limiti](logicstudio-engine/limits).
+La quota di rete è dell'utente: vale per tutti i suoi programmi insieme, prove comprese. **Quello che uso**, nella Home dell'IDE, e **Il mio uso**, nelle Impostazioni di Logic Studio, mostrano quante richieste hai fatto in questo minuto. Vedi anche [Limiti](logicstudio-engine/limits).
 
 ### Le app fatte con Crea app
 

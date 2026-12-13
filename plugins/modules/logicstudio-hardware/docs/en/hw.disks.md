@@ -49,7 +49,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare le informazioni di sistema e le stampanti: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use the system information and the printers: ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for the system information. |
+| Non hai il permesso di usare le informazioni di sistema e le stampanti: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use the system information and the printers: ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for the system information. |
 | La libreria systeminformation non funziona su questo computer: … ("The systeminformation library does not work on this computer: …") | The library does not load. |
 
 ## See also

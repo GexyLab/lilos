@@ -87,7 +87,7 @@ Un [Intervallo (setInterval)](core.every) manda un impulso ogni secondo a **gene
 |---|---|
 | La frequenza di campionamento deve essere più di 0 | **fs** è 0 o negativa. |
 | Serve almeno un campione | **Campioni N** è minore di 1. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | **Campioni N** supera il limite del motore (65536 di serie). Vedi [Limiti](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | **Campioni N** supera il limite del motore (65536 di serie). Vedi [Limiti](logicstudio-engine/limits). |
 
 ## Vedi anche
 

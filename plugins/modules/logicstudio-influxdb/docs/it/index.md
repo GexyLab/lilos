@@ -81,7 +81,7 @@ Le cambia un amministratore, nelle impostazioni del modulo `logicstudio-influxdb
 | Connessioni aperte, per utente | 10 di serie |
 | Lunghezza di una query | 100000 caratteri |
 | Ingressi aggiunti (tag o parametri) | 16 (meno se il limite generale del motore è più basso: vedi [Limiti](logicstudio-engine/limits)) |
-| Tempo massimo di un blocco | 30 secondi di serie (Pannello di controllo → Logic Studio → **Limiti**): vale anche se il tempo dell'operazione è più lungo |
+| Tempo massimo di un blocco | 30 secondi di serie (Logic Studio → Impostazioni → **Limiti**): vale anche se il tempo dell'operazione è più lungo |
 
 ### Le versioni
 

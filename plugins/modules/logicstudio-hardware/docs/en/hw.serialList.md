@@ -68,7 +68,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use the serial ports: ask an administrator (Control Panel → Logic Studio → Hardware)") | You are not an administrator and you do not have the permission for the serial ports. |
+| Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use the serial ports: ask an administrator (Logic Studio → Settings → Hardware)") | You are not an administrator and you do not have the permission for the serial ports. |
 | La libreria serialport non funziona su questo computer: … ("The serialport library does not work on this computer: …") | The library does not load on this computer. |
 | SerialPort.list (porte seriali) ha impiegato più di 30 s ("SerialPort.list (porte seriali) took more than 30 s") | The system did not answer in time. |
 

@@ -94,7 +94,7 @@ Con **Moltiplica**, **a** = portante a 1000 Hz e **b** = messaggio a 50 Hz: nell
 | Il segnale: il valore … non è un numero | Una lista o un segnale contiene qualcosa che non è un numero. |
 | Il segnale ha una frequenza di campionamento (fs) non valida | Un segnale con fs 0, negativa o non numerica. |
 | Il segnale ha samples e im di lunghezze diverse | Un segnale complesso con parte reale e immaginaria di lunghezza diversa. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | Un segnale più lungo del limite (vedi [Limiti del motore](logicstudio-engine/limits)). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | Un segnale più lungo del limite (vedi [Limiti del motore](logicstudio-engine/limits)). |
 
 ## Vedi anche
 

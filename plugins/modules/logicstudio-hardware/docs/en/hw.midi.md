@@ -79,7 +79,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare i dispositivi MIDI: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use the MIDI devices: ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for MIDI. |
+| Non hai il permesso di usare i dispositivi MIDI: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use the MIDI devices: ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for MIDI. |
 | Scegli una porta MIDI di ingresso o di uscita nelle Proprietà ("Choose a MIDI input or output port in the Properties") | No port in the settings. |
 | La porta MIDI di ingresso «USB Keyboard» non c'è (porte: …) ("The MIDI input port «USB Keyboard» is not there (ports: …)") | The name is not among the ports (the same for the output). |
 | La porta MIDI «USB Keyboard» non si apre: … ("The MIDI port «USB Keyboard» does not open: …") | The system refuses the opening (on Windows an input port is used by another application). |

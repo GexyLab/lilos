@@ -55,7 +55,7 @@ Alle 22 il computer va muto (e alle 0 il muto si toglie).
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per l'audio. |
+| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per l'audio. |
 | Il volume è un numero da 0 a 100 | Su **imposta** è arrivato qualcosa che non è un numero. |
 | Volume (da 0 a 100) non valido: 150 (da 0 a 100) | Il numero è fuori dai limiti. |
 | Il volume non si legge: … | Nessuna uscita audio, o il sistema non risponde. |

@@ -77,7 +77,7 @@ Per fermare la nota manda poi `{"type": "noteoff", "note": 60}`.
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare i dispositivi MIDI: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per il MIDI. |
+| Non hai il permesso di usare i dispositivi MIDI: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per il MIDI. |
 | Scegli una porta MIDI di ingresso o di uscita nelle Proprietà | Nessuna porta nelle impostazioni. |
 | La porta MIDI di ingresso «USB Keyboard» non c'è (porte: …) | Il nome non è tra le porte (lo stesso per l'uscita). |
 | La porta MIDI «USB Keyboard» non si apre: … | Il sistema rifiuta l'apertura (su Windows una porta di ingresso è usata da un'altra applicazione). |

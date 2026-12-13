@@ -70,7 +70,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare GPIO e I²C: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use GPIO and I²C: ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for GPIO and I²C. |
+| Non hai il permesso di usare GPIO e I²C: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use GPIO and I²C: ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for GPIO and I²C. |
 | GPIO e I²C ci sono solo su Linux (per esempio un Raspberry Pi) ("GPIO and I²C exist only on Linux (for example a Raspberry Pi)") | The lilOS computer is not Linux. |
 | Manca il comando i2cget: installa i2c-tools (sudo apt install i2c-tools) ("The i2cget command is missing: install i2c-tools (sudo apt install i2c-tools)") | i2c-tools is not there (the same for the other commands). |
 | Indirizzo I²C non valido: … (da 3 a 119) ("I²C address not valid: … (from 3 to 119)") | The address is outside 0x03-0x77. |

@@ -125,7 +125,7 @@ Le cambia un amministratore, nelle impostazioni del modulo `logicstudio-redis`, 
 | Attesa di [Redis · Lista: togli (LPOP · RPOP · BLPOP)](redis.pop) | 25 secondi |
 | Iscrizioni ([Redis · Iscriviti (SUBSCRIBE · PSUBSCRIBE)](redis.subscribe)) per connessione | 10; al massimo 32 canali per iscrizione |
 | Messaggi in attesa di essere letti, per iscrizione | 1000 (i più vecchi si perdono; l'uscita nascosta **persi** dice quanti) |
-| Tempo massimo di un blocco | 30 secondi di serie (Pannello di controllo → Logic Studio → **Limiti**): vale anche se il tempo massimo di un comando è più lungo |
+| Tempo massimo di un blocco | 30 secondi di serie (Logic Studio → Impostazioni → **Limiti**): vale anche se il tempo massimo di un comando è più lungo |
 
 Le operazioni sono quelle del database; non si confondono con le richieste di rete del pacchetto [Blocchi di rete](logicstudio-net). Vedi anche [Limiti](logicstudio-engine/limits).
 

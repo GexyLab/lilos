@@ -88,7 +88,7 @@ Una lista `[1, 0,5, 0,1]` con **Ampiezza → dB** dà `[0, −6,02, −20]`; il 
 | Il valore: il valore … non è un numero | Una lista o un segnale contiene qualcosa che non è un numero. |
 | Il valore ha una frequenza di campionamento (fs) non valida | Un segnale con fs 0, negativa o non numerica. |
 | Il valore ha samples e im di lunghezze diverse | Un segnale complesso con parte reale e immaginaria di lunghezza diversa. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | Più campioni del limite (vedi [Limiti del motore](logicstudio-engine/limits)). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | Più campioni del limite (vedi [Limiti del motore](logicstudio-engine/limits)). |
 | Conversione sconosciuta: … | La conversione salvata nel progetto non esiste (non succede scegliendola dal menu). |
 
 ## Vedi anche

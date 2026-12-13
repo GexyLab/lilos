@@ -92,7 +92,7 @@ With the same settings in both blocks, the message comes back the same as at the
 | Il messaggio ha una frequenza di campionamento (fs) non valida ("The message has an invalid sampling rate") | `fs` is not more than 0. |
 | Il messaggio ha samples e im di lunghezze diverse ("samples and im have different lengths") | `im` and `samples` are not the same length. |
 | Il messaggio: il valore N non è un numero ("value N is not a number") | Sample number N is not a number. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long: … samples, at most …") | The message is over the engine's limit (see [Limits](logicstudio-engine/limits)). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) ("Signal too long: … samples, at most …") | The message is over the engine's limit (see [Limits](logicstudio-engine/limits)). |
 
 ## See also
 

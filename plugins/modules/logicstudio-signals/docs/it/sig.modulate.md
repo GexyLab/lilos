@@ -92,7 +92,7 @@ Con le stesse impostazioni in tutti e due i blocchi, il messaggio torna uguale a
 | Il messaggio ha una frequenza di campionamento (fs) non valida | `fs` non è maggiore di 0. |
 | Il messaggio ha samples e im di lunghezze diverse | `im` e `samples` non hanno la stessa lunghezza. |
 | Il messaggio: il valore N non è un numero | Il campione numero N non è un numero. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | Il messaggio supera il limite del motore (vedi [Limiti](logicstudio-engine/limits)). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | Il messaggio supera il limite del motore (vedi [Limiti](logicstudio-engine/limits)). |
 
 ## Vedi anche
 

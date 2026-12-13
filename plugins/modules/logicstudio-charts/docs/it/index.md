@@ -93,7 +93,7 @@ Quando un punto arriva senza x, la x la mette il grafico: sull'asse dei numeri �
 ## Quanti punti tiene un grafico
 
 - Ogni serie tiene al massimo **Punti tenuti per serie** (proprietà, 1000 se non la cambi). Quando arriva un punto in più, va via **il più vecchio**; con **dati** si tengono gli ultimi della lista (sull'asse dei numeri e del tempo: quelli con la x più grande).
-- C'è anche un limite per tutti, deciso da un amministratore: **Punti tenuti per serie dei grafici** (Pannello di controllo → Logic Studio → Limiti, 1000 di serie, da 10 a 100000). Vale il **più piccolo** dei due: alzare la proprietà sopra 1000 non serve finché l'amministratore non alza il limite. Vedi [Limiti](logicstudio-engine/limits).
+- C'è anche un limite per tutti, deciso da un amministratore: **Punti tenuti per serie dei grafici** (Logic Studio → Impostazioni → Limiti, 1000 di serie, da 10 a 100000). Vale il **più piccolo** dei due: alzare la proprietà sopra 1000 non serve finché l'amministratore non alza il limite. Vedi [Limiti](logicstudio-engine/limits).
 - Tempo reale e Gradini tolgono anche i punti usciti dal **Tempo mostrato** (ne tengono uno appena prima, perché la linea o lo stato entrino dal bordo sinistro).
 
 ## I punti stanno nella finestra, non nel programma

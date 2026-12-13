@@ -56,7 +56,7 @@ Con l'ingresso **parla** mostrato nelle Proprietà, ogni ora il computer ti rico
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per l'audio. |
+| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per l'audio. |
 | Non c'è testo da leggere | Il testo è vuoto. |
 | Testo troppo lungo da leggere: al massimo 2000 caratteri | Oltre 2000 caratteri. |
 | La voce «Alice» non c'è (voci: Microsoft Elsa Desktop, Microsoft Zira Desktop) | Né il nome né la lingua sono tra le voci. |

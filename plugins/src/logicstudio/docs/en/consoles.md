@@ -52,7 +52,7 @@ Rules:
 - while a block waits, **the other blocks go on**;
 - when the program stops, the questions waiting are cancelled.
 
-> In this version a question with no answer for more than **30 seconds** (the engine's «Time a block may take») makes the block send the error «Input (readline) ha impiegato più di 30 s» ("Leggi da console took more than 30 s") on the **Exception**, and the answer given afterwards is lost. If you need more time, ask the administrator to raise that limit in the Control Panel → Logic Studio → Limits.
+> In this version a question with no answer for more than **30 seconds** (the engine's «Time a block may take») makes the block send the error «Input (readline) ha impiegato più di 30 s» ("Leggi da console took more than 30 s") on the **Exception**, and the answer given afterwards is lost. If you need more time, ask the administrator to raise that limit in Logic Studio → Settings → Limits.
 
 ## The panel at the bottom
 

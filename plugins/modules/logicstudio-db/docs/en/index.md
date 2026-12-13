@@ -132,7 +132,7 @@ An administrator changes them, in the settings of the `logicstudio-db` module, a
 | Text of a query | 100000 characters |
 | Parameters of a query | 2000 (SQL Server), 1000 (Oracle, ClickHouse), 999 (SQLite), 30000 (PostgreSQL, MySQL and MariaDB) |
 | Rows of a single [SQL · Insert (INSERT)](db.insert) | as many as the rows of a result, at most |
-| Time limit of a block | 30 seconds by default (Control Panel → Logic Studio → **Limits**): it holds even if the time limit of an operation is longer |
+| Time limit of a block | 30 seconds by default (Logic Studio → Settings → **Limits**): it holds even if the time limit of an operation is longer |
 
 These operations are the database's; they are not mixed up with the network requests of the [Network blocks](logicstudio-net) package. See also [Limits](logicstudio-engine/limits).
 

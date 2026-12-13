@@ -6,7 +6,7 @@ Un **programma** è un progetto (o uno schema da solo) che il motore sta facendo
 
 ## I tipi
 
-| Tipo | Nel Pannello di controllo | Da dove parte | Si salva? |
+| Tipo | Nelle Impostazioni | Da dove parte | Si salva? |
 |---|---|---|---|
 | Prova | **Prova** | **Prova** o **F5** nell'IDE | No |
 | Programma attivo | **Attivo** | **Attiva** nell'IDE, o `lilos logic run --active` | Sì: riparte con il kernel |
@@ -77,7 +77,7 @@ Da qui in avanti il programma va avanti da solo: ogni valore che arriva a un ing
 Vedi i tuoi programmi in due posti:
 
 - nella **Home** di Logic Studio, sezione **I miei programmi**, con **Apri la finestra**, **Apri il progetto**, **Ferma** e **Togli**;
-- nel **Pannello di controllo → Logic Studio → Il mio uso**, con **Ferma** e **Togli**.
+- in **Logic Studio → Impostazioni → Il mio uso**, con **Ferma** e **Togli**.
 
 ## Perché un programma si ferma da solo
 
@@ -101,10 +101,10 @@ Un errore dentro un blocco **non** ferma il programma: esce dall'uscita **Except
 
 - **Ferma** ferma il programma. Il motore ferma i timer, annulla le domande in console, dà a ogni blocco 2 secondi per chiudere quello che stava facendo (per esempio una richiesta web in corso viene interrotta) e aspetta al massimo 3 secondi.
 - Un programma attivo fermato **resta nell'elenco** come **Fermo** e **non riparte** quando riparte il kernel. Per farlo ripartire aprilo nell'IDE e premi **Attiva**.
-- **Togli** lo toglie dall'elenco (e un programma attivo anche dai programmi salvati). Nella Home e nel Pannello di controllo **Togli** compare solo per i programmi che non sono in esecuzione.
+- **Togli** lo toglie dall'elenco (e un programma attivo anche dai programmi salvati). Nella Home e nelle Impostazioni di Logic Studio **Togli** compare solo per i programmi che non sono in esecuzione.
 - Le prove e le app fermate spariscono da sole dall'elenco dopo un minuto.
 
-Un amministratore può fermare i programmi di tutti dal **Pannello di controllo → Logic Studio → In esecuzione**. Il motivo che resta è «Fermato da un amministratore».
+Un amministratore può fermare i programmi di tutti da **Logic Studio → Impostazioni → In esecuzione**. Il motivo che resta è «Fermato da un amministratore».
 
 ### Sostituire un programma attivo
 

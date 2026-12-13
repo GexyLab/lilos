@@ -279,3 +279,17 @@
 .ls-color { display: flex; gap: 6px; align-items: center; }
 .ls-color-pick { flex: none; width: 34px; height: 28px; padding: 1px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: none; cursor: pointer; }
 .ls-color > .ctl-text { flex: 1; min-width: 0; }
+
+/* Impostazioni di Logic Studio (settings.js) */
+.ls-set-bar { display: grid; gap: 4px; min-width: 160px; justify-items: end; }
+.ls-set-bar > i { display: block; width: 160px; height: 5px; border-radius: 3px; background: var(--hover); overflow: hidden; }
+.ls-set-bar > i > i { display: block; height: 100%; background: var(--accent); }
+.ls-set-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ls-set-table th { text-align: left; font-size: 11px; color: var(--faint); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.ls-set-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.ls-set-table td small { display: block; color: var(--faint); font-size: 11px; }
+.ls-set-table td small.err { color: var(--danger); }
+.ls-set-num { width: 72px; height: 26px; }
+.ls-set-num.own { border-color: var(--accent); }
+.ls-set-num::placeholder { color: var(--faint); }
+.ls-set-empty, .ls-set-hint { color: var(--faint); font-size: 12px; padding: 4px 0 10px; }

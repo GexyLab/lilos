@@ -88,7 +88,7 @@ L'impulso ha uno spettro piatto (tutte le frequenze con la stessa ampiezza):
 | La frequenza di campionamento deve essere più di 0 | **fs** è 0 o negativa. |
 | Serve almeno un campione | **Campioni N** è minore di 1. |
 | La larghezza deve essere più di 0 | Con Esponenziale, Rettangolo, Sinc o Gaussiana, **Larghezza** è 0 o negativa. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | **Campioni N** supera il limite del motore (65536 di serie). Vedi [Limiti](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | **Campioni N** supera il limite del motore (65536 di serie). Vedi [Limiti](logicstudio-engine/limits). |
 
 ## Vedi anche
 

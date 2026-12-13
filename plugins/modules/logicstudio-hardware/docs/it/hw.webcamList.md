@@ -49,7 +49,7 @@ Le «webcam virtuali» dei programmi (OBS, per esempio) compaiono se il sistema 
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare la webcam: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per la webcam. |
+| Non hai il permesso di usare la webcam: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per la webcam. |
 | Manca ffmpeg: installalo sul computer dove gira lilOS (Windows: winget install ffmpeg; Debian, Ubuntu, Raspberry Pi: sudo apt install ffmpeg; macOS: brew install ffmpeg), poi riavvia lilOS | Windows e macOS senza ffmpeg. |
 | ffmpeg non ha finito in tempo (15 s) | ffmpeg non ha risposto. |
 

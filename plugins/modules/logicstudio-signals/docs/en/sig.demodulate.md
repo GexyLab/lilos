@@ -90,7 +90,7 @@ An AM signal that came from another program (a radio, a file), with a known carr
 | Il segnale modulato ha una frequenza di campionamento (fs) non valida ("The modulated signal has an invalid sampling rate") | `fs` is not more than 0. |
 | Il segnale modulato ha samples e im di lunghezze diverse ("samples and im have different lengths") | `im` and `samples` are not the same length. |
 | Il segnale modulato: il valore N non è un numero ("value N is not a number") | Sample number N is not a number. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long: … samples, at most …") | The signal is over the engine's limit (see [Limits](logicstudio-engine/limits)). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) ("Signal too long: … samples, at most …") | The signal is over the engine's limit (see [Limits](logicstudio-engine/limits)). |
 
 ## See also
 

@@ -13,6 +13,7 @@ import { BottomPanel } from './bottom.js';
 import { Runner } from './run.js';
 import { Home } from './home.js';
 import { openProjectOptions } from './options.js';
+import { openStudioSettings } from './settings.js';
 import { createApp } from './createApp.js';
 import { showDoc, blockDocAddress } from './docs.js';
 import { t, i18n } from './i18n.js';
@@ -356,6 +357,7 @@ class Studio {
       items.push(h('span', { class: 'sp' }));
     }
     if (!this.tabs.some(x => x.kind === 'home')) items.push(b('home', t('tb.home'), () => this.openHome()));
+    items.push(b('slider', t('tb.settings'), () => openStudioSettings(this)));
     items.push(b('help', null, () => this.showDoc(this.docOfSelection()), { title: `${t('tb.docs')} (F1)` }));
     this.toolbar.replaceChildren(...items);
     doc?.history && !doc._lsHistory && (doc._lsHistory = true, doc.history.on('change', () => this.renderToolbar()));

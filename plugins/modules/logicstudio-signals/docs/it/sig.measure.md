@@ -96,7 +96,7 @@ Collega **tutte le misure** a un [Per grafico](sig.toChart) o a un blocco che le
 | Il segnale: il valore … non è un numero | Una lista o un segnale contiene qualcosa che non è un numero. |
 | Il segnale ha una frequenza di campionamento (fs) non valida | Un segnale con fs 0, negativa o non numerica. |
 | Il segnale ha samples e im di lunghezze diverse | Un segnale complesso con parte reale e immaginaria di lunghezza diversa. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | Più campioni del limite (vedi [Limiti del motore](logicstudio-engine/limits)). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | Più campioni del limite (vedi [Limiti del motore](logicstudio-engine/limits)). |
 
 ## Vedi anche
 

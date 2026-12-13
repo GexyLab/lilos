@@ -73,7 +73,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare i dispositivi HID: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use the HID devices: ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for the HID devices. |
+| Non hai il permesso di usare i dispositivi HID: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use the HID devices: ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for the HID devices. |
 | Servono VID e PID del dispositivo HID, oppure il suo percorso dall'elenco ("The VID and PID of the HID device are needed, or its path from the list") | Neither path nor VID and PID. |
 | Nessun dispositivo HID con VID 1209 e PID 2201 (le tastiere non si aprono) ("No HID device with VID 1209 and PID 2201 (keyboards are not opened)") | It is not plugged in, or it is a keyboard. |
 | Il dispositivo HID scelto non c'è (o è una tastiera, che non si apre) ("The chosen HID device is not there (or it is a keyboard, which is not opened)") | The path is not in the list. |

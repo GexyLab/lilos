@@ -79,7 +79,7 @@ Il dispositivo riceve i 3 byte sull'endpoint 2; la console scrive `{ "status": "
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare i dispositivi USB: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per i dispositivi USB. |
+| Non hai il permesso di usare i dispositivi USB: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per i dispositivi USB. |
 | Servono VID e PID del dispositivo USB (4 cifre esadecimali, come nell'elenco) | VID o PID mancano. |
 | Nessun dispositivo USB con VID 1209 e PID 0001 | Il dispositivo non è collegato. |
 | Questo dispositivo USB è di tipo memoria di massa: non si usa con trasferimenti diretti | Memorie USB e dischi, hub, HID. |

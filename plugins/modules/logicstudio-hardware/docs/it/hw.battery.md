@@ -53,7 +53,7 @@ L'oggetto **batteria**: `{ present, percent, charging, plugged, minutesLeft, cyc
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare le informazioni di sistema e le stampanti: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per le informazioni di sistema. |
+| Non hai il permesso di usare le informazioni di sistema e le stampanti: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per le informazioni di sistema. |
 | La libreria systeminformation non funziona su questo computer: … | La libreria non si carica. |
 
 ## Vedi anche

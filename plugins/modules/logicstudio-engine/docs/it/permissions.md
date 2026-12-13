@@ -37,9 +37,9 @@ Un utente che prova ad aprire un programma di un altro riceve «Programma sconos
 
 Un utente con il ruolo **amministratore** ha in più:
 
-- nel **Pannello di controllo → Logic Studio**, le schede **Limiti**, **Quote**, **In esecuzione** e **Hardware** (chi può usare quali dispositivi: vedi sotto);
+- in **Logic Studio → Impostazioni**, le schede **Limiti**, **Quote**, **In esecuzione** e **Hardware** (chi può usare quali dispositivi: vedi sotto);
 - l'elenco dei programmi di tutti gli utenti, con **Ferma** e **Togli**. Un programma fermato da un amministratore riporta «Fermato da un amministratore»;
-- per il motore, la possibilità di guardare e usare un programma di un altro utente come se fosse il suo: le sue console (comprese le domande in attesa), le sue finestre, i valori. Oggi lilOS non ha un pulsante per farlo (il Pannello di controllo ha solo **Ferma** e **Togli**), ma il motore lo permette a un'app o a uno script che parla con lui a nome dell'amministratore.
+- per il motore, la possibilità di guardare e usare un programma di un altro utente come se fosse il suo: le sue console (comprese le domande in attesa), le sue finestre, i valori. Oggi lilOS non ha un pulsante per farlo (le Impostazioni di Logic Studio hanno solo **Ferma** e **Togli**), ma il motore lo permette a un'app o a uno script che parla con lui a nome dell'amministratore.
 
 Un amministratore **non** può:
 
@@ -70,12 +70,12 @@ Per esempio:
 
 ### I permessi dell'hardware
 
-I blocchi Hardware hanno un permesso per ogni classe di dispositivi: `serial`, `usb`, `hid`, `camera`, `audio`, `midi`, `system` (anche le stampanti) e `gpio` (GPIO e I²C). Di serie li usano **solo gli amministratori**. Un amministratore, nel **Pannello di controllo → Logic Studio → Hardware**, può:
+I blocchi Hardware hanno un permesso per ogni classe di dispositivi: `serial`, `usb`, `hid`, `camera`, `audio`, `midi`, `system` (anche le stampanti) e `gpio` (GPIO e I²C). Di serie li usano **solo gli amministratori**. Un amministratore, in **Logic Studio → Impostazioni → Hardware**, può:
 
 - accendere un interruttore di **Permesso a tutti** per una classe;
 - scegliere per un utente **Come tutti**, **Sì** o **No**: la scelta per l'utente vince su quella per tutti, nei due sensi.
 
-Senza il permesso il blocco esce dalla porta **Exception** con «Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware)». Se il permesso viene tolto mentre un dispositivo è aperto, il dispositivo si chiude alla lettura successiva. Un dispositivo aperto è **di un programma alla volta** (e di un solo utente): un altro programma non lo vede. Ogni utente ne può aprire al massimo 16.
+Senza il permesso il blocco esce dalla porta **Exception** con «Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware)». Se il permesso viene tolto mentre un dispositivo è aperto, il dispositivo si chiude alla lettura successiva. Un dispositivo aperto è **di un programma alla volta** (e di un solo utente): un altro programma non lo vede. Ogni utente ne può aprire al massimo 16.
 
 Nella stessa scheda, **Trovati su questo computer** dice quali librerie del pacchetto e quali programmi del sistema (come `ffmpeg`) ci sono; **Cerca di nuovo** li cerca un'altra volta. I permessi stanno nei dati del modulo `logicstudio-hardware`.
 
@@ -113,7 +113,7 @@ Senza il permesso, la richiesta fallisce con «Permesso negato: kernel:logicstud
 
 > Questo permesso è potente: un'app che lo ha può anche **attivare** programmi, che poi lavorano come l'utente anche a lilOS chiuso. Concedilo solo ad app di cui ti fidi.
 
-Logic Studio IDE e il Pannello di controllo sono parte di lilOS e usano il motore senza questo permesso.
+Logic Studio IDE (con la sua finestra delle impostazioni) è parte di lilOS e usa il motore senza questo permesso.
 
 ### Le app fatte con Crea app
 
@@ -142,7 +142,7 @@ Anche un'app fatta con Crea app conta nella tua quota di programmi attivi mentre
 
 ### 1. Due utenti, due programmi
 
-Luca e Sara hanno ognuno un programma attivo «Backup». Luca vede nella Home solo il suo; Sara solo il suo. L'amministratore, nel **Pannello di controllo → Logic Studio → In esecuzione**, li vede tutti e due, con il nome dell'utente accanto. Il «Backup» di Luca scrive in `~/Documenti/backup.txt`, cioè nella home di Luca: non può scrivere nella home di Sara, nemmeno con il percorso `/home/sara/…` («Puoi usare solo i file della tua home…»).
+Luca e Sara hanno ognuno un programma attivo «Backup». Luca vede nella Home solo il suo; Sara solo il suo. L'amministratore, in **Logic Studio → Impostazioni → In esecuzione**, li vede tutti e due, con il nome dell'utente accanto. Il «Backup» di Luca scrive in `~/Documenti/backup.txt`, cioè nella home di Luca: non può scrivere nella home di Sara, nemmeno con il percorso `/home/sara/…` («Puoi usare solo i file della tua home…»).
 
 ### 2. Un'app ricevuta da un collega
 
@@ -150,7 +150,7 @@ Un collega ti passa la cartella di un'app fatta con Crea app, «Report vendite»
 
 ### 3. Un amministratore e una domanda in sospeso
 
-Il programma attivo «Serra» di Marta chiede in console «Accendo l'irrigazione?» e Marta è in ferie. L'amministratore apre **Pannello di controllo → Logic Studio → In esecuzione**, vede «Serra» di Marta in esecuzione e può fermarlo con **Ferma**. Il programma resta fermo finché Marta non lo attiva di nuovo. Se invece l'amministratore risponde alla domanda (con un'app che ha il permesso `kernel:logicstudio-engine`), quello che il programma fa dopo lo fa sempre come Marta, non come l'amministratore.
+Il programma attivo «Serra» di Marta chiede in console «Accendo l'irrigazione?» e Marta è in ferie. L'amministratore apre **Logic Studio → Impostazioni → In esecuzione**, vede «Serra» di Marta in esecuzione e può fermarlo con **Ferma**. Il programma resta fermo finché Marta non lo attiva di nuovo. Se invece l'amministratore risponde alla domanda (con un'app che ha il permesso `kernel:logicstudio-engine`), quello che il programma fa dopo lo fa sempre come Marta, non come l'amministratore.
 
 ## Vedi anche
 

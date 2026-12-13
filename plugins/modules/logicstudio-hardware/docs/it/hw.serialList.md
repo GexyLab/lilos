@@ -66,7 +66,7 @@ Ogni volta che colleghi o scolleghi un adattatore USB-seriale ricevi una notific
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non sei amministratore e non hai il permesso per le porte seriali. |
+| Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non sei amministratore e non hai il permesso per le porte seriali. |
 | La libreria serialport non funziona su questo computer: … | La libreria non si carica su questo computer. |
 | SerialPort.list (porte seriali) ha impiegato più di 30 s | Il sistema non ha risposto in tempo. |
 

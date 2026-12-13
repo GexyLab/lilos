@@ -79,7 +79,7 @@ Un tono sepolto nel rumore: in una sola FFT il picco si perde nelle oscillazioni
 | Il segnale ha una frequenza di campionamento (fs) non valida | `fs` manca o non è maggiore di 0. |
 | Il segnale: il valore N non è un numero | Il campione N (da 1) della lista non è un numero. |
 | Il segnale ha samples e im di lunghezze diverse | La parte immaginaria ha un numero di campioni diverso. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | Il segnale supera il limite `signalSamples` (65536 di serie). Vedi [i limiti](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | Il segnale supera il limite `signalSamples` (65536 di serie). Vedi [i limiti](logicstudio-engine/limits). |
 | Servono almeno 2 campioni | Il segnale ha meno di 2 campioni. |
 | Il segmento deve avere almeno 2 campioni | **Segmento** è minore di 2. |
 | Finestra sconosciuta: … | La finestra scelta nelle Proprietà non esiste (configurazione scritta a mano). |

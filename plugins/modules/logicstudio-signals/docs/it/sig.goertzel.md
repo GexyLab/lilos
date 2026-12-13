@@ -77,7 +77,7 @@ Modalità **DTMF**, un segnale a fs 8000 Hz con seni di 770 Hz e 1336 Hz, ognuno
 | Il segnale ha una frequenza di campionamento (fs) non valida | `fs` manca o non è maggiore di 0. |
 | Il segnale: il valore N non è un numero | Il campione N (da 1) della lista non è un numero. |
 | Il segnale ha samples e im di lunghezze diverse | La parte immaginaria ha un numero di campioni diverso. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | Il segnale supera il limite `signalSamples` (65536 di serie). Vedi [i limiti](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | Il segnale supera il limite `signalSamples` (65536 di serie). Vedi [i limiti](logicstudio-engine/limits). |
 | Il segnale è vuoto | La lista non ha campioni. |
 | Scrivi le frequenze come lista, per esempio [50, 100] | **Frequenze (Hz)** non è una lista o è vuota. |
 | Le frequenze devono stare tra 0 e fs/2 (… Hz) | Una frequenza è negativa, non è un numero o supera fs/2. In DTMF succede se fs è sotto 3266 Hz. |

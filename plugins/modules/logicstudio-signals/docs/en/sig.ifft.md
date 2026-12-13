@@ -59,7 +59,7 @@ If you choose **Hann** in the FFT, the signal that comes back rises and falls ge
 |---|---|
 | Serve uno spettro di FFT (con re e im) ("An FFT spectrum is needed (with re and im)") | The input is not an object with `f`, `re` and `im` (for example a list or a PSD). |
 | Lo spettro non ha n e fs validi ("The spectrum has no valid n and fs") | `n` is not at least 1 or `fs` is not above 0. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long") | `n` exceeds the `signalSamples` limit (65536 by default). See [the limits](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) ("Signal too long") | `n` exceeds the `signalSamples` limit (65536 by default). See [the limits](logicstudio-engine/limits). |
 
 ## See also
 

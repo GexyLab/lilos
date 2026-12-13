@@ -67,7 +67,7 @@ Se a un programma attivo manca un pacchetto (per esempio è stato disinstallato)
 
 ## I pacchetti installati
 
-I blocchi e le componenti che vedi nell'IDE sono quelli dei pacchetti installati in questo lilOS. L'elenco è nel **Pannello di controllo → Logic Studio → Pacchetti**, con quanti blocchi e componenti porta ognuno.
+I blocchi e le componenti che vedi nell'IDE sono quelli dei pacchetti installati in questo lilOS. L'elenco è in **Logic Studio → Impostazioni → Pacchetti**, con quanti blocchi e componenti porta ognuno.
 
 | Pacchetto | Cosa porta |
 |---|---|

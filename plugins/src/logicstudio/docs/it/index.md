@@ -26,7 +26,7 @@ L'IDE è il posto dove disegni e provi. Chi fa girare i programmi è il **motore
 
 ```
 ┌ Home │ Mappa │ main │ Principale ───────────────────────────────────┐  schede degli editor
-├ 🖫 │ ↶ ↷ │ ▶ >_ ⏻ │ − 100% + ⤢ ⇹ ⇆           ▦ ▣ ⚙ ? ┤  barra (solo icone)
+├ 🖫 │ ↶ ↷ │ ▶ >_ ⏻ │ − 100% + ⤢ ⇹ ⇆         ▦ ▣ ⚙ ≡ ? ┤  barra (solo icone)
 ├──────────────┬────────────────────────────────────┬──────────────────┤
 │ Progetto     │                                    │ Proprietà        │
 │ Blocchi      │        il foglio aperto            │                  │
@@ -39,7 +39,7 @@ L'IDE è il posto dove disegni e provi. Chi fa girare i programmi è il **motore
 ```
 
 - **In alto** le schede degli editor aperti: la **Home** (non si chiude), la **Mappa** del progetto, gli schemi e le finestre. Le schede si riordinano trascinandole; un pallino segna quelle con modifiche non salvate.
-- **La barra** ha solo icone: il nome di ogni pulsante (e la sua scorciatoia, come **Ctrl+S**) compare tenendoci sopra il mouse. Cambia con la scheda: vedi [Progetti](ide/projects) per i pulsanti comuni, [Schemi](ide/schemas) e [Finestre](ide/windows) per quelli di ogni editor.
+- **La barra** ha solo icone: il nome di ogni pulsante (e la sua scorciatoia, come **Ctrl+S**) compare tenendoci sopra il mouse. Cambia con la scheda: vedi [Progetti](ide/projects) per i pulsanti comuni, [Schemi](ide/schemas) e [Finestre](ide/windows) per quelli di ogni editor. Accanto a **?** c'è sempre **Impostazioni di Logic Studio** (≡), che apre la finestra delle impostazioni: vedi [Le impostazioni di Logic Studio](ide/run).
 - **A sinistra** due schede: **Progetto** (l'elenco di schemi, finestre e risorse) e **Blocchi**, che diventa **Componenti** quando la scheda aperta è una finestra.
 - **A destra** le **Proprietà** di quello che hai selezionato.
 - I due pannelli laterali si **comprimono** come quello delle console: la freccia nella loro intestazione (**Nascondi il pannello**) li riduce a una striscia stretta, con le schede scritte in verticale; la freccia della striscia (**Mostra il pannello**) o un clic su una scheda li riapre. Lo stato resta anche alla prossima apertura dell'IDE.

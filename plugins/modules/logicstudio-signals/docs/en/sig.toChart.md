@@ -97,7 +97,7 @@ With 100 samples and **Points per series** 10, 10 points come out: each group is
 | «…» ha una frequenza di campionamento (fs) non valida ("«…» has an invalid sampling rate (fs)") | In the object, `fs` is 0, negative or not a number. |
 | «…»: il valore N non è un numero ("«…»: value N is not a number") | A sample (number N) is not a number. |
 | «…» ha samples e im di lunghezze diverse ("«…» has samples and im of different lengths") | In the object, `samples` and `im` do not have the same length. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long: … samples, at most …") | A signal has more samples than the limit of the engine (65536 by default). See [Limits](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) ("Signal too long: … samples, at most …") | A signal has more samples than the limit of the engine (65536 by default). See [Limits](logicstudio-engine/limits). |
 | Lo spettro non ha i valori da mostrare (…) ("The spectrum does not have the values to show") | With a spectrum, the entry chosen in **Show** does not exist in that object (for example *Imaginary part* with a spectral density). In brackets, the name of the missing value. |
 
 ## See also

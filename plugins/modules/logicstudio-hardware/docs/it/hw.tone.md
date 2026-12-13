@@ -51,7 +51,7 @@ Il secondo tono parte quando il primo è finito: «di-do».
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per l'audio. |
+| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per l'audio. |
 | Frequenza (Hz) non valido: 5 (da 20 a 20000) | Lo stesso per **Durata (secondi)** (da 0.01 a 10) e **Volume (da 0 a 1)**. |
 | Troppi suoni insieme: al massimo 2 alla volta | Suonano già 2 suoni o voci dei tuoi programmi. |
 | Il suono non si sente: … | Il programma del sistema ha dato errore (nessuna uscita audio…). |

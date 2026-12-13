@@ -67,7 +67,7 @@ With **N** 4 and hop 0, a list of 6 values sends `[1, 2, 3, 4]` and leaves 2 sam
 | Message | When |
 |---|---|
 | La finestra deve avere almeno un campione ("The frame must have at least one sample") | **Frame size N** is less than 1. |
-| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long: … samples, at most …") | **N** (or a signal arriving) is over the limit of the engine (65536 by default). See [Limits](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) ("Signal too long: … samples, at most …") | **N** (or a signal arriving) is over the limit of the engine (65536 by default). See [Limits](logicstudio-engine/limits). |
 | Il valore deve essere un numero, una lista di numeri o un segnale ("The value must be a number, a list of numbers or a signal") | Something else arrived (a text that is not a number, a yes/no, an object that is not a signal). |
 | I campioni: il valore N non è un numero ("Samples: value N is not a number") | In the list, element N is not a number. |
 | Il segnale ha una frequenza di campionamento (fs) non valida / Il segnale: il valore N non è un numero / Il segnale ha samples e im di lunghezze diverse ("The signal has an invalid sampling rate (fs)" / "The signal: value N is not a number" / "The signal has samples and im of different lengths") | The incoming signal is wrong (as for the other signal blocks). |

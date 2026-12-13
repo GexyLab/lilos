@@ -269,7 +269,7 @@ L'indicatore segue la temperatura; la spia si accende quando supera la soglia. I
 
 ## Limiti noti
 
-- Al massimo 200 componenti per finestra (contenitori e radice compresi), di serie; un amministratore può cambiarlo nel Pannello di controllo → Logic Studio → Limiti. Oltre: «Troppe componenti nella finestra Principale: al massimo 200».
+- Al massimo 200 componenti per finestra (contenitori e radice compresi), di serie; un amministratore può cambiarlo in Logic Studio → Impostazioni → Limiti. Oltre: «Troppe componenti nella finestra Principale: al massimo 200».
 - I contenitori non hanno un oggetto creabile dall'IDE (vedi sopra).
 - Nell'Area libera non si possono dare larghezza e altezza ai pezzi.
 - Un pezzo spostato da un'Area libera a un altro contenitore tiene le sue coordinate e appare spostato di quei pixel anche nel nuovo posto: rimettilo in un'Area libera e trascinalo nell'angolo, oppure eliminalo e aggiungilo di nuovo.

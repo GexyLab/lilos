@@ -57,7 +57,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use audio (microphone, speakers, voice): ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for audio. |
+| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use audio (microphone, speakers, voice): ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for audio. |
 | Il volume è un numero da 0 a 100 ("The volume is a number from 0 to 100") | Something that is not a number arrived on **set**. |
 | Volume (da 0 a 100) non valido: 150 (da 0 a 100) ("Volume (from 0 to 100) not valid: 150 (from 0 to 100)") | The number is out of the limits. |
 | Il volume non si legge: … ("The volume cannot be read: …") | No audio output, or the system does not answer. |

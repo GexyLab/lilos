@@ -2,6 +2,7 @@ import { h, icon, fs, logic, actionButton, messageBox } from '@lilos/sdk';
 import * as system from '@lilos/system';   // logicHost: lilOS ≥ 1.37.0
 import { launch } from '@lilos/system';
 import { recent } from './LogicStudioApp.js';
+import { openStudioSettings } from './settings.js';
 import { t, i18n } from './i18n.js';
 
 /**
@@ -74,7 +75,8 @@ export class Home {
       bar(t('usage.tests'), status.tests, q.maxTests),
       bar(t('usage.net'), status.net, q.netPerMinute),
       bar(t('usage.log'), status.log, q.logMb * 1024 * 1024, `${Math.round(status.log / 1024)} KB / ${q.logMb} MB`),
-      h('p', { class: 'ls-hint' }, t('usage.cpuMem', { cpu: q.cpuPercent, mem: q.memoryMb })));
+      h('p', { class: 'ls-hint' }, t('usage.cpuMem', { cpu: q.cpuPercent, mem: q.memoryMb })),
+      actionButton({ label: t('home.settings'), icon: icon('slider'), onClick: () => openStudioSettings(this.#studio, 'mine') }));
   }
 
   async #stop(p) {

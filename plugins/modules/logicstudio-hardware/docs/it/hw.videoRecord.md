@@ -68,7 +68,7 @@ Ogni volta che il sensore scatta, un video di 10 secondi nella cartella `~/allar
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare la webcam: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per la webcam (con l'audio serve anche quello per l'audio). |
+| Non hai il permesso di usare la webcam: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per la webcam (con l'audio serve anche quello per l'audio). |
 | Manca ffmpeg: installalo sul computer dove gira lilOS (…), poi riavvia lilOS | ffmpeg non c'è. |
 | Sta già registrando: prima fermalo | **avvia** durante una registrazione. |
 | Il file della registrazione deve finire in .mp4, .mkv, .avi: «~/video.mov» no | Estensione non ammessa. |

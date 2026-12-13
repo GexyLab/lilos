@@ -68,7 +68,7 @@ La console scrive per esempio `[72, 118]` (cioè `0x48` e `0x76`).
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare GPIO e I²C: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per GPIO e I²C. |
+| Non hai il permesso di usare GPIO e I²C: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per GPIO e I²C. |
 | GPIO e I²C ci sono solo su Linux (per esempio un Raspberry Pi) | Il computer di lilOS non è Linux. |
 | Manca il comando i2cget: installa i2c-tools (sudo apt install i2c-tools) | i2c-tools non c'è (lo stesso per gli altri comandi). |
 | Indirizzo I²C non valido: … (da 3 a 119) | L'indirizzo è fuori da 0x03-0x77. |

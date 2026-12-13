@@ -271,7 +271,7 @@ upgrade(config, from, added)   // → the new settings, or { config: the new set
 | `b.console.read(console, options)` | Asks a question and waits: `{ value }` or `{ cancelled: true, reason }` |
 | `b.ui(port, value)`, `b.exportPort(port, value)` | Reserved for the base blocks (the object of a component, the Schema output) |
 | `b.now()` | The time, like `Date.now()` |
-| `b.limits` | The limits a block may read: `signalSamples`, the most samples of a signal (Control Panel → Logic Studio → Limits; from engine 1.5.0, missing before) |
+| `b.limits` | The limits a block may read: `signalSamples`, the most samples of a signal (Logic Studio → Settings → Limits; from engine 1.5.0, missing before) |
 | `b.args` | The program's arguments, a frozen list of texts: those written after the file in `lilos logic run FILE ARGUMENTS…`, or in the IDE's **Arguments** button for tests; empty when the program started without any (from engine 1.6.0, missing before). See [Arguments (argv)](core.args) |
 | `b.exit(value)` | Closes the whole program with that value (copied as JSON): the engine stops it and the program gets `result: { value, at }`; only the first call counts. See [Exit](core.exit) and [Programs](logicstudio-engine/programs) (from engine 1.6.0) |
 | `b.signal` | An `AbortSignal` that fires when the program stops |
@@ -725,7 +725,7 @@ Writes 4, then 5.
 
 1. Put the module folder among the kernel modules (or install it from the AppStore) and restart the kernel.
 2. In the kernel log look for `Logic Studio: pacchetto logicstudio-esempio 1.0.0 (5 blocchi, 1 componenti)` and any «scartato» ("discarded") warnings.
-3. In the IDE the blocks are in the **Blocks** tab (Math, Text, Network, Time), the component in the **Components** tab of a window (Text and values). The package also appears in **Control Panel → Logic Studio → Packages**.
+3. In the IDE the blocks are in the **Blocks** tab (Math, Text, Network, Time), the component in the **Components** tab of a window (Text and values). The package also appears in **Logic Studio → Settings → Packages**.
 4. Make a schema with your blocks, press **Test** and watch the values on the links.
 
 ## Good to know

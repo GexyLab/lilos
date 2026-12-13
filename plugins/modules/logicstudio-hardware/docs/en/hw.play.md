@@ -59,7 +59,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use audio (microphone, speakers, voice): ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for audio. |
+| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use audio (microphone, speakers, voice): ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for audio. |
 | Si suonano solo file .wav, .mp3, .ogg, .flac, .m4a, .aiff, .wma: «~/x.txt» no ("Only .wav, .mp3, .ogg, .flac, .m4a, .aiff, .wma files are played: «~/x.txt» is not") | The file is not an allowed sound. |
 | Su Windows i file .ogg non si suonano: usa .wav, .mp3 o .m4a ("On Windows .ogg files are not played: use .wav, .mp3 or .m4a") | The same for `.flac` and `.aiff`. |
 | Il file «~/suono.wav» non esiste ("The file «~/suono.wav» does not exist") | The file is not there. The other path errors are those of [readFile](lilos.fileRead). |

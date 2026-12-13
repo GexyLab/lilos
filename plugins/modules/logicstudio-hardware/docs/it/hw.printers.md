@@ -60,7 +60,7 @@ Il nome si legge nella colonna `name`; scrivilo in **Stampante**.
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare le informazioni di sistema e le stampanti: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per le stampanti. |
+| Non hai il permesso di usare le informazioni di sistema e le stampanti: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per le stampanti. |
 | Si stampano solo file txt, csv, log, md, json, pdf, png, jpg, jpeg, gif, bmp: «~/x.docx» no | Il tipo di file non si stampa. |
 | Su Windows i PDF non si stampano da Logic Studio: stampa un'immagine o un testo | Un PDF su Windows. |
 | La stampante «Ufficio» non c'è | Il nome non è nell'elenco. |

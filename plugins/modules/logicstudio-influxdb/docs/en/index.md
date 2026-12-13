@@ -81,7 +81,7 @@ An administrator changes them, in the settings of the `logicstudio-influxdb` mod
 | Open connections, per user | 10 by default |
 | Length of a query | 100000 characters |
 | Added inputs (tags or parameters) | 16 (fewer if the engine's general limit is lower: see [Limits](logicstudio-engine/limits)) |
-| Time limit of a block | 30 seconds by default (Control Panel → Logic Studio → **Limits**): it applies even if the operation time is longer |
+| Time limit of a block | 30 seconds by default (Logic Studio → Settings → **Limits**): it applies even if the operation time is longer |
 
 ### The versions
 

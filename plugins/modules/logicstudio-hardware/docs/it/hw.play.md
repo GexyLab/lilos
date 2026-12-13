@@ -57,7 +57,7 @@ L'allarme suona, e dopo ogni volta aspetta 5 secondi e ricomincia (per fermarlo,
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per l'audio. |
+| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per l'audio. |
 | Si suonano solo file .wav, .mp3, .ogg, .flac, .m4a, .aiff, .wma: «~/x.txt» no | Il file non è un suono ammesso. |
 | Su Windows i file .ogg non si suonano: usa .wav, .mp3 o .m4a | Lo stesso per `.flac` e `.aiff`. |
 | Il file «~/suono.wav» non esiste | Il file non c'è. Gli altri errori dei percorsi sono quelli di [readFile](lilos.fileRead). |

@@ -88,7 +88,7 @@ An administrator changes them, in the settings of the `logicstudio-elasticsearch
 | Name of an index | 255 bytes |
 | Id of a document | 512 bytes |
 | Added inputs (search fields) | 16 (fewer if the engine's general limit is lower: see [Limits](logicstudio-engine/limits)) |
-| Time limit of a block | 30 seconds by default (Control Panel → Logic Studio → **Limits**): it applies even if the operation time is longer |
+| Time limit of a block | 30 seconds by default (Logic Studio → Settings → **Limits**): it applies even if the operation time is longer |
 
 ### Index names and ids
 

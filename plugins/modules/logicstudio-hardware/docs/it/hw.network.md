@@ -51,7 +51,7 @@ Le interfacce «cambiano» quando cambia un nome, un indirizzo IPv4 o IPv6, o lo
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare le informazioni di sistema e le stampanti: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per le informazioni di sistema. |
+| Non hai il permesso di usare le informazioni di sistema e le stampanti: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per le informazioni di sistema. |
 | La libreria systeminformation non funziona su questo computer: … | La libreria non si carica. |
 
 ## Vedi anche

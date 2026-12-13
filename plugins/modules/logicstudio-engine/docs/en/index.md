@@ -67,7 +67,7 @@ If an active program is missing a package (for example it was uninstalled), the 
 
 ## Installed packages
 
-The blocks and components you see in the IDE are those of the packages installed in this lilOS. The list is in **Control Panel → Logic Studio → Packages**, with how many blocks and components each one brings.
+The blocks and components you see in the IDE are those of the packages installed in this lilOS. The list is in **Logic Studio → Settings → Packages**, with how many blocks and components each one brings.
 
 | Package | What it brings |
 |---|---|

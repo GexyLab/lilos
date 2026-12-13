@@ -57,7 +57,7 @@ The devices are those of the **computer where the lilOS kernel runs**: with the 
 
 ### The permissions
 
-By default **only administrators** can use these blocks. An administrator can give the permission, for each class of devices, to all users or only to some, in **Control Panel → Logic Studio → Hardware**. The classes are:
+By default **only administrators** can use these blocks. An administrator can give the permission, for each class of devices, to all users or only to some, in **Logic Studio → Settings → Hardware**. The classes are:
 
 | Class | Blocks |
 |---|---|
@@ -70,7 +70,7 @@ By default **only administrators** can use these blocks. An administrator can gi
 | System information and printers | [os (system info)](hw.systemInfo), [getBattery (battery)](hw.battery), [fsSize (disks)](hw.disks), [networkInterfaces (network)](hw.network), [Printers · Print (lp)](hw.printers) |
 | GPIO and I²C | [GPIO (gpioget · gpioset)](hw.gpio), [I²C (i2cget · i2cset)](hw.i2c) |
 
-A permission given to a user counts more than the one given to all, both ways: you can give the webcam to everybody except one. Without the permission the block sends on **Exception** «Non hai il permesso di usare la webcam: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware)» ("You do not have permission to use the webcam: ask an administrator (Control Panel → Logic Studio → Hardware)") (with the name of the class). If the permission is taken away while a device is open, the device closes at the next reading.
+A permission given to a user counts more than the one given to all, both ways: you can give the webcam to everybody except one. Without the permission the block sends on **Exception** «Non hai il permesso di usare la webcam: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware)» ("You do not have permission to use the webcam: ask an administrator (Logic Studio → Settings → Hardware)") (with the name of the class). If the permission is taken away while a device is open, the device closes at the next reading.
 
 An app made with **Make app** that contains Hardware blocks, before starting, asks whoever opens it for the permission to use the hardware of the computer; and whoever opens it must have the permissions of the classes it uses anyway. See [Permissions](logicstudio-engine/permissions).
 
@@ -117,7 +117,7 @@ The limits of the Logic Studio engine also apply: see [Limits](logicstudio-engin
 | GPIO | — | `sudo apt install gpiod` | — |
 | I²C | — | `sudo apt install i2c-tools` (and I²C on, `raspi-config` on a Raspberry Pi) | — |
 
-A program just installed is seen after lilOS restarts (the kernel looks for programs in its PATH). Whoever administers lilOS sees what is there and what is missing in **Control Panel → Logic Studio → Hardware**.
+A program just installed is seen after lilOS restarts (the kernel looks for programs in its PATH). Whoever administers lilOS sees what is there and what is missing in **Logic Studio → Settings → Hardware**.
 
 On Linux the user of the system that runs lilOS must have the permissions of the devices: the groups `dialout` (serial ports), `plugdev` (USB and HID, with the udev rules of the device), `video` (webcam), `audio`, `gpio` and `i2c`. On Windows the direct USB transfers need the **WinUSB** driver on the device (installed with Zadig).
 
@@ -136,7 +136,7 @@ Every block has the **Exception** output. The messages are in Italian, as users 
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare … : chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use …: ask an administrator (Control Panel → Logic Studio → Hardware)") | You are not an administrator and nobody gave you the permission for that class. |
+| Non hai il permesso di usare … : chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use …: ask an administrator (Logic Studio → Settings → Hardware)") | You are not an administrator and nobody gave you the permission for that class. |
 | La libreria serialport non funziona su questo computer: … ("The serialport library does not work on this computer: …") | The library does not load on this computer (the same for `usb`, `node-hid`, `@julusian/midi`, `systeminformation`). The other blocks work. |
 | Manca ffmpeg: installalo sul computer dove gira lilOS (…), poi riavvia lilOS ("ffmpeg is missing: install it on the computer where lilOS runs (…), then restart lilOS") | A webcam or microphone block, without ffmpeg. |
 | Hai già 16 dispositivi aperti: al massimo 16 (chiudine qualcuno) ("You already have 16 open devices: at most 16 (close some)") | Your programs already keep 16 devices open. |

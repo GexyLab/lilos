@@ -1,6 +1,8 @@
 # Stato e roadmap
 
-Aggiornato all'11 novembre 2026, in `development`: in Logic Studio i **blocchi si specchiano** (ingressi a destra e uscite a sinistra: pulsante **Specchia** nella barra e voce del menu del blocco), il **collegamento si vede mentre lo trascini**, **Ctrl + clic su più porte** collega la prima a ognuna delle altre al rilascio di Ctrl, e con **Prova** le finestre aperte passano da sole in **Anteprima** (lilOS 1.54.0, SDK 0.38.0, Logic Studio IDE 1.19.0).
+Aggiornato al 13 dicembre 2026, in `development`: le impostazioni di Logic Studio (Il mio uso, Pacchetti e, per gli amministratori, Limiti, Quote, In esecuzione, Hardware) **escono dal Pannello di controllo** e diventano la finestra **Impostazioni di Logic Studio** dell'IDE, aperta dal pulsante ≡ nella barra o dalla Home (Logic Studio IDE 1.21.0, Pannello di controllo 1.26.0; i rimandi nei messaggi e nelle pagine dei pacchetti dicono «Logic Studio → Impostazioni → …»).
+
+Prima, l'11 novembre 2026: in Logic Studio i **blocchi si specchiano** (ingressi a destra e uscite a sinistra: pulsante **Specchia** nella barra e voce del menu del blocco), il **collegamento si vede mentre lo trascini**, **Ctrl + clic su più porte** collega la prima a ognuna delle altre al rilascio di Ctrl, e con **Prova** le finestre aperte passano da sole in **Anteprima** (lilOS 1.54.0, SDK 0.38.0, Logic Studio IDE 1.19.0).
 
 Prima, sempre l'11 novembre 2026: **i siti web aperti da lilOS si aprono in NetWave Browser** (i collegamenti a siti esterni nelle finestre di lilOS e delle app non isolate, oltre ai collegamenti web della scrivania), con l'opzione **Apri in NetWave i siti web** per spegnerlo (lilOS 1.53.0, NetWave Browser 1.2.0; nota in [D89](decisioni.md#d89-netwave-browser-le-pagine-web-le-mostra-il-programma-lilos-ognuna-in-un-processo-e-una-sessione-sue)).
 
