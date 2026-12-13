@@ -122,7 +122,7 @@ Every schema tab has its own Ribbon (see [What the IDE window looks like](ide/in
 
 | Tab | What is in it |
 |---|---|
-| **File** | **New** (**New project**, New schema, New window); **Open** (**Open project…**, **Open recent**, which opens the list of recent projects); **Save** (**Save all**); **Project** (**Project options**, **Make app…**); **Logic Studio IDE** (**Logic Studio settings**); **Tab** (**Close tab**). It is not a menu: it is a tab with its panels, like the others. |
+| **File** | **New** (**New project**, New schema, New window); **Open** (**Open project…**, **Open recent**, which opens the list of recent projects); **Save** (**Save all**); **Project** (**Project options**, **Make app…**); **Logic Studio IDE** (**Settings**, the Logic Studio settings); **Tab** (**Close tab**). It is not a menu: it is a tab with its panels, like the others. |
 | **Home** | **Undo** (Undo, Redo); **Selection** (Select all, Duplicate, Delete); **Blocks** (**Add block**: opens the blocks window (as icons) or, if in the settings you chose the left panel, shows the **Blocks** tab (opening the panel if it is folded); the block goes to the middle of the view; **Label…**; **Mirror**); **Arrange** (**Align ▾** with the 8 alignments, from 2 blocks; **Make a group** Ctrl+G; **Ungroup** Ctrl+Shift+G). |
 | **Run** | **Test** (F5; during a test it becomes **Stop**), **Arguments…** (pressed when the tests have arguments; the tooltip shows the line), **Activate**. |
 | **View** | **Zoom** (Fit, Zoom in, Zoom out, Actual size); **Panels** (Project and blocks, Properties, Consoles, and **Blocks in a window**, Ctrl+B, only when the settings put them in a window); **Go to** (Map, Home). |

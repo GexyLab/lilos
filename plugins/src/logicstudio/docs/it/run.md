@@ -166,7 +166,7 @@ E sotto: «Al massimo il 25% della CPU e 128 MB di memoria per tutti i miei prog
 
 ## Le impostazioni di Logic Studio
 
-La finestra **Impostazioni di Logic Studio** si apre con **File → Impostazioni di Logic Studio** o con **Impostazioni** nella Home. Se è già aperta, torna davanti. Prima di Logic Studio IDE 1.21.0 queste impostazioni erano una sezione del Pannello di controllo.
+La finestra **Impostazioni di Logic Studio** si apre con **File → Impostazioni** o con **Impostazioni** nella Home. Se è già aperta, torna davanti. Prima di Logic Studio IDE 1.21.0 queste impostazioni erano una sezione del Pannello di controllo.
 
 | Scheda | Chi la vede | Cosa c'è |
 |---|---|---|

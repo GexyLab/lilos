@@ -94,7 +94,10 @@ class Studio {
     this.leftBody = h('div', { class: 'ls-lbody' });
     this.left = h('div', { class: 'ls-left' }, this.leftTabs, this.leftBody);
     this.right = h('div', { class: 'ls-right' }, this.inspector.el);
-    const sizes = storage.get('logicstudio.panels', { left: 220, right: 280 });
+    // The saved object may hold only what changed (a folded panel, not its width): the widths fall back one by one
+    const saved = storage.get('logicstudio.panels', {}) ?? {};
+    const width = (v, d) => (Number.isFinite(v) ? Math.min(480, Math.max(170, v)) : d);
+    const sizes = { ...saved, left: width(saved.left, 220), right: width(saved.right, 280) };
     this.left.style.width = `${sizes.left}px`;
     this.right.style.width = `${sizes.right}px`;
     const grip = (panel, side, invert) => resizeHandle({

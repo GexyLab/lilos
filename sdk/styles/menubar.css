@@ -109,11 +109,12 @@
 .mbar-pmore { width: 16px; height: 16px; display: grid; place-items: center; border-radius: 3px; font-size: 9px; color: var(--faint); }
 .mbar-notitles .mbar-pmore { align-self: flex-end; margin-bottom: 2px; }
 .mbar-large {
-  width: 58px; min-height: 70px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  /* as wide as the longest word of the name (never a word cut in two, unless it is longer than the maximum) */
+  width: min-content; min-width: 58px; max-width: 96px; min-height: 70px; display: flex; flex-direction: column; align-items: center; gap: 4px;
   padding: 6px 2px 2px; border-radius: var(--radius-sm); font-size: 11px; line-height: 1.15; text-align: center;
 }
 .mbar-large .ico { width: 26px; height: 26px; stroke-width: 1.5; }
-.mbar-large .mbar-label { white-space: normal; overflow-wrap: anywhere; }
+.mbar-large .mbar-label { white-space: normal; overflow-wrap: break-word; }
 .mbar-stack { display: flex; flex-direction: column; gap: 1px; padding-top: 2px; }
 .mbar-small {
   height: 22px; display: flex; align-items: center; gap: 6px; padding-inline: 4px 6px;
@@ -121,7 +122,7 @@
 }
 .mbar-small .ico { width: 14px; height: 14px; }
 .mbar-small-arrow { width: 14px; height: 22px; display: grid; place-items: center; }
-.mbar-split-large { flex-direction: column; width: 58px; min-height: 70px; }
+.mbar-split-large { flex-direction: column; width: min-content; min-width: 58px; max-width: 96px; min-height: 70px; }
 .mbar-split-large > .mbar-large { width: 100%; min-height: 0; height: 40px; justify-content: center; padding: 4px 0 0; }
 .mbar-split-large > .mbar-large:first-child { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
 .mbar-split-large > .mbar-large-arrow {
@@ -129,7 +130,7 @@
   padding: 2px 2px 3px; font-size: 11px; line-height: 1.15; text-align: center;
   border-radius: 0 0 var(--radius-sm) var(--radius-sm);
 }
-.mbar-split-large > .mbar-large-arrow .mbar-label { white-space: normal; overflow-wrap: anywhere; }
+.mbar-split-large > .mbar-large-arrow .mbar-label { white-space: normal; overflow-wrap: break-word; }
 .mbar-pbtn {
   width: 66px; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   border-radius: var(--radius-sm); font-size: 10.5px; line-height: 1.15; text-align: center;

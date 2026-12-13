@@ -88,7 +88,7 @@ function fileGroups(studio) {
       { label: t('tb.createApp'), icon: 'archive', tone: 'purple', enabled: project, tip: t('tb.createAppHint'), action: () => createApp(studio) },
     ] },
     { label: t('app.name'), icon: 'slider', items: [
-      { label: t('tb.settings'), icon: 'slider', size: 'large', action: () => openStudioSettings(studio) },
+      { label: t('home.settings'), icon: 'slider', size: 'large', tip: t('tb.settings'), action: () => openStudioSettings(studio) },
     ] },
     { label: t('bar.tab'), icon: 'tabs', items: [
       { label: t('bar.closeTab'), icon: 'x', tone: 'red', size: 'large', action: () => studio.active && studio.closeTab(studio.active) },

@@ -166,7 +166,7 @@ And below: «At most 25% of the CPU and 128 MB of memory for all my programs.» 
 
 ## Logic Studio settings
 
-The **Logic Studio settings** window opens with **File → Logic Studio settings** or with **Settings** in the Home. If it is already open, it comes to the front. Before Logic Studio IDE 1.21.0 these settings were a section of the Control Panel.
+The **Logic Studio settings** window opens with **File → Settings** or with **Settings** in the Home. If it is already open, it comes to the front. Before Logic Studio IDE 1.21.0 these settings were a section of the Control Panel.
 
 | Tab | Who sees it | What is in it |
 |---|---|---|

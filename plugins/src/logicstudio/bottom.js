@@ -38,8 +38,12 @@ export class BottomPanel {
     this.#views.clear();
     if (store) {
       store.on('change', ({ console: id }) => {
-        // A line in the folded panel: it opens on that console
-        if (id && this.#collapsed && prefs.get().autoPanels && store.get(id)?.lines.length) { this.#active = id; this.#studio.reveal('bottom'); }
+        // Lines in the folded panel: it opens on that console. id null: the test's first message,
+        // with the lines already written before the IDE was attached
+        if (this.#collapsed && prefs.get().autoPanels) {
+          const c = id ? store.get(id) : store.list().find(x => x.lines.length);
+          if (c?.lines.length) { this.#active = c.id; this.#studio.reveal('bottom'); }
+        }
         this.render();
       });
       store.on('ask', ({ console }) => { this.#active = console; this.#collapsed = false; this.render(); this.#studio.refreshBar(); this.#views.get(console)?.focus(); });
