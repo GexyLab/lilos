@@ -40,7 +40,7 @@ The IDE is the place where you draw and test. What runs the programs is the **en
 
 - **At the top** are the tabs of the open editors: the **Home** (it cannot be closed), the **Map** of the project, the schemas and the windows. You reorder the tabs by dragging them; a dot marks the ones with unsaved changes.
 - **The toolbar** has icons only: the name of each button (and its shortcut, like **Ctrl+S**) shows when you hold the mouse over it. It changes with the tab: see [Projects](ide/projects) for the common buttons, [Schemas](ide/schemas) and [Windows](ide/windows) for those of each editor. Next to **?** there is always **Logic Studio settings** (≡), which opens the settings window: see [Logic Studio settings](ide/run).
-- **On the left** there are two tabs: **Project** (the list of schemas, windows and resources) and **Blocks**, which becomes **Components** when the open tab is a window.
+- **On the left** there are two tabs: **Project** (the list of schemas, windows and resources) and **Blocks**, which becomes **Components** when the open tab is a window. If you prefer, blocks and components are instead in a **window of their own, as icons**, and only **Project** stays on the left: see [Blocks in a window, as icons](ide/schemas).
 - **On the right** are the **Properties** of what you selected.
 - The two side panels **fold** like the consoles' one: the arrow in their header (**Hide the panel**) reduces them to a thin strip, with the tabs written vertically; the strip's arrow (**Show the panel**) or a click on a tab opens them again. The state stays at the next opening of the IDE.
 - **At the bottom** there is a tab for each console of the project and the **Problems** tab.

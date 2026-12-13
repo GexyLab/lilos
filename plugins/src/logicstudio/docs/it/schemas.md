@@ -51,6 +51,16 @@ La scheda **Blocchi** a sinistra elenca i blocchi dei pacchetti installati, divi
 
 Un blocco nuovo ha le impostazioni di serie del suo pacchetto e un id fatto dal suo tipo e da un numero (`add1`, `value2`, `consolewrite1`).
 
+### I blocchi in una finestra, come icone
+
+Al posto della scheda **Blocchi** puoi avere i blocchi **in una finestra a parte, come icone**: lo scegli in **Impostazioni di Logic Studio → Blocchi e componenti** (vedi [Le impostazioni di Logic Studio](ide/run)). Il pannello a sinistra tiene allora solo **Progetto**, e nella barra compare il pulsante **Blocchi** (**Componenti** con una finestra aperta), che apre e chiude la finestra; anche **Ctrl+B**.
+
+- La finestra si apre sui **gruppi**: le categorie, ognuna con la sua icona, il suo colore e quanti blocchi ha. **Un clic su un gruppo** mostra i suoi blocchi come icone, con il nome sotto. Un gruppo con sottocategorie le mostra come sezioni, con **Altri** in fondo. **‹ Gruppi** torna indietro (anche **Alt+←**, o **Backspace** con la ricerca vuota).
+- **Cerca** in alto cerca **nella pagina aperta**: in un gruppo solo lì (sotto il campo c'è scritto **Cerca solo in Logica**); nella pagina dei gruppi, cioè in cima a tutto, **ovunque**, con i risultati divisi per gruppo e **Apri ›** per andare al gruppo. Se in un gruppo non trovi quello che cerchi ma altri gruppi sì, compare **Anche in altri gruppi: 3 · Cerca ovunque**, che porta ai gruppi con la stessa ricerca. Cerca nel nome, nel tipo (`core.add`) e nel simbolo (`+`, `π`). **Esc** svuota la ricerca, e un altro **Esc** torna ai gruppi.
+- Un'icona fa quello che fa una voce della scheda **Blocchi**: **un clic** mette il blocco al centro della vista, **trascinandola** sul foglio lo metti dove la lasci, **tasto destro** → **Aggiungi** o **Documentazione**, **F1** apre la sua pagina. Le **frecce** si muovono tra le icone; **↓** dalla ricerca va alla prima, **Invio** nella ricerca usa la prima trovata.
+- Molti blocchi hanno la stessa icona: per questo il nome resta sotto l'icona (si può togliere nelle impostazioni). I blocchi di matematica, logica, trigonometria e le costanti mostrano invece un **simbolo** (`+`, `AND`, `sin`, `π`).
+- La finestra ricorda dove l'hai lasciata, la sua grandezza e l'ultimo gruppo aperto (uno per i blocchi e uno per le componenti). Si chiude con Logic Studio. Di serie si apre da sola quando apri uno schema o una finestra del progetto (o quando scegli la finestra nelle impostazioni con uno di loro aperto) e resta **sempre in primo piano**: tutte e due le cose si cambiano nelle impostazioni, come la **dimensione delle icone** (piccole, medie, grandi).
+
 Quando lo schema ha già il numero massimo di blocchi (200 di serie) compare **Al massimo 200 blocchi per schema** e il blocco non viene messo.
 
 ### Aggiungere dal foglio

@@ -5,6 +5,8 @@ import { TabBar } from '../shared/TabBar.js';
 import { Workspace } from './workspace.js';
 import { Explorer } from './explorer.js';
 import { Palette } from './palette.js';
+import { PaletteWindow } from './paletteWindow.js';
+import { prefs } from './prefs.js';
 import { SchemaEditor } from './schemaEditor.js';
 import { WindowEditor } from './windowEditor.js';
 import { ProjectMap } from './projectMap.js';
@@ -24,7 +26,9 @@ import './logicstudio.css';
  * Componenti UI, consoles) edited and tried here; the engine (kernel module logicstudio-engine)
  * runs them.
  *
- *   left     Progetto (the project's elements, in folders: explorer.js) · Blocchi / Componenti (palette.js)
+ *   left     Progetto (the project's elements, in folders: explorer.js) · Blocchi / Componenti (palette.js);
+ *            or Progetto alone, with Blocchi / Componenti in a window of their own, as icons
+ *            (paletteWindow.js; Impostazioni di Logic Studio → Blocchi e componenti, prefs.js)
  *   center   the tabs: Home (home.js), the project's map (projectMap.js), schemas (schemaEditor.js),
  *            windows (windowEditor.js)
  *   right    Proprietà of what is selected (inspector.js); ports are added and removed only there
@@ -49,13 +53,18 @@ export default function createMain({ args, openWindow } = {}) {
   return studio.win;
 }
 
+let studios = 0;   // each IDE window has its own window of Blocchi
+
 const isApp = id => fs.get(id)?.name.toLowerCase().endsWith('.lsapp');
 
 class Studio {
   win; openWindow; ws = null; catalog = null;
   tabs = [];            // [{ key, kind: 'home'|'map'|'schema'|'window', label, path, view, doc }]
   active = null;
+  paletteWindow = null;   // Blocchi / Componenti in a window of their own (paletteWindow.js)
+  #paletteMode = prefs.get().palette;   // 'panel' | 'window' as last applied (applyPrefs)
   #abort = new AbortController();
+  #id = ++studios;
 
   constructor(openWindow) {
     this.openWindow = openWindow;
@@ -64,7 +73,7 @@ class Studio {
     this.win.el.dataset.pan = 'native';
     this.win.getState = () => ({ file: this.ws ? this.ws.projectFile ?? this.ws.single : null });
     this.win.canClose = () => this.canClose();
-    this.win.on('destroy', () => { this.#abort.abort(); this.runner?.stop(); });
+    this.win.on('destroy', () => { this.#abort.abort(); this.runner?.stop(); this.closePalette(); });
 
     this.tabBar = new TabBar({ t, signal: this.#abort.signal, label: t('tabs.label'), newButton: false, reorder: true });
     this.tabBar.on('select', key => this.show(key));
@@ -127,6 +136,7 @@ class Studio {
     }
     for (const tab of this.tabs) tab.view?.setCatalog?.(this.catalog);
     this.palette.render();
+    this.paletteWindow?.render();
     this.renderStatus();
   }
 
@@ -242,6 +252,8 @@ class Studio {
       doc.on('change', () => this.renderTabs());
       this.runner.attachTab(this.tabs.at(-1));
       this.show(key);
+      const p = prefs.get();
+      if (p.palette === 'window' && p.autoOpen) this.openPalette({ focus: false });
     } catch (err) {
       await messageBox(this.win, { icon: 'error', title: t('open.failed'), text: err.message });
     }
@@ -271,6 +283,7 @@ class Studio {
     this.renderTabs();
     this.renderToolbar();
     this.renderLeft();
+    this.paletteWindow?.render();
     this.inspector.render();
     this.renderStatus();
   }
@@ -304,6 +317,7 @@ class Studio {
     this.renderTabs();
     this.renderToolbar();
     this.renderLeft();
+    this.paletteWindow?.render();
     this.inspector.render();
     this.renderStatus();
   }
@@ -357,6 +371,10 @@ class Studio {
       items.push(h('span', { class: 'sp' }));
     }
     if (!this.tabs.some(x => x.kind === 'home')) items.push(b('home', t('tb.home'), () => this.openHome()));
+    if (this.paletteInWindow) {
+      const label = tab?.kind === 'window' ? t('left.components') : t('left.blocks');
+      items.push(b('blocks', label, () => this.togglePalette(), { cls: this.paletteWindow ? 'on' : '', title: `${label} (Ctrl+B)` }));
+    }
     items.push(b('slider', t('tb.settings'), () => openStudioSettings(this)));
     items.push(b('help', null, () => this.showDoc(this.docOfSelection()), { title: `${t('tb.docs')} (F1)` }));
     this.toolbar.replaceChildren(...items);
@@ -365,22 +383,70 @@ class Studio {
 
   renderLeft() {
     const tab = this.current;
+    // Blocchi / Componenti in a window of their own: the panel has only Progetto
+    const alone = this.paletteInWindow;
     const second = tab?.kind === 'window' ? 'components' : 'blocks';
-    if (this.leftTab !== 'project') this.leftTab = second;
+    if (alone) this.leftTab = 'project';
+    else if (this.leftTab !== 'project') this.leftTab = second;
     const secondLabel = second === 'components' ? t('left.components') : t('left.blocks');
     if (this.collapsed.left) {
       // folded: the strip shows the two tabs written vertically; a click opens the panel on that tab
       const open = key => () => { this.leftTab = key; this.setCollapsed('left', false); };
       const vtab = (key, label) => h('button', { type: 'button', class: `ls-vtab${this.leftTab === key ? ' on' : ''}`, title: label, onclick: open(key) }, h('span', {}, label));
       this.leftTabs.replaceChildren(h('button', { type: 'button', class: 'ls-fold', title: t('side.expand'), 'aria-expanded': 'false', onclick: open(this.leftTab) }, icon('arrowRight')));
-      this.leftBody.replaceChildren(h('div', { class: 'ls-vtabs' }, vtab('project', t('left.project')), vtab(second, secondLabel)));
+      this.leftBody.replaceChildren(h('div', { class: 'ls-vtabs' }, vtab('project', t('left.project')), alone ? null : vtab(second, secondLabel)));
       return;
     }
     const tabBtn = (key, label) => h('button', { type: 'button', role: 'tab', class: this.leftTab === key ? 'on' : '', 'aria-selected': String(this.leftTab === key), onclick: () => { this.leftTab = key; this.renderLeft(); } }, label);
-    this.leftTabs.replaceChildren(tabBtn('project', t('left.project')), tabBtn(second, secondLabel),
-      h('button', { type: 'button', class: 'ls-fold', title: t('side.collapse'), 'aria-expanded': 'true', onclick: () => this.setCollapsed('left', true) }, icon('arrowLeft')));
+    // replaceChildren writes null as text: only the nodes
+    this.leftTabs.replaceChildren(...[tabBtn('project', t('left.project')), alone ? null : tabBtn(second, secondLabel),
+      h('button', { type: 'button', class: 'ls-fold', title: t('side.collapse'), 'aria-expanded': 'true', onclick: () => this.setCollapsed('left', true) }, icon('arrowLeft'))].filter(Boolean));
     this.leftBody.replaceChildren(this.leftTab === 'project' ? this.explorer.el : this.palette.el);
     if (this.leftTab !== 'project') this.palette.render();
+  }
+
+  // ------------------------------------------------------------------ Blocchi / Componenti in a window
+
+  get paletteInWindow() { return prefs.get().palette === 'window'; }
+
+  /** Opens the window of Blocchi / Componenti; focus: true also brings it forward when it is already open. */
+  openPalette({ focus = true } = {}) {
+    if (!this.paletteInWindow) return null;
+    let pw = this.paletteWindow;
+    if (!pw || pw.closed) {
+      pw = this.paletteWindow = new PaletteWindow(this);
+      pw.win.on('destroy', () => { if (this.paletteWindow === pw) { this.paletteWindow = null; this.renderToolbar(); } });
+      const at = pw.at;
+      this.openWindow(pw.win, `logicstudio-palette:${this.#id}`, at ? { at } : {});
+      this.renderToolbar();
+    } else if (focus) {
+      this.openWindow(pw.win, `logicstudio-palette:${this.#id}`);
+    }
+    return pw;
+  }
+
+  closePalette() {
+    const pw = this.paletteWindow;
+    if (!pw || pw.closed) return;
+    pw.remember();
+    pw.win.emit('close');
+  }
+
+  togglePalette() {
+    if (this.paletteWindow && !this.paletteWindow.closed) this.closePalette();
+    else this.openPalette();
+  }
+
+  /** Impostazioni di Logic Studio → Blocchi e componenti changed: the panel, the toolbar and the window follow. */
+  applyPrefs() {
+    const p = prefs.get(), was = this.#paletteMode;
+    this.#paletteMode = p.palette;
+    if (!this.paletteInWindow) this.closePalette();
+    else if (this.paletteWindow) this.paletteWindow.applyPrefs();
+    // Just moved from the panel to a window while a schema or a window is open: it opens at once
+    else if (was !== 'window' && p.autoOpen && ['schema', 'window'].includes(this.current?.kind)) this.openPalette({ focus: false });
+    this.renderLeft();
+    this.renderToolbar();
   }
 
   /** Folds a side panel ('left' | 'right') into its strip, or opens it again; remembered. */
@@ -429,6 +495,7 @@ class Studio {
       if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); this.saveAll(); return; }
       if (e.key === 'F5') { e.preventDefault(); this.runner.program ? this.runner.stop() : this.runner.test(); return; }
       if (e.key === 'F1') { e.preventDefault(); this.showDoc(this.docOfSelection()); return; }
+      if (mod && !e.shiftKey && e.key.toLowerCase() === 'b' && this.paletteInWindow) { e.preventDefault(); this.togglePalette(); return; }
       if (editing) return;
       const doc = this.current?.doc ?? (this.current?.kind === 'map' ? this.ws?.project : null);
       if (mod && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); doc?.history.undo(); }

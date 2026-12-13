@@ -214,6 +214,12 @@ const SHAPES = {
 
 // ---------------------------------------------------------------- blocks
 
+// Short texts the IDE shows instead of the icon (window of Blocchi with icons)
+const GLYPHS = {
+  'trig.fn': 'sin', 'trig.inverse': 'asin', 'trig.atan2': 'atan2', 'trig.hyperbolic': 'sinh', 'trig.convert': '° ↔',
+  'trig.toDms': '° ′ ″', 'trig.fromDms': '→ °', 'trig.toPolar': 'r θ', 'trig.fromPolar': 'x y',
+};
+
 export const blocks = [
   {
     type: 'trig.fn', version: 1, category: 'trig', icon: 'triangle', label: L('Trigonometric functions (Math.sin, Math.cos…)', 'Funzioni trigonometriche (Math.sin, Math.cos…)'),
@@ -447,3 +453,5 @@ export const blocks = [
     },
   },
 ];
+
+for (const b of blocks) if (GLYPHS[b.type]) b.glyph = GLYPHS[b.type];

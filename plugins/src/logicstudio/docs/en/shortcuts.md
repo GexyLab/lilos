@@ -10,6 +10,7 @@ All the keys of Logic Studio IDE. On a Mac, **Ctrl** is also **Cmd**.
 | **F5** | **Test**; if a test is in progress, it stops it. | Works also while you type in a field. |
 | **Ctrl+Z** | Undo, in the editor of the open tab. | Not while you type in a field (there it undoes the text). With the **Map** open it undoes the changes to the project. |
 | **Ctrl+Y** or **Ctrl+Shift+Z** | Redo. | As above. |
+| **Ctrl+B** | Opens or closes the window of blocks (or components). | Only with the blocks **in a window, as icons** (Logic Studio settings → Blocks and components). |
 | **F1** | Opens the documentation of what is selected (a block, a component); with no selection, that of the open editor. On the entry of the palette, that of the block or component. | Works also while you type in a field. See [The documentation](ide/docs). |
 
 ## The editor tabs
@@ -104,6 +105,20 @@ The bar between a side panel and the sheet, with the focus:
 | **Shift+←** **→** | More, three times as much. |
 | **Home** / **End** | The narrowest panel (170 pixels) / the widest (480). |
 | **double click** | The starting width (220 on the left, 280 on the right). |
+
+## The window of blocks (as icons)
+
+| Keys | What they do |
+|---|---|
+| **Ctrl+F** | Goes to the search box. |
+| **↓** in the search | Goes to the first icon (or the first group). |
+| **Enter** in the search | Uses the first icon found (or opens the first group). |
+| **← → ↑ ↓** | Move between the icons. |
+| **Enter** or **Space** on an icon | Puts the block in the middle of the view. |
+| **F1** on an icon | The page of the block. |
+| **Esc** | Empties the search; with an empty search goes back to the groups. |
+| **Backspace** with an empty search, **Alt+←** | Back to the groups. |
+| **Ctrl+B** | Closes the window. |
 
 ## The documentation window
 

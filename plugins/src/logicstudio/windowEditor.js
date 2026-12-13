@@ -1,6 +1,6 @@
 import { h, icon, fs, LogicUI, LogicConsoleView, textField, selectField, checkbox, actionButton, messageBox, Window, portsOf, openMenu } from '@lilos/sdk';
 import { pickFile } from '@lilos/system';
-import { DRAG_TYPE } from './palette.js';
+import { DRAG_TYPE } from './paletteItems.js';
 import { docButton } from './docs.js';
 import { textareaField, colorField } from './fields.js';
 import { t, i18n } from './i18n.js';

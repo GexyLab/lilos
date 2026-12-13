@@ -716,6 +716,18 @@ SUBCATEGORIES.forEach(([id, label, types], i) => {
   for (const b of blocks) if (types.includes(b.type)) b.subcategory = { id, label, order: i };
 });
 
+/**
+ * Short texts the IDE shows instead of the icon (window of Blocchi with icons): many blocks share an
+ * icon, these tell them apart at a glance.
+ */
+const GLYPHS = {
+  'core.value': 'x', 'core.store': 'M', 'core.toNumber': '→ 1', 'core.toText': '→ "a"', 'core.toBool': '→ ✓', 'core.toJson': '→ {}', 'core.parseJson': '{} →',
+  'core.and': 'AND', 'core.or': 'OR', 'core.xor': 'XOR', 'core.not': 'NOT', 'core.compare': '= <>', 'core.if': 'if', 'core.switch': 'case',
+  'core.select': 'MUX', 'core.route': 'DEMUX', 'core.edge': '↑↓',
+  'core.add': '+', 'core.subtract': '−', 'core.multiply': '×', 'core.divide': '÷', 'core.stat': 'avg', 'core.math': 'f(x)', 'core.clamp': '[ ]', 'core.counter': '++',
+};
+for (const b of blocks) if (GLYPHS[b.type]) b.glyph = GLYPHS[b.type];
+
 function valueOf(config) {
   const v = config.value;
   switch (config.kind) {

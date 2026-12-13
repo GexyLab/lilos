@@ -104,6 +104,57 @@
 .ls-pal-sub .n { font-weight: 500; color: var(--faint, var(--dim)); }
 .ls-pal-it.nested { padding-left: 34px; }
 .ls-pal-it span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the categories of the components have colours of their own (the blocks' are in the SDK) */
+.ls .cat-values { --cat: var(--lc-math); } .ls .cat-commands { --cat: var(--lc-logic); } .ls .cat-containers { --cat: var(--lc-object); } .ls .cat-charts { --cat: var(--lc-signal); }
+
+/* Blocchi / Componenti in a window of their own, as icons (paletteWindow.js) */
+.ls-pw { --tile: 66px; --ic: 38px; user-select: none; }
+.ls-pw.s { --tile: 54px; --ic: 30px; }
+.ls-pw.l { --tile: 84px; --ic: 50px; }
+.ls-pw-search { flex: none; margin: 8px 8px 2px; height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--field-bg, var(--surface)); color: var(--faint, var(--dim)); cursor: text; }
+.ls-pw-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.ls-pw-search .ico { width: 14px; height: 14px; flex: none; }
+.ls-pw-q { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; }
+.ls-pw-scope { flex: none; margin: 0 10px 2px; min-height: 15px; font-size: 10.5px; color: var(--faint, var(--dim)); }
+.ls-pw-nav { flex: none; height: 32px; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 10px; border-bottom: 1px solid var(--border); min-width: 0; }
+.ls-pw-nav b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-pw-nav .n { margin-inline-start: auto; color: var(--faint, var(--dim)); font-size: 11px; white-space: nowrap; }
+.ls-pw-back { height: 24px; display: inline-flex; align-items: center; gap: 3px; padding: 0 7px 0 3px; margin-inline-start: -4px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; flex: none; }
+.ls-pw-back:hover { background: var(--accent-soft); }
+.ls-pw-back .ico { width: 14px; height: 14px; }
+.ls-pw-crumb { color: var(--faint, var(--dim)); }
+.ls-pw-sw { width: 9px; height: 9px; border-radius: 2px; background: var(--cat, var(--lc-other)); flex: none; }
+.ls-pw-body { flex: 1; min-height: 0; overflow: auto; padding: 6px 8px 10px; }
+.ls-pw-foot { flex: none; border-top: 1px solid var(--border); padding: 4px 10px; font-size: 10.5px; color: var(--faint, var(--dim)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ls-pw-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--tile) + 26px), 1fr)); gap: 4px; }
+.ls-pw-grp { display: grid; justify-items: center; align-content: start; gap: 5px; padding: 10px 4px 8px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--text); font: inherit; text-align: center; cursor: pointer; min-width: 0; }
+.ls-pw-grp:hover, .ls-pw-grp:focus-visible { background: var(--hover); border-color: var(--border); outline: none; }
+.ls-pw-grp .gi { width: calc(var(--ic) + 6px); height: calc(var(--ic) + 6px); border-radius: 10px; display: grid; place-items: center; background: var(--cat, var(--lc-other)); color: #fff; }
+.ls-pw-grp .gi .ico { width: 55%; height: 55%; }
+.ls-pw-grp .nm { font-size: 11.5px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.ls-pw-grp .n { font-size: 10.5px; color: var(--faint, var(--dim)); margin-top: -3px; }
+.ls-pw-sec { display: flex; align-items: center; gap: 6px; margin: 10px 2px 4px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); }
+.ls-pw-sec:first-child { margin-top: 2px; }
+.ls-pw-sec .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-pw-sec .n { margin-inline-start: auto; letter-spacing: 0; color: var(--faint, var(--dim)); }
+.ls-pw-sec.sub { text-transform: none; letter-spacing: 0; font-size: 11px; font-weight: 600; padding-bottom: 3px; border-bottom: 1px solid var(--border); }
+.ls-pw-open { border: 0; background: none; padding: 0 2px; color: var(--accent); font: inherit; font-weight: 600; text-transform: none; letter-spacing: 0; cursor: pointer; }
+.ls-pw-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr)); gap: 2px; }
+.ls-pw-tile { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 6px 2px 5px; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--text); font: inherit; cursor: grab; min-width: 0; }
+.ls-pw-tile:hover:not(:disabled) { background: var(--hover); }
+.ls-pw-tile:focus-visible { background: var(--accent-soft); border-color: var(--accent); outline: none; }
+.ls-pw-tile:disabled { opacity: .5; cursor: default; }
+.ls-pw-tile .ic { width: var(--ic); height: var(--ic); border-radius: 8px; display: grid; place-items: center; color: var(--cat, var(--lc-other)); background: color-mix(in srgb, var(--cat, var(--lc-other)) 14%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat, var(--lc-other)) 32%, var(--surface)); }
+.ls-pw-tile .ic .ico { width: 55%; height: 55%; }
+.ls-pw-tile .gl { font-weight: 700; font-size: calc(var(--ic) * .34); line-height: 1; white-space: nowrap; max-width: 92%; overflow: hidden; }
+.ls-pw-tile .gl.long { font-size: calc(var(--ic) * .25); }
+.ls-pw-tile .gl.one { font-size: calc(var(--ic) * .5); font-weight: 600; }
+.ls-pw-tile .nm { font-size: 10.5px; line-height: 1.2; text-align: center; max-width: 100%; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ls-pw.s .ls-pw-tile .nm { font-size: 9.5px; }
+.ls-pw.no-names .ls-pw-tile .nm { display: none; }
+.ls-pw-more { margin: 10px 2px 0; padding: 7px 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 7px; background: var(--side, var(--hover)); color: var(--dim); font-size: 11.5px; }
+.ls-pw-more button { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.ls-pw-more .ico { width: 12px; height: 12px; }
 
 /* Proprietà */
 .ls-insp { display: flex; flex-direction: column; min-height: 0; height: 100%; }

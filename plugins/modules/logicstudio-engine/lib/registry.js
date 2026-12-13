@@ -176,6 +176,14 @@ const cleanLabel = (label, fallback) => (label && typeof label === 'object' ? { 
  * Where a definition goes inside its category of the IDE's palette: { id, label, order } or null.
  * `order` puts the subcategories of a category in order, also across packages (0…999).
  */
+/** A short text the IDE shows instead of the icon (`+`, `π`, `sin`, `AND`): 1-6 characters, no control characters. */
+function cleanGlyph(g) {
+  if (typeof g !== 'string') return null;
+  const text = g.trim();
+  const n = [...text].length;
+  return n >= 1 && n <= 6 && !/[\u0000-\u001f\u007f]/.test(text) ? text : null;
+}
+
 function cleanSubcategory(sc) {
   if (!sc || typeof sc !== 'object' || !/^[a-zA-Z][a-zA-Z0-9]{0,30}$/.test(sc.id ?? '')) return null;
   const order = Number.isInteger(sc.order) && sc.order >= 0 && sc.order <= 999 ? sc.order : null;
@@ -235,6 +243,7 @@ function describeBlock(def, pack) {
     // obsolete: replaced by other blocks; saved schemas still run it, the IDE no longer offers it
     obsolete: def.obsolete ? cleanLabel(def.obsolete === true ? '' : def.obsolete, '') : null,
     subcategory: cleanSubcategory(def.subcategory),
+    glyph: cleanGlyph(def.glyph),
   };
 }
 
@@ -245,6 +254,6 @@ function describeComponent(def, pack) {
     label: cleanLabel(def.label, def.type), container: def.container === true,
     inputs: plainList(def.inputs), outputs: plainList(def.outputs), props: plainList(def.props),
     grow: def.grow ? JSON.parse(JSON.stringify(def.grow)) : null, size: def.size ?? null,
-    subcategory: cleanSubcategory(def.subcategory),
+    subcategory: cleanSubcategory(def.subcategory), glyph: cleanGlyph(def.glyph),
   };
 }

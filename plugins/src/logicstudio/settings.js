@@ -2,12 +2,15 @@ import { SettingsWindow, h, kernel, kernelModules, actionButton } from '@lilos/s
 import * as sdk from '@lilos/sdk';   // kernelSettings: missing in older lilOS
 import { settingRows } from '../shared/fieldsForm.js';
 import { t, i18n } from './i18n.js';
+import { prefs } from './prefs.js';
 
 /**
  * Impostazioni di Logic Studio, a window of its own (before IDE 1.21.0 they were a tab of the Control Panel,
  * up to Control Panel 1.25.0):
  *   Il mio uso      what my programs use of my quota, and my programs
  *   Pacchetti       the packages of blocks and components installed
+ *   Blocchi e componenti   where they are (the list in the left panel, or a window with icons) and how
+ *                   that window looks (prefs.js: per user, every project)
  *   Limiti          (admins) the limits for everybody (the settings of logicstudio-engine)
  *   Quote           (admins) the default quotas, and a user's own
  *   In esecuzione   (admins) every user's programs, to stop them
@@ -158,6 +161,44 @@ function packageSections(rerender) {
   }, { rows: [{ label: t('settings.packages.more'), description: t('settings.packages.moreHint') }] }];
 }
 
+/** Blocchi e componenti: a preference of the person, saved at once; the IDE follows (studio.applyPrefs). */
+function paletteSections(studio, rerender) {
+  const p = prefs.get();
+  const set = patch => { prefs.set(patch); studio.applyPrefs(); rerender(); };
+  const inWindow = p.palette === 'window';
+  const off = !inWindow;
+  return [
+    {
+      title: t('settings.palette.where'),
+      rows: [{
+        label: t('settings.palette.show'), description: t(inWindow ? 'settings.palette.windowHint' : 'settings.palette.panelHint'),
+        control: () => sdk.segmented({
+          value: p.palette, label: t('settings.palette.show'),
+          options: [{ value: 'panel', label: t('settings.palette.panel') }, { value: 'window', label: t('settings.palette.window') }],
+          onChange: v => set({ palette: v }),
+        }),
+      }],
+    },
+    {
+      title: t('settings.palette.windowTitle'),
+      rows: [
+        {
+          label: t('settings.palette.iconSize'),
+          control: () => sdk.segmented({
+            value: p.iconSize, label: t('settings.palette.iconSize'),
+            options: ['s', 'm', 'l'].map(v => ({ value: v, label: t(`settings.palette.size.${v}`), disabled: off })),
+            onChange: v => set({ iconSize: v }),
+          }),
+        },
+        { label: t('settings.palette.names'), description: t('settings.palette.namesHint'), control: () => sdk.toggle({ value: p.names, disabled: off, label: t('settings.palette.names'), onChange: v => set({ names: v }) }) },
+        { label: t('settings.palette.onTop'), description: t('settings.palette.onTopHint'), control: () => sdk.toggle({ value: p.onTop, disabled: off, label: t('settings.palette.onTop'), onChange: v => set({ onTop: v }) }) },
+        { label: t('settings.palette.autoOpen'), description: t('settings.palette.autoOpenHint'), control: () => sdk.toggle({ value: p.autoOpen, disabled: off, label: t('settings.palette.autoOpen'), onChange: v => set({ autoOpen: v }) }) },
+        ...(inWindow ? [{ label: t('settings.palette.openNow'), control: () => actionButton({ label: t('settings.palette.openButton'), onClick: () => studio.openPalette() }) }] : []),
+      ],
+    },
+  ];
+}
+
 /**
  * Hardware (admins): who may use which kind of device through the blocks of logicstudio-hardware
  * (its routes GET/PUT /admin/policy and GET /status). Administrators may always; the others only
@@ -254,6 +295,7 @@ export function openStudioSettings(studio, tab) {
         { get group() { return t('settings.group.mine'); } },
         { id: 'mine', icon: 'user', get label() { return t('settings.mine.label'); }, get description() { return t('settings.mine.description'); }, sections: () => mineSections(rerender) },
         { id: 'packages', icon: 'blocks', get label() { return t('settings.packages.label'); }, get description() { return t('settings.packages.description'); }, sections: () => packageSections(rerender) },
+        { id: 'palette', icon: 'grid', get label() { return t('settings.palette.label'); }, get description() { return t('settings.palette.description'); }, sections: () => paletteSections(studio, rerender) },
         ...(admin ? [
           { get group() { return t('settings.group.admin'); } },
           { id: 'limits', icon: 'gauge', get label() { return t('settings.limits.label'); }, get description() { return t('settings.limits.description'); }, sections: () => limitSections(rerender) },

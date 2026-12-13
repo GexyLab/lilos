@@ -1,6 +1,6 @@
 {
   "name": "logicstudio-trig",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Logic Studio: i blocchi di trigonometria (funzioni dirette, inverse e iperboliche, angoli in gradi, radianti, gradi centesimali e giri, gradi primi secondi, triangoli rettangoli e qualsiasi, coordinate polari, onde)",
   "icon": {
     "glyph": "triangle",

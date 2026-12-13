@@ -66,11 +66,12 @@ export class BottomPanel {
       right.push(h('button', { type: 'button', class: 'act', onclick: () => this.#detach(this.#active) }, t('console.detach')));
     }
     right.push(h('button', { type: 'button', class: 'act', title: t(this.#collapsed ? 'console.expand' : 'console.collapse'), onclick: () => { this.#collapsed = !this.#collapsed; this.render(); } }, icon(this.#collapsed ? 'arrowUp' : 'arrowDown')));
-    this.#tabs.replaceChildren(...tabs,
+    // replaceChildren writes null as text («null» beside the tabs without a project): only the nodes
+    this.#tabs.replaceChildren(...[...tabs,
       ws?.project ? h('button', { type: 'button', class: 'add', title: t('console.add'), onclick: () => this.#add() }, '+') : null,
       h('span', { class: 'bsep' }),
       tab('problems', t('problems.title'), this.#problems.length ? [h('span', { class: 'n' }, String(this.#problems.length))] : []),
-      ...right);
+      ...right].filter(Boolean));
     this.el.classList.toggle('collapsed', this.#collapsed);
     if (this.#collapsed) { this.#body.replaceChildren(); return; }
     if (this.#active === 'problems') { this.#body.replaceChildren(this.#problemList()); return; }

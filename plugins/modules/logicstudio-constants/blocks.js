@@ -135,8 +135,9 @@ const sendAll = (b, out) => { for (const [port, v] of Object.entries(out)) b.sen
 const outputsOf = (k, withUnits) => (withUnits ? { value: k.value, symbol: k.symbol, unit: k.unit, uncertainty: k.u } : { value: k.value, symbol: k.symbol });
 
 /** The block of one constant: const.<key>, its name and symbol as the label. */
+// The symbol is also the glyph the IDE shows instead of the icon, when it is short enough
 const oneConstant = (k, category, icon, withUnits) => ({
-  type: `const.${k.key}`, version: 1, category, icon,
+  type: `const.${k.key}`, version: 1, category, icon, ...([...k.symbol].length <= 6 && { glyph: k.symbol }),
   label: L(`${k.label.en} · ${k.symbol}`, `${k.label.it} · ${k.symbol}`),
   inputs: [{ name: 'send', type: 'pulse', label: L('send', 'invia'), hidden: true }],
   outputs: withUnits ? [OUT_VALUE, OUT_SYMBOL, OUT_UNIT, OUT_U] : [OUT_VALUE, OUT_SYMBOL],

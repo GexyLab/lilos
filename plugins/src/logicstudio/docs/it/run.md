@@ -172,6 +172,7 @@ La finestra **Impostazioni di Logic Studio** si apre con il pulsante ≡ nella b
 |---|---|---|
 | **Il mio uso** | Tutti | Quanto usano i tuoi programmi delle tue quote; i tuoi programmi, con **Ferma** e **Togli** |
 | **Pacchetti** | Tutti | I pacchetti di blocchi e componenti installati, con quanti blocchi e componenti danno |
+| **Blocchi e componenti** | Tutti | Dove sono i blocchi e le componenti: **Nel pannello a sinistra** (di serie) o **In una finestra, come icone**; per la finestra la **Dimensione delle icone**, **Nome sotto l'icona**, **Sempre in primo piano**, **Apri da sola** e il pulsante **Apri**. Vale per te, in tutti i progetti, e cambia subito: vedi [I blocchi in una finestra, come icone](ide/schemas) |
 | **Limiti** | Amministratori | I limiti del motore per tutti: vedi [Limiti](logicstudio-engine/limits). Valgono per i programmi che partono dopo |
 | **Quote** | Amministratori | Le quote di ogni utente e, per un utente, quote sue; **Predefinita** toglie le sue |
 | **In esecuzione** | Amministratori | I programmi di tutti gli utenti, da fermare |

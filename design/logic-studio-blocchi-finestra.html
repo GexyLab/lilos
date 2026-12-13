@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logic Studio · Blocchi in una finestra, come icone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #3b6ef5; --accent-soft: #e8eefe; --danger: #e5484d; --success: #30a46c;
+    --text: #1f2328; --dim: #6b7280; --faint: #9aa1ad;
+    --surface: #ffffff; --chrome: #f4f5f7; --hover: #eceef1; --border: #e2e4e8; --side: #fafafb;
+    --canvas: #1f2227; --canvas-dot: rgba(255,255,255,.09);
+    --bar: #16181d; --bar-border: #2a2d34; --bar-text: #d7dae0;
+    --radius-sm: 4px; --radius: 7px; --taskbar-h: 34px;
+    --font: Manrope, system-ui, "Segoe UI", sans-serif; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 12.5px/1.4 var(--font); color: var(--text); background: #0f1114; -webkit-font-smoothing: antialiased; padding: 28px 16px 60px; }
+  button, input { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; }
+  svg.ico { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+
+  /* ---------- Pagina ---------- */
+  .intro, .scene, .dec { max-width: 1180px; margin: 0 auto; }
+  .intro { margin-bottom: 32px; color: #c9ced6; }
+  .intro h1 { color: #fff; font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .intro p, .scene > p { max-width: 940px; font-size: 13px; color: #a3a9b4; margin-bottom: 8px; }
+  b { color: #e4e7ec; font-weight: 600; }
+  code { font-family: var(--mono); font-size: 11.5px; color: #e4e7ec; background: rgba(255,255,255,.07); padding: 0 4px; border-radius: 3px; }
+  .scene { margin-bottom: 48px; }
+  .scene > h2, .dec > h2 { color: #fff; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .scroll { overflow-x: auto; border-radius: 10px; }
+  .screen { position: relative; width: 1180px; border-radius: 10px; overflow: hidden; background: var(--canvas); box-shadow: 0 0 0 1px #2a2d34; background-image: radial-gradient(circle, var(--canvas-dot) 1px, transparent 1.3px); background-size: 24px 24px; }
+  .callout { position: absolute; z-index: 40; background: #ffd84d; color: #2a2300; font-size: 11.5px; font-weight: 600; padding: 4px 8px; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.4); max-width: 230px; pointer-events: none; }
+  .callout::before { content: attr(data-n); display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #2a2300; color: #ffd84d; font-size: 10px; margin-right: 6px; }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; margin-top: 12px; color: #a3a9b4; font-size: 12.5px; }
+  .notes div { position: relative; padding-left: 26px; }
+  .notes div::before { content: attr(data-n); position: absolute; left: 0; top: 1px; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #ffd84d; color: #2a2300; font-size: 10.5px; font-weight: 700; }
+  .row3 { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+  .row3 figure { display: grid; gap: 8px; }
+  .row3 figcaption { color: #a3a9b4; font-size: 12px; max-width: 330px; }
+  .row3 figcaption b { display: block; margin-bottom: 2px; }
+
+  /* ---------- Finestre lilOS ---------- */
+  .window { position: absolute; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.25), 0 10px 28px -8px rgba(0,0,0,.5); }
+  .window.static { position: relative; }
+  .titlebar { height: 30px; flex: none; display: flex; align-items: center; padding: 0 4px 0 10px; gap: 8px; background: var(--chrome); border-bottom: 1px solid var(--border); }
+  .title { flex: 1; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+  .title em { font-style: normal; color: var(--faint); font-weight: 400; }
+  .wbtn { width: 26px; height: 22px; display: grid; place-items: center; border-radius: var(--radius-sm); color: var(--dim); }
+  .wbtn.on { color: var(--accent); background: var(--accent-soft); }
+  .wbtn svg { width: 13px; height: 13px; }
+  .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--taskbar-h); background: var(--bar); border-top: 1px solid var(--bar-border); display: flex; align-items: center; padding: 0 6px; gap: 4px; color: var(--bar-text); z-index: 20; }
+  .tb-btn { height: 26px; display: flex; align-items: center; gap: 7px; padding: 0 9px; border-radius: var(--radius-sm); font-size: 12px; }
+  .tb-btn.active { background: rgba(255,255,255,.1); }
+
+  /* ---------- IDE ---------- */
+  .tbar { height: 36px; flex: none; display: flex; align-items: center; gap: 3px; padding: 0 8px; border-bottom: 1px solid var(--border); }
+  .tbar .sep { width: 1px; height: 18px; background: var(--border); margin: 0 5px; }
+  .tbar .sp { flex: 1; }
+  .tb { height: 26px; min-width: 26px; padding: 0 6px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: var(--dim); font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+  .tb svg { width: 14px; height: 14px; }
+  .tb.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .tb.run { background: #e6f7ef; color: #1d7c4d; font-weight: 600; }
+  .ide-body { flex: 1; display: flex; min-height: 0; }
+  .ide-left { width: 200px; flex: none; background: var(--side); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+  .ltabs { display: flex; gap: 2px; padding: 6px 8px 0; border-bottom: 1px solid var(--border); }
+  .ltabs span { padding: 5px 9px; font-weight: 600; font-size: 11.5px; color: var(--dim); border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 5px; }
+  .ltabs span.on { color: var(--text); border-color: var(--accent); }
+  .tree { padding: 6px 4px; display: grid; gap: 1px; font-size: 12px; }
+  .tree div { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: var(--radius-sm); color: #374151; }
+  .tree div.in { padding-left: 22px; }
+  .tree div.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .tree svg { width: 13px; height: 13px; color: var(--dim); }
+  .edtabs { height: 30px; display: flex; align-items: flex-end; gap: 2px; padding: 0 8px; background: var(--chrome); border-bottom: 1px solid var(--border); }
+  .edtabs span { height: 26px; display: flex; align-items: center; padding: 0 12px; border-radius: 5px 5px 0 0; color: var(--dim); font-weight: 500; }
+  .edtabs span.on { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 0 0 1px var(--border); }
+  .center { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .schema { flex: 1; position: relative; background: #f6f7f9; background-image: radial-gradient(circle, #d8dbe1 1px, transparent 1.2px); background-size: 20px 20px; overflow: hidden; }
+  .blk { position: absolute; width: 150px; background: #fff; border-radius: 6px; box-shadow: 0 0 0 1px #d6d9df, 0 2px 6px rgba(0,0,0,.06); font-size: 11.5px; }
+  .blk .h { height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 6px 6px 0 0; color: #fff; font-weight: 600; }
+  .blk .h svg { width: 13px; height: 13px; }
+  .blk .p { display: flex; justify-content: space-between; padding: 3px 8px; color: var(--dim); font-size: 11px; }
+  .links { position: absolute; inset: 0; pointer-events: none; }
+  .ghost { position: absolute; z-index: 30; opacity: .85; transform: rotate(-3deg); }
+  .drop { position: absolute; width: 150px; height: 60px; border: 2px dashed var(--accent); border-radius: 6px; background: rgba(59,110,245,.06); }
+  .ide-right { width: 190px; flex: none; border-left: 1px solid var(--border); background: var(--side); padding: 10px; color: var(--dim); font-size: 11.5px; }
+  .ide-right h4 { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+
+  /* ---------- Finestra Blocchi ---------- */
+  .bw { --tile: 62px; --ic: 38px; }
+  .bw.s { --tile: 52px; --ic: 30px; }
+  .bw.l { --tile: 78px; --ic: 50px; }
+  .bw-search { margin: 8px 8px 4px; height: 30px; border-radius: 6px; background: var(--chrome); border: 1px solid var(--border); display: flex; align-items: center; gap: 7px; padding: 0 8px; color: var(--dim); }
+  .bw-search:focus-within { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px var(--accent-soft); }
+  .bw-search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--text); font-size: 12.5px; }
+  .bw-search input::placeholder { color: var(--faint); }
+  .bw-search .x { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; color: var(--dim); }
+  .bw-search .x:hover { background: var(--hover); }
+  .bw-search .x svg { width: 11px; height: 11px; }
+  .bw-scope { margin: 0 8px; font-size: 10.5px; color: var(--faint); display: flex; align-items: center; gap: 4px; min-height: 16px; }
+  .bw-scope b { color: var(--dim); font-weight: 600; }
+  .bw-nav { height: 32px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 12px; }
+  .bw-nav .back { height: 24px; display: inline-flex; align-items: center; gap: 3px; padding: 0 7px 0 4px; border-radius: var(--radius-sm); color: var(--accent); font-weight: 600; font-size: 11.5px; }
+  .bw-nav .back:hover { background: var(--accent-soft); }
+  .bw-nav .back svg { width: 13px; height: 13px; }
+  .bw-nav .crumb { color: var(--faint); font-weight: 400; }
+  .bw-nav .sw { width: 9px; height: 9px; border-radius: 2px; background: var(--cat); }
+  .bw-nav .n { margin-left: auto; font-weight: 500; color: var(--faint); font-size: 11px; }
+  .bw-body { flex: 1; overflow-y: auto; padding: 6px 8px 10px; }
+  .bw-foot { flex: none; border-top: 1px solid var(--border); padding: 5px 9px; font-size: 10.5px; color: var(--faint); display: flex; gap: 10px; background: var(--side); }
+  .bw-foot kbd { font: 600 10px var(--mono); color: var(--dim); background: #fff; border: 1px solid var(--border); border-radius: 3px; padding: 0 3px; }
+
+  .groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; }
+  .grp { display: grid; justify-items: center; gap: 5px; padding: 10px 4px 8px; border-radius: 8px; text-align: center; border: 1px solid transparent; }
+  .grp:hover, .grp.hi { background: var(--hover); border-color: var(--border); }
+  .grp .gi { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; background: var(--cat); color: #fff; box-shadow: inset 0 -2px 0 rgba(0,0,0,.12); }
+  .grp .gi svg { width: 22px; height: 22px; stroke-width: 2; }
+  .grp .gi .gl { font-weight: 700; font-size: 15px; }
+  .grp .nm { font-size: 11.5px; font-weight: 600; line-height: 1.2; color: var(--text); }
+  .grp .n { font-size: 10.5px; color: var(--faint); margin-top: -3px; }
+
+  .sec { display: flex; align-items: center; gap: 6px; margin: 10px 2px 4px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); }
+  .sec:first-child { margin-top: 4px; }
+  .sec .sw { width: 8px; height: 8px; border-radius: 2px; background: var(--cat); }
+  .sec .n { margin-left: auto; font-weight: 600; letter-spacing: 0; color: var(--faint); }
+  .sec .go { margin-left: 6px; text-transform: none; letter-spacing: 0; color: var(--accent); font-weight: 600; font-size: 10.5px; }
+  .sec.sub { text-transform: none; letter-spacing: 0; font-size: 11px; font-weight: 600; color: #4b5563; border-bottom: 1px solid var(--border); padding-bottom: 3px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr)); gap: 2px; }
+  .tile { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 6px 2px 5px; border-radius: 7px; border: 1px solid transparent; min-width: 0; }
+  .tile:hover { background: var(--hover); }
+  .tile.hi { background: var(--accent-soft); border-color: #b9cbff; }
+  .tile .ic { width: var(--ic); height: var(--ic); border-radius: 8px; display: grid; place-items: center; color: var(--cat); background: color-mix(in srgb, var(--cat) 13%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat) 30%, #fff); }
+  .tile .ic svg { width: 55%; height: 55%; stroke-width: 2; }
+  .tile .ic .gl { font: 700 calc(var(--ic) * .36)/1 var(--font); letter-spacing: -.02em; }
+  .tile .nm { font-size: 10.5px; line-height: 1.2; text-align: center; color: #374151; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; max-width: 100%; }
+  .bw.s .tile .nm { font-size: 9.5px; }
+  .bw.noname .tile .nm { display: none; }
+  .hint { margin: 10px 2px 0; padding: 8px 10px; border-radius: 7px; background: var(--chrome); border: 1px solid var(--border); color: var(--dim); font-size: 11.5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hint .lk { color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .hint .lk svg { width: 12px; height: 12px; }
+  .empty { padding: 24px 8px 8px; text-align: center; color: var(--faint); font-size: 12px; }
+  mark { background: #fff1a8; color: inherit; border-radius: 2px; }
+
+  /* ---------- Impostazioni ---------- */
+  .set-body { display: flex; min-height: 0; flex: 1; }
+  .set-nav { width: 150px; background: var(--side); border-right: 1px solid var(--border); padding: 8px 6px; display: grid; align-content: start; gap: 1px; }
+  .set-nav span { padding: 5px 8px; border-radius: var(--radius-sm); color: #374151; display: flex; gap: 7px; align-items: center; }
+  .set-nav span svg { width: 13px; height: 13px; color: var(--dim); }
+  .set-nav span.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .set-nav span.on svg { color: var(--accent); }
+  .set-main { flex: 1; padding: 14px 18px; display: grid; align-content: start; gap: 12px; }
+  .set-main h3 { font-size: 13px; }
+  .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { border: 1.5px solid var(--border); border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
+  .opt.on { border-color: var(--accent); background: #f7f9ff; }
+  .opt .rl { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+  .radio { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #b6bcc6; display: grid; place-items: center; flex: none; }
+  .opt.on .radio { border-color: var(--accent); }
+  .opt.on .radio::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .opt small { color: var(--dim); font-size: 11px; }
+  .mini { height: 74px; border-radius: 5px; background: var(--chrome); border: 1px solid var(--border); position: relative; overflow: hidden; }
+  .mini i { position: absolute; display: block; border-radius: 2px; }
+  .frow { display: flex; align-items: center; gap: 10px; }
+  .frow > span:first-child { width: 170px; color: #374151; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .seg span { padding: 3px 10px; font-size: 11.5px; color: var(--dim); border-left: 1px solid var(--border); }
+  .seg span:first-child { border-left: 0; }
+  .seg span.on { background: var(--accent); color: #fff; font-weight: 600; }
+  .chk { display: flex; align-items: center; gap: 8px; color: #374151; }
+  .chk i { width: 14px; height: 14px; border-radius: 3px; background: var(--accent); display: grid; place-items: center; color: #fff; font-style: normal; font-size: 10px; font-weight: 700; }
+  .chk i.off { background: #fff; border: 1.5px solid #b6bcc6; }
+  .chk small { color: var(--faint); margin-left: 4px; }
+  .set-foot { padding: 8px 12px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--side); }
+  .btn { height: 28px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-weight: 600; font-size: 12px; }
+  .btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .dis { opacity: .45; }
+
+  /* SettingsWindow dell'SDK (sdk/styles/settings.css) */
+  .st { flex: 1; min-height: 0; display: flex; }
+  .st-side { width: 184px; flex: none; background: var(--side); border-right: 1px solid var(--border); padding-bottom: 8px; }
+  .st-search { margin: 8px 8px 4px; height: 26px; display: flex; align-items: center; gap: 6px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; color: var(--faint); font-size: 12px; }
+  .st-search svg { width: 13px; height: 13px; }
+  .st-group { padding: 10px 12px 3px; font-size: 10.5px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); }
+  .st-tab { white-space: nowrap; margin: 0 6px; height: 26px; display: flex; align-items: center; gap: 8px; padding: 0 6px; border-radius: var(--radius-sm); }
+  .st-tab svg { width: 14px; height: 14px; color: var(--dim); }
+  .st-tab.on { background: var(--accent-soft); color: var(--accent); }
+  .st-tab.on svg { color: var(--accent); }
+  .st-new { margin-left: auto; font-size: 9.5px; font-weight: 700; color: #2a2300; background: #ffd84d; border-radius: 8px; padding: 0 6px; }
+  .st-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .st-head { padding: 14px 20px 12px; border-bottom: 1px solid var(--border); }
+  .st-head h1 { font-size: 15px; font-weight: 500; }
+  .st-head p { margin-top: 2px; color: var(--dim); font-size: 12px; }
+  .st-body { flex: 1; overflow: auto; padding: 14px 20px 20px; }
+  .st-section + .st-section { margin-top: 16px; }
+  .st-section h2 { margin: 0 2px 6px; font-size: 11.5px; font-weight: 500; color: var(--dim); }
+  .st-card { border: 1px solid var(--border); border-radius: 6px; }
+  .st-row { min-height: 42px; display: flex; align-items: center; gap: 16px; padding: 7px 12px; }
+  .st-row + .st-row { border-top: 1px solid var(--border); }
+  .st-label { flex: 1; min-width: 0; }
+  .st-label b { display: block; color: var(--text); font-weight: 500; }
+  .st-label small { display: block; margin-top: 1px; color: var(--dim); font-size: 11.5px; }
+  .st .sw { width: 30px; height: 17px; border-radius: 9px; background: #c9ced6; position: relative; flex: none; }
+  .st .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; }
+  .st .sw.on { background: var(--accent); }
+  .st .sw.on::after { left: 15px; }
+  /* ---------- Decisioni ---------- */
+  .dec { margin-top: 8px; }
+  .dec ol { list-style: none; display: grid; gap: 10px; margin-top: 10px; counter-reset: d; }
+  .dec ol > li { counter-increment: d; background: #171a1f; border: 1px solid #2a2d34; border-radius: 9px; padding: 11px 14px 11px 46px; position: relative; color: #a3a9b4; font-size: 12.5px; }
+  .dec ol > li::before { content: counter(d); position: absolute; left: 13px; top: 11px; width: 22px; height: 22px; border-radius: 50%; background: #ffd84d; color: #2a2300; font-weight: 700; font-size: 11.5px; display: grid; place-items: center; }
+  .dec ol > li h3 { color: #fff; font-size: 13px; margin-bottom: 4px; }
+  .dec li ul { margin: 4px 0 4px 16px; display: grid; gap: 2px; }
+  .dec .rec { margin-top: 6px; color: #9fe0b9; }
+  .dec .rec::before { content: 'Consiglio: '; font-weight: 700; color: #4ad08a; }
+  .tech { max-width: 1180px; margin: 32px auto 0; color: #a3a9b4; font-size: 12.5px; }
+  .tech h2 { color: #fff; font-size: 15px; margin-bottom: 6px; }
+  .tech ul { margin-left: 18px; display: grid; gap: 3px; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Logic Studio · i blocchi in una finestra a parte, come icone</h1>
+  <p>Una nuova impostazione di Logic Studio, nella finestra Impostazioni di Logic Studio, sceglie dove stanno <b>Blocchi</b> e <b>Componenti</b>: nel pannello a sinistra come elenco (come oggi) oppure <b>in una finestra a parte</b>, con i blocchi <b>come icone</b>.</p>
+  <p>La finestra si apre sui <b>gruppi</b> (le categorie). Un clic su un gruppo mostra i suoi blocchi. In cima c'è sempre un campo <b>Cerca</b>: nella pagina di un gruppo cerca solo lì; nella pagina dei gruppi, cioè in cima a tutto, cerca ovunque.</p>
+  <p>Le finestre Blocchi qui sotto <b>funzionano</b>: si può cliccare sui gruppi, tornare indietro e cercare (<kbd style="font:11px var(--mono)">Esc</kbd> svuota la ricerca, <kbd style="font:11px var(--mono)">Backspace</kbd> sul campo vuoto torna ai gruppi). I blocchi sono un campione, non l'elenco completo.</p>
+</div>
+
+<!-- ============ Scena 1: impostazioni ============ -->
+<section class="scene">
+  <h2>1 · Impostazioni di Logic Studio: nuova scheda «Blocchi e componenti»</h2>
+  <p>L'impostazione va nella finestra <b>Impostazioni di Logic Studio</b> che c'è già (IDE 1.21.0, <code>settings.js</code>): una <code>SettingsWindow</code> aperta dal pulsante <b>Impostazioni di Logic Studio</b> della barra o da «Impostazioni» nella Home. Nel gruppo <b>Generale</b>, accanto a «Il mio uso» e «Pacchetti», si aggiunge la scheda <b>Blocchi e componenti</b>. La vedono tutti, non solo gli amministratori. Senza piè di pagina, come le altre schede: ogni modifica vale subito.</p>
+  <div class="scroll"><div class="screen" style="height:640px">
+    <div class="window" style="left:20px;top:26px;width:900px;height:580px">
+      <div class="titlebar"><div class="title" data-i="sliders">Impostazioni di Logic Studio <em>— Blocchi e componenti</em></div><span class="wbtn" data-i="minus"></span><span class="wbtn" data-i="square"></span><span class="wbtn" data-i="close"></span></div>
+      <div class="st">
+        <div class="st-side">
+          <div class="st-search" data-i="search"><span>Cerca</span></div>
+          <div class="st-group">Generale</div>
+          <div class="st-tab" data-i="user">Il mio uso</div>
+          <div class="st-tab" data-i="blocks">Pacchetti</div>
+          <div class="st-tab on" data-i="grid">Blocchi e componenti</div>
+          <div class="st-group">Amministrazione</div>
+          <div class="st-tab" data-i="gauge">Limiti</div>
+          <div class="st-tab" data-i="chart">Quote</div>
+          <div class="st-tab" data-i="play">In esecuzione</div>
+          <div class="st-tab" data-i="cpu">Hardware</div>
+        </div>
+        <div class="st-main">
+          <div class="st-head alone"><h1>Blocchi e componenti</h1><p>Dove scegli i blocchi degli schemi e i componenti delle finestre, e come li vedi.</p></div>
+          <div class="st-body">
+            <div class="st-section"><h2>Dove sono</h2>
+              <div class="choice">
+                <div class="opt">
+                  <div class="rl"><span class="radio"></span>Nel pannello a sinistra</div>
+                  <div class="mini">
+                    <i style="left:0;top:0;bottom:0;width:62px;background:#fff;border-right:1px solid #e2e4e8"></i>
+                    <i style="left:6px;top:8px;width:30px;height:4px;background:#c7ccd4"></i>
+                    <i style="left:6px;top:18px;width:46px;height:4px;background:#dfe2e7"></i><i style="left:6px;top:26px;width:40px;height:4px;background:#dfe2e7"></i><i style="left:6px;top:34px;width:44px;height:4px;background:#dfe2e7"></i>
+                    <i style="left:6px;top:46px;width:30px;height:4px;background:#c7ccd4"></i>
+                    <i style="left:6px;top:56px;width:42px;height:4px;background:#dfe2e7"></i>
+                  </div>
+                  <small>Un elenco per categorie, accanto al progetto: come oggi.</small>
+                </div>
+                <div class="opt on">
+                  <div class="rl"><span class="radio"></span>In una finestra a parte, come icone</div>
+                  <div class="mini">
+                    <i style="left:0;top:0;bottom:0;width:40px;background:#fff;border-right:1px solid #e2e4e8"></i>
+                    <i style="right:8px;top:6px;width:88px;height:52px;background:#fff;box-shadow:0 0 0 1px #d6d9df,0 4px 10px rgba(0,0,0,.12);border-radius:4px"></i>
+                    <i style="right:76px;top:16px;width:14px;height:14px;background:#d9a514;border-radius:3px"></i><i style="right:56px;top:16px;width:14px;height:14px;background:#2f81f7;border-radius:3px"></i><i style="right:36px;top:16px;width:14px;height:14px;background:#2da44e;border-radius:3px"></i><i style="right:16px;top:16px;width:14px;height:14px;background:#db61a2;border-radius:3px"></i>
+                    <i style="right:76px;top:36px;width:14px;height:14px;background:#0f9d9a;border-radius:3px"></i><i style="right:56px;top:36px;width:14px;height:14px;background:#6e56cf;border-radius:3px"></i><i style="right:36px;top:36px;width:14px;height:14px;background:#e5534b;border-radius:3px"></i>
+                  </div>
+                  <small>Gruppi e icone, in una finestra che si sposta e ridimensiona.</small>
+                </div>
+              </div>
+            </div>
+            <div class="st-section"><h2>La finestra a parte</h2>
+              <div class="st-card">
+                <div class="st-row"><div class="st-label"><b>Dimensione delle icone</b></div><span class="seg"><span>Piccole</span><span class="on">Medie</span><span>Grandi</span></span></div>
+                <div class="st-row"><div class="st-label"><b>Nome sotto l'icona</b><small>Molti blocchi hanno la stessa icona: senza il nome non si distinguono</small></div><span class="sw on"></span></div>
+                <div class="st-row"><div class="st-label"><b>Sempre sopra Logic Studio</b><small>La finestra non finisce dietro l'editor</small></div><span class="sw on"></span></div>
+                <div class="st-row"><div class="st-label"><b>Apri da sola</b><small>Quando apri uno schema o una finestra del progetto</small></div><span class="sw on"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="callout" data-n="1" style="left:36px;top:560px">Scheda nuova nel gruppo Generale</div>
+    <div class="callout" data-n="2" style="left:935px;top:150px">Preferenza della persona, per tutti i progetti</div>
+    <div class="callout" data-n="3" style="left:935px;top:380px">Valgono solo per la finestra a parte</div>
+  </div></div>
+  <div class="notes">
+    <div data-n="1">Una scheda in più in <code>openStudioSettings</code> (id <code>palette</code>, icona <code>grid</code>), dopo «Pacchetti». Si apre anche diretta, con <code>openStudioSettings(studio, 'palette')</code>, ad esempio dal menu della finestra Blocchi.</div>
+    <div data-n="2">Salvata con <code>storage</code> dell'SDK (per utente), come oggi le categorie compresse della palette. Non tocca il motore né le impostazioni degli amministratori.</div>
+    <div data-n="3">Con «Nel pannello a sinistra» queste righe sono disattivate. Il nome sotto l'icona si può spegnere, ma è acceso di serie: 78 icone diverse per ~260 blocchi (decisione 4).</div>
+  </div>
+</section>
+
+<!-- ============ Scena 2: IDE + finestra Blocchi ============ -->
+<section class="scene">
+  <h2>2 · La finestra Blocchi accanto all'editor (funziona: prova a cliccare)</h2>
+  <p>Con la finestra a parte, il pannello a sinistra ha solo <b>Progetto</b>. Il pulsante <b>Blocchi</b> della barra apre e chiude la finestra. Un clic su un'icona mette il blocco al centro dello schema, come oggi; trascinarla la mette dove la lasci.</p>
+  <div class="scroll"><div class="screen" style="height:660px">
+    <div class="window" style="left:14px;top:14px;width:900px;height:598px;z-index:5">
+      <div class="titlebar"><div class="title" data-i="blocks">Logic Studio <em>— Serra.lsproj</em></div><span class="wbtn" data-i="minus"></span><span class="wbtn" data-i="square"></span><span class="wbtn" data-i="close"></span></div>
+      <div class="tbar">
+        <span class="tb" data-i="save">Salva</span><span class="tb" data-i="undo"></span><span class="tb" data-i="redo"></span>
+        <span class="sep"></span><span class="tb run" data-i="play">Prova</span><span class="tb" data-i="power">Attiva</span>
+        <span class="sep"></span><span class="tb" data-i="grid">Mappa</span><span class="tb" data-i="gear">Opzioni del progetto</span>
+        <span class="sep"></span><span class="tb on" data-i="blocks">Blocchi</span>
+        <span class="sp"></span><span class="tb" data-i="sliders">Impostazioni di Logic Studio</span><span class="tb" data-i="help"></span>
+      </div>
+      <div class="ide-body">
+        <div class="ide-left">
+          <div class="ltabs"><span class="on">Progetto</span></div>
+          <div class="tree">
+            <div data-i="folder">Schemi</div>
+            <div class="in on" data-i="blocks">Irrigazione</div>
+            <div class="in" data-i="blocks">Luci</div>
+            <div data-i="folder">Finestre</div>
+            <div class="in" data-i="window">Pannello serra</div>
+            <div data-i="folder">Console</div>
+            <div class="in" data-i="terminal">Registro</div>
+          </div>
+        </div>
+        <div class="center">
+          <div class="edtabs"><span>Home</span><span class="on">Irrigazione</span><span>Pannello serra</span></div>
+          <div class="schema" id="schema">
+            <svg class="links" viewBox="0 0 510 520" preserveAspectRatio="none">
+              <path d="M180 92 C230 92 230 150 280 150" stroke="#58a6ff" stroke-width="2" fill="none"/>
+              <path d="M180 210 C230 210 230 170 280 170" stroke="#f0b429" stroke-width="2" fill="none"/>
+            </svg>
+          </div>
+        </div>
+        <div class="ide-right"><h4>Proprietà</h4>Seleziona un blocco per vederne le impostazioni.</div>
+      </div>
+    </div>
+    <div class="window bw" id="bwLive" style="left:842px;top:52px;width:324px;height:520px;z-index:10"></div>
+    <div class="taskbar"><span class="tb-btn active" data-i="blocks">Logic Studio</span><span class="tb-btn" data-i="folder">File Manager</span></div>
+
+    <div class="callout" data-n="1" style="left:452px;top:26px">Apre / chiude la finestra Blocchi</div>
+    <div class="callout" data-n="2" style="left:30px;top:310px">A sinistra solo Progetto</div>
+    <div class="callout" data-n="3" style="left:655px;top:140px">Cerca: qui ovunque</div>
+    <div class="callout" data-n="4" style="left:640px;top:250px">Un clic apre il gruppo</div>
+    <div class="callout" data-n="5" style="left:520px;top:470px">Trascinato: va dove lo lasci</div>
+  </div></div>
+  <div class="notes">
+    <div data-n="1">Il pulsante <b>Blocchi</b> (o <b>Componenti</b>, se è aperta una finestra del progetto) è acceso mentre la finestra è aperta. Si apre anche con <code>Ctrl+B</code>.</div>
+    <div data-n="2">La scheda «Blocchi / Componenti» del pannello sparisce: c'è già la finestra. Il pannello si può ancora comprimere.</div>
+    <div data-n="3">Nella pagina dei gruppi il campo dice «Cerca in tutti i blocchi…»; in un gruppo dice «Cerca in Logica…».</div>
+    <div data-n="4">I gruppi seguono l'ordine di oggi (Valori, Costanti…, Logica, Matematica…). Ogni riquadro ha il colore e l'icona della categoria e il numero di blocchi.</div>
+    <div data-n="5">Clic: al centro dello schema. Trascina: dove lo lasci. Tasto destro: «Aggiungi» e «Documentazione» (<code>F1</code>), come oggi. Le frecce si muovono tra le icone, <code>Invio</code> aggiunge.</div>
+  </div>
+</section>
+
+<!-- ============ Scena 3: pagine e ricerca ============ -->
+<section class="scene">
+  <h2>3 · Dentro un gruppo, e la ricerca</h2>
+  <p>Tre stati della stessa finestra. Anche queste funzionano.</p>
+  <div class="row3">
+    <figure>
+      <div class="window static bw" id="bwPage" style="width:324px;height:470px"></div>
+      <figcaption><b>A · Il gruppo Logica</b>Un gruppo con sottocategorie le mostra come sezioni, in ordine, con «Altri» in fondo. Un gruppo senza sottocategorie è una sola griglia. «‹ Gruppi» torna indietro (anche <code>Backspace</code> o <code>Alt+←</code>).</figcaption>
+    </figure>
+    <figure>
+      <div class="window static bw" id="bwPageSearch" style="width:324px;height:470px"></div>
+      <figcaption><b>B · Cerca dentro un gruppo</b>Filtra solo la pagina aperta. Se altri gruppi hanno risultati, sotto compare «Anche in altri gruppi: N · Cerca ovunque», che porta ai gruppi tenendo la ricerca.</figcaption>
+    </figure>
+    <figure>
+      <div class="window static bw" id="bwAll" style="width:324px;height:470px"></div>
+      <figcaption><b>C · Cerca in cima a tutto</b>Dalla pagina dei gruppi la ricerca va ovunque: i risultati sono divisi per gruppo, e il titolo di ogni gruppo apre la sua pagina («Apri ›»).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="scene">
+  <h2>4 · Dimensioni delle icone e Componenti</h2>
+  <p>A sinistra le icone piccole. A destra la stessa finestra quando la scheda aperta è una finestra del progetto: diventa <b>Componenti</b>, con i suoi gruppi.</p>
+  <div class="row3">
+    <figure>
+      <div class="window static bw s" id="bwSmall" style="width:324px;height:360px"></div>
+      <figcaption><b>Icone piccole</b>Più blocchi per riga; il nome resta sotto, più piccolo.</figcaption>
+    </figure>
+    <figure>
+      <div class="window static bw" id="bwComp" style="width:324px;height:360px"></div>
+      <figcaption><b>Componenti</b>Stessa finestra, stesse regole; il titolo e i gruppi cambiano con la scheda attiva.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Decisioni ============ -->
+<section class="dec">
+  <h2>Decisioni aperte</h2>
+  <ol>
+    <li><h3>Dove sta l'impostazione · <span style="color:#4ad08a">deciso</span></h3>
+      <p>Nella finestra <b>Impostazioni di Logic Studio</b> che c'è già (IDE 1.21.0): nuova scheda <b>Blocchi e componenti</b> nel gruppo Generale, dopo «Pacchetti» (scena 1).</p></li><li>b) Dentro «Opzioni del progetto» (vale solo per quel progetto)</li><li>c) Solo un interruttore sul pulsante «Blocchi» (nessuna finestra di impostazioni)</li></ul>
+      <div class="rec">a. È una preferenza della persona, non del progetto, e dà un posto alle impostazioni future.</div></li>
+    <li><h3>Come si comporta la finestra</h3>
+      <ul><li>a) Finestra lilOS normale, <b>sempre sopra Logic Studio</b> (opzione), si chiude con Logic Studio, ricorda posizione e dimensione</li><li>b) Pannello flottante dentro la finestra di Logic Studio</li></ul>
+      <div class="rec">a. È quello che hai chiesto («una finestra a parte»): si può mettere anche su un altro monitor o desktop.</div></li>
+    <li><h3>Quando si apre</h3>
+      <ul><li>a) Da sola quando apri uno schema o una finestra del progetto (opzione accesa di serie), poi resta aperta finché la chiudi</li><li>b) Solo dal pulsante «Blocchi» / <code>Ctrl+B</code></li></ul>
+      <div class="rec">a, con l'opzione per spegnerla.</div></li>
+    <li><h3>Icone che si ripetono</h3>
+      <p>Oggi ci sono 78 icone diverse per circa 260 blocchi: «list» da sola è in 23 blocchi, «chart» in 18.</p>
+      <ul><li>a) Nome sempre sotto l'icona (si può spegnere) + nuovo campo facoltativo <code>glyph</code> nelle definizioni (fino a 4 caratteri: <code>+</code>, <code>π</code>, <code>sin</code>, <code>AND</code>), mostrato al posto dell'icona; lo aggiungo ai blocchi di Valori, Costanti, Logica, Matematica e Trigonometria</li><li>b) Solo nome sotto l'icona, niente <code>glyph</code></li><li>c) Icone nuove e diverse per ogni blocco</li></ul>
+      <div class="rec">a. Il nome rende ogni icona chiara; il glifo distingue i blocchi matematici, dove le icone sono quasi tutte uguali. Per c) servirebbero ~180 icone nuove nell'SDK.</div></li>
+    <li><h3>Sottocategorie dentro un gruppo</h3>
+      <ul><li>a) Sezioni nella pagina del gruppo (come nel render)</li><li>b) Un altro livello: anche le sottocategorie sono riquadri da aprire</li></ul>
+      <div class="rec">a. Un clic in meno, e i gruppi più grandi hanno al massimo 4-5 sottocategorie.</div></li>
+    <li><h3>La ricerca</h3>
+      <ul><li>a) In un gruppo cerca solo lì, con «Anche in altri gruppi: N · Cerca ovunque»; nei gruppi cerca ovunque, risultati divisi per gruppo. Cerca nel nome e nel tipo (<code>core.and</code>). La ricerca si svuota quando cambi pagina</li><li>b) Come a), ma la ricerca resta quando cambi pagina</li></ul>
+      <div class="rec">a, tranne «Cerca ovunque» e «Apri ›», che portano la ricerca con sé (come nel render).</div></li>
+    <li><h3>Dove riapre</h3>
+      <ul><li>a) Sull'ultima pagina aperta, separata per Blocchi e Componenti (anche dopo un riavvio)</li><li>b) Sempre sui gruppi</li></ul>
+      <div class="rec">a. Di solito si lavora a lungo con lo stesso gruppo.</div></li>
+  </ol>
+</section>
+
+<section class="tech">
+  <h2>Cosa cambia (tecnico)</h2>
+  <ul>
+    <li><b>Nessun modulo nuovo.</b> Tutto nell'IDE (<code>plugins/src/logicstudio</code>): la logica comune della palette (elenco, ordine, sottocategorie, ricerca) esce da <code>palette.js</code> in un pezzo condiviso; <code>palette.js</code> resta l'elenco del pannello, <code>paletteWindow.js</code> è la finestra a icone; <code>settings.js</code> riceve la scheda «Blocchi e componenti» (nessuna finestra nuova).</li>
+    <li>La finestra è una <code>Window</code> dell'SDK aperta dall'app; il trascinamento usa lo stesso <code>DRAG_TYPE</code> di oggi, quindi lo schema e l'editor delle finestre la accettano senza cambi.</li>
+    <li><code>glyph</code> (se decisione 4a): campo facoltativo della definizione, controllato dal motore (<code>logicstudio-engine</code>, testo di 1-4 caratteri), aggiunto nei pacchetti core, constants e trig; nuova versione minore di ognuno.</li>
+    <li>Testi nuovi in <code>locales.json</code> (en + it); documentazione: guida dell'IDE in <code>docs/{it,en}</code> e documentazione per sviluppatori del campo <code>glyph</code>.</li>
+  </ul>
+</section>
+
+<script>
+/* ---------- Icone ---------- */
+const P = {
+  blocks: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  merge: '<path d="M6 3v5a5 5 0 0 0 5 5h9M16 9l4 4-4 4M6 21v-5"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  split: '<path d="M4 12h6l4-6h6M10 12l4 6h6M17 3l3 3-3 3M17 15l3 3-3 3"/>',
+  branch: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-12 7"/>',
+  hash: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+  slider: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  chart: '<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>',
+  calculator: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+  file: '<path d="M14 3H6v18h12V7zM14 3v4h4"/>',
+  save: '<path d="M5 3h11l3 3v15H5zM8 3v5h7M8 21v-7h8v7"/>',
+  window: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/>',
+  terminal: '<path d="m4 6 5 6-5 6M12 18h8"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
+  warning: '<path d="M12 3 2 20h20zM12 10v4M12 17h.01"/>',
+  play: '<path d="m7 4 13 8-13 8z"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  pen: '<path d="m4 20 4-1L19 8l-3-3L5 16zM14 7l3 3"/>',
+  square: '<rect x="5" y="5" width="14" height="14" rx="1"/>',
+  circle: '<circle cx="12" cy="12" r="8"/>',
+  camera: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 7 2-3h4l2 3"/><circle cx="12" cy="13.5" r="3.5"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  plug: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
+  sync: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>',
+  filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+  sort: '<path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/>',
+  box: '<path d="m4 7 8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"/>',
+  text: '<path d="M5 5h14M12 5v14M9 19h6"/>',
+  wave: '<path d="M2 12q2.5-8 5 0t5 0 5 0 5 0"/>',
+  pulse: '<path d="M2 12h4l3-7 4 14 3-7h6"/>',
+  cpu: '<rect x="6" y="6" width="12" height="12" rx="1"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  arrowLeft: '<path d="m15 5-7 7 7 7"/>',
+  arrowRight: '<path d="m9 5 7 7-7 7"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  minus: '<path d="M5 12h14"/>',
+  pin: '<path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/>',
+  folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  transfer: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+  undo: '<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>', redo: '<path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>',
+  power: '<path d="M12 3v8M7 6a8 8 0 1 0 10 0"/>', grid: '<path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',
+  toggle: '<rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="3"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+  input: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 10v4"/>',
+  gauge: '<path d="M4 18a8 8 0 1 1 16 0M12 18l4-6"/>',
+  layout: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18M10 10v11"/>',
+  tabs: '<path d="M3 21V7h7V4h11v17zM10 7h11"/>',
+};
+const svg = n => `<svg class="ico" viewBox="0 0 24 24">${P[n] ?? P.blocks}</svg>`;
+document.querySelectorAll('[data-i]').forEach(el => el.insertAdjacentHTML('afterbegin', svg(el.dataset.i)));
+
+/* ---------- Catalogo (campione) ---------- */
+const B = (n, t, i, g, s) => ({ n, t, i, g, s });
+const BLOCKS = [
+  { id: 'value', name: 'Valori', c: '#8b95a5', i: 'box', items: [B('Numero', 'core.number', 'hash', '123'), B('Testo', 'core.text', 'text', 'Abc'), B('Booleano', 'core.bool', 'toggle'), B('JSON', 'core.json', 'list', '{ }'), B('Data e ora', 'core.date', 'clock'), B('Casuale', 'core.random', 'sync')] },
+  { id: 'constMath', name: 'Costanti matematiche', c: '#a371f7', i: 'calculator', gl: 'π', items: [B('Pi greco', 'const.pi', 'hash', 'π'), B('Numero di Nepero', 'const.e', 'hash', 'e'), B('Sezione aurea', 'const.phi', 'hash', 'φ'), B('Radice di 2', 'const.sqrt2', 'hash', '√2'), B('Infinito', 'const.inf', 'hash', '∞')] },
+  { id: 'logic', name: 'Logica', c: '#d9a514', i: 'branch', subs: [['boolean', 'Booleani e confronti'], ['decisions', 'Decisioni'], ['flows', 'Flussi']], items: [
+    B('AND', 'core.and', 'merge', 'AND', 'boolean'), B('OR', 'core.or', 'merge', 'OR', 'boolean'), B('XOR', 'core.xor', 'merge', 'XOR', 'boolean'), B('NOT', 'core.not', 'bolt', 'NOT', 'boolean'), B('Confronto (== ≠ < >)', 'core.compare', 'slider', '≷', 'boolean'),
+    B('If · Else', 'core.if', 'branch', null, 'decisions'), B('Switch · Case', 'core.switch', 'split', null, 'decisions'), B('Scegli per indice (MUX)', 'core.select', 'list', null, 'decisions'), B('Instrada per indice (DEMUX)', 'core.route', 'split', null, 'decisions'),
+    B('Merge (unisci flussi)', 'core.merge', 'merge', null, 'flows'), B('Attendi tutti (join)', 'core.join', 'merge', null, 'flows'), B('Sequenza (then)', 'core.sequence', 'list', null, 'flows'), B('Al cambio (fronte ↑↓)', 'core.edge', 'bolt', null, 'flows'),
+    B('Ritenuta (latch)', 'core.latch', 'pin')] },
+  { id: 'math', name: 'Matematica', c: '#2f81f7', i: 'calculator', items: [B('Somma (+)', 'core.add', 'calculator', '+'), B('Sottrazione (−)', 'core.subtract', 'calculator', '−'), B('Moltiplicazione (×)', 'core.multiply', 'calculator', '×'), B('Divisione (÷ %)', 'core.divide', 'calculator', '÷'), B('Potenza', 'core.pow', 'calculator', 'xʸ'), B('Min · Max · Avg', 'core.stat', 'chart'), B('Funzioni Math', 'core.math', 'calculator', 'f(x)'), B('Clamp (limita)', 'core.clamp', 'slider'), B('Contatore (++ −−)', 'core.counter', 'hash', '++'), B('Arrotonda', 'core.round', 'calculator', '≈')] },
+  { id: 'text', name: 'Testo', c: '#2da44e', i: 'text', items: [B('Unisci testi', 'text.join', 'merge'), B('Formatta', 'text.format', 'text'), B('Dividi', 'text.split', 'split'), B('Sostituisci', 'text.replace', 'sync'), B('Maiuscole e minuscole', 'text.case', 'text', 'Aa'), B('Lunghezza', 'text.length', 'hash'), B('Cerca nel testo', 'text.find', 'search')] },
+  { id: 'list', name: 'Liste', c: '#0f9d9a', i: 'list', items: [B('Lista', 'list.make', 'list', '[ ]'), B('Aggiungi in fondo', 'list.push', 'plus'), B('Unisci liste', 'list.concat', 'merge'), B('Filtra', 'list.filter', 'filter'), B('Ordina', 'list.sort', 'sort'), B('Trasforma ogni elemento', 'list.map', 'sync'), B('Conta elementi', 'list.count', 'hash'), B('Elemento all\'indice', 'list.at', 'list')] },
+  { id: 'signal', name: 'Segnali', c: '#f778ba', i: 'pulse', items: [B('Onda sinusoidale', 'sig.sine', 'wave'), B('Onda quadra', 'sig.square', 'pulse'), B('Filtro passa basso', 'sig.lowpass', 'filter'), B('Media mobile', 'sig.moving', 'chart'), B('Soglia con isteresi', 'sig.hysteresis', 'slider')] },
+  { id: 'trig', name: 'Trigonometria', c: '#58a6ff', i: 'wave', gl: 'sin', items: [B('Seno', 'trig.sin', 'wave', 'sin'), B('Coseno', 'trig.cos', 'wave', 'cos'), B('Tangente', 'trig.tan', 'wave', 'tan'), B('Arcoseno', 'trig.asin', 'wave', 'asin'), B('Arcotangente 2', 'trig.atan2', 'wave', 'atan2'), B('Gradi ↔ radianti', 'trig.deg', 'sync', '°↔')] },
+  { id: 'time', name: 'Tempo', c: '#db61a2', i: 'clock', items: [B('Timer', 'core.timer', 'timer'), B('Intervallo', 'core.interval', 'sync'), B('Ritardo', 'core.delay', 'clock'), B('Ora attuale', 'core.now', 'clock'), B('Cronometro', 'core.stopwatch', 'timer')] },
+  { id: 'console', name: 'Console', c: '#6b7280', i: 'terminal', items: [B('Scrivi in console', 'console.write', 'terminal'), B('Leggi dalla console', 'console.read', 'input'), B('Pulisci la console', 'console.clear', 'trash')] },
+  { id: 'lilos', name: 'lilOS', c: '#6e56cf', i: 'window', items: [B('Notifica', 'lilos.notify', 'bell'), B('Apri file', 'lilos.readFile', 'file'), B('Salva file', 'lilos.writeFile', 'save'), B('Apri un\'app', 'lilos.launch', 'window'), B('Evento di lilOS', 'lilos.event', 'bolt')] },
+  { id: 'net', name: 'Rete', c: '#0f766e', i: 'globe', items: [B('Richiesta HTTP', 'net.http', 'globe'), B('WebSocket', 'net.ws', 'sync'), B('MQTT', 'net.mqtt', 'transfer'), B('gRPC', 'net.grpc', 'plug'), B('Ping', 'net.ping', 'pulse')] },
+  { id: 'db', name: 'Database', c: '#b0703c', i: 'db', items: [B('Query SQL', 'db.sql', 'db'), B('MongoDB', 'db.mongo', 'db'), B('Redis', 'db.redis', 'db'), B('InfluxDB', 'db.influx', 'chart'), B('Elasticsearch', 'db.elastic', 'search')] },
+  { id: 'hardware', name: 'Hardware', c: '#57606a', i: 'cpu', items: [B('Webcam', 'hw.camera', 'camera'), B('Microfono', 'hw.mic', 'mic'), B('Porta seriale', 'hw.serial', 'plug'), B('GPIO', 'hw.gpio', 'cpu')] },
+  { id: 'exception', name: 'Eccezioni', c: '#e5534b', i: 'warning', items: [B('Prova (try)', 'core.try', 'warning'), B('Lancia un\'eccezione', 'core.throw', 'flag'), B('Al fallimento', 'core.catch', 'warning')] },
+  { id: 'program', name: 'Programma', c: '#3b6ef5', i: 'play', items: [B('Argomenti', 'prog.args', 'terminal'), B('Opzione', 'prog.option', 'flag'), B('Esci', 'prog.exit', 'close')] },
+  { id: 'draw', name: 'Disegno', c: '#e8883a', i: 'pen', items: [B('Linea', 'draw.line', 'pen'), B('Rettangolo', 'draw.rect', 'square'), B('Cerchio', 'draw.circle', 'circle'), B('Testo', 'draw.text', 'text')] },
+];
+const COMPONENTS = [
+  { id: 'text', name: 'Testo', c: '#2da44e', i: 'text', items: [B('Etichetta', 'ui.label', 'text'), B('Titolo', 'ui.title', 'text', 'H1'), B('Paragrafo', 'ui.par', 'text')] },
+  { id: 'values', name: 'Valori', c: '#2f81f7', i: 'input', items: [B('Campo di testo', 'ui.input', 'input'), B('Numero', 'ui.number', 'hash'), B('Interruttore', 'ui.switch', 'toggle'), B('Cursore', 'ui.slider', 'slider'), B('Indicatore', 'ui.gauge', 'gauge')] },
+  { id: 'commands', name: 'Comandi', c: '#d9a514', i: 'play', items: [B('Pulsante', 'ui.button', 'square'), B('Menu', 'ui.menu', 'list')] },
+  { id: 'containers', name: 'Contenitori', c: '#6e56cf', i: 'layout', items: [B('Riquadro', 'ui.box', 'layout'), B('Schede', 'ui.tabs', 'tabs'), B('Griglia', 'ui.grid', 'grid')] },
+  { id: 'charts', name: 'Grafici', c: '#db61a2', i: 'chart', items: [B('Linee', 'ui.line', 'chart'), B('Barre', 'ui.bars', 'chart'), B('Torta', 'ui.pie', 'circle')] },
+  { id: 'draw', name: 'Disegno', c: '#e8883a', i: 'pen', items: [B('Tela', 'ui.canvas', 'image'), B('Immagine', 'ui.image', 'image')] },
+];
+
+/* ---------- Finestra Blocchi ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const hl = (s, q) => { if (!q) return esc(s); const i = s.toLowerCase().indexOf(q); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
+const match = (b, q) => !q || b.n.toLowerCase().includes(q) || b.t.toLowerCase().includes(q) || (b.g ?? '').toLowerCase() === q;
+
+function blocksWindow(root, opt = {}) {
+  const kind = opt.kind ?? 'blocks';
+  const CATS = kind === 'blocks' ? BLOCKS : COMPONENTS;
+  const KIND = kind === 'blocks' ? 'Blocchi' : 'Componenti';
+  const st = { page: opt.page ?? null, q: opt.q ?? '', hi: opt.hi ?? null };
+  const total = CATS.reduce((n, c) => n + c.items.length, 0);
+
+  root.innerHTML = `
+    <div class="titlebar"><div class="title">${svg(kind === 'blocks' ? 'blocks' : 'layout')}${KIND} <em>— Logic Studio</em></div><span class="wbtn on" title="Sempre sopra Logic Studio">${svg('pin')}</span><span class="wbtn">${svg('close')}</span></div>
+    <div class="bw-search">${svg('search')}<input type="search" aria-label="Cerca"><button class="x" title="Svuota (Esc)" hidden>${svg('close')}</button></div>
+    <div class="bw-scope"></div>
+    <div class="bw-nav"></div>
+    <div class="bw-body"></div>
+    <div class="bw-foot"><span>Clic: aggiungi</span><span>Trascina nello schema</span><span><kbd>F1</kbd> guida</span></div>`;
+  const input = root.querySelector('input'), x = root.querySelector('.x');
+  const scope = root.querySelector('.bw-scope'), nav = root.querySelector('.bw-nav'), body = root.querySelector('.bw-body');
+
+  const tile = (b, cat, q) => `<button class="tile${st.hi === b.t ? ' hi' : ''}" style="--cat:${cat.c}" title="${esc(b.n)} · ${b.t}" draggable="true"><span class="ic">${b.g ? `<span class="gl">${esc(b.g)}</span>` : svg(b.i)}</span><span class="nm">${hl(b.n, q)}</span></button>`;
+  const tiles = (list, cat, q) => `<div class="tiles">${list.map(b => tile(b, cat, q)).join('')}</div>`;
+
+  function go(page, keepQuery = false) { st.page = page; if (!keepQuery) st.q = ''; st.hi = null; render(); input.focus({ preventScroll: true }); }
+
+  function render() {
+    const q = st.q.trim().toLowerCase();
+    const cat = CATS.find(c => c.id === st.page);
+    input.value = st.q; x.hidden = !st.q;
+    input.placeholder = cat ? `Cerca in ${cat.name}…` : `Cerca in tutti i ${KIND.toLowerCase()}…`;
+    scope.innerHTML = cat ? `Cerca solo in <b>${esc(cat.name)}</b>` : `Cerca <b>ovunque</b>`;
+    nav.style.setProperty('--cat', cat?.c ?? '#999');
+    nav.innerHTML = cat
+      ? `<button class="back" data-go="">${svg('arrowLeft')}Gruppi</button><span class="crumb">/</span><span class="sw"></span>${esc(cat.name)}<span class="n">${cat.items.length}</span>`
+      : `${KIND}<span class="n">${CATS.length} gruppi · ${total}</span>`;
+
+    let html = '';
+    if (!cat && !q) {
+      html = `<div class="groups">${CATS.map(c => `<button class="grp" data-go="${c.id}" style="--cat:${c.c}"><span class="gi">${c.gl ? `<span class="gl">${c.gl}</span>` : svg(c.i)}</span><span class="nm">${esc(c.name)}</span><span class="n">${c.items.length}</span></button>`).join('')}</div>`;
+    } else if (!cat) {
+      const hits = CATS.map(c => [c, c.items.filter(b => match(b, q))]).filter(([, l]) => l.length);
+      html = hits.length
+        ? hits.map(([c, l]) => `<div class="sec" style="--cat:${c.c}"><span class="sw"></span>${esc(c.name)}<span class="n">${l.length}</span><button class="go" data-go="${c.id}" data-keep="1">Apri ›</button></div>${tiles(l, c, q)}`).join('')
+        : `<div class="empty">Nessun ${kind === 'blocks' ? 'blocco' : 'componente'} con «${esc(st.q)}»</div>`;
+    } else {
+      const here = cat.items.filter(b => match(b, q));
+      if (cat.subs) {
+        const groups = [...cat.subs, ['~other', 'Altri']].map(([id, label]) => [label, here.filter(b => (b.s ?? '~other') === id)]).filter(([, l]) => l.length);
+        html = groups.map(([label, l]) => `<div class="sec sub">${esc(label)}<span class="n">${l.length}</span></div>${tiles(l, cat, q)}`).join('');
+      } else if (here.length) html = tiles(here, cat, q);
+      if (q && !here.length) html = `<div class="empty">Nessun ${kind === 'blocks' ? 'blocco' : 'componente'} con «${esc(st.q)}» in ${esc(cat.name)}</div>`;
+      if (q) {
+        const others = CATS.filter(c => c !== cat).reduce((n, c) => n + c.items.filter(b => match(b, q)).length, 0);
+        if (others) html += `<div class="hint">Anche in altri gruppi: <b style="color:var(--text)">${others}</b><button class="lk" data-go="" data-keep="1">${svg('search')}Cerca ovunque</button></div>`;
+      }
+    }
+    body.innerHTML = html;
+  }
+
+  root.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]');
+    if (g) { go(g.dataset.go || null, !!g.dataset.keep); return; }
+    const t = e.target.closest('.tile');
+    if (t) { st.hi = t.title.split(' · ').pop(); render(); }
+  });
+  input.addEventListener('input', () => { st.q = input.value; render(); });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && st.q) { e.preventDefault(); st.q = ''; render(); }
+    else if (e.key === 'Escape' || (e.key === 'Backspace' && !st.q && st.page)) { if (st.page) { e.preventDefault(); go(null); } }
+  });
+  root.addEventListener('keydown', e => { if (e.altKey && e.key === 'ArrowLeft' && st.page) go(null); });
+  x.addEventListener('click', () => { st.q = ''; render(); input.focus(); });
+  render();
+}
+
+blocksWindow(document.getElementById('bwLive'));
+blocksWindow(document.getElementById('bwPage'), { page: 'logic', hi: 'core.if' });
+blocksWindow(document.getElementById('bwPageSearch'), { page: 'logic', q: 'unisci' });
+blocksWindow(document.getElementById('bwAll'), { q: 'conta' });
+blocksWindow(document.getElementById('bwSmall'), { page: 'math' });
+blocksWindow(document.getElementById('bwComp'), { kind: 'components' });
+document.getElementById('bwSmall').classList.add('s');
+
+/* ---------- Schema di esempio ---------- */
+const schema = document.getElementById('schema');
+const blk = (x, y, name, color, ic, ports) => schema.insertAdjacentHTML('beforeend', `<div class="blk" style="left:${x}px;top:${y}px"><div class="h" style="background:${color}">${svg(ic)}${name}</div>${ports.map(([a, b]) => `<div class="p"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`);
+blk(30, 60, 'Sensore umidità', '#57606a', 'cpu', [['', 'valore ●'], ['', 'errore ●']]);
+blk(30, 180, 'Soglia', '#8b95a5', 'hash', [['', 'valore ●']]);
+blk(280, 120, 'Confronto', '#d9a514', 'slider', [['● a', 'risultato ●'], ['● b', '']]);
+blk(280, 300, 'Pompa', '#6e56cf', 'plug', [['● accendi', '']]);
+schema.insertAdjacentHTML('beforeend', `<div class="drop" style="left:290px;top:400px"></div><div class="ghost" style="left:330px;top:415px"><div class="bw" style="--tile:62px;--ic:38px"><button class="tile hi" style="--cat:#d9a514;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18)"><span class="ic"><span class="gl">AND</span></span><span class="nm">AND</span></button></div></div>`);
+</script>
+</body>
+</html>

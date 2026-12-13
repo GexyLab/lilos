@@ -51,6 +51,16 @@ The **Blocks** tab on the left lists the blocks of the installed packages, divid
 
 A new block has the default settings of its package and an id made of its type and a number (`add1`, `value2`, `consolewrite1`).
 
+### Blocks in a window, as icons
+
+Instead of the **Blocks** tab you can have the blocks **in a window of their own, as icons**: choose it in **Logic Studio settings → Blocks and components** (see [Logic Studio settings](ide/run)). The left panel then keeps only **Project**, and the toolbar gets the **Blocks** button (**Components** with a window open), which opens and closes the window; **Ctrl+B** too.
+
+- The window opens on the **groups**: the categories, each with its icon, its colour and how many blocks it has. **A click on a group** shows its blocks as icons, with the name under them. A group with subcategories shows them as sections, with **Others** at the end. **‹ Groups** goes back (also **Alt+←**, or **Backspace** with an empty search).
+- **Search** at the top searches **the page shown**: in a group only there (under the field it says **Searches only in Logic**); on the groups' page, at the top of everything, **everywhere**, with the results divided by group and **Open ›** to go to the group. If a group has nothing for your search but other groups do, **Also in other groups: 3 · Search everywhere** appears and takes you to the groups with the same search. It searches the name, the type (`core.add`) and the symbol (`+`, `π`). **Esc** empties the search, and another **Esc** goes back to the groups.
+- An icon does what an entry of the **Blocks** tab does: **one click** puts the block in the middle of the view, **dragging** it onto the sheet puts it where you drop it, **right click** → **Add** or **Documentation**, **F1** opens its page. The **arrows** move between the icons; **↓** from the search goes to the first one, **Enter** in the search uses the first one found.
+- Many blocks share an icon: that is why the name stays under the icon (it can be turned off in the settings). The blocks of math, logic, trigonometry and the constants show a **symbol** instead (`+`, `AND`, `sin`, `π`).
+- The window remembers where you left it, its size and the last group opened (one for blocks and one for components). It closes with Logic Studio. By default it opens by itself when you open a schema or a window of the project (or when you choose the window in the settings with one of them open) and stays **always on top**: both can be changed in the settings, like the **icon size** (small, medium, large).
+
 When the schema already has the maximum number of blocks (200 by default) **At most 200 blocks per schema** appears and the block is not put.
 
 ### Adding from the sheet

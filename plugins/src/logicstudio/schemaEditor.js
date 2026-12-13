@@ -1,5 +1,5 @@
 import { h, LogicCanvas, openMenu, messageBox, portsOf, typesMatch, linkKey } from '@lilos/sdk';
-import { DRAG_TYPE } from './palette.js';
+import { DRAG_TYPE } from './paletteItems.js';
 import { blockDocAddress } from './docs.js';
 import { t, i18n } from './i18n.js';
 

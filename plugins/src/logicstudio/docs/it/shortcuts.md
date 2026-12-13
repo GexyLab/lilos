@@ -10,6 +10,7 @@ Tutti i tasti di Logic Studio IDE. Su un Mac, **Ctrl** è anche **Cmd**.
 | **F5** | **Prova**; se una prova è in corso, la ferma. | Funziona anche mentre scrivi in un campo. |
 | **Ctrl+Z** | Annulla, nell'editor della scheda aperta. | Non mentre scrivi in un campo (lì annulla il testo). Con la **Mappa** aperta annulla le modifiche al progetto. |
 | **Ctrl+Y** o **Ctrl+Maiusc+Z** | Ripeti. | Come sopra. |
+| **Ctrl+B** | Apre o chiude la finestra dei blocchi (o delle componenti). | Solo con i blocchi **in una finestra, come icone** (Impostazioni di Logic Studio → Blocchi e componenti). |
 | **F1** | Apre la documentazione di ciò che è selezionato (un blocco, una componente); senza selezione, quella dell'editor aperto. Sulla voce della palette, quella del blocco o della componente. | Funziona anche mentre scrivi in un campo. Vedi [La documentazione](ide/docs). |
 
 ## Le schede degli editor
@@ -104,6 +105,20 @@ La barra tra un pannello laterale e il foglio, con il focus:
 | **Maiusc+←** **→** | Di più, tre volte tanto. |
 | **Home** / **Fine** | Il pannello più stretto (170 pixel) / più largo (480). |
 | **doppio clic** | La larghezza di partenza (220 a sinistra, 280 a destra). |
+
+## La finestra dei blocchi (come icone)
+
+| Tasti | Cosa fanno |
+|---|---|
+| **Ctrl+F** | Va nella casella di ricerca. |
+| **↓** nella ricerca | Va alla prima icona (o al primo gruppo). |
+| **Invio** nella ricerca | Usa la prima icona trovata (o apre il primo gruppo). |
+| **← → ↑ ↓** | Si muovono tra le icone. |
+| **Invio** o **Spazio** su un'icona | Mette il blocco al centro della vista. |
+| **F1** su un'icona | La pagina del blocco. |
+| **Esc** | Svuota la ricerca; con la ricerca vuota torna ai gruppi. |
+| **Backspace** con la ricerca vuota, **Alt+←** | Torna ai gruppi. |
+| **Ctrl+B** | Chiude la finestra. |
 
 ## La finestra della documentazione
 
