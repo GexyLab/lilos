@@ -512,7 +512,7 @@ Fatto: vedi la tabella sopra ([D88](decisioni.md#d88-logic-studio-motore-pacchet
 
 - I contenitori non possono avere un oggetto: le porte di Riquadro (titolo), Schede (scheda aperta) e abilitato/visibile dei contenitori non si usano. L'Interruttore non mostra la sua Etichetta; sì/no sono letti in quattro modi diversi dalle componenti.
 - Il limite delle componenti è sfasato di uno (`place()` conta la radice). Finestre riaperte in lilOS possono mostrare valori vecchi; l'anteprima dell'IDE perde i valori a ogni modifica. Selezione non manda mai la prima opzione mostrata; Data e ora ignora il fuso; molte componenti si ricostruiscono a ogni valore e perdono il fuoco.
-- Grafici: Tempo reale e Gradini non possono avere serie (l'IDE non aggiunge porte alle componenti e il motore non applica il massimo di 8); riaprendo una finestra un grafico può risultare vuoto (il «pulisci» arriva dopo i dati); i nomi di serie fatti di cifre sono presi per posizioni; l'Istogramma con «Classi» fisse ne fa una in più; Mini linea manda «punto scelto» su una porta che non ha.
+- Grafici: il motore non applica il massimo di 8 porte aggiunte delle componenti (lo applica l'IDE, da Logic Studio IDE 1.28.0, che le aggiunge); riaprendo una finestra un grafico può risultare vuoto (il «pulisci» arriva dopo i dati); i nomi di serie fatti di cifre sono presi per posizioni; l'Istogramma con «Classi» fisse ne fa una in più; Mini linea manda «punto scelto» su una porta che non ha.
 
 *IDE*
 

@@ -205,6 +205,11 @@
         "one": "It has 1 link, which is removed too. Ctrl+Z puts them back.",
         "other": "It has {n} links, which are removed too. Ctrl+Z puts them back."
       },
+      "inspector.componentRemoveLinks": {
+        "one": "It has 1 link in the schemas, which is removed too.",
+        "other": "It has {n} links in the schemas, which are removed too."
+      },
+      "inspector.componentPortsHint": "The added ports belong to the component in its window: every object of it in the schemas has them.",
       "inspector.aloneHint": "In a project, this port can be linked to other schemas in the map.",
       "inspector.projectLinks": "Links in the project",
       "inspector.noProjectLinks": "Not linked yet: link it in the map.",
@@ -937,6 +942,11 @@
         "one": "Ha 1 collegamento, che viene tolto. Ctrl+Z li rimette.",
         "other": "Ha {n} collegamenti, che vengono tolti. Ctrl+Z li rimette."
       },
+      "inspector.componentRemoveLinks": {
+        "one": "Ha 1 collegamento negli schemi, che viene tolto.",
+        "other": "Ha {n} collegamenti negli schemi, che vengono tolti."
+      },
+      "inspector.componentPortsHint": "Le porte aggiunte sono della componente nella sua finestra: le ha ogni suo oggetto negli schemi.",
       "inspector.aloneHint": "In un progetto, questa porta si collega agli altri schemi nella mappa.",
       "inspector.projectLinks": "Collegamenti nel progetto",
       "inspector.noProjectLinks": "Non ancora collegata: collegala nella mappa.",

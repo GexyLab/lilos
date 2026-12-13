@@ -42,7 +42,9 @@ Linee che **scorrono**: mostrano gli ultimi secondi (o minuti) dei valori che ar
 
 Il grafico **non ha un ingresso dati**: ha un ingresso per ogni serie, fino a **8**, di tipo numero. Si chiamano «serie 1», «serie 2»… e **il nome della porta è il nome della serie** (nella legenda, nel riquadro, nella tabella, in **punto scelto**). Si vedono in corsivo sull'oggetto nello schema.
 
-> Senza porte aggiunte il grafico non ha serie e resta vuoto («Nessun dato»). Attenzione: in questa versione l'editor della finestra non ha ancora un comando per aggiungere porte a una componente, e nemmeno le Proprietà del suo oggetto nello schema lo hanno. Finché non c'è, il grafico Tempo reale resta senza serie: per seguire valori nel tempo usa [Linee](charts.line) con date ISO.
+Le aggiungi dalle **Proprietà** con **Aggiungi ingresso**: nell'editor della finestra con il grafico selezionato, oppure nello schema con il suo oggetto selezionato. Accanto a ogni porta aggiunta c'è il campo del nome e **Togli**. Vedi [L'oggetto di una componente](ide/components).
+
+> Senza porte aggiunte il grafico non ha serie e resta vuoto («Nessun dato»).
 
 ## Come funziona
 
@@ -99,6 +101,16 @@ Con **Minimo** 0, **Massimo** 100 e **Unità** `%` l'asse resta da 0 a 100 anche
 ```
 
 Le linee spariscono e ripartono dal prossimo valore.
+
+### 4. Un Arduino sulla porta seriale
+
+Sull'Arduino: `Serial.println(analogRead(A0));`. Aggiungi una porta al grafico e chiamala **A0**.
+
+```
+[SerialPort (porta seriale COM): COM3, 9600, uno per riga, Apri all'avvio] rx ──▶ A0 [Tempo reale: Sensore]
+```
+
+Ogni riga che arriva (`"512"`) è un numero scritto come testo, e va bene così. Se il dispositivo manda anche altro (`"A0=512"`), togli il resto prima, per esempio con [Sostituisci (replaceAll)](core.replace).
 
 ## Accessibilità e tastiera
 

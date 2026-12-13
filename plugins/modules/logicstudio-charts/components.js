@@ -78,6 +78,23 @@ function addTo(ch, v) {
   for (const [name, y] of Object.entries(v)) if (!['x', 't', 'time'].includes(name)) ch.append(name, x === undefined ? { y } : { x, y });
 }
 
+/**
+ * The added ports of Linee: a series each, named as its port, in the order of the ports. A number
+ * is a point at the moment it arrives in the window (the x axis is then the time); [x, y] or
+ * { x, y } put it at that x.
+ */
+function bindSeries(c, ch) {
+  const ports = c.added?.inputs ?? [];
+  if (!ch || c.design || !ports.length) return;
+  ch.update(ports.map(p => ({ name: p.name, data: [] })));
+  ports.forEach(p => c.on(p.id, v => {
+    if (v === null || v === undefined || v === '') return;
+    if (Array.isArray(v) || (typeof v === 'object' && ['x', 't', 'time'].some(k => v[k] !== undefined))) { ch.append(p.name, v); return; }
+    const y = typeof v === 'object' ? num(v.y ?? v.value ?? v.v) : num(v);
+    if (Number.isFinite(y)) ch.append(p.name, { x: Date.now(), y });
+  }));
+}
+
 /** The usual inputs: data, add point, clear. */
 function bindData(c, ch, { add = true } = {}) {
   if (!ch || c.design) return;
@@ -96,7 +113,10 @@ const zones = c => [word(c, 'North', 'Nord'), word(c, 'South', 'Sud'), word(c, '
 const addedNames = (c, en, it) => ((c.added?.inputs ?? []).length ? c.added.inputs.map(p => p.name) : [word(c, en[0], it[0]), word(c, en[1], it[1])]);
 
 const PREVIEW = {
-  line: c => { const m = months(c).slice(0, 8); const [n, s] = zones(c); return [{ name: n, data: wave(8, 0.8, 4, 12).map((y, i) => ({ x: m[i], y })) }, { name: s, data: wave(8, 0.8, 3, 17, 1.4).map((y, i) => ({ x: m[i], y })) }]; },
+  line: c => {
+    // with series ports: their names, on the time axis
+    if ((c.added?.inputs ?? []).length) return PREVIEW.live(c).map(se => ({ ...se, data: se.data.filter((_, i) => i % 6 === 0) }));
+    const m = months(c).slice(0, 8); const [n, s] = zones(c); return [{ name: n, data: wave(8, 0.8, 4, 12).map((y, i) => ({ x: m[i], y })) }, { name: s, data: wave(8, 0.8, 3, 17, 1.4).map((y, i) => ({ x: m[i], y })) }]; },
   area: c => { const m = months(c).slice(0, 8); return [{ name: word(c, 'Water', 'Acqua'), data: wave(8, 0.7, 3, 8).map((y, i) => ({ x: m[i], y })) }, { name: word(c, 'Fertiliser', 'Concime'), data: wave(8, 0.7, 2, 4, 2).map((y, i) => ({ x: m[i], y })) }]; },
   column: c => { const z = zones(c); return [{ name: '2025', data: z.map((x, i) => ({ x, y: [12, 9, 14, 7][i] })) }, { name: '2026', data: z.map((x, i) => ({ x, y: [15, 11, 13, 10][i] })) }]; },
   bar: c => zones(c).slice(0, 3).map((x, i) => ({ x, y: [42, 31, 18][i] })),
@@ -117,7 +137,13 @@ const PREVIEW = {
 export const components = [
   def('charts.line', 'chart', L('Lines', 'Linee'), {
     inputs: [DATA, ADD, CLEAR], outputs: [PICKED], props: BASE,
-  }, (el, c) => bindData(c, mount(el, c, 'line', {}, () => PREVIEW.line(c)))),
+    grow: { inputs: { type: 'any', name: 'user', max: 8, label: L('series', 'serie') } },
+  }, (el, c) => {
+    // with series ports the x axis is the time: their numbers arrive «now»
+    const ch = mount(el, c, 'line', (c.added?.inputs ?? []).length ? { time: true } : {}, () => PREVIEW.line(c));
+    bindData(c, ch);
+    bindSeries(c, ch);
+  }),
 
   def('charts.area', 'chart', L('Areas', 'Aree'), {
     inputs: [DATA, ADD, CLEAR], outputs: [PICKED],

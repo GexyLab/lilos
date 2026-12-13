@@ -61,7 +61,7 @@ On the sheet the object has as title its label (or the name of the component) an
 | **Window** | A window of the project. If you change it, the component goes back to empty (—). |
 | **Component** | A component of that window, shown as «text or label · type» (for example «Saluta · Button»). |
 
-Then the **Ports** table: the additional ports of the component are marked **of the component**. For the object there are no **starts it**, no start values and no buttons to add ports.
+Then the **Ports** table. For the object there are no **starts it** and no start values. If the component provides additional ports (see below), here you can also add, rename and remove them.
 
 In a schema alone: «A schema alone has no windows.»
 
@@ -88,7 +88,17 @@ A **Button** with **Action on click** (Open a window, Close this window) does it
 
 ## Components with additional ports
 
-Some charts (**Real time**, one series per port; **Steps**, one state per port) provide additional ports. In this version the IDE has no button to add them to a component: the added ports written in the `.lsui` file show on the object in italics, but they cannot be added or removed from the IDE.
+Some charts provide additional ports: **Real time** and **Lines** (one series per port), **Steps** (one state per port). You add them from the **Properties**, in two places:
+
+- in the window editor, with the component selected;
+- in the schema, with its object selected.
+
+Under the **Ports** table there is **Add input**, with how many there are («Added: 2 of 8»). The new port is called «series 1», «series 2»…: write another name in its field. The name of the port is the name of the series in the chart. **Remove** removes it.
+
+- The added ports belong **to the component**, in the window file: every object of it has them, in all the schemas. On the object their name is in italics.
+- Removing a port also removes its links in **all the schemas** (it asks first). Each file has its own history: **Ctrl+Z** in the window puts the port back, in the schema the links.
+- The maximum depends on the component (8 for the charts) and on the limit **Added ports per block** (see [Projects](ide/projects)).
+- Added ports cannot be moved up and down: the order is the one in which you added them.
 
 ## Examples
 

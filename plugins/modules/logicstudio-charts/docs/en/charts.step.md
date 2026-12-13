@@ -38,7 +38,9 @@
 
 One port for each lane, up to **8**, of type any. They are called "state 1", "state 2"... and **the name of the port is the name of the lane**, written on the left. They are shown in italics on the object in the schema.
 
-> Without added ports the chart stays empty ("No data"). Mind: in this version the window editor does not have a command to add ports to a component yet, and neither do the Properties of its object in the schema. Until there is one, the Steps chart stays without lanes.
+You add them from the **Properties** with **Add input**: in the window editor with the chart selected, or in the schema with its object selected. Beside each added port there are the field of its name and **Remove**. See [The object of a component](ide/components).
+
+> Without added ports the chart stays empty ("No data").
 
 ## How it works
 

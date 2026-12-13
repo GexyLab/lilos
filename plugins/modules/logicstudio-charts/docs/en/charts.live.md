@@ -42,7 +42,9 @@ Lines that **scroll**: they show the last seconds (or minutes) of the values tha
 
 The chart **has no data input**: it has one input for each series, up to **8**, of type number. They are called "series 1", "series 2"... and **the name of the port is the name of the series** (in the legend, in the box, in the table, in **picked point**). They are shown in italics on the object in the schema.
 
-> Without added ports the chart has no series and stays empty ("No data"). Mind: in this version the window editor does not have a command to add ports to a component yet, and neither do the Properties of its object in the schema. Until there is one, the Real time chart stays without series: to follow values over time use [Lines](charts.line) with ISO dates.
+You add them from the **Properties** with **Add input**: in the window editor with the chart selected, or in the schema with its object selected. Beside each added port there are the field of its name and **Remove**. See [The object of a component](ide/components).
+
+> Without added ports the chart has no series and stays empty ("No data").
 
 ## How it works
 
@@ -99,6 +101,16 @@ With **Minimum** 0, **Maximum** 100 and **Unit** `%` the axis stays from 0 to 10
 ```
 
 The lines disappear and start again from the next value.
+
+### 4. An Arduino on the serial port
+
+On the Arduino: `Serial.println(analogRead(A0));`. Add a port to the chart and call it **A0**.
+
+```
+[SerialPort (COM port): COM3, 9600, one per line, Open at start] rx ──▶ A0 [Real time: Sensor]
+```
+
+Every line that arrives (`"512"`) is a number written as text, and that is fine. If the device also sends something else (`"A0=512"`), remove the rest first, for example with [Replace (replaceAll)](core.replace).
 
 ## Accessibility and keyboard
 

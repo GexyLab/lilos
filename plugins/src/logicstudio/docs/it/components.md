@@ -61,7 +61,7 @@ Sul foglio l'oggetto ha come titolo la sua etichetta (o il nome della componente
 | **Finestra** | Una finestra del progetto. Cambiandola, la componente torna vuota (—). |
 | **Componente** | Una componente di quella finestra, mostrata come «testo o etichetta · tipo» (per esempio «Saluta · Pulsante»). |
 
-Poi la tabella delle **Porte**: le porte aggiuntive della componente sono indicate **della componente**. Per l'oggetto non ci sono **lo avvia**, i valori iniziali né i pulsanti per aggiungere porte.
+Poi la tabella delle **Porte**. Per l'oggetto non ci sono **lo avvia** né i valori iniziali. Se la componente prevede porte aggiuntive (vedi sotto), qui puoi anche aggiungerle, rinominarle e toglierle.
 
 In uno schema da solo: «Uno schema da solo non ha finestre.»
 
@@ -88,7 +88,17 @@ Un **Pulsante** con **Azione al clic** (Apri una finestra, Chiudi questa finestr
 
 ## Componenti con porte aggiuntive
 
-Alcuni grafici (**Tempo reale**, una serie per porta; **Gradini**, uno stato per porta) prevedono porte aggiuntive. In questa versione l'IDE non ha il pulsante per aggiungerle a una componente: le porte aggiunte scritte nel file `.lsui` si vedono sull'oggetto in corsivo, ma non si aggiungono né si tolgono dall'IDE.
+Alcuni grafici prevedono porte aggiuntive: **Tempo reale** e **Linee** (una serie per porta), **Gradini** (uno stato per porta). Le aggiungi dalle **Proprietà**, in due posti:
+
+- nell'editor della finestra, con la componente selezionata;
+- nello schema, con il suo oggetto selezionato.
+
+Sotto la tabella delle **Porte** c'è **Aggiungi ingresso**, con quante ce ne sono («Aggiunte: 2 di 8»). La porta nuova si chiama «serie 1», «serie 2»…: scrivi un altro nome nel suo campo. Il nome della porta è il nome della serie nel grafico. **Togli** la toglie.
+
+- Le porte aggiunte sono **della componente**, nel file della finestra: le ha ogni suo oggetto, in tutti gli schemi. Sull'oggetto hanno il nome in corsivo.
+- Togliere una porta toglie anche i suoi collegamenti in **tutti gli schemi** (prima chiede). Ogni file ha la sua cronologia: **Ctrl+Z** nella finestra rimette la porta, nello schema i collegamenti.
+- Il numero massimo dipende dalla componente (8 per i grafici) e dal limite **Porte aggiunte per blocco** (vedi [Progetti](ide/projects)).
+- Le porte aggiunte non si spostano su e giù: l'ordine è quello in cui le hai aggiunte.
 
 ## Esempi
 

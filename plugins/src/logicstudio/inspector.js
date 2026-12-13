@@ -2,12 +2,14 @@ import { h, icon, textField, selectField, checkbox, actionButton, messageBox, po
 import { docButton, blockDocAddress } from './docs.js';
 import { textareaField, colorField } from './fields.js';
 import { t, i18n } from './i18n.js';
+import { windowDocOf, addPortActions, portNameField, removePortButton } from './componentPorts.js';
 
 /**
  * Proprietà: what is selected in the editor shown. For a block: its label, its settings, its
  * inputs (whether they start it, a value at the start) and its ports. The ports a block allows
  * to add (its definition's `grow`) are added, renamed, moved and removed only here; base ports
- * have a lock and never go. The eye beside each port hides it on the drawing or shows it again
+ * have a lock and never go. On the object of a component, the ports its definition allows to add
+ * are the component's, in its window (componentPorts.js). The eye beside each port hides it on the drawing or shows it again
  * (not when it is linked); the Exception output starts hidden. For a block in a group, the button
  * beside the eye exposes the port (reached from outside the group). For a group: its name,
  * collapsed or not, its thread, its «Run» and the ports it exposes.
@@ -215,6 +217,9 @@ export class Inspector {
     const ports = portsOf(block, def, { lang: i18n.lang, component: comp, errorLabel: t('port.error') });
     out.push(this.#section(t('inspector.ports')));
     out.push(this.#portTable(view, block, def, ports, comp));
+    // the ports a component lets one add are of the component in its window: added from here too
+    const win = comp?.def?.grow ? windowDocOf(studio, block.config.window) : null;
+    if (win) out.push(...addPortActions(studio, win, win.find(block.config.component).node, comp.def, { disabled: view.canvas?.readOnly }));
     if (def.grow && !comp) {
       const acts = [];
       for (const side of ['inputs', 'outputs']) {
@@ -241,21 +246,28 @@ export class Inspector {
   #portTable(view, block, def, ports, comp) {
     const doc = view.doc;
     const rows = [];
+    // a component's added ports are changed in its window
+    const win = comp ? windowDocOf(this.#studio, block.config.window) : null;
+    const node = win?.find(block.config.component)?.node;
+    const ro = !!view.canvas?.readOnly;
     for (const side of ['inputs', 'outputs']) {
       const list = ports[side];
       if (!list.length) continue;
       rows.push(h('tr', { class: 'side' }, h('th', { colspan: 4 }, t(side === 'inputs' ? 'inspector.inputs' : 'inspector.outputs'))));
       const added = list.filter(p => p.added);
       for (const p of list) {
-        const name = p.added && def.grow?.[side]?.name === 'user' && !comp
-          ? textField({ value: p.label, maxLength: 60, className: 'ls-port-name', onChange: v => doc.renamePort(block.id, side, p.name, v) })
-          : h('span', { class: p.added ? 'added' : '' }, p.label);
+        const name = p.added && comp && node
+          ? portNameField(this.#studio, win, node, comp.def, side, p, { disabled: ro })
+          : p.added && def.grow?.[side]?.name === 'user' && !comp
+            ? textField({ value: p.label, maxLength: 60, className: 'ls-port-name', onChange: v => doc.renamePort(block.id, side, p.name, v) })
+            : h('span', { class: p.added ? 'added' : '' }, p.label);
         let tail;
         // a linked setting's input goes with «Scollega» (the setting is fixed again)
         if (p.setting) {
           const c = (def.config ?? []).find(x => x.key === p.setting);
           tail = h('button', { type: 'button', class: 'ls-link-btn danger', disabled: view.canvas?.readOnly, onclick: () => c && this.#linkSetting(view, block, def, c, false) }, t('inspector.unlinkShort'));
         } else if (!p.added) tail = h('span', { class: 'ls-lock', title: t('inspector.basePort') }, icon('lock'));
+        else if (comp && node) tail = removePortButton(this.#studio, win, block.config.window, node, side, p, { disabled: ro });
         else if (comp) tail = h('span', { class: 'ls-hint' }, t('inspector.ofComponent'));
         else {
           const i = added.indexOf(p);

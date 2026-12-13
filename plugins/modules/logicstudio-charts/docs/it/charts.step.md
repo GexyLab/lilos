@@ -38,7 +38,9 @@
 
 Una porta per corsia, fino a **8**, di tipo qualsiasi. Si chiamano «stato 1», «stato 2»… e **il nome della porta è il nome della corsia**, scritto a sinistra. Si vedono in corsivo sull'oggetto nello schema.
 
-> Senza porte aggiunte il grafico resta vuoto («Nessun dato»). Attenzione: in questa versione l'editor della finestra non ha ancora un comando per aggiungere porte a una componente, e nemmeno le Proprietà del suo oggetto nello schema lo hanno. Finché non c'è, il grafico Gradini resta senza corsie.
+Le aggiungi dalle **Proprietà** con **Aggiungi ingresso**: nell'editor della finestra con il grafico selezionato, oppure nello schema con il suo oggetto selezionato. Accanto a ogni porta aggiunta c'è il campo del nome e **Togli**. Vedi [L'oggetto di una componente](ide/components).
+
+> Senza porte aggiunte il grafico resta vuoto («Nessun dato»).
 
 ## Come funziona
 

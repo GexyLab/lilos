@@ -110,7 +110,7 @@ Poi **Si apre da**: **Menu applicazioni (finestra main)**, **Si apre solo da alt
 | Risorsa | Un file della cartella `risorse/` (— vuol dire nessuno), per esempio per **Immagine**. |
 | Azione al clic | Vedi sotto. |
 
-- **Porte**: le porte della componente, che userai attraverso il suo oggetto: **←** è quello che imposta uno schema (per esempio **testo**, **abilitato**, **visibile**), **→** è quello che fa l'utente (per esempio **premuto**, **valore**). «← quello che imposta uno schema, → quello che fa l'utente. Gli schemi raggiungono la componente con il suo oggetto.»
+- **Porte**: le porte della componente, che userai attraverso il suo oggetto: **←** è quello che imposta uno schema (per esempio **testo**, **abilitato**, **visibile**), **→** è quello che fa l'utente (per esempio **premuto**, **valore**). «← quello che imposta uno schema, → quello che fa l'utente. Gli schemi raggiungono la componente con il suo oggetto.» Per le componenti con porte aggiuntive (**Tempo reale**, **Linee**, **Gradini**) qui ci sono anche **Aggiungi ingresso**, il nome di ogni porta aggiunta e **Togli**: vedi [L'oggetto di una componente](ide/components).
 - **Oggetti negli schemi**: l'elenco dei suoi oggetti, ognuno come «schema › blocco» con un pulsante per aprirlo (**Aprilo nello schema**). Se nessuno schema ne ha uno: «Nessuno schema ha ancora il suo oggetto: senza, la componente si vede ma non fa niente.» con **Nello schema** e **Crea il suo oggetto**. Se ne ha già: **Anche nello schema** (solo gli schemi che non lo hanno ancora) e **Mettilo anche in questo schema**. Se tutti gli schemi lo hanno, campo e pulsante non ci sono. Vedi [L'oggetto di una componente](ide/components).
 - **Elimina la componente**.
 

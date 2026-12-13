@@ -30,6 +30,7 @@ One or more series of values, each drawn as a line joining its points. It suits 
 | **clear** (`clear`) | pulse | Removes all the points; the series stay, empty. |
 | **enabled** (`enabled`) | yes/no | `false` makes it lighter and turns it off (no click, values box, keyboard). |
 | **visible** (`visible`) | yes/no | `false` hides it. |
+| *added series* | any | One per series (see below): every number that arrives is a point of that series, now. |
 
 ### Outputs
 
@@ -37,6 +38,15 @@ One or more series of values, each drawn as a line joining its points. It suits 
 |---|---|---|
 | **picked point** (`picked`) | object | The point the viewer clicks or presses **Enter** on. |
 | **Exception** (`error`) | object | Like every block; for this component nothing goes through it today. |
+
+## Added ports
+
+Besides **data** and **add point**, you can give the chart one input for each series, up to **8**. You add them from the **Properties** with **Add input**: in the window editor with the chart selected, or in the schema with its object selected. They are called "series 1", "series 2"... and **the name of the port is the name of the series** (legend, box, table, **picked point**). See [The object of a component](ide/components).
+
+- A **number** (also written as text, `"21,5"`) is a point of that series at the **moment it arrives in the window**. A text that is not a number is ignored.
+- `[x, y]` or `{"x": …, "y": …}` put the point at that x.
+- With at least one added port **the x axis is always time**: on **data** and **add point** too, use ISO dates (or milliseconds). The series start empty, in the order of the ports.
+- Unlike [Real time](charts.live) the chart does not scroll: it keeps the points (up to **Points kept per series**) and the axis goes from the first to the last.
 
 ## How it works
 

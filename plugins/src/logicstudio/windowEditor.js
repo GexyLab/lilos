@@ -4,6 +4,7 @@ import { DRAG_TYPE } from './paletteItems.js';
 import { docButton } from './docs.js';
 import { textareaField, colorField } from './fields.js';
 import { t, i18n } from './i18n.js';
+import { addPortActions, portNameField, removePortButton } from './componentPorts.js';
 
 /**
  * A window (.lsui) in its tab: «Progetta» draws it with its Componenti UI (SDK LogicUI) to put
@@ -544,9 +545,15 @@ export class WindowEditor {
     if (!def.container) {
       const ports = portsOf(node, def, { lang: i18n.lang, component: { def, added: node.added ?? { inputs: [], outputs: [] } } });
       out.push(sec(t('inspector.ports')));
+      // the added ports (the series of a chart…): a name to change and «Togli»; base ports have neither
+      const portRow = (side, p) => h('tr', {},
+        h('td', { class: 'nm' }, h('i', { class: `ls-dotc t-${p.type}` }), p.added ? portNameField(studio, this.doc, node, def, side, p) : p.label),
+        h('td', { class: 'ty' }, `${side === 'inputs' ? '←' : '→'} ${t(`type.${p.type}`)}`),
+        h('td', { class: 'acts' }, p.added ? removePortButton(studio, this.doc, this.name, node, side, p) : null));
       out.push(h('table', { class: 'ls-ports' },
-        ...ports.inputs.map(p => h('tr', {}, h('td', { class: 'nm' }, h('i', { class: `ls-dotc t-${p.type}` }), p.label), h('td', { class: 'ty' }, `← ${t(`type.${p.type}`)}`))),
-        ...ports.outputs.filter(p => !p.error).map(p => h('tr', {}, h('td', { class: 'nm' }, h('i', { class: `ls-dotc t-${p.type}` }), p.label), h('td', { class: 'ty' }, `→ ${t(`type.${p.type}`)}`)))));
+        ...ports.inputs.map(p => portRow('inputs', p)),
+        ...ports.outputs.filter(p => !p.error).map(p => portRow('outputs', p))));
+      out.push(...addPortActions(studio, this.doc, node, def));
       out.push(h('p', { class: 'ls-hint' }, t('window.portsHint')));
       // Its object in a schema
       // Its objects in the schemas: one per schema, in as many schemas as wanted
