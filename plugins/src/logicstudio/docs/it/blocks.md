@@ -150,7 +150,7 @@ Il motore conta le **esecuzioni** dei blocchi di ogni programma: oltre **10000 i
 Per un ciclo che deve durare, metti un **Ritardo** nel giro:
 
 ```
-[All'avvio (main)] impulso ──▶ più [Contatore (++ −−)] conteggio ──▶ valore [Ritardo (setTimeout): 1 s] valore ──▶ più [Contatore (++ −−)]
+[All'avvio (main)] impulso ──▶ più [Incrementa (++)] conteggio ──▶ valore [Ritardo (setTimeout): 1 s] valore ──▶ più [Incrementa (++)]
                                 conteggio ──▶ valore [Print (console.log)]
 ```
 

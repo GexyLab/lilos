@@ -48,11 +48,11 @@ Finestra «Attesa»
 ```
 
 ```
-[Intervallo (setInterval): 1 s] impulso ──▶ più [Contatore (++ −−)] conteggio ──▶ a [Moltiplicazione (×)] risultato ──▶ valore (0–100) [Barra: Preparazione…]
+[Intervallo (setInterval): 1 s] impulso ──▶ più [Incrementa (++)] conteggio ──▶ a [Moltiplicazione (×)] risultato ──▶ valore (0–100) [Barra: Preparazione…]
                                          [Costante · Variabile: 10] valore ──▶ b
 ```
 
-Ogni secondo il blocco [Contatore (++ −−)](core.counter) sale di 1 e la [Moltiplicazione (×)](core.multiply) lo porta in percentuale: la barra mostra 10%, 20%… e dopo 10 secondi 100%. Dopo, il conteggio continua (110, 120…) ma la barra resta piena.
+Ogni secondo il blocco [Incrementa (++)](core.increment) sale di 1 e la [Moltiplicazione (×)](core.multiply) lo porta in percentuale: la barra mostra 10%, 20%… e dopo 10 secondi 100%. Dopo, il conteggio continua (110, 120…) ma la barra resta piena.
 
 ### 2. Un conto alla rovescia
 
@@ -63,7 +63,7 @@ Finestra «Pausa»
 ```
 
 ```
-[Intervallo (setInterval): 1 s] impulso ──▶ più [Contatore (++ −−)] conteggio ──▶ b [Sottrazione (−)] risultato ──▶ valore (0–100) [Barra: Tempo rimasto]
+[Intervallo (setInterval): 1 s] impulso ──▶ più [Incrementa (++)] conteggio ──▶ b [Sottrazione (−)] risultato ──▶ valore (0–100) [Barra: Tempo rimasto]
                                         [Costante · Variabile: 100] valore ──▶ a
 ```
 

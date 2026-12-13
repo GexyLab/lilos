@@ -50,7 +50,7 @@ The object `{ nome: "Ada" }` becomes the text `{"nome":"Ada"}`.
 ## See also
 
 - [Template string](core.format) and [Concat text](core.concat) to build texts
-- [String functions](core.text)
+- [Upper case (toUpperCase)](core.upper), [Lower case (toLowerCase)](core.lower), [Trim spaces (trim)](core.trim), [Replace (replaceAll)](core.replace)
 - [Cast to number (Number())](core.toNumber)
 - [Cast to yes/no (Boolean())](core.toBool)
 - [Cast to JSON text (JSON.stringify)](core.toJson)

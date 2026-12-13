@@ -61,7 +61,7 @@ Quando il computer di lilOS si riavvia, o un amministratore riavvia il kernel:
 2. Pochi secondi dopo la partenza del kernel, il motore fa ripartire **i programmi attivi che erano in esecuzione**, con lo stesso nome e lo stesso progetto.
 3. I programmi attivi che avevi fermato (o che si erano fermati per un errore) **non** ripartono: restano nell'elenco come fermi, finché non li attivi di nuovo o li togli.
 
-Un programma che riparte comincia **da capo**: i blocchi ripartono dall'inizio, i valori iniziali vengono mandati di nuovo, le console sono vuote, le finestre non hanno più gli ultimi valori. Quello che un blocco ricordava (per esempio il conteggio del blocco [Contatore (++ −−)](core.counter)) è perso.
+Un programma che riparte comincia **da capo**: i blocchi ripartono dall'inizio, i valori iniziali vengono mandati di nuovo, le console sono vuote, le finestre non hanno più gli ultimi valori. Quello che un blocco ricordava (per esempio il conteggio del blocco [Incrementa (++)](core.increment)) è perso.
 
 Se a un programma attivo manca un pacchetto (per esempio è stato disinstallato), il programma resta **Aspetta un pacchetto** e riparte da solo appena il pacchetto torna.
 

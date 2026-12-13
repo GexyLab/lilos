@@ -50,7 +50,7 @@ L'oggetto `{ nome: "Ada" }` diventa il testo `{"nome":"Ada"}`.
 ## Vedi anche
 
 - [Template (formatta)](core.format) e [Concat testo](core.concat) per costruire testi
-- [Funzioni stringa](core.text)
+- [Maiuscolo (toUpperCase)](core.upper), [Minuscolo (toLowerCase)](core.lower), [Togli spazi ai lati (trim)](core.trim), [Sostituisci (replaceAll)](core.replace)
 - [Cast in numero (Number())](core.toNumber)
 - [Cast in sì/no (Boolean())](core.toBool)
 - [Cast in testo JSON (JSON.stringify)](core.toJson)

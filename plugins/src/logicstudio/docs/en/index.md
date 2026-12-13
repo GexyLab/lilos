@@ -138,7 +138,7 @@ To link, drag from the dot of an output (on the right of the block) to the dot o
 The finished schema:
 
 ```
-[Interval (setInterval): 2 s] pulse ──▶ up [Counter (++ −−)] count ──▶ value [Print (console.log)]
+[Interval (setInterval): 2 s] pulse ──▶ up [Increment (++)] count ──▶ value [Print (console.log)]
                                       count ──▶ a [Compare (== != < >): a ≥ b, b = 5]
 
 [Compare (== != < >)] result ──▶ value [NOT] result ──▶ on [Interval (setInterval)]

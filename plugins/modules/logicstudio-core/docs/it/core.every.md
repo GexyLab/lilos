@@ -69,7 +69,7 @@ Dal secondo 1 in poi la console scrive una riga al secondo, per esempio `2026-11
 ### 3. Un conto alla rovescia
 
 ```
-[Intervallo (setInterval): 1 s] impulso ──▶ meno [Contatore (++ −−): Parte da 10] conteggio ──▶ a [Confronto (== ≠ < >): a ≤ b, b = 0] se vero ──▶ invia [Costante · Variabile: sì/no "no"] valore ──▶ acceso [Intervallo (setInterval): 1 s]
+[Intervallo (setInterval): 1 s] impulso ──▶ meno [Decrementa (−−): Parte da 10] conteggio ──▶ a [Confronto (== ≠ < >): a ≤ b, b = 0] se vero ──▶ invia [Costante · Variabile: sì/no "no"] valore ──▶ acceso [Intervallo (setInterval): 1 s]
                                                        conteggio ──▶ valore [Print (console.log)]
 ```
 
@@ -91,5 +91,5 @@ Il blocco [Costante · Variabile](core.value) ha l'ingresso **invia** collegato 
 - [All'avvio (main)](core.onStart)
 - [Ritardo (setTimeout)](core.delay), [Debounce](core.debounce), [Throttle](core.throttle)
 - [Now (data e ora)](core.now)
-- [Contatore (++ −−)](core.counter)
+- [Decrementa (−−)](core.decrement)
 - [Come funziona un blocco](ide/blocks)

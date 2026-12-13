@@ -84,6 +84,6 @@ Ogni volta che l'utente cambia un campo, il totale mostrato dalla componente [Va
 
 - [Sottrazione (−)](core.subtract), [Moltiplicazione (×)](core.multiply), [Divisione (÷ %)](core.divide)
 - [Min · Max · Avg](core.stat) per media, minimo e massimo
-- [Contatore (++ −−)](core.counter) per un totale che sale di un passo alla volta
+- [Incrementa (++)](core.increment) per un totale che sale di un passo alla volta
 - [Sum · Min · Max · Avg](coll.stat) per sommare gli elementi di una lista
 - [Come funziona un blocco](ide/blocks)

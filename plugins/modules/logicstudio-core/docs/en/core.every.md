@@ -69,7 +69,7 @@ From second 1 on, the console writes a line a second, for example `2026-11-11T14
 ### 3. A countdown
 
 ```
-[Interval (setInterval): 1 s] pulse ──▶ down [Counter (++ −−): Start from 10] count ──▶ a [Compare (== != < >): a ≤ b, b = 0] if true ──▶ send [Constant · Variable: yes/no "no"] value ──▶ on [Interval (setInterval): 1 s]
+[Interval (setInterval): 1 s] pulse ──▶ down [Decrement (−−): Start from 10] count ──▶ a [Compare (== != < >): a ≤ b, b = 0] if true ──▶ send [Constant · Variable: yes/no "no"] value ──▶ on [Interval (setInterval): 1 s]
                                                       count ──▶ value [Print (console.log)]
 ```
 
@@ -91,5 +91,5 @@ The [Constant · Variable](core.value) block has its **send** input linked (you 
 - [On start (main)](core.onStart)
 - [Delay (setTimeout)](core.delay), [Debounce](core.debounce), [Throttle](core.throttle)
 - [Now (date and time)](core.now)
-- [Counter (++ −−)](core.counter)
+- [Decrement (−−)](core.decrement)
 - [How a block works](ide/blocks)

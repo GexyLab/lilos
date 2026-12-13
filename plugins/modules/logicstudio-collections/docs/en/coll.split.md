@@ -76,5 +76,5 @@ The pieces are `["7,5", "8", "6"]` and the average is 7.1666…
 ## See also
 
 - [Join](coll.join), the opposite of this block
-- [String functions](core.text), [Template string](core.format)
+- [Upper case (toUpperCase)](core.upper), [Lower case (toLowerCase)](core.lower), [Trim spaces (trim)](core.trim), [Replace (replaceAll)](core.replace), [Template string](core.format)
 - [How a block works](ide/blocks)

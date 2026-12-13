@@ -60,10 +60,10 @@ They arrive, in order: `false`, `false`, `true`, `"sì"`, `"no"`, `0`, `1`.
 ### 3. Count how many times it turns on
 
 ```
-[Switch: pump] value ──▶ value [On change (edge)] becomes true ──▶ up [Counter (++ −−)] count ──▶ value [Value: turn-ons]
+[Switch: pump] value ──▶ value [On change (edge)] becomes true ──▶ up [Increment (++)] count ──▶ value [Value: turn-ons]
 ```
 
-The [Counter (++ −−)](core.counter) block goes up by 1 every time the pump turns on, not every time the switch sends its state.
+The [Increment (++)](core.increment) block goes up by 1 every time the pump turns on, not every time the switch sends its state.
 
 ## Errors
 
@@ -72,6 +72,6 @@ This block has no errors of its own.
 ## See also
 
 - [Compare (== != < >)](core.compare) to get the yes/no to watch
-- [Counter (++ −−)](core.counter) to count the changes
+- [Increment (++)](core.increment) to count the changes
 - [Debounce](core.debounce) to ignore changes that are too fast
 - [How a block works](ide/blocks)

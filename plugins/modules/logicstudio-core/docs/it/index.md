@@ -26,6 +26,8 @@ Gli altri blocchi arrivano con altri pacchetti: [Liste e matrici](logicstudio-co
 
 Il vecchio blocco unico [Cast (converti tipo)](core.convert) è obsoleto: negli schemi salvati funziona ancora, ma non compare più nell'elenco.
 
+I vecchi blocchi unici [Contatore (++ −−)](core.counter) e [Funzioni stringa](core.text) sono obsoleti allo stesso modo: sono stati sostituiti da [Incrementa (++)](core.increment) e [Decrementa (−−)](core.decrement), e da un blocco per ogni operazione sui testi.
+
 ### Logica
 
 | Blocco | Cosa fa |
@@ -55,7 +57,8 @@ Il vecchio blocco unico [Cast (converti tipo)](core.convert) è obsoleto: negli 
 | [Min · Max · Avg](core.stat) | Il più piccolo, il più grande o la media di due o più numeri. |
 | [Funzioni Math](core.math) | Arrotonda, valore assoluto, radice, cambia segno, seno, coseno, logaritmo, esponenziale. |
 | [Clamp (limita)](core.clamp) | Tiene un numero tra un minimo e un massimo. |
-| [Contatore (++ −−)](core.counter) | Un numero che sale, scende e si azzera a impulsi. |
+| [Incrementa (++)](core.increment) | Un numero che sale a ogni impulso; si azzera o si imposta. |
+| [Decrementa (−−)](core.decrement) | Un numero che scende a ogni impulso; si azzera o si imposta. |
 
 ### Testo
 
@@ -63,7 +66,12 @@ Il vecchio blocco unico [Cast (converti tipo)](core.convert) è obsoleto: negli 
 |---|---|
 | [Template (formatta)](core.format) | Un testo da un modello con segnaposto tra graffe, come `Ciao {nome}`. |
 | [Concat testo](core.concat) | Unisce due o più testi, con un separatore. |
-| [Funzioni stringa](core.text) | Maiuscolo, minuscolo, togli spazi, lunghezza, contiene, sostituisci. |
+| [Maiuscolo (toUpperCase)](core.upper) | Mette un testo in maiuscolo. |
+| [Minuscolo (toLowerCase)](core.lower) | Mette un testo in minuscolo. |
+| [Togli spazi ai lati (trim)](core.trim) | Toglie gli spazi all'inizio e alla fine. |
+| [Lunghezza testo (length)](core.textLength) | Conta le lettere di un testo. |
+| [Contiene (includes)](core.contains) | Sì se il testo contiene una parola. |
+| [Sostituisci (replaceAll)](core.replace) | Cambia una parola con un'altra, ovunque compaia. |
 
 ### Oggetti
 
@@ -225,9 +233,9 @@ Il collegamento da **se falso** a **chiedi** torna indietro: è un ciclo, ma ogn
 Un progetto con una finestra **main** che ha un [Pulsante](ui.button) **Azzera**; l'oggetto del pulsante sta nello schema.
 
 ```
-[Intervallo (setInterval): 10 s] impulso ──▶ più [Contatore (++ −−)] conteggio ──▶ giri  [Oggetto { }] oggetto ──▶ valore [Print (console.log)]
+[Intervallo (setInterval): 10 s] impulso ──▶ più [Incrementa (++)] conteggio ──▶ giri  [Oggetto { }] oggetto ──▶ valore [Print (console.log)]
                                          conteggio ──▶ leggi [Now (data e ora)] ISO ──▶ quando
-[Pulsante: Azzera] premuto ──▶ azzera [Contatore (++ −−)]
+[Pulsante: Azzera] premuto ──▶ azzera [Incrementa (++)]
 ```
 
 Impostazioni:
@@ -242,7 +250,7 @@ Ogni 10 secondi la console scrive una riga come:
 {"quando":"2026-11-11T14:05:20.006Z","giri":2}
 ```
 
-Un clic su **Azzera** riporta il blocco [Contatore (++ −−)](core.counter) a 0 e manda 0 su **conteggio**: esce subito una riga con `"giri":0`, e il giro dopo riparte da 1.
+Un clic su **Azzera** riporta il blocco [Incrementa (++)](core.increment) a 0 e manda 0 su **conteggio**: esce subito una riga con `"giri":0`, e il giro dopo riparte da 1.
 
 ### 3. Due schemi che si parlano
 
@@ -258,7 +266,7 @@ Schema **interfaccia**:
 Schema **testi**:
 
 ```
-[Parametro (ingresso di schema): domanda, testo] valore ──▶ testo [Funzioni stringa: MAIUSCOLO] risultato ──▶ valore [Return (uscita di schema): risposta, testo]
+[Parametro (ingresso di schema): domanda, testo] valore ──▶ testo [Maiuscolo (toUpperCase)] risultato ──▶ valore [Return (uscita di schema): risposta, testo]
 ```
 
 Nella **Mappa** collega **interfaccia › domanda** a **testi › domanda** e **testi › risposta** a **interfaccia › risposta**.

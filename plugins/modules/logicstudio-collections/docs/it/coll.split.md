@@ -76,5 +76,5 @@ I pezzi sono `["7,5", "8", "6"]` e la media è 7,1666…
 ## Vedi anche
 
 - [Join](coll.join), il contrario di questo blocco
-- [Funzioni stringa](core.text), [Template (formatta)](core.format)
+- [Maiuscolo (toUpperCase)](core.upper), [Minuscolo (toLowerCase)](core.lower), [Togli spazi ai lati (trim)](core.trim), [Sostituisci (replaceAll)](core.replace), [Template (formatta)](core.format)
 - [Come funziona un blocco](ide/blocks)

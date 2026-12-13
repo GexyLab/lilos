@@ -24,7 +24,7 @@ Every time a list arrives on **list**, the block sends on **length** how many it
 - It counts only the first level: `[[1, 2], [3, 4, 5]]` has length 2 (two items, which are lists in turn).
 - An empty list `[]` gives 0.
 - `null` items count: `[null, null]` has length 2.
-- A text is not a list: `"ciao"` does not give 4, but the error «Serve una lista» ("A list is needed"). For the length of a text use [String functions](core.text).
+- A text is not a list: `"ciao"` does not give 4, but the error «Serve una lista» ("A list is needed"). For the length of a text use [Text length (length)](core.textLength).
 - An object (`{"a": 1}`) or `null` also give «Serve una lista».
 - A [matrix](logicstudio-collections) is a list of rows: linked here it gives the number of **rows**. The IDE flags the matrix → list link, but it works. For rows and columns together use [Shape](coll.matSize).
 

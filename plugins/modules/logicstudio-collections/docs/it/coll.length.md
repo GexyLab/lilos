@@ -24,7 +24,7 @@ Ogni volta che arriva una lista su **lista**, il blocco manda su **lunghezza** q
 - Conta solo il primo livello: `[[1, 2], [3, 4, 5]]` ha lunghezza 2 (due elementi, che sono a loro volta liste).
 - Una lista vuota `[]` dà 0.
 - Gli elementi `null` contano: `[null, null]` ha lunghezza 2.
-- Un testo non è una lista: `"ciao"` non dà 4, ma l'errore «Serve una lista». Per la lunghezza di un testo usa [Funzioni stringa](core.text).
+- Un testo non è una lista: `"ciao"` non dà 4, ma l'errore «Serve una lista». Per la lunghezza di un testo usa [Lunghezza testo (length)](core.textLength).
 - Anche un oggetto (`{"a": 1}`) o `null` danno «Serve una lista».
 - Una [matrice](logicstudio-collections) è una lista di righe: collegata qui dà il numero di **righe**. L'IDE segnala il collegamento matrice → lista, ma funziona. Per righe e colonne insieme usa [Shape](coll.matSize).
 

@@ -43,7 +43,7 @@ Special cases:
 - **Empty field**: the block sends the whole object, unchanged (whatever arrived, even a text or a number).
 - A field that exists and is **`null`** is sent: `null` comes out on **value**, and it is not an error.
 - If the field **is not there**, the block sends nothing on **value** and sends on **Exception** the message «Il campo «*path*» non esiste» ("The field «*path*» does not exist").
-- If halfway along the path it meets something that is not an object or a list (a text, a number, `null`), the field is not there: for example `name.length` with `name` = `"Ada"` gives the error. For the length of a text use the [String functions](core.text) block.
+- If halfway along the path it meets something that is not an object or a list (a text, a number, `null`), the field is not there: for example `name.length` with `name` = `"Ada"` gives the error. For the length of a text use the [Text length (length)](core.textLength) block.
 - A **JSON text** (for example one read from a file) is not an object: `{"a":1}` written as text gives the error. First transform it with [Cast from JSON text (JSON.parse)](core.parseJson).
 
 The path is fixed, in the settings: there is no input to change it while the program runs. To take an item at a position that changes, use the [Get list[i]](coll.get) block of the Lists package. For the general rules (inputs, "starts it", Exception) see [How a block works](ide/blocks).

@@ -206,7 +206,7 @@ Finestra «Contatore» 320 × 200
 Crea gli oggetti di `value1`, `button1` e `button2` nello schema, poi:
 
 ```
-[Pulsante: Conta]  premuto ──▶ più    [Contatore (++ −−)] conteggio ──▶ valore [Valore: Clic:]
+[Pulsante: Conta]  premuto ──▶ più    [Incrementa (++)] conteggio ──▶ valore [Valore: Clic:]
 [Pulsante: Azzera] premuto ──▶ azzera
 ```
 

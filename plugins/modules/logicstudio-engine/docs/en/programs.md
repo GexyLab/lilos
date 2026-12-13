@@ -212,7 +212,7 @@ While you watch a program in the IDE, the engine sends the IDE the values that p
 ### 1. A test that stops by itself
 
 ```
-[Interval (setInterval): 1 s] pulse ──▶ up [Counter (++ −−)] count ──▶ value [Print (console.log)]
+[Interval (setInterval): 1 s] pulse ──▶ up [Increment (++)] count ──▶ value [Print (console.log)]
 ```
 
 Press **Test**: in the main console 1, 2, 3… appear, one line per second. After 5 minutes (default) the test stops with «Fine della prova: è durata il tempo massimo». If you press **Activate** instead, the count goes on until you press **Stop** in the Home.
@@ -223,7 +223,7 @@ Press **Test**: in the main console 1, 2, 3… appear, one line per second. Afte
 [Constant · Variable: 1] value ──▶ a [Add (+)] result ──▶ b [the same Add (+)]
 ```
 
-The **result** of the [Add (+)](core.add) block comes back to its input **b**: every result makes it work again, and the block never stops (1, 2, 3, 4…). After 10000 runs in 10 seconds the engine stops the program with «Troppe esecuzioni: più di 10000 in 10 secondi (un ciclo di collegamenti?)». To really count use the [Counter (++ −−)](core.counter), or untick **starts it** on the input that closes the circuit.
+The **result** of the [Add (+)](core.add) block comes back to its input **b**: every result makes it work again, and the block never stops (1, 2, 3, 4…). After 10000 runs in 10 seconds the engine stops the program with «Troppe esecuzioni: più di 10000 in 10 secondi (un ciclo di collegamenti?)». To really count use the [Increment (++)](core.increment), or untick **starts it** on the input that closes the circuit.
 
 ### 3. A question to an active program
 
@@ -235,7 +235,7 @@ You activate the project and close the IDE. The [On start (main)](core.onStart) 
 
 ### 4. An active program after a restart
 
-You activated «Serra» (running) and the lilOS computer restarts. After a few seconds «Serra» is **Running** again, but its [Counter (++ −−)](core.counter) starts again from the start value and the console is empty. If you want a value to survive restarts, write it to a file with [writeFile](lilos.fileWrite) and read it again at start with [readFile](lilos.fileRead).
+You activated «Serra» (running) and the lilOS computer restarts. After a few seconds «Serra» is **Running** again, but its [Increment (++)](core.increment) starts again from the start value and the console is empty. If you want a value to survive restarts, write it to a file with [writeFile](lilos.fileWrite) and read it again at start with [readFile](lilos.fileRead).
 
 ## See also
 

@@ -82,6 +82,6 @@ The messages are in Italian, as the block sends them; the Redis server's own mes
 
 - [Redis · Get (GET)](redis.get), to reread the number
 - [Redis · Expiry (EXPIRE · TTL)](redis.expire), to give a counter an expiry
-- [Counter (++ −−)](core.counter), the counter inside the program
+- [Increment (++)](core.increment), the counter inside the program
 - [Redis blocks](logicstudio-redis), for the values, limits, quotas and module settings
 - [Limits](logicstudio-engine/limits), [How a block works](ide/blocks)

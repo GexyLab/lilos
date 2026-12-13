@@ -76,5 +76,5 @@ Dai a **da** il valore iniziale 1. Con 3 nel [Campo numerico](ui.number) e un cl
 ## Vedi anche
 
 - [For each](coll.forEach), [Sum · Min · Max · Avg](coll.stat)
-- [Contatore (++ −−)](core.counter) per contare un numero alla volta
+- [Incrementa (++)](core.increment) per contare un numero alla volta
 - [Come funziona un blocco](ide/blocks)

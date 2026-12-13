@@ -29,6 +29,41 @@ const cast = (type, label, to, fn) => ({
   run: ({ value }) => ({ result: fn(value) }),
 });
 
+/**
+ * A counter that moves one way: a pulse on `port` adds sign × Passo, «azzera» goes back to Parte da,
+ * «imposta» (hidden) sets the count to the number that arrives. Every change is sent on «conteggio».
+ */
+const counter = (type, label, port, portLabel, sign) => ({
+  type, version: 1, category: 'math', icon: 'hash', label,
+  inputs: [
+    { name: port, type: 'pulse', label: portLabel },
+    { name: 'reset', type: 'pulse', label: L('reset', 'azzera') },
+    { name: 'set', type: 'number', label: L('set', 'imposta'), hidden: true },
+  ],
+  outputs: [{ name: 'count', type: 'number', label: L('count', 'conteggio') }],
+  config: [{ key: 'step', type: 'number', default: 1, label: L('Step', 'Passo') }, { key: 'from', type: 'number', default: 0, label: L('Start from', 'Parte da') }],
+  start(b) { b.memory().n = b.config.from; },
+  run(inputs, b) {
+    const m = b.memory();
+    if (b.trigger === 'reset') m.n = b.config.from;
+    else if (b.trigger === 'set') {
+      const n = num(inputs.set);
+      if (Number.isNaN(n)) throw new Error('Serve un numero');
+      m.n = n;
+    } else m.n = (num(m.n) || 0) + sign * (num(b.config.step) || 0); // empty Parte da / Passo count as 0
+    return { count: m.n };
+  },
+});
+
+/** A string function: the text that arrives (written as text), changed by fn, on «risultato». */
+const textFn = (type, label, to, fn, config) => ({
+  type, version: 1, category: 'text', icon: 'text', label,
+  inputs: [{ name: 'text', type: 'text', label: L('text', 'testo') }],
+  outputs: [{ name: 'result', type: to, label: L('result', 'risultato') }],
+  ...(config ? { config } : {}),
+  run: ({ text: t }, b) => ({ result: fn(text(t), b.config) }),
+});
+
 /** a, b and the added inputs, the ones that have a value. */
 const operands = (inputs, b) => [inputs.a, inputs.b, ...addedValues(b)].filter(v => v !== undefined);
 
@@ -305,8 +340,13 @@ export const blocks = [
     config: [{ key: 'min', type: 'number', default: 0, label: L('Minimum', 'Minimo') }, { key: 'max', type: 'number', default: 100, label: L('Maximum', 'Massimo') }],
     run: ({ value }, b) => ({ result: Math.min(b.config.max, Math.max(b.config.min, num(value))) }),
   },
+  counter('core.increment', L('Increment (++)', 'Incrementa (++)'), 'up', L('up', 'più'), 1),
+  counter('core.decrement', L('Decrement (−−)', 'Decrementa (−−)'), 'down', L('down', 'meno'), -1),
   {
+    // Obsolete (core 1.9.0): replaced by Incrementa and Decrementa above. Kept so that saved schemas
+    // still run; the palette no longer shows it.
     type: 'core.counter', version: 1, category: 'math', icon: 'hash', label: L('Counter (++ −−)', 'Contatore (++ −−)'),
+    obsolete: L('Replaced by two blocks: Increment (++) and Decrement (−−).', 'Sostituito da due blocchi: Incrementa (++) e Decrementa (−−).'),
     inputs: [{ name: 'up', type: 'pulse', label: L('up', 'più') }, { name: 'down', type: 'pulse', label: L('down', 'meno') }, { name: 'reset', type: 'pulse', label: L('reset', 'azzera') }],
     outputs: [{ name: 'count', type: 'number', label: L('count', 'conteggio') }],
     config: [{ key: 'step', type: 'number', default: 1, label: L('Step', 'Passo') }, { key: 'from', type: 'number', default: 0, label: L('Start from', 'Parte da') }],
@@ -338,8 +378,20 @@ export const blocks = [
     grow: { inputs: { type: 'text', max: 16, name: 'letter' } },
     run: (inputs, b) => ({ text: operands(inputs, b).map(text).join(b.config.separator ?? '') }),
   },
+  // ---- String functions: one block per operation
+  textFn('core.upper', L('Upper case (toUpperCase)', 'Maiuscolo (toUpperCase)'), 'text', s => s.toUpperCase()),
+  textFn('core.lower', L('Lower case (toLowerCase)', 'Minuscolo (toLowerCase)'), 'text', s => s.toLowerCase()),
+  textFn('core.trim', L('Trim spaces (trim)', 'Togli spazi ai lati (trim)'), 'text', s => s.trim()),
+  textFn('core.textLength', L('Text length (length)', 'Lunghezza testo (length)'), 'number', s => s.length),
+  textFn('core.contains', L('Contains (includes)', 'Contiene (includes)'), 'bool', (s, c) => s.includes(text(c.find)),
+    [{ key: 'find', type: 'text', default: '', label: L('Find', 'Cerca') }]),
+  textFn('core.replace', L('Replace (replaceAll)', 'Sostituisci (replaceAll)'), 'text', (s, c) => s.split(text(c.find)).join(text(c.with)),
+    [{ key: 'find', type: 'text', default: '', label: L('Find', 'Cerca') }, { key: 'with', type: 'text', default: '', label: L('Replace with', 'Sostituisci con') }]),
   {
+    // Obsolete (core 1.9.0): replaced by the six blocks above. Kept so that saved schemas still run;
+    // the palette no longer shows it.
     type: 'core.text', version: 1, category: 'text', icon: 'text', label: L('String functions', 'Funzioni stringa'),
+    obsolete: L('Replaced by one block per operation: Upper case, Lower case, Trim spaces, Text length, Contains and Replace.', 'Sostituito da un blocco per ogni operazione: Maiuscolo, Minuscolo, Togli spazi ai lati, Lunghezza testo, Contiene e Sostituisci.'),
     inputs: [{ name: 'text', type: 'text', label: L('text', 'testo') }],
     outputs: [{ name: 'result', type: 'any', label: L('result', 'risultato') }],
     config: [
@@ -724,7 +776,8 @@ const GLYPHS = {
   'core.value': 'x', 'core.store': 'M', 'core.toNumber': '→ 1', 'core.toText': '→ "a"', 'core.toBool': '→ ✓', 'core.toJson': '→ {}', 'core.parseJson': '{} →',
   'core.and': 'AND', 'core.or': 'OR', 'core.xor': 'XOR', 'core.not': 'NOT', 'core.compare': '= <>', 'core.if': 'if', 'core.switch': 'case',
   'core.select': 'MUX', 'core.route': 'DEMUX', 'core.edge': '↑↓',
-  'core.add': '+', 'core.subtract': '−', 'core.multiply': '×', 'core.divide': '÷', 'core.stat': 'avg', 'core.math': 'f(x)', 'core.clamp': '[ ]', 'core.counter': '++',
+  'core.add': '+', 'core.subtract': '−', 'core.multiply': '×', 'core.divide': '÷', 'core.stat': 'avg', 'core.math': 'f(x)', 'core.clamp': '[ ]', 'core.counter': '++', 'core.increment': '++', 'core.decrement': '−−',
+  'core.upper': 'AB', 'core.lower': 'ab', 'core.trim': '␣', 'core.textLength': 'len', 'core.contains': '∋', 'core.replace': 'a→b',
 };
 for (const b of blocks) if (GLYPHS[b.type]) b.glyph = GLYPHS[b.type];
 

@@ -96,7 +96,7 @@ Three groups of two columns, with the legend "2025" and "2026". A click on the 2
 ### 2. Votes from a poll, updating
 
 ```
-[Button: Red] pressed ──▶ up [Counter (++ −−): red] count ──▶ y   [Object literal { }] object ──▶ add point [Columns: Votes]
+[Button: Red] pressed ──▶ up [Increment (++): red] count ──▶ y   [Object literal { }] object ──▶ add point [Columns: Votes]
 [Constant · Variable (text): Red]  value ──────────────────────────────▶ x
 ```
 
@@ -114,5 +114,5 @@ With **Stacked** on and the data `{"Jan": {"Income": 50, "Expenses": -30}, "Feb"
 
 - [Bars](charts.bar): the same things horizontally, sortable
 - [Histogram](charts.histogram) to count how many values fall in each class
-- [Object literal { }](core.compose), [Counter (++ −−)](core.counter)
+- [Object literal { }](core.compose), [Increment (++)](core.increment)
 - [Charts](logicstudio-charts): the data shapes, the limits, the keyboard

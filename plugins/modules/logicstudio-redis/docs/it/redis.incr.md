@@ -82,6 +82,6 @@ I messaggi sono in italiano, come li manda il blocco; i messaggi del server Redi
 
 - [Redis · Leggi (GET)](redis.get), per rileggere il numero
 - [Redis · Scadenza (EXPIRE · TTL)](redis.expire), per dare una scadenza a un contatore
-- [Contatore (++ −−)](core.counter), il contatore dentro il programma
+- [Incrementa (++)](core.increment), il contatore dentro il programma
 - [Blocchi Redis](logicstudio-redis), per i valori, i limiti, le quote e le impostazioni del modulo
 - [Limiti](logicstudio-engine/limits), [Come funziona un blocco](ide/blocks)

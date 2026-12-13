@@ -76,5 +76,5 @@ This block has no errors of its own.
 - [Template string](core.format) for a text with the values inside a template
 - [Join](coll.join) to join the items of a list
 - [Split](coll.split) for the opposite operation
-- [String functions](core.text)
+- [Upper case (toUpperCase)](core.upper), [Lower case (toLowerCase)](core.lower), [Trim spaces (trim)](core.trim), [Replace (replaceAll)](core.replace)
 - [How a block works](ide/blocks)

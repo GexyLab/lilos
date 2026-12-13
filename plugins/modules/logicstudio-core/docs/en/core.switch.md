@@ -57,10 +57,10 @@ If the [Selection](ui.select) sends `giallo`, the notification **Slow down** goe
 ### 2. Commands typed in the console
 
 ```
-[Input (readline)] value ──▶ text [String functions: lower case] result ──▶ value [Switch · Case]
+[Input (readline)] value ──▶ text [Lower case (toLowerCase)] result ──▶ value [Switch · Case]
 ```
 
-With the cases `avvia`, `ferma`, `stato`: if the user writes `AVVIA`, the text becomes `avvia` and the output **avvia** goes off. Going through [String functions](core.text) is there to ignore upper case; with **trim spaces** you can also ignore spaces.
+With the cases `avvia`, `ferma`, `stato`: if the user writes `AVVIA`, the text becomes `avvia` and the output **avvia** goes off. Going through [Lower case (toLowerCase)](core.lower) is there to ignore upper case; with [Trim spaces (trim)](core.trim) you can also ignore spaces.
 
 ### 3. Numbers
 
@@ -75,5 +75,5 @@ This block has no errors of its own.
 - [If · Else](core.if) for only two paths
 - [Route by index (DEMUX)](core.route) to send the value itself to one of many outputs, chosen with a number
 - [Pick by index (MUX)](core.select) for the opposite: choosing one of many inputs
-- [String functions](core.text) to prepare the value (lower case, spaces)
+- [Lower case (toLowerCase)](core.lower), [Trim spaces (trim)](core.trim) to prepare the value (lower case, spaces)
 - [How a block works](ide/blocks)

@@ -108,11 +108,11 @@ Le x sono date ISO: l'asse è il tempo, con le ore nell'ora locale di chi guarda
 ### 3. Un contatore che cresce, un punto alla volta
 
 ```
-[Intervallo (setInterval): 2 s] impulso ──▶ più [Contatore (++ −−)] conteggio ──▶ aggiungi punto [Linee: Contatore]
+[Intervallo (setInterval): 2 s] impulso ──▶ più [Incrementa (++)] conteggio ──▶ aggiungi punto [Linee: Contatore]
 [Pulsante: Ricomincia] premuto ──▶ pulisci [Linee: Contatore]
 ```
 
-Ogni 2 secondi arriva un numero (1, 2, 3…): il primo punto ha x = 0, il secondo x = 1, e così via. Il [Pulsante](ui.button) svuota il grafico; il punto dopo riparte da x = 0 (il blocco [Contatore (++ −−)](core.counter) invece continua: collega **premuto** anche al suo **azzera** se vuoi ripartire da capo). Se chiudi e riapri la finestra vedi un solo punto, l'ultimo: per tenere la storia usa [Accumula (push con limite)](coll.accumulate) e **dati** (vedi [Grafici](logicstudio-charts)).
+Ogni 2 secondi arriva un numero (1, 2, 3…): il primo punto ha x = 0, il secondo x = 1, e così via. Il [Pulsante](ui.button) svuota il grafico; il punto dopo riparte da x = 0 (il blocco [Incrementa (++)](core.increment) invece continua: collega **premuto** anche al suo **azzera** se vuoi ripartire da capo). Se chiudi e riapri la finestra vedi un solo punto, l'ultimo: per tenere la storia usa [Accumula (push con limite)](coll.accumulate) e **dati** (vedi [Grafici](logicstudio-charts)).
 
 ## Accessibilità e tastiera
 
@@ -121,5 +121,5 @@ Il grafico si raggiunge con **Tab**; le frecce passano da una x all'altra e most
 ## Vedi anche
 
 - [Aree](charts.area) per l'area sotto la linea, [Tempo reale](charts.live) per i valori che scorrono, [Mini linea](charts.spark)
-- [Accumula (push con limite)](coll.accumulate), [Contatore (++ −−)](core.counter), [Now (data e ora)](core.now)
+- [Accumula (push con limite)](coll.accumulate), [Incrementa (++)](core.increment), [Now (data e ora)](core.now)
 - [Grafici](logicstudio-charts): le forme dei dati, i limiti, la tastiera

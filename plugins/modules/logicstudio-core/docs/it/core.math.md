@@ -70,7 +70,7 @@ Operazione **valore assoluto**: la differenza tra due quote, 120 − 150 = −30
 
 ### 4. Un'onda
 
-Collega un blocco [Contatore (++ −−)](core.counter) a **valore** con operazione **seno**: a ogni passo il risultato oscilla tra −1 e 1 (con passo 0,1 il contatore manda 0,1, 0,2, 0,3… e il seno 0,0998…, 0,1986…, 0,2955…).
+Collega un blocco [Incrementa (++)](core.increment) a **valore** con operazione **seno**: a ogni passo il risultato oscilla tra −1 e 1 (con passo 0,1 il contatore manda 0,1, 0,2, 0,3… e il seno 0,0998…, 0,1986…, 0,2955…).
 
 ## Errori
 

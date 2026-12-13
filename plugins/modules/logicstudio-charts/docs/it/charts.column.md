@@ -96,7 +96,7 @@ Tre gruppi di due colonne, con la legenda «2025» e «2026». Un clic sulla col
 ### 2. Voti da un sondaggio, che si aggiornano
 
 ```
-[Pulsante: Rosso] premuto ──▶ più [Contatore (++ −−): rosso] conteggio ──▶ y   [Oggetto { }] oggetto ──▶ aggiungi punto [Colonne: Voti]
+[Pulsante: Rosso] premuto ──▶ più [Incrementa (++): rosso] conteggio ──▶ y   [Oggetto { }] oggetto ──▶ aggiungi punto [Colonne: Voti]
 [Costante · Variabile (testo): Rosso]  valore ──────────────────────────────▶ x
 ```
 
@@ -114,5 +114,5 @@ Con **Impilate** acceso e dati `{"Gen": {"Entrate": 50, "Uscite": -30}, "Feb": {
 
 - [Barre](charts.bar): le stesse cose in orizzontale, ordinabili
 - [Istogramma](charts.histogram) per contare quanti valori cadono in ogni classe
-- [Oggetto { }](core.compose), [Contatore (++ −−)](core.counter)
+- [Oggetto { }](core.compose), [Incrementa (++)](core.increment)
 - [Grafici](logicstudio-charts): le forme dei dati, i limiti, la tastiera

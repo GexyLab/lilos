@@ -94,7 +94,7 @@ With **b** initially `18`: if the user writes 20, **if true** goes off and the f
 Operation `a = b`, **b** initially `"stop"` (written `stop` in the **initial** field):
 
 - `"stop"` arrives → **yes**;
-- `"Stop"` arrives → **no** (upper case counts). To ignore case, go through [String functions](core.text) with **lower case** first.
+- `"Stop"` arrives → **no** (upper case counts). To ignore case, go through [Lower case (toLowerCase)](core.lower) first.
 
 ### 4. The trick of numbers as text
 

@@ -57,10 +57,10 @@ Se la [Selezione](ui.select) manda `giallo`, parte la notifica **Rallenta**. Se 
 ### 2. Comandi scritti nella console
 
 ```
-[Input (readline)] valore ──▶ testo [Funzioni stringa: minuscolo] risultato ──▶ valore [Switch · Case]
+[Input (readline)] valore ──▶ testo [Minuscolo (toLowerCase)] risultato ──▶ valore [Switch · Case]
 ```
 
-Con i casi `avvia`, `ferma`, `stato`: se l'utente scrive `AVVIA`, il testo diventa `avvia` e parte l'uscita **avvia**. Il passaggio per [Funzioni stringa](core.text) serve a non badare alle maiuscole; con **togli gli spazi ai lati** puoi anche ignorare gli spazi.
+Con i casi `avvia`, `ferma`, `stato`: se l'utente scrive `AVVIA`, il testo diventa `avvia` e parte l'uscita **avvia**. Il passaggio per [Minuscolo (toLowerCase)](core.lower) serve a non badare alle maiuscole; con [Togli spazi ai lati (trim)](core.trim) puoi anche ignorare gli spazi.
 
 ### 3. Numeri
 
@@ -75,5 +75,5 @@ Questo blocco non ha errori suoi.
 - [If · Else](core.if) per due sole strade
 - [Instrada per indice (DEMUX)](core.route) per mandare il valore stesso su una di molte uscite, scelta con un numero
 - [Scegli per indice (MUX)](core.select) per l'opposto: scegliere uno di molti ingressi
-- [Funzioni stringa](core.text) per preparare il valore (minuscolo, spazi)
+- [Minuscolo (toLowerCase)](core.lower), [Togli spazi ai lati (trim)](core.trim) per preparare il valore (minuscolo, spazi)
 - [Come funziona un blocco](ide/blocks)

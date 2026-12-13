@@ -94,7 +94,7 @@ Con **b** iniziale `18`: se l'utente scrive 20, parte **se vero** e il primo [Co
 Operazione `a = b`, **b** iniziale `"stop"` (scritto `stop` nel campo **iniziale**):
 
 - arriva `"stop"` → **sì**;
-- arriva `"Stop"` → **no** (le maiuscole contano). Per non badare alle maiuscole, passa prima da [Funzioni stringa](core.text) con **minuscolo**.
+- arriva `"Stop"` → **no** (le maiuscole contano). Per non badare alle maiuscole, passa prima dal blocco [Minuscolo (toLowerCase)](core.lower).
 
 ### 4. Il trucco dei numeri come testo
 

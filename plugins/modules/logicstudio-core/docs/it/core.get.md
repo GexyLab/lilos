@@ -43,7 +43,7 @@ Casi particolari:
 - **Campo vuoto**: il blocco manda l'oggetto intero, senza cambiarlo (qualunque cosa sia arrivata, anche un testo o un numero).
 - Un campo che esiste e vale **`null`** viene mandato: su **valore** esce `null`, e non è un errore.
 - Se il campo **non c'è**, il blocco non manda niente su **valore** e manda su **Exception** il messaggio «Il campo «*percorso*» non esiste».
-- Se a metà percorso si incontra qualcosa che non è un oggetto o una lista (un testo, un numero, `null`), il campo non c'è: per esempio `nome.length` con `nome` = `"Ada"` dà l'errore. Per la lunghezza di un testo usa il blocco [Funzioni stringa](core.text).
+- Se a metà percorso si incontra qualcosa che non è un oggetto o una lista (un testo, un numero, `null`), il campo non c'è: per esempio `nome.length` con `nome` = `"Ada"` dà l'errore. Per la lunghezza di un testo usa il blocco [Lunghezza testo (length)](core.textLength).
 - Un **testo JSON** (per esempio quello letto da un file) non è un oggetto: `{"a":1}` scritto come testo dà l'errore. Prima trasformalo con il blocco [Cast da testo JSON (JSON.parse)](core.parseJson).
 
 Il percorso è fisso, nelle impostazioni: non c'è un ingresso per cambiarlo mentre il programma gira. Per prendere un elemento a una posizione che cambia usa il blocco [Leggi lista[i]](coll.get) del pacchetto Liste. Per le regole generali (ingressi, «lo avvia», Exception) vedi [Come funziona un blocco](ide/blocks).

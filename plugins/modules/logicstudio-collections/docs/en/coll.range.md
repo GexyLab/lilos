@@ -76,5 +76,5 @@ Give **from** the starting value 1. With 3 in the [Number field](ui.number) and 
 ## See also
 
 - [For each](coll.forEach), [Sum · Min · Max · Avg](coll.stat)
-- [Counter (++ −−)](core.counter) to count one number at a time
+- [Increment (++)](core.increment) to count one number at a time
 - [How a block works](ide/blocks)

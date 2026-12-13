@@ -60,10 +60,10 @@ Arrivano, in ordine: `false`, `false`, `true`, `"sì"`, `"no"`, `0`, `1`.
 ### 3. Contare quante volte si accende
 
 ```
-[Interruttore: pompa] valore ──▶ valore [Al cambio (fronte ↑↓)] diventa vero ──▶ più [Contatore (++ −−)] conteggio ──▶ valore [Valore: accensioni]
+[Interruttore: pompa] valore ──▶ valore [Al cambio (fronte ↑↓)] diventa vero ──▶ più [Incrementa (++)] conteggio ──▶ valore [Valore: accensioni]
 ```
 
-Il blocco [Contatore (++ −−)](core.counter) sale di 1 ogni volta che la pompa si accende, non ogni volta che l'interruttore manda il suo stato.
+Il blocco [Incrementa (++)](core.increment) sale di 1 ogni volta che la pompa si accende, non ogni volta che l'interruttore manda il suo stato.
 
 ## Errori
 
@@ -72,6 +72,6 @@ Questo blocco non ha errori suoi.
 ## Vedi anche
 
 - [Confronto (== ≠ < >)](core.compare) per ottenere il sì/no da sorvegliare
-- [Contatore (++ −−)](core.counter) per contare i cambiamenti
+- [Incrementa (++)](core.increment) per contare i cambiamenti
 - [Debounce](core.debounce) per ignorare i cambiamenti troppo rapidi
 - [Come funziona un blocco](ide/blocks)

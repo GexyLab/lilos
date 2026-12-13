@@ -26,6 +26,8 @@ The other blocks come with other packages: [Lists and matrices](logicstudio-coll
 
 The old single block [Type cast](core.convert) is obsolete: in saved schemas it still works, but it no longer appears in the list.
 
+The old single blocks [Counter (++ −−)](core.counter) and [String functions](core.text) are obsolete in the same way: they have been replaced by [Increment (++)](core.increment) and [Decrement (−−)](core.decrement), and by one block for each operation on texts.
+
 ### Logic
 
 | Block | What it does |
@@ -55,7 +57,8 @@ The old single block [Type cast](core.convert) is obsolete: in saved schemas it 
 | [Min · Max · Avg](core.stat) | The smallest, the largest or the average of two or more numbers. |
 | [Math functions](core.math) | Round, absolute value, square root, change sign, sine, cosine, logarithm, exponential. |
 | [Clamp](core.clamp) | Keeps a number between a minimum and a maximum. |
-| [Counter (++ −−)](core.counter) | A number that goes up, goes down and resets with pulses. |
+| [Increment (++)](core.increment) | A number that goes up at every pulse; it resets or is set. |
+| [Decrement (−−)](core.decrement) | A number that goes down at every pulse; it resets or is set. |
 
 ### Text
 
@@ -63,7 +66,12 @@ The old single block [Type cast](core.convert) is obsolete: in saved schemas it 
 |---|---|
 | [Template string](core.format) | A text built from a template with placeholders in braces, like `Hello {name}`. |
 | [Concat text](core.concat) | Joins two or more texts, with a separator. |
-| [String functions](core.text) | Upper case, lower case, trim spaces, length, contains, replace. |
+| [Upper case (toUpperCase)](core.upper) | Puts a text in upper case. |
+| [Lower case (toLowerCase)](core.lower) | Puts a text in lower case. |
+| [Trim spaces (trim)](core.trim) | Removes the spaces at the start and at the end. |
+| [Text length (length)](core.textLength) | Counts the letters of a text. |
+| [Contains (includes)](core.contains) | Yes if the text contains a word. |
+| [Replace (replaceAll)](core.replace) | Changes a word into another, wherever it appears. |
 
 ### Objects
 
@@ -225,9 +233,9 @@ The link from **if false** to **ask** goes back: it is a loop, but every turn wa
 A project with a **main** window that has a [Button](ui.button) **Reset**; the object of the button is in the schema.
 
 ```
-[Interval (setInterval): 10 s] pulse ──▶ up [Counter (++ −−)] count ──▶ turns  [Object literal { }] object ──▶ value [Print (console.log)]
+[Interval (setInterval): 10 s] pulse ──▶ up [Increment (++)] count ──▶ turns  [Object literal { }] object ──▶ value [Print (console.log)]
                                          count ──▶ read [Now (date and time)] ISO ──▶ when
-[Button: Reset] pressed ──▶ reset [Counter (++ −−)]
+[Button: Reset] pressed ──▶ reset [Increment (++)]
 ```
 
 Settings:
@@ -242,7 +250,7 @@ Every 10 seconds the console writes a line like:
 {"when":"2026-11-11T14:05:20.006Z","turns":2}
 ```
 
-A click on **Reset** brings the [Counter (++ −−)](core.counter) block back to 0 and sends 0 on **count**: a line with `"turns":0` comes out at once, and the next turn starts again from 1.
+A click on **Reset** brings the [Increment (++)](core.increment) block back to 0 and sends 0 on **count**: a line with `"turns":0` comes out at once, and the next turn starts again from 1.
 
 ### 3. Two schemas that talk to each other
 
@@ -258,7 +266,7 @@ Schema **interface**:
 Schema **texts**:
 
 ```
-[Parameter (schema input): question, text] value ──▶ text [String functions: UPPER CASE] result ──▶ value [Return (schema output): answer, text]
+[Parameter (schema input): question, text] value ──▶ text [Upper case (toUpperCase)] result ──▶ value [Return (schema output): answer, text]
 ```
 
 In the **Map**, link **interface › question** to **texts › question** and **texts › answer** to **interface › answer**.

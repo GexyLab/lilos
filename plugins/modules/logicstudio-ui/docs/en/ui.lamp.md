@@ -76,7 +76,7 @@ Add to the [Switch · Case](core.switch) block the outputs **ok**, **warning**, 
 
 ```
 [Constant · Variable: yes] value ──▶ on [Lamp: Service status]
-[Interval (setInterval): 30 s] pulse ──▶ read [readFile: ~/status.txt] content ──▶ text [String functions: trim spaces] result ──▶ value [Switch · Case]
+[Interval (setInterval): 30 s] pulse ──▶ read [readFile: ~/status.txt] content ──▶ text [Trim spaces (trim)] result ──▶ value [Switch · Case]
 [Switch · Case] ok      ──▶ send [Constant · Variable: green]  value ──▶ color [Lamp: Service status]
         warning ──▶ send [Constant · Variable: yellow] value ──▶ color
         error   ──▶ send [Constant · Variable: red]    value ──▶ color

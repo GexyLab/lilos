@@ -84,6 +84,6 @@ Every time the user changes a field, the total shown by the [Value](ui.value) co
 
 - [Subtract (−)](core.subtract), [Multiply (×)](core.multiply), [Divide (÷ %)](core.divide)
 - [Min · Max · Avg](core.stat) for average, minimum and maximum
-- [Counter (++ −−)](core.counter) for a total that goes up one step at a time
+- [Increment (++)](core.increment) for a total that goes up one step at a time
 - [Sum · Min · Max · Avg](coll.stat) to add the items of a list
 - [How a block works](ide/blocks)

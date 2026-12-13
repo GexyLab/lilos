@@ -107,5 +107,5 @@ In the [If · Else](core.if) block remove «starts it» from **condition**: the 
 
 - [Number field](ui.number), for numbers
 - [Input (readline)](core.consoleRead), to ask a question and wait for the answer
-- [Template string](core.format), [String functions](core.text)
+- [Template string](core.format), [Upper case (toUpperCase)](core.upper), [Lower case (toLowerCase)](core.lower), [Replace (replaceAll)](core.replace)
 - [Standard UI components](logicstudio-ui)

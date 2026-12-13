@@ -75,5 +75,5 @@ Con **Converti in** `m/s`, il testo `"100 km/h"` dà valore `27.7777777778`, uni
 
 - [Scrivi misura (format)](unit.format), che fa il contrario
 - [Converti (da · a)](unit.convert) quando numero e unità arrivano già separati
-- [Funzioni stringa](core.text) per preparare il testo (togliere spazi, cambiare maiuscole…)
+- [Togli spazi ai lati (trim)](core.trim), [Minuscolo (toLowerCase)](core.lower), [Maiuscolo (toUpperCase)](core.upper) per preparare il testo (togliere spazi, cambiare maiuscole…)
 - [Come funziona un blocco](ide/blocks)

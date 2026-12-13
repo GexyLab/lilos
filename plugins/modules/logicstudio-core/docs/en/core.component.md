@@ -75,7 +75,7 @@ For the general rules see [How a block works](ide/blocks) and [The object of a c
 A window with a [Button](ui.button) **Count** and a [Value](ui.value) **total**. Create the object of both in the same schema:
 
 ```
-[Button: Count] pressed ──▶ up [Counter (++ −−)] count ──▶ value [Value: total]
+[Button: Count] pressed ──▶ up [Increment (++)] count ──▶ value [Value: total]
 ```
 
 At every click the value shown in the window grows by 1: 1, 2, 3… Closing and reopening the window, you see the last number at once.
@@ -99,7 +99,7 @@ The [Checkbox](ui.checkbox) already sends yes/no, so [Cast to yes/no (Boolean())
 ### 4. The text of a button from the schema
 
 ```
-[Interval (setInterval): 1 s] pulse ──▶ up [Counter (++ −−)] count ──▶ s [Template string: "Wait… {s}"] text ──▶ text [Button: Start]
+[Interval (setInterval): 1 s] pulse ──▶ up [Increment (++)] count ──▶ s [Template string: "Wait… {s}"] text ──▶ text [Button: Start]
 ```
 
 On [Template string](core.format) add an input and rename it **s**. The text of the button changes every second (`Wait… 1`, `Wait… 2`…); the button stays clickable and its **pressed** keeps coming out.

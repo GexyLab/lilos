@@ -85,6 +85,6 @@ Questo blocco non ha errori suoi.
 ## Vedi anche
 
 - [Costante · Variabile](core.value) per un valore fisso
-- [Contatore (++ −−)](core.counter) per un numero che sale e scende
+- [Incrementa (++)](core.increment) / [Decrementa (−−)](core.decrement) per un numero che sale e scende
 - [Al cambio (fronte ↑↓)](core.edge) per sapere quando un sì/no cambia
 - [Come funziona un blocco](ide/blocks)

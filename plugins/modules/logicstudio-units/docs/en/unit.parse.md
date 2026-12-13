@@ -75,5 +75,5 @@ With **Convert to** `m/s`, the text `"100 km/h"` gives value `27.7777777778`, un
 
 - [Format measure](unit.format), which does the opposite
 - [Convert (from · to)](unit.convert) when number and unit already arrive apart
-- [String functions](core.text) to prepare the text (remove spaces, change case…)
+- [Trim spaces (trim)](core.trim), [Lower case (toLowerCase)](core.lower), [Upper case (toUpperCase)](core.upper) to prepare the text (remove spaces, change case…)
 - [How a block works](ide/blocks)

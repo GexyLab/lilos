@@ -95,7 +95,7 @@ Non servono oggetti: il primo pulsante apre la finestra **Impostazioni**, il sec
 ### 3. Un pulsante che conta i clic sul suo testo
 
 ```
-[Pulsante: Premi] premuto ──▶ più [Contatore (++ −−)] conteggio ──▶ n [Template (formatta): «Premuto {n} volte»] testo ──▶ testo [Pulsante: Premi]
+[Pulsante: Premi] premuto ──▶ più [Incrementa (++)] conteggio ──▶ n [Template (formatta): «Premuto {n} volte»] testo ──▶ testo [Pulsante: Premi]
 ```
 
 Nel [Template (formatta)](core.format) aggiungi l'ingresso **n**. A ogni clic il pulsante cambia scritta: «Premuto 1 volte», «Premuto 2 volte»…
@@ -109,6 +109,6 @@ Nel [Template (formatta)](core.format) aggiungi l'ingresso **n**. A ogni clic il
 ## Vedi anche
 
 - [Interruttore](ui.toggle), per uno stato acceso/spento
-- [Contatore (++ −−)](core.counter), [Costante · Variabile](core.value)
+- [Incrementa (++)](core.increment), [Costante · Variabile](core.value)
 - [Finestre](ide/windows)
 - [Componenti UI standard](logicstudio-ui)

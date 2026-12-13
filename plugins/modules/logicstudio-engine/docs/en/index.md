@@ -61,7 +61,7 @@ When the lilOS computer restarts, or an administrator restarts the kernel:
 2. A few seconds after the kernel starts, the engine starts again **the active programs that were running**, with the same name and the same project.
 3. The active programs you had stopped (or that had stopped because of an error) do **not** start again: they stay in the list as stopped, until you activate them again or remove them.
 
-A program that starts again begins **from scratch**: the blocks start from the beginning, the start values are sent again, the consoles are empty, the windows no longer have the last values. What a block remembered (for example the count of the [Counter (++ −−)](core.counter) block) is lost.
+A program that starts again begins **from scratch**: the blocks start from the beginning, the start values are sent again, the consoles are empty, the windows no longer have the last values. What a block remembered (for example the count of the [Increment (++)](core.increment) block) is lost.
 
 If an active program is missing a package (for example it was uninstalled), the program stays **Waiting for a package** and starts again by itself as soon as the package comes back.
 

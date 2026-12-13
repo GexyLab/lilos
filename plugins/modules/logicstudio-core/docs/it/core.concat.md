@@ -76,5 +76,5 @@ Questo blocco non ha errori suoi.
 - [Template (formatta)](core.format) per un testo con i valori dentro un modello
 - [Join](coll.join) per unire gli elementi di una lista
 - [Split](coll.split) per l'operazione opposta
-- [Funzioni stringa](core.text)
+- [Maiuscolo (toUpperCase)](core.upper), [Minuscolo (toLowerCase)](core.lower), [Togli spazi ai lati (trim)](core.trim), [Sostituisci (replaceAll)](core.replace)
 - [Come funziona un blocco](ide/blocks)

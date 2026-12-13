@@ -107,5 +107,5 @@ Nel blocco [If · Else](core.if) togli «lo avvia» da **condizione**: il blocco
 
 - [Campo numerico](ui.number), per i numeri
 - [Input (readline)](core.consoleRead), per fare una domanda e aspettare la risposta
-- [Template (formatta)](core.format), [Funzioni stringa](core.text)
+- [Template (formatta)](core.format), [Maiuscolo (toUpperCase)](core.upper), [Minuscolo (toLowerCase)](core.lower), [Sostituisci (replaceAll)](core.replace)
 - [Componenti UI standard](logicstudio-ui)

@@ -6,6 +6,8 @@ I **blocchi di base** di Logic Studio: valori (Costante · Variabile, Memoria, C
 
 Dalla 1.4.0 c'è la categoria **Disegno**: i blocchi **Testo · Commento** e **Forma** scrivono testi e disegnano rettangoli, ellissi, rombi, triangoli, linee e frecce sul foglio dello schema (non hanno porte e il programma non li esegue; per vederli disegnati serve lilOS 1.48.0), e il pacchetto porta le sue prime **Componenti UI**, **Testo formattato** e **Forma**, per fare lo stesso nelle finestre.
 
+Dalla 1.9.0 il vecchio **Contatore (++ −−)** è diviso in **Incrementa (++)** e **Decrementa (−−)**, e le vecchie **Funzioni stringa** in un blocco per ogni operazione: **Maiuscolo**, **Minuscolo**, **Togli spazi ai lati**, **Lunghezza testo**, **Contiene** e **Sostituisci**. I due blocchi vecchi sono obsoleti: negli schemi salvati funzionano ancora, ma non compaiono più nell'elenco dei blocchi.
+
 Alcuni blocchi permettono di aggiungere porte (per esempio AND, Somma, Template, Switch · Case): si aggiungono e si tolgono nella barra delle proprietà dell'IDE.
 
 Richiede il motore `logicstudio-engine`.

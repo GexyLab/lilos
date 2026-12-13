@@ -206,7 +206,7 @@ Window «Counter» 320 × 200
 Make the objects of `value1`, `button1` and `button2` in the schema, then:
 
 ```
-[Button: Count] pressed ──▶ up    [Counter (++ −−)] count ──▶ value [Value: Clicks:]
+[Button: Count] pressed ──▶ up    [Increment (++)] count ──▶ value [Value: Clicks:]
 [Button: Reset] pressed ──▶ reset
 ```
 

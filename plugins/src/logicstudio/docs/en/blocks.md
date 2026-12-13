@@ -150,7 +150,7 @@ The engine counts the **runs** of the blocks of each program: beyond **10000 in 
 For a loop that must last, put a **Delay** in the circuit:
 
 ```
-[On start (main)] pulse ──▶ up [Counter (++ −−)] count ──▶ value [Delay (setTimeout): 1 s] value ──▶ up [Counter (++ −−)]
+[On start (main)] pulse ──▶ up [Increment (++)] count ──▶ value [Delay (setTimeout): 1 s] value ──▶ up [Increment (++)]
                          count ──▶ value [Print (console.log)]
 ```
 

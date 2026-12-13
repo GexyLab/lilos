@@ -76,7 +76,7 @@ Aggiungi al blocco [Switch · Case](core.switch) le uscite **ok**, **avviso**, *
 
 ```
 [Costante · Variabile: sì] valore ──▶ accesa [Spia: Stato del servizio]
-[Intervallo (setInterval): 30 s] impulso ──▶ leggi [readFile: ~/stato.txt] contenuto ──▶ testo [Funzioni stringa: togli spazi] risultato ──▶ valore [Switch · Case]
+[Intervallo (setInterval): 30 s] impulso ──▶ leggi [readFile: ~/stato.txt] contenuto ──▶ testo [Togli spazi ai lati (trim)] risultato ──▶ valore [Switch · Case]
 [Switch · Case] ok     ──▶ invia [Costante · Variabile: green]  valore ──▶ colore [Spia: Stato del servizio]
        avviso ──▶ invia [Costante · Variabile: yellow] valore ──▶ colore
        errore ──▶ invia [Costante · Variabile: red]    valore ──▶ colore

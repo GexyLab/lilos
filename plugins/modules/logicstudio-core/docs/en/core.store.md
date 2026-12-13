@@ -85,6 +85,6 @@ This block has no errors of its own.
 ## See also
 
 - [Constant · Variable](core.value) for a fixed value
-- [Counter (++ −−)](core.counter) for a number that goes up and down
+- [Increment (++)](core.increment) / [Decrement (−−)](core.decrement) for a number that goes up and down
 - [On change (edge)](core.edge) to know when a yes/no changes
 - [How a block works](ide/blocks)

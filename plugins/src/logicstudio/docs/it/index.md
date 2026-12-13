@@ -138,7 +138,7 @@ Per collegare, trascina dal pallino di un'uscita (a destra del blocco) al pallin
 Lo schema finito:
 
 ```
-[Intervallo (setInterval): 2 s] impulso ──▶ più [Contatore (++ −−)] conteggio ──▶ valore [Print (console.log)]
+[Intervallo (setInterval): 2 s] impulso ──▶ più [Incrementa (++)] conteggio ──▶ valore [Print (console.log)]
                                          conteggio ──▶ a [Confronto (== ≠ < >): a ≥ b, b = 5]
 
 [Confronto (== ≠ < >)] risultato ──▶ valore [NOT] risultato ──▶ acceso [Intervallo (setInterval)]

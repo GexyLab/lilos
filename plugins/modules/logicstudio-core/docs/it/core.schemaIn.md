@@ -51,7 +51,7 @@ Per le regole generali vedi [Come funziona un blocco](ide/blocks).
 Nello schema **misure**:
 
 ```
-[Intervallo (setInterval): 2 s] impulso ──▶ più [Contatore (++ −−)] conteggio ──▶ valore [Return (uscita di schema): giri, numero]
+[Intervallo (setInterval): 2 s] impulso ──▶ più [Incrementa (++)] conteggio ──▶ valore [Return (uscita di schema): giri, numero]
 ```
 
 Nello schema **vista**:

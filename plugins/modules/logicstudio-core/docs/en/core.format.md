@@ -54,7 +54,7 @@ Other things to know:
 - Without added inputs the block **never starts**, so it sends nothing (not even a template without placeholders). For a fixed text use the [Constant · Variable](core.value) block with kind text.
 - There is no way to write a "real" brace in place of a placeholder that has an input with that name.
 - The template is written in a one-line field: you cannot start a new line.
-- To write a number with a comma or with a certain number of decimals, prepare it first: round it with the [Math functions](core.math) block and, if you need the comma, pass it through the [String functions](core.text) block with **replace** `.` with `,`.
+- To write a number with a comma or with a certain number of decimals, prepare it first: round it with the [Math functions](core.math) block and, if you need the comma, pass it through the [Replace (replaceAll)](core.replace) block with **Find** `.` and **Replace with** `,`.
 
 ## Examples
 
@@ -90,7 +90,7 @@ This block has no errors of its own.
 ## See also
 
 - [Concat text](core.concat) to join texts one after the other, with a separator
-- [String functions](core.text) for upper case, spaces, replacements
+- [Upper case (toUpperCase)](core.upper), [Lower case (toLowerCase)](core.lower), [Trim spaces (trim)](core.trim), [Replace (replaceAll)](core.replace) for upper case, spaces, replacements
 - [Cast to text (String())](core.toText) to turn a value into text, and [Cast to JSON text (JSON.stringify)](core.toJson) to write it as JSON text
 - [Join](coll.join) for the items of a list
 - [How a block works](ide/blocks)

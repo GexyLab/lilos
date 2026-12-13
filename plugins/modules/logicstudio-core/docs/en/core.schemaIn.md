@@ -51,7 +51,7 @@ For the general rules see [How a block works](ide/blocks).
 In the schema **measures**:
 
 ```
-[Interval (setInterval): 2 s] pulse ──▶ up [Counter (++ −−)] count ──▶ value [Return (schema output): turns, number]
+[Interval (setInterval): 2 s] pulse ──▶ up [Increment (++)] count ──▶ value [Return (schema output): turns, number]
 ```
 
 In the schema **view**:

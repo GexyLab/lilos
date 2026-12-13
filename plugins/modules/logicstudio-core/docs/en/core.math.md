@@ -70,7 +70,7 @@ Operation **absolute value**: the difference between two heights, 120 − 150 = 
 
 ### 4. A wave
 
-Link a [Counter (++ −−)](core.counter) block to **value** with operation **sine**: at every step the result swings between −1 and 1 (with step 0.1 the counter sends 0.1, 0.2, 0.3… and the sine 0.0998…, 0.1986…, 0.2955…).
+Link a [Increment (++)](core.increment) block to **value** with operation **sine**: at every step the result swings between −1 and 1 (with step 0.1 the counter sends 0.1, 0.2, 0.3… and the sine 0.0998…, 0.1986…, 0.2955…).
 
 ## Errors
 

@@ -95,7 +95,7 @@ No objects are needed: the first button opens the **Settings** window, the secon
 ### 3. A button that counts the clicks on its own text
 
 ```
-[Button: Press] pressed ──▶ up [Counter (++ −−)] count ──▶ n [Template string: «Pressed {n} times»] text ──▶ text [Button: Press]
+[Button: Press] pressed ──▶ up [Increment (++)] count ──▶ n [Template string: «Pressed {n} times»] text ──▶ text [Button: Press]
 ```
 
 In the [Template string](core.format) add the input **n**. At every click the button changes its text: «Pressed 1 times», «Pressed 2 times»…
@@ -109,6 +109,6 @@ In the [Template string](core.format) add the input **n**. At every click the bu
 ## See also
 
 - [Switch](ui.toggle), for an on/off state
-- [Counter (++ −−)](core.counter), [Constant · Variable](core.value)
+- [Increment (++)](core.increment), [Constant · Variable](core.value)
 - [Windows](ide/windows)
 - [Standard UI components](logicstudio-ui)

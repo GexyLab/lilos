@@ -212,7 +212,7 @@ Mentre guardi un programma nell'IDE, il motore manda all'IDE i valori che passan
 ### 1. Una prova che si ferma da sola
 
 ```
-[Intervallo (setInterval): 1 s] impulso ──▶ più [Contatore (++ −−)] conteggio ──▶ valore [Print (console.log)]
+[Intervallo (setInterval): 1 s] impulso ──▶ più [Incrementa (++)] conteggio ──▶ valore [Print (console.log)]
 ```
 
 Premi **Prova**: nella console principale compaiono 1, 2, 3… una riga al secondo. Dopo 5 minuti (di serie) la prova si ferma con «Fine della prova: è durata il tempo massimo». Se premi **Attiva** invece, il conteggio va avanti finché non premi **Ferma** nella Home.
@@ -223,7 +223,7 @@ Premi **Prova**: nella console principale compaiono 1, 2, 3… una riga al secon
 [Costante · Variabile: 1] valore ──▶ a [Somma (+)] risultato ──▶ b [la stessa Somma (+)]
 ```
 
-Il **risultato** del blocco [Somma (+)](core.add) torna al suo ingresso **b**: ogni risultato la fa lavorare di nuovo, e il blocco non si ferma mai (1, 2, 3, 4…). Dopo 10000 esecuzioni in 10 secondi il motore ferma il programma con «Troppe esecuzioni: più di 10000 in 10 secondi (un ciclo di collegamenti?)». Per contare davvero usa il blocco [Contatore (++ −−)](core.counter), o togli **lo avvia** dall'ingresso che chiude il giro.
+Il **risultato** del blocco [Somma (+)](core.add) torna al suo ingresso **b**: ogni risultato la fa lavorare di nuovo, e il blocco non si ferma mai (1, 2, 3, 4…). Dopo 10000 esecuzioni in 10 secondi il motore ferma il programma con «Troppe esecuzioni: più di 10000 in 10 secondi (un ciclo di collegamenti?)». Per contare davvero usa il blocco [Incrementa (++)](core.increment), o togli **lo avvia** dall'ingresso che chiude il giro.
 
 ### 3. Una domanda a un programma attivo
 
@@ -235,7 +235,7 @@ Attivi il progetto e chiudi l'IDE. Il blocco [All'avvio (main)](core.onStart) fa
 
 ### 4. Un programma attivo dopo un riavvio
 
-Hai attivato «Serra» (in esecuzione) e il computer di lilOS si riavvia. Dopo qualche secondo «Serra» è di nuovo **In esecuzione**, ma il suo [Contatore (++ −−)](core.counter) riparte dal valore iniziale e la console è vuota. Se vuoi che un valore sopravviva ai riavvii, scrivilo in un file con [writeFile](lilos.fileWrite) e rileggilo all'avvio con [readFile](lilos.fileRead).
+Hai attivato «Serra» (in esecuzione) e il computer di lilOS si riavvia. Dopo qualche secondo «Serra» è di nuovo **In esecuzione**, ma il suo [Incrementa (++)](core.increment) riparte dal valore iniziale e la console è vuota. Se vuoi che un valore sopravviva ai riavvii, scrivilo in un file con [writeFile](lilos.fileWrite) e rileggilo all'avvio con [readFile](lilos.fileRead).
 
 ## Vedi anche
 

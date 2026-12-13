@@ -73,7 +73,7 @@ Finestra «Raccolta»
 ```
 
 ```
-[Interruttore: Raccolta attiva] valore ──▶ acceso [Intervallo (setInterval): 5 s] impulso ──▶ più [Contatore (++ −−)] conteggio ──▶ valore [Valore: Letture:]
+[Interruttore: Raccolta attiva] valore ──▶ acceso [Intervallo (setInterval): 5 s] impulso ──▶ più [Incrementa (++)] conteggio ──▶ valore [Valore: Letture:]
 ```
 
 Il blocco [Intervallo (setInterval)](core.every) parte da solo (come l'interruttore, che è acceso all'inizio). Spegnendo l'interruttore le letture si fermano; riaccendendolo ripartono.

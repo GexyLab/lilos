@@ -73,7 +73,7 @@ Window «Collection»
 ```
 
 ```
-[Switch: Collection active] value ──▶ on [Interval (setInterval): 5 s] pulse ──▶ up [Counter (++ −−)] count ──▶ value [Value: Readings:]
+[Switch: Collection active] value ──▶ on [Interval (setInterval): 5 s] pulse ──▶ up [Increment (++)] count ──▶ value [Value: Readings:]
 ```
 
 The [Interval (setInterval)](core.every) block starts by itself (like the switch, which is on at the start). Turning the switch off, the readings stop; turning it on again, they restart.

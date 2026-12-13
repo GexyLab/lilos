@@ -75,7 +75,7 @@ Per le regole generali vedi [Come funziona un blocco](ide/blocks) e [L'oggetto d
 Finestra con un [Pulsante](ui.button) **Conta** e un [Valore](ui.value) **totale**. Crea l'oggetto di tutti e due nello stesso schema:
 
 ```
-[Pulsante: Conta] premuto ──▶ più [Contatore (++ −−)] conteggio ──▶ valore [Valore: totale]
+[Pulsante: Conta] premuto ──▶ più [Incrementa (++)] conteggio ──▶ valore [Valore: totale]
 ```
 
 A ogni clic il valore mostrato nella finestra cresce di 1: 1, 2, 3… Chiudendo e riaprendo la finestra, si vede subito l'ultimo numero.
@@ -99,7 +99,7 @@ La [Casella di spunta](ui.checkbox) manda già sì/no, quindi qui [Cast in sì/n
 ### 4. Il testo di un pulsante dallo schema
 
 ```
-[Intervallo (setInterval): 1 s] impulso ──▶ più [Contatore (++ −−)] conteggio ──▶ s [Template (formatta): "Attendi… {s}"] testo ──▶ testo [Pulsante: Avvia]
+[Intervallo (setInterval): 1 s] impulso ──▶ più [Incrementa (++)] conteggio ──▶ s [Template (formatta): "Attendi… {s}"] testo ──▶ testo [Pulsante: Avvia]
 ```
 
 Su [Template (formatta)](core.format) aggiungi un ingresso e rinominalo **s**. Il testo del pulsante cambia ogni secondo (`Attendi… 1`, `Attendi… 2`…); il pulsante resta cliccabile e il suo **premuto** continua a uscire.
