@@ -15,7 +15,7 @@ To make it a fixed setting again press **Link** again, or **Unlink** beside the 
 
 ### Settings that already have an input
 
-Some blocks already have an input that does what the setting does: for example **path** of [SerialPort (COM port)](logicstudio-hardware/hw.serial), which takes the place of **Port**. For these settings **Link** does not add a new input: it shows the one already there (if it was hidden) and, pressed again, hides it. A line under the setting says which input sets it. What that input does is on the block's page.
+Some blocks already have an input that does what the setting does: for example **port** of [SerialPort (COM port)](logicstudio-hardware/hw.serial), which takes the place of **Port**. For these settings **Link** does not add a new input: it shows the one already there (if it was hidden) and, pressed again, hides it. A line under the setting says which input sets it. What that input does is on the block's page.
 
 ### Settings that cannot be linked
 
@@ -72,7 +72,7 @@ A setting's input **does not start the block**: it only changes the setting. If 
 [Button: Connect]       pressed ──▶ open
 ```
 
-On SerialPort, **Link** beside **Port** shows the input **path**, and **Link** beside **Speed (baud)** adds the input **Speed**. The speed Select has the options `9600`, `57600`, `115200`. **Connect** opens the port with the chosen values; to change them later, choose again and press **Connect** again.
+On SerialPort, **Link** beside **Port** shows the input **port**, and **Link** beside **Speed (baud)** adds the input **Speed**. The speed Select has the options `9600`, `57600`, `115200`. **Connect** opens the port with the chosen values; to change them later, choose again and press **Connect** again.
 
 ## See also
 

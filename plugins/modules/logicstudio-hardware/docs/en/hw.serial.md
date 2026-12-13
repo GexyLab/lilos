@@ -10,16 +10,16 @@ Opens a serial port of the computer where lilOS runs and talks to it: receives t
 |---|---|---|
 | **open** (`open`) | pulse | Opens the port with the settings. If it was already open from this block, it closes and reopens it. |
 | **close** (`close`) | pulse | Closes the port. |
-| **send** (`send`) | any | Sends a value to the port, according to **Data as** (see below). The port must be open. |
+| **tx** (`send`) | any | Sends a value to the port, according to **Data as** (see below). The port must be open. |
 | **DTR** (`dtr`) | yes/no | Turns the DTR line on or off. Hidden: show it in the Properties. |
 | **RTS** (`rts`) | yes/no | Turns the RTS line on or off. Hidden. |
-| **path** (`path`) | text | The path of the port (`COM3`, `/dev/ttyUSB0`): it takes the place of **Port** at the next opening. It does not start the block. Hidden. |
+| **port** (`path`) | text | The path of the port (`COM3`, `/dev/ttyUSB0`): it takes the place of **Port** at the next opening. It does not start the block. Hidden. |
 
 ## Outputs
 
 | Port | Type | Description |
 |---|---|---|
-| **data** (`data`) | any | Every message received: text, hex text or list of bytes, according to **Data as**. |
+| **rx** (`data`) | any | Every message received: text, hex text or list of bytes, according to **Data as**. |
 | **opened** (`opened`) | pulse | The port has opened. |
 | **closed** (`closed`) | pulse | The port has closed: with **close**, or by itself (device unplugged). |
 | **Exception** (`error`) | object | The port does not open, is not there, is used by another program, closed by itself, the data to send is not right… |
@@ -38,7 +38,7 @@ Opens a serial port of the computer where lilOS runs and talks to it: receives t
 | **Delimiter (\n \r \t \xHH)** (`delimiter`) | text with `\n` `\r` `\t` `\0` `\\` `\xHH` | `\r\n` | With **Up to a delimiter**: from 1 to 16 bytes. |
 | **Length (bytes)** (`length`) | from 1 to 65536 | 8 | With **Fixed length**. |
 | **Separator (regular expression)** (`regex`) | a JavaScript regular expression | `\r?\n` | With **Split by a regular expression**. |
-| **Data as** (`encoding`) | Text (UTF-8), Hex text, List of bytes | Text (UTF-8) | How the messages arrive on **data** and how what arrives on **send** is read. |
+| **Data as** (`encoding`) | Text (UTF-8), Hex text, List of bytes | Text (UTF-8) | How the messages arrive on **rx** and how what arrives on **tx** is read. |
 | **Added to what is sent** (`newline`) | Nothing, `\n`, `\r\n`, `\r` | Nothing | With **Text**: added at the end of every send (many devices wait for a new line). |
 | **Open at start** (`atStart`) | yes/no | no | Opens the port when the program (or its group) starts, without waiting for **open**. |
 
@@ -48,7 +48,7 @@ The port opens **only if it is in the list** of the ports of the computer at tha
 
 ### The messages received
 
-| Messages | What arrives on **data** |
+| Messages | What arrives on **rx** |
 |---|---|
 | **One per line** | The text up to each new line (`\n`), without the new line; a `\r` before the new line goes away too. Fine for the `Serial.println` of Arduino. |
 | **Up to a delimiter** | The bytes up to each **Delimiter**, without the delimiter. For example `\x03` (ETX) for many protocols. |
@@ -60,7 +60,7 @@ A message that never ends (no new line, no delimiter) comes out anyway when it r
 
 With **Data as**:
 
-| Data as | Received | On **send** |
+| Data as | Received | On **tx** |
 |---|---|---|
 | **Text (UTF-8)** | `"T=23.5"` | a text (a number or an object becomes its text, an object as JSON) |
 | **Hex text** | `"543d32332e35"` | a hex text, even with spaces or `:` (`"02 41 03"`) |
@@ -79,7 +79,7 @@ The port closes with **close**, when the block stops (the program or its group s
 On the Arduino: `Serial.begin(9600); … Serial.println(analogRead(A0));`
 
 ```
-[SerialPort (COM port): COM3, 9600, one per line, Open at start] data ──▶ value [Type cast: number] result ──▶ value [Gauge: gauge1]
+[SerialPort (COM port): COM3, 9600, one per line, Open at start] rx ──▶ value [Type cast: number] result ──▶ value [Gauge: gauge1]
 ```
 
 The [Gauge](ui.gauge) of the window moves with the value read from the Arduino.
@@ -87,8 +87,8 @@ The [Gauge](ui.gauge) of the window moves with the value read from the Arduino.
 ### 2. Sending commands with a button
 
 ```
-[Button: Turn on]  pressed ──▶ send [Constant · Variable: "LED ON"] value ──▶ send [SerialPort (COM port): COM3, added \n] data ──▶ value [Print (console.log)]
-[Button: Turn off] pressed ──▶ send [Constant · Variable: "LED OFF"] value ──▶ send
+[Button: Turn on]  pressed ──▶ send [Constant · Variable: "LED ON"] value ──▶ tx [SerialPort (COM port): COM3, added \n] rx ──▶ value [Print (console.log)]
+[Button: Turn off] pressed ──▶ send [Constant · Variable: "LED OFF"] value ──▶ tx
 [On start (main)]  pulse ──▶ open
 ```
 
@@ -99,7 +99,7 @@ Each button sends its command followed by a new line; the answers of the device 
 A device sends packets of 6 bytes. With **Messages** Fixed length, **Length** 6 and **Data as** List of bytes:
 
 ```
-[SerialPort (COM port): /dev/ttyUSB0, 115200, length 6, list of bytes] data ──▶ object [Get property: 2] value ──▶ value [Print (console.log)]
+[SerialPort (COM port): /dev/ttyUSB0, 115200, length 6, list of bytes] rx ──▶ object [Get property: 2] value ──▶ value [Print (console.log)]
 ```
 
 Every packet arrives as `[2, 17, 0, 200, 13, 10]`; the [Get property](core.get) block with the field `2` takes the third byte.
@@ -121,8 +121,8 @@ The messages are in Italian, as users see them; the English meaning is in parent
 | Il delimitatore deve avere da 1 a 16 byte ("The delimiter must have from 1 to 16 bytes") | The delimiter is empty or too long. |
 | Espressione regolare non valida: … ("Regular expression not valid: …") | The **Separator** is not a regular expression. |
 | L'espressione regolare trova un separatore vuoto: scrivine una che trovi almeno un carattere ("The regular expression finds an empty separator: write one that finds at least one character") | For example `x*`. |
-| La porta non è aperta: manda prima un impulso ad «apri» ("The port is not open: send a pulse to «open» first") | A value on **send** with the port closed. |
-| Dati esadecimali non validi: servono coppie di cifre 0-9 a-f (per esempio «0a 1b ff») ("Hex data not valid: pairs of digits 0-9 a-f are needed (for example «0a 1b ff»)") | **Hex text** with a wrong value on **send**. |
+| La porta non è aperta: manda prima un impulso ad «apri» ("The port is not open: send a pulse to «open» first") | A value on **tx** with the port closed. |
+| Dati esadecimali non validi: servono coppie di cifre 0-9 a-f (per esempio «0a 1b ff») ("Hex data not valid: pairs of digits 0-9 a-f are needed (for example «0a 1b ff»)") | **Hex text** with a wrong value on **tx**. |
 | Servono dei byte: una lista di numeri da 0 a 255 ("Bytes are needed: a list of numbers from 0 to 255") | **List of bytes** with a value that is not a list. |
 | Troppi dati da mandare in una volta: … byte (al massimo 65536) ("Too much data to send at once: … bytes (at most 65536)") | Over 64 KB. |
 | La porta COM3 non riceve i dati (controllo di flusso?) ("The port COM3 is not receiving the data (flow control?)") | The device did not take the data within 10 seconds. |

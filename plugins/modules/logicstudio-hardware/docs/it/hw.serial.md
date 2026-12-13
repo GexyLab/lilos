@@ -10,16 +10,16 @@ Apre una porta seriale del computer dove gira lilOS e ci parla: riceve i messagg
 |---|---|---|
 | **apri** (`open`) | impulso | Apre la porta con le impostazioni. Se era già aperta da questo blocco, la chiude e la riapre. |
 | **chiudi** (`close`) | impulso | Chiude la porta. |
-| **invia** (`send`) | qualsiasi | Manda un valore alla porta, secondo **Dati come** (vedi sotto). La porta deve essere aperta. |
+| **tx** (`send`) | qualsiasi | Manda un valore alla porta, secondo **Dati come** (vedi sotto). La porta deve essere aperta. |
 | **DTR** (`dtr`) | sì/no | Accende o spegne la linea DTR. Nascosto: mostralo nelle Proprietà. |
 | **RTS** (`rts`) | sì/no | Accende o spegne la linea RTS. Nascosto. |
-| **percorso** (`path`) | testo | Il percorso della porta (`COM3`, `/dev/ttyUSB0`): prende il posto di **Porta** alla prossima apertura. Non avvia il blocco. Nascosto. |
+| **porta** (`path`) | testo | Il percorso della porta (`COM3`, `/dev/ttyUSB0`): prende il posto di **Porta** alla prossima apertura. Non avvia il blocco. Nascosto. |
 
 ## Uscite
 
 | Porta | Tipo | Descrizione |
 |---|---|---|
-| **dati** (`data`) | qualsiasi | Ogni messaggio ricevuto: testo, testo esadecimale o lista di byte, secondo **Dati come**. |
+| **rx** (`data`) | qualsiasi | Ogni messaggio ricevuto: testo, testo esadecimale o lista di byte, secondo **Dati come**. |
 | **aperta** (`opened`) | impulso | La porta si è aperta. |
 | **chiusa** (`closed`) | impulso | La porta si è chiusa: con **chiudi**, o da sola (dispositivo scollegato). |
 | **Exception** (`error`) | oggetto | La porta non si apre, non c'è, è usata da un altro programma, si è chiusa da sola, i dati da mandare non vanno bene… |
@@ -38,7 +38,7 @@ Apre una porta seriale del computer dove gira lilOS e ci parla: riceve i messagg
 | **Delimitatore** (`delimiter`) | testo con `\n` `\r` `\t` `\0` `\\` `\xHH` | `\r\n` | Con **Fino a un delimitatore**: da 1 a 16 byte. |
 | **Lunghezza (byte)** (`length`) | da 1 a 65536 | 8 | Con **Lunghezza fissa**. |
 | **Separatore (espressione regolare)** (`regex`) | un'espressione regolare JavaScript | `\r?\n` | Con **Divisi da un'espressione regolare**. |
-| **Dati come** (`encoding`) | Testo (UTF-8), Testo esadecimale, Lista di byte | Testo (UTF-8) | Come arrivano i messaggi su **dati** e come si legge quello che arriva su **invia**. |
+| **Dati come** (`encoding`) | Testo (UTF-8), Testo esadecimale, Lista di byte | Testo (UTF-8) | Come arrivano i messaggi su **rx** e come si legge quello che arriva su **tx**. |
 | **Aggiunto a quello che si invia** (`newline`) | Niente, `\n`, `\r\n`, `\r` | Niente | Con **Testo**: aggiunto in fondo a ogni invio (molti dispositivi aspettano un a capo). |
 | **Apri all'avvio** (`atStart`) | sì/no | no | Apre la porta quando parte il programma (o il suo gruppo), senza aspettare **apri**. |
 
@@ -48,7 +48,7 @@ La porta si apre **solo se è nell'elenco** delle porte del computer in quel mom
 
 ### I messaggi ricevuti
 
-| Messaggi | Cosa arriva su **dati** |
+| Messaggi | Cosa arriva su **rx** |
 |---|---|
 | **Uno per riga** | Il testo fino a ogni a capo (`\n`), senza l'a capo; un `\r` prima dell'a capo se ne va anche lui. Va bene per `Serial.println` di Arduino. |
 | **Fino a un delimitatore** | I byte fino a ogni **Delimitatore**, senza il delimitatore. Per esempio `\x03` (ETX) per molti protocolli. |
@@ -60,7 +60,7 @@ Un messaggio che non finisce mai (niente a capo, niente delimitatore) esce comun
 
 Con **Dati come**:
 
-| Dati come | Ricevuto | Su **invia** |
+| Dati come | Ricevuto | Su **tx** |
 |---|---|---|
 | **Testo (UTF-8)** | `"T=23.5"` | un testo (un numero o un oggetto diventano il loro testo, un oggetto come JSON) |
 | **Testo esadecimale** | `"543d32332e35"` | un testo esadecimale, anche con spazi o `:` (`"02 41 03"`) |
@@ -79,7 +79,7 @@ La porta si chiude con **chiudi**, quando il blocco si ferma (il programma o il 
 Sull'Arduino: `Serial.begin(9600); … Serial.println(analogRead(A0));`
 
 ```
-[SerialPort (porta seriale COM): COM3, 9600, uno per riga, Apri all'avvio] dati ──▶ valore [Cast (converti tipo): number] risultato ──▶ valore [Indicatore: gauge1]
+[SerialPort (porta seriale COM): COM3, 9600, uno per riga, Apri all'avvio] rx ──▶ valore [Cast (converti tipo): number] risultato ──▶ valore [Indicatore: gauge1]
 ```
 
 L'[Indicatore](ui.gauge) della finestra si muove con il valore letto dall'Arduino.
@@ -87,8 +87,8 @@ L'[Indicatore](ui.gauge) della finestra si muove con il valore letto dall'Arduin
 ### 2. Mandare comandi con un pulsante
 
 ```
-[Pulsante: Accendi] premuto ──▶ invia [Costante · Variabile: "LED ON"] valore ──▶ invia [SerialPort (porta seriale COM): COM3, aggiunto \n] dati ──▶ valore [Print (console.log)]
-[Pulsante: Spegni]  premuto ──▶ invia [Costante · Variabile: "LED OFF"] valore ──▶ invia
+[Pulsante: Accendi] premuto ──▶ invia [Costante · Variabile: "LED ON"] valore ──▶ tx [SerialPort (porta seriale COM): COM3, aggiunto \n] rx ──▶ valore [Print (console.log)]
+[Pulsante: Spegni]  premuto ──▶ invia [Costante · Variabile: "LED OFF"] valore ──▶ tx
 [All'avvio (main)]  impulso ──▶ apri
 ```
 
@@ -99,7 +99,7 @@ Ogni pulsante manda il suo comando seguito da un a capo; le risposte del disposi
 Un dispositivo manda pacchetti di 6 byte. Con **Messaggi** Lunghezza fissa, **Lunghezza** 6 e **Dati come** Lista di byte:
 
 ```
-[SerialPort (porta seriale COM): /dev/ttyUSB0, 115200, lunghezza 6, lista di byte] dati ──▶ oggetto [Get proprietà (obj.campo): 2] valore ──▶ valore [Print (console.log)]
+[SerialPort (porta seriale COM): /dev/ttyUSB0, 115200, lunghezza 6, lista di byte] rx ──▶ oggetto [Get proprietà (obj.campo): 2] valore ──▶ valore [Print (console.log)]
 ```
 
 Ogni pacchetto arriva come `[2, 17, 0, 200, 13, 10]`; il blocco [Get proprietà (obj.campo)](core.get) con il campo `2` prende il terzo byte.
@@ -119,8 +119,8 @@ Ogni pacchetto arriva come `[2, 17, 0, 200, 13, 10]`; il blocco [Get proprietà 
 | Il delimitatore deve avere da 1 a 16 byte | Il delimitatore è vuoto o troppo lungo. |
 | Espressione regolare non valida: … | Il **Separatore** non è un'espressione regolare. |
 | L'espressione regolare trova un separatore vuoto: scrivine una che trovi almeno un carattere | Per esempio `x*`. |
-| La porta non è aperta: manda prima un impulso ad «apri» | Un valore su **invia** con la porta chiusa. |
-| Dati esadecimali non validi: servono coppie di cifre 0-9 a-f (per esempio «0a 1b ff») | **Testo esadecimale** con un valore sbagliato su **invia**. |
+| La porta non è aperta: manda prima un impulso ad «apri» | Un valore su **tx** con la porta chiusa. |
+| Dati esadecimali non validi: servono coppie di cifre 0-9 a-f (per esempio «0a 1b ff») | **Testo esadecimale** con un valore sbagliato su **tx**. |
 | Servono dei byte: una lista di numeri da 0 a 255 | **Lista di byte** con un valore che non è una lista. |
 | Troppi dati da mandare in una volta: … byte (al massimo 65536) | Oltre 64 KB. |
 | La porta COM3 non riceve i dati (controllo di flusso?) | Il dispositivo non ha preso i dati entro 10 secondi. |

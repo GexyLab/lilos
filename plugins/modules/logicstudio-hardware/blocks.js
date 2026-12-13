@@ -205,13 +205,13 @@ export const blocks = [
     inputs: [
       { name: 'open', type: 'pulse', label: L('open', 'apri') },
       { name: 'close', type: 'pulse', label: L('close', 'chiudi') },
-      { name: 'send', type: 'any', label: L('send', 'invia') },
+      { name: 'send', type: 'any', label: L('tx', 'tx') },
       { name: 'dtr', type: 'bool', label: L('DTR', 'DTR'), hidden: true },
       { name: 'rts', type: 'bool', label: L('RTS', 'RTS'), hidden: true },
-      { ...pathInput, hidden: true },
+      { ...pathInput, label: L('port', 'porta'), hidden: true },
     ],
     outputs: [
-      { name: 'data', type: 'any', label: L('data', 'dati') },
+      { name: 'data', type: 'any', label: L('rx', 'rx') },
       { name: 'opened', type: 'pulse', label: L('opened', 'aperta') },
       { name: 'closed', type: 'pulse', label: L('closed', 'chiusa') },
     ],
