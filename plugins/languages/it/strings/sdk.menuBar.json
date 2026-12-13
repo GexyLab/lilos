@@ -1,10 +1,7 @@
 {
   "bar": "Barra dei menu",
+  "toolbar": "Barra degli strumenti",
   "quick": "Accesso rapido",
-  "style": "Stile della barra",
-  "style.classic": "Classica",
-  "style.icons": "Icone",
-  "style.ribbon": "Multifunzione",
   "autoHide": "A scomparsa",
   "titles": "Titoli dei pannelli",
   "reset": "Come l'app",

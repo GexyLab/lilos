@@ -1,10 +1,7 @@
 {
   "bar": "Menü çubuğu",
+  "toolbar": "Araç çubuğu",
   "quick": "Hızlı erişim",
-  "style": "Çubuk stili",
-  "style.classic": "Klasik",
-  "style.icons": "Simgeler",
-  "style.ribbon": "Şerit",
   "autoHide": "Otomatik gizle",
   "titles": "Panel başlıkları",
   "reset": "Uygulamanın ayarladığı gibi",

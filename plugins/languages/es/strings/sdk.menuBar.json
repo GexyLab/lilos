@@ -1,10 +1,7 @@
 {
   "bar": "Barra de menús",
+  "toolbar": "Barra de herramientas",
   "quick": "Acceso rápido",
-  "style": "Estilo de la barra",
-  "style.classic": "Clásico",
-  "style.icons": "Iconos",
-  "style.ribbon": "Cinta de opciones",
   "autoHide": "Ocultar automáticamente",
   "titles": "Títulos de los paneles",
   "reset": "Como lo define la aplicación",

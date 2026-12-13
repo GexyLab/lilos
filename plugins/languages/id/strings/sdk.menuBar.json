@@ -1,10 +1,7 @@
 {
   "bar": "Bilah menu",
+  "toolbar": "Bilah alat",
   "quick": "Akses Cepat",
-  "style": "Gaya bilah",
-  "style.classic": "Klasik",
-  "style.icons": "Ikon",
-  "style.ribbon": "Pita",
   "autoHide": "Sembunyikan otomatis",
   "titles": "Judul panel",
   "reset": "Sesuai pengaturan aplikasi",

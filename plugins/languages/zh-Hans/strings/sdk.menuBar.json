@@ -1,10 +1,7 @@
 {
   "bar": "菜单栏",
+  "toolbar": "工具栏",
   "quick": "快速访问",
-  "style": "菜单栏样式",
-  "style.classic": "经典",
-  "style.icons": "图标",
-  "style.ribbon": "功能区",
   "autoHide": "自动隐藏",
   "titles": "面板标题",
   "reset": "按应用设置",

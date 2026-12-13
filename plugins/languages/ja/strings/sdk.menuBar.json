@@ -1,10 +1,7 @@
 {
   "bar": "メニュー バー",
+  "toolbar": "ツールバー",
   "quick": "クイック アクセス",
-  "style": "バーのスタイル",
-  "style.classic": "クラシック",
-  "style.icons": "アイコン",
-  "style.ribbon": "リボン",
   "autoHide": "自動的に隠す",
   "titles": "パネルのタイトル",
   "reset": "アプリの設定に従う",

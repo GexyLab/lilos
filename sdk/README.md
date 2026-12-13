@@ -141,7 +141,9 @@ const win = new SettingsWindow({
 | `shortcuts`, `comboFromEvent` | core/shortcuts.js | Scorciatoie da tastiera: comandi, combinazioni modificabili dall'utente, esecuzione |
 | `icon`, `logo` | ui/icons.js | Simboli dell'interfaccia e logo (`note` dalla 0.19.0) |
 | `openMenu`, `closeMenu` | ui/ContextMenu.js | Menu a comparsa, con sottomenu |
-| `MenuBar` | ui/MenuBar.js | Barra dei menu di una finestra in tre stili (classica, icone, multifunzione), fissa o a scomparsa, scelti dall'utente (dalla 0.42.0) |
+| `MenuBar` | ui/MenuBar.js | Barra dei menu classica di una finestra: File, Modifica… in una riga, con menu a discesa; non si chiude (dalla 0.42.0; solo classica dalla 0.43.0) |
+| `Toolbar` | ui/Toolbar.js | Barra degli strumenti: una riga di pulsanti con la sola icona, con le schede sopra solo se ce n'è più di una; non si chiude (dalla 0.43.0) |
+| `Ribbon` | ui/Ribbon.js | Barra multifunzione: schede e pannelli con pulsanti grandi e piccoli, fissa o a scomparsa a scelta dell'utente (dalla 0.43.0) |
 | `menus` | core/menus.js | Menu configurabili: azioni (con `enabled` e, dalla 0.19.0, `visible`), disposizione predefinita, disposizione scelta dall'utente |
 | `toast` | ui/toast.js | Vecchio nome: manda una notifica da lilOS (`toast(testo, { level })`; `timeout` ignorato) |
 | `avatar` | ui/avatar.js | Iniziali dell'utente |
@@ -195,13 +197,15 @@ Firme, parametri ed esempi: [riferimento API](../doc/sviluppatore/api.md).
 
 ## Versione
 
-`0.42.0`. Finché la versione è `0.x` l'API può cambiare: ogni modifica incompatibile alza la versione minore e va annotata qui sotto.
+`0.43.0`. Finché la versione è `0.x` l'API può cambiare: ogni modifica incompatibile alza la versione minore e va annotata qui sotto.
 
 ### Modifiche
 
+- **0.43.0** (13 dicembre 2026, lilOS 1.59.0, **incompatibile**): la `MenuBar` si divide in tre componenti che sceglie il programmatore, e l'utente non passa più dall'uno all'altro. `MenuBar` è solo la barra dei menu classica (`new MenuBar({ menus: [{ label, items }] })`, senza `id`, stili, scomparsa né scelte salvate); nuova `Toolbar`, una riga di icone con le schede sopra solo se ce n'è più di una visibile, sempre aperta; nuova `Ribbon`, la barra multifunzione con le schede e i pannelli, fissa o a scomparsa a scelta dell'utente (salvato in `lilos:ribbon`; `lilos:menubar` non si legge più). Lo stile a icone diventa la `Toolbar`. Chi usava `new MenuBar({ style: 'ribbon', … })` passa a `new Ribbon({ … })` con le stesse schede; con `style: 'classic'` passa a `menus` (ogni scheda un menu). Nessuna app usava la `MenuBar`. [Riferimento API](../doc/sviluppatore/api.md#le-barre-di-una-finestra-menubarjs-toolbarjs-ribbonjs)
+
 - **0.42.1** (13 dicembre 2026, lilOS 1.58.1, compatibile): `LogicConsoleView` scorre da sola finché la barra di scorrimento è alla fine, si ferma se l'utente scorre più su e riparte quando la barra torna alla fine; non perde più il segno quando la vista viene nascosta o rimessa nel DOM. [Riferimento API](../doc/sviluppatore/api.md#logicconsoles-e-logicconsoleview-uilogiclogicconsolejs)
 
-- **0.42.0** (13 dicembre 2026, lilOS 1.58.0, compatibile): nuova `MenuBar`, la barra dei menu di una finestra. L'app descrive i comandi una volta sola (schede → pannelli → voci) e la barra li mostra come menu classici, come icone o come barra multifunzione, fissa o a scomparsa; l'utente sceglie lo stile con il tasto destro (salvato in `lilos:menubar`). Pulsanti divisi, interruttori, pannelli che si allungano, schede contestuali, accesso rapido, riduzione quando la finestra è stretta, tastiera con Alt o F10. `openMenu` ha le opzioni `focusFirst`, `anchor`, `onEdge` e `onClose`; `shortcuts` ha `active(id)` e `run(id)`; nuovi simboli `pin`, `more` e `menu`. Per ora nessuna app la usa. [Riferimento API](../doc/sviluppatore/api.md#menubarjs)
+- **0.42.0** (13 dicembre 2026, lilOS 1.58.0, compatibile): nuova `MenuBar`, la barra dei menu di una finestra. L'app descrive i comandi una volta sola (schede → pannelli → voci) e la barra li mostra come menu classici, come icone o come barra multifunzione, fissa o a scomparsa; l'utente sceglie lo stile con il tasto destro (salvato in `lilos:menubar`). Pulsanti divisi, interruttori, pannelli che si allungano, schede contestuali, accesso rapido, riduzione quando la finestra è stretta, tastiera con Alt o F10. `openMenu` ha le opzioni `focusFirst`, `anchor`, `onEdge` e `onClose`; `shortcuts` ha `active(id)` e `run(id)`; nuovi simboli `pin`, `more` e `menu`. Per ora nessuna app la usa. [Riferimento API](../doc/sviluppatore/api.md#le-barre-di-una-finestra-menubarjs-toolbarjs-ribbonjs)
 
 - **0.41.0** (28 novembre 2026, lilOS 1.57.0, compatibile): nuovi simboli `mic` (microfono), `micOff` (microfono barrato) e `speaker` (altoparlante) in `icon()`. Li usa l'icona della voce di Synergy4Lilos. [Riferimento API](../doc/sviluppatore/api.md#iconsjs)
 - **0.40.0** (28 novembre 2026, lilOS 1.56.0, compatibile): nuovi simboli `fullscreen` (frecce verso l'esterno) e `fullscreenExit` (frecce verso l'interno) in `icon()`. Li usa il pulsante schermo intero / finestra del pannello dello zoom. [Riferimento API](../doc/sviluppatore/api.md#createhudcanvas--htmlelement)

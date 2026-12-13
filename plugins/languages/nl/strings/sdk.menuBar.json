@@ -1,10 +1,7 @@
 {
   "bar": "Menubalk",
+  "toolbar": "Werkbalk",
   "quick": "Snelle toegang",
-  "style": "Balkstijl",
-  "style.classic": "Klassiek",
-  "style.icons": "Pictogrammen",
-  "style.ribbon": "Lint",
   "autoHide": "Automatisch verbergen",
   "titles": "Paneeltitels",
   "reset": "Zoals de app het instelt",

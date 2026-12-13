@@ -708,7 +708,7 @@ Registro delle scorciatoie da tastiera. Ogni componente registra i propri comand
 | `matches(event, id)` | `true` se l'evento corrisponde a una combinazione del comando. Per i componenti che gestiscono la tastiera da soli (es. il menu di avvio chiuso con la stessa scorciatoia). |
 | `label(id)` | Prima combinazione formattata per le etichette (`'Ctrl K'`), o `''`. Da usare in tooltip e menu invece di scrivere i tasti a mano. |
 | `active(id)` | `true` se il comando è registrato e attivo adesso (il suo `when()`, se c'è, restituisce `true`). Da SDK 0.42.0. |
-| `run(id, event?)` | Esegue il comando come farebbero i suoi tasti, se è attivo; restituisce `true` se l'ha eseguito. Per menu e pulsanti che fanno la stessa cosa di una scorciatoia (`MenuBar` lo usa per le voci con `command`). Da SDK 0.42.0. |
+| `run(id, event?)` | Esegue il comando come farebbero i suoi tasti, se è attivo; restituisce `true` se l'ha eseguito. Per menu e pulsanti che fanno la stessa cosa di una scorciatoia (`MenuBar`, `Toolbar` e `Ribbon` lo usano per le voci con `command`). Da SDK 0.42.0. |
 | `format(combo)`, `parts(combo)` | `'Ctrl+Plus'` → `'Ctrl +'` / `['Ctrl', '+']`. Nomi in italiano: Invio, Esc, Canc, Spazio, Fine, frecce come simboli. |
 | `record({ onCombo, onPreview, onCancel })` | Cattura la prossima combinazione invece di eseguire i comandi (per gli editor). `onPreview` riceve i modificatori premuti (`'Ctrl Shift'`), Esc chiama `onCancel`. Restituisce `stop()`. |
 
@@ -3988,7 +3988,7 @@ Una voce con `items` (al posto di `action`) è un **sottomenu**: si apre passand
 
 Apre un menu nel punto dello schermo `(x, y)`, tenendolo dentro la finestra. `placement: 'above'` mette il bordo inferiore del menu sul punto.
 
-Opzioni per i menu aperti da una barra (da SDK 0.42.0, le usa `MenuBar`):
+Opzioni per i menu aperti da una barra (da SDK 0.42.0, le usano `MenuBar` e `Ribbon`):
 
 | Opzione | Descrizione |
 | --- | --- |
@@ -4014,25 +4014,114 @@ Una voce con `swatch: '#rrggbb'` mostra un pallino colorato (`.menu-swatch`) pri
 
 `closeMenu()` chiude il menu aperto, se c'è.
 
-### `MenuBar.js`
+### Le barre di una finestra: `MenuBar.js`, `Toolbar.js`, `Ribbon.js`
 
-`new MenuBar(options)`: la barra dei menu di una finestra, da SDK 0.42.0. L'app descrive i comandi **una volta sola** (schede → pannelli → voci) e la barra li mostra in uno di tre stili:
+Tre componenti separati, da SDK 0.43.0 (prima, in 0.42.0, erano tre stili di una sola `MenuBar` che l'utente poteva cambiare). **Il programmatore sceglie quale usare**; l'utente non passa dall'uno all'altro, e ogni barra porta solo il codice che le serve:
 
-- **`classic`**: una riga di menu (File, Modifica…) che aprono menu a discesa (`openMenu`). Ogni scheda è un menu, ogni pannello un gruppo tra due separatori; le voci `more` dei pannelli vanno in fondo al loro gruppo.
-- **`icons`**: le schede, e sotto una riga di pulsanti con la sola icona. Il nome e i tasti compaiono passando il mouse.
-- **`ribbon`** (multifunzione): le schede, e sotto i pannelli con pulsanti grandi (icona sopra il nome) e piccoli (icona e nome, in colonne da tre), con il titolo del pannello in basso.
+| Componente | Com'è | Si chiude? |
+| --- | --- | --- |
+| `MenuBar` | La barra dei menu classica: File, Modifica… in una riga, che aprono menu a discesa. | No: è sempre una riga. |
+| `Toolbar` | Una riga di pulsanti con la sola icona. Con più di una scheda visibile, le schede compaiono sopra la riga e ognuna ha i suoi pulsanti; con una sola, si vede solo la riga. | No: è sempre aperta. |
+| `Ribbon` | La barra multifunzione: schede, e sotto i pannelli con pulsanti grandi e piccoli. | Sì: fissa o a scomparsa, a scelta dell'utente. |
 
-Negli stili `icons` e `ribbon` la barra è **fissa** (il pannello resta aperto e il contenuto scende) o **a scomparsa** (si vedono solo le schede: un clic apre il pannello sopra il contenuto, che si chiude dopo un comando, con Esc o con un clic fuori). Si passa dall'una all'altra con la puntina in fondo alle schede o con il doppio clic su una scheda. L'app sceglie lo stile di partenza; l'utente lo cambia con il tasto destro sulla barra (Stile della barra, A scomparsa, Titoli dei pannelli, Accesso rapido, Come l'app), e la scelta resta per quella barra in [`lilos:menubar`](#lilosmenubar).
+Le voci (`items`) sono le stesse per tutte e tre:
+
+| Campo | Descrizione |
+| --- | --- |
+| `label` | Il nome. `'&File'` fa di F la lettera della tastiera (`'&&'` è una `&`); altrimenti la barra prende la prima lettera libera. In `Toolbar` è il suggerimento al passaggio del mouse. |
+| `icon` | Un simbolo di `icon()`. |
+| `action()` | Cosa fa. |
+| `command` | Id di un comando di `shortcuts`: i suoi tasti compaiono accanto alla voce (o nel suggerimento), senza `action` la voce lo esegue (`shortcuts.run`), ed è spenta mentre il comando non è attivo. |
+| `shortcut` | Tasti da mostrare scritti a mano (meglio `command`). |
+| `tip` | Testo del suggerimento al passaggio del mouse, se diverso dal nome (`Toolbar`, `Ribbon`). |
+| `disabled`, `enabled()` | Voce spenta: sempre, o finché la funzione restituisce `false`. |
+| `checked` | `true`/`false` o una funzione: la voce è un interruttore (pulsante premuto, ✓ nei menu). |
+| `danger` | Voce rossa. |
+| `size: 'large'` | Solo `Ribbon`: pulsante grande, icona sopra il nome (piccolo quando manca spazio). |
+| `items` | Array o funzione. Con `action` o `command` è un **pulsante diviso** (la freccia apre le voci; in un menu diventa un sottomenu con la voce stessa in cima); senza, un pulsante (o una voce) che apre un menu. |
+| `id` | Serve all'accesso rapido di `Ribbon`. |
+| `'-'` | Separatore. |
+
+`enabled`, `checked` e gli `items` scritti come funzioni si leggono ogni volta che la voce si mostra: i menu a ogni apertura; i pulsanti di `Toolbar` e `Ribbon` dopo ogni loro comando, e negli altri casi quando l'app chiama `refresh()`.
+
+**Stile.** Classi `.mbar-*` in `sdk/styles/menubar.css` (`.mbar-classic`, `.mbar-toolbar`, `.mbar-ribbon`), proprietà logiche (da destra a sinistra si specchia da sola), colori del tema (`--chrome`, `--surface`, `--hover`, `--border`, `--accent`). Il colore delle schede contestuali è `--mbar-ctx`. Una barra si mette in cima al corpo della finestra: `win.body.prepend(bar.el)`.
+
+#### `MenuBar`: la barra dei menu classica
 
 ```js
 import { MenuBar } from '@lilos/sdk';
 
 const bar = new MenuBar({
+  menus: [
+    { label: '&File', items: [
+      { label: 'Nuovo', icon: 'plus', command: 'editor.new' },
+      { label: 'Apri…', icon: 'open', action: openFile },
+      '-',
+      { label: 'Recenti', items: () => recentItems() },        // sottomenu, letto a ogni apertura
+    ] },
+    { label: '&Modifica', items: [ … ] },
+  ],
+});
+win.body.prepend(bar.el);
+```
+
+| Opzione | Descrizione |
+| --- | --- |
+| `menus` | `[{ label, items }]`: i menu della riga. `items` è un array o una funzione letta a ogni apertura. |
+| `scope` | L'elemento il cui focus fa arrivare Alt e F10 alla barra. Se manca: la finestra (`.window`) che la contiene; fuori da una finestra, tutto il documento. |
+
+Metodi: `setMenus(menus)` sostituisce i menu; `destroy()` toglie la barra e i suoi ascoltatori. Nessun evento e nessuna scelta salvata.
+
+Un clic apre il menu, e passando con il mouse sugli altri nomi si aprono i loro. Se la finestra è stretta, i menu che non ci stanno vanno in **≡**, come sottomenu. **Tastiera**: Alt premuto e rilasciato da solo, o F10, quando il focus è nello `scope`: compaiono le lettere sottolineate e una lettera apre il suo menu; ← → passano da un menu all'altro (anche da un menu aperto), ↓ o Invio aprono, Esc torna indietro. Le lettere arrivano dopo aver rilasciato Alt, quindi le scorciatoie Alt+… esistenti non cambiano. Un comando scelto da un menu rimette il focus dove era prima. **Accessibilità**: `role="menubar"` con voci `menuitem`; la riga è una sola fermata di Tab.
+
+#### `Toolbar`: la barra degli strumenti
+
+```js
+import { Toolbar } from '@lilos/sdk';
+
+// Una riga sola
+const tools = new Toolbar({ items: [
+  { label: 'Salva', icon: 'save', command: 'editor.save' },
+  '-',
+  { label: 'Grassetto', icon: 'bold', checked: () => ed.isBold(), action: toggleBold },
+] });
+
+// Con schede: compaiono solo se ce n'è più di una visibile
+const tools = new Toolbar({ tabs: [
+  { id: 'home', label: 'Home', items: [ … ] },
+  { id: 'view', label: 'Vista', items: [ … ] },
+  { id: 'block', label: 'Blocco', context: true, items: [ … ] },   // contestuale
+] });
+win.body.prepend(tools.el);
+```
+
+| Opzione | Descrizione |
+| --- | --- |
+| `items` | I pulsanti di una barra senza schede (è come una scheda sola). |
+| `tabs` | `[{ id, label, items, context? }]`. `context: true`: scheda contestuale, nascosta finché `context(id, true)`. Le schede si vedono solo quando ne è visibile più di una. |
+
+| | Descrizione |
+| --- | --- |
+| `el` | L'elemento della barra (`.mbar.mbar-toolbar`, con `.mbar-tabbed` quando le schede si vedono). |
+| `selected` | Id della scheda scelta. |
+| `select(id)` | Sceglie una scheda. |
+| `context(id, show = true)` | Mostra o nasconde una scheda contestuale; mostrata, diventa la scheda scelta. Nascosta, torna l'ultima scheda normale. |
+| `setTabs(tabs)`, `setItems(items)` | Sostituiscono le schede, o i pulsanti di una barra senza schede. |
+| `refresh()` | Ridisegna i pulsanti (rilegge `enabled`, `checked`, `items`). |
+| `destroy()` | Toglie la barra. |
+
+Evento: `tab` con `{ id }`. Il nome e i tasti di un pulsante compaiono passando il mouse; i pulsanti che non ci stanno vanno nel menu **⋯**. Non si chiude e non ha lettere con Alt (Alt resta alla `MenuBar` della finestra, se c'è). **Tastiera**: le schede e la riga sono una fermata di Tab ciascuna; le frecce si muovono al loro interno, ↓ o Invio su una scheda vanno ai suoi pulsanti, ↑ o Esc tornano alla scheda. **Accessibilità**: `tablist` con `tab`; la riga è un `toolbar`. Un clic del mouse sui pulsanti non toglie il focus al contenuto (Taglia e Copia agiscono sulla sua selezione).
+
+#### `Ribbon`: la barra multifunzione
+
+```js
+import { Ribbon } from '@lilos/sdk';
+
+const bar = new Ribbon({
   id: 'editor',                        // chiave delle scelte salvate dell'utente (obbligatoria)
-  style: 'ribbon',                     // 'classic' | 'icons' | 'ribbon'
   quick: ['save', 'undo', 'redo'],     // accesso rapido: id di voci
   tabs: [
-    { id: 'file', label: '&File', menu: true, items: () => fileItems() },     // sempre un menu a discesa
+    { id: 'file', label: '&File', menu: true, items: () => fileItems() },     // un menu a discesa
     { id: 'home', label: 'Home', groups: [
       { label: 'Appunti', items: [
         { id: 'paste', label: 'Incolla', icon: 'copy', size: 'large', command: 'editor.paste',
@@ -4047,61 +4136,36 @@ const bar = new MenuBar({
 win.body.prepend(bar.el);
 ```
 
-**Opzioni**
+Le schede, e sotto i pannelli con pulsanti grandi (icona sopra il nome) e piccoli (icona e nome, in colonne da tre), con il titolo del pannello in basso. La barra è **fissa** (i pannelli restano aperti e il contenuto scende) o **a scomparsa** (si vedono solo le schede: un clic apre i pannelli sopra il contenuto, che si chiudono dopo un comando, con Esc o con un clic fuori). L'utente passa dall'una all'altra con la puntina in fondo alle schede, con il doppio clic su una scheda o con il tasto destro sulla barra (A scomparsa, Titoli dei pannelli, Accesso rapido, Come l'app); la scelta resta per quella barra in [`lilos:ribbon`](#lilosribbon).
 
 | Opzione | Descrizione |
 | --- | --- |
 | `id` | Obbligatorio. Chiave delle scelte dell'utente: stabile, una per barra. |
-| `style` | Stile di partenza, `'classic'` se manca. |
-| `styles` | Stili che l'utente può scegliere (tutti e tre se manca). Con uno solo il tasto destro non offre lo stile. |
-| `collapsed` | A scomparsa all'inizio (`icons` e `ribbon`; `false` se manca). |
-| `titles` | Titoli dei pannelli in `ribbon` (`true` se manca). |
-| `quick` | Accesso rapido: id di voci (cercate in tutte le schede, anche nei menu `File`), mostrate come icone prima delle schede negli stili `icons` e `ribbon`. Nello stile `classic` non c'è. |
-| `scope` | L'elemento il cui focus fa arrivare Alt e F10 alla barra. Se manca: la finestra (`.window`) che la contiene; fuori da una finestra, tutto il documento. |
-| `tabs` | `[{ id, label, menu?, items?, groups?, context? }]`. `menu: true`: la scheda apre sempre un menu a discesa con `items` (File). `groups`: i pannelli, `[{ label, icon?, items, more? }]` (`icon` serve quando il pannello è ridotto a un pulsante). `context: true`: scheda contestuale, nascosta finché `context(id, true)`. |
-
-**Voci** (`items`, `more`, e i loro `items`):
-
-| Campo | Descrizione |
-| --- | --- |
-| `label` | Il nome. `'&File'` fa di F la lettera della tastiera (`'&&'` è una `&`); altrimenti la barra prende la prima lettera libera. |
-| `icon` | Un simbolo di `icon()`. |
-| `action()` | Cosa fa. |
-| `command` | Id di un comando di `shortcuts`: i suoi tasti compaiono accanto alla voce, senza `action` la voce lo esegue (`shortcuts.run`), ed è spenta mentre il comando non è attivo. |
-| `shortcut` | Tasti da mostrare scritti a mano (meglio `command`). |
-| `tip` | Testo del suggerimento al passaggio del mouse, se diverso dal nome. |
-| `disabled`, `enabled()` | Voce spenta: sempre, o finché la funzione restituisce `false`. |
-| `checked` | `true`/`false` o una funzione: la voce è un interruttore (pulsante premuto, ✓ nei menu). |
-| `danger` | Voce rossa. |
-| `size: 'large'` | Pulsante grande in `ribbon` (piccolo negli altri stili e quando manca spazio). |
-| `items` | Array o funzione. Con `action` o `command` è un **pulsante diviso** (la freccia apre le voci; in `classic` diventa un sottomenu con la voce stessa in cima); senza, un pulsante che apre un menu. |
-| `'-'` | Separatore. |
-
-`enabled`, `checked` e gli `items` scritti come funzioni si leggono ogni volta che la voce si mostra; dopo un comando la barra si ridisegna da sola, negli altri casi chiama `refresh()`.
-
-**Metodi e proprietà**
+| `collapsed` | A scomparsa all'inizio (`false` se manca). |
+| `titles` | Titoli dei pannelli (`true` se manca). |
+| `quick` | Accesso rapido: id di voci (cercate in tutte le schede, anche nei menu `File`), mostrate come icone prima delle schede. |
+| `scope` | L'elemento il cui focus fa arrivare Alt e F10 alla barra (come in `MenuBar`). |
+| `tabs` | `[{ id, label, menu?, items?, groups?, context? }]`. `menu: true`: la scheda apre un menu a discesa con `items` (File). `groups`: i pannelli, `[{ label, icon?, items, more? }]` (`icon` serve quando il pannello è ridotto a un pulsante). `context: true`: scheda contestuale, nascosta finché `context(id, true)`. |
 
 | | Descrizione |
 | --- | --- |
-| `el` | L'elemento della barra (`.mbar`), da mettere in cima al corpo della finestra. |
-| `style`, `collapsed`, `selected` | Stile attuale, a scomparsa sì o no, id della scheda scelta. |
-| `setStyle(style)`, `setCollapsed(bool)`, `setTitles(bool)`, `setQuick(bool)` | Cambiano la barra e salvano la scelta come se l'avesse fatta l'utente. |
+| `el` | L'elemento della barra (`.mbar.mbar-ribbon`). |
+| `collapsed`, `selected` | A scomparsa sì o no, id della scheda scelta. |
+| `setCollapsed(bool)`, `setTitles(bool)`, `setQuick(bool)` | Cambiano la barra e salvano la scelta come se l'avesse fatta l'utente. |
 | `reset()` | Torna a quello che ha scelto l'app e dimentica le scelte dell'utente. |
 | `select(id)` | Sceglie una scheda (non `menu`). |
-| `context(id, show = true)` | Mostra o nasconde una scheda contestuale; mostrata, diventa la scheda scelta. Nascosta, torna l'ultima scheda normale. |
+| `context(id, show = true)` | Come in `Toolbar`. |
 | `setTabs(tabs)` | Sostituisce le schede. |
 | `refresh()` | Ridisegna i pulsanti (rilegge `enabled`, `checked`, `items`). |
 | `destroy()` | Toglie la barra e i suoi ascoltatori. |
 
-Eventi: `change` con `{ style, collapsed, titles, quick }`; `tab` con `{ id }`.
+Eventi: `change` con `{ collapsed, titles, quick }`; `tab` con `{ id }`.
 
-**Spazio stretto.** La barra non va mai a capo. In `ribbon` i pannelli si riducono da destra: prima i pulsanti grandi diventano piccoli, poi il pannello diventa un solo pulsante col suo nome che apre le voci. In `icons` i pulsanti che non ci stanno vanno nel menu ⋯; in `classic` i menu che non ci stanno vanno in ≡, come sottomenu.
+**Spazio stretto.** La barra non va mai a capo: i pannelli si riducono da destra, prima i pulsanti grandi diventano piccoli, poi il pannello diventa un solo pulsante col suo nome che apre le voci.
 
-**Tastiera.** Alt premuto e rilasciato da solo, o F10, quando il focus è nello `scope`: la barra prende la tastiera. In `classic` si vedono le lettere sottolineate e una lettera apre il suo menu; in `icons` e `ribbon` compaiono etichette con le lettere sulle schede (e 1-9 sull'accesso rapido), una lettera apre la scheda e mostra le lettere dei suoi comandi. ← → passano tra menu e schede (anche da un menu aperto), ↓ o Invio entrano, Esc torna indietro. Le lettere arrivano dopo aver rilasciato Alt, quindi le scorciatoie Alt+… esistenti non cambiano. Il tasto menu o Shift+F10 sulla barra apre il menu dello stile. Un comando dato con le lettere o da un menu rimette il focus dove era prima; un clic del mouse sui pulsanti non lo toglie al contenuto (Taglia e Copia agiscono sulla sua selezione).
+**Tastiera.** Alt premuto e rilasciato da solo, o F10, quando il focus è nello `scope`: compaiono etichette con le lettere sulle schede (e 1-9 sull'accesso rapido), una lettera apre la scheda e mostra le lettere dei suoi comandi. ← → passano tra le schede (anche dal menu File aperto), ↓ o Invio entrano, Esc torna indietro. Il tasto menu o Shift+F10 sulla barra apre il menu delle opzioni. Un comando dato con le lettere o da un menu rimette il focus dove era prima; un clic del mouse sui pulsanti non lo toglie al contenuto.
 
-**Accessibilità.** `classic`: `role="menubar"` con voci `menuitem`; `icons` e `ribbon`: `tablist` con `tab`, e il pannello è un `toolbar`. Ogni riga è una sola fermata di Tab; le frecce si muovono al suo interno.
-
-**Stile.** Classi `.mbar-*` in `sdk/styles/menubar.css`, proprietà logiche (da destra a sinistra si specchia da sola), colori del tema (`--chrome`, `--surface`, `--hover`, `--border`, `--accent`). Il colore delle schede contestuali è `--mbar-ctx`.
+**Accessibilità.** `tablist` con `tab` (la scheda File è un `button` con `aria-haspopup`); i pannelli sono un `toolbar`. Ogni riga è una sola fermata di Tab; le frecce si muovono al suo interno.
 
 ### `avatar.js`
 
@@ -6419,15 +6483,15 @@ Validato alla lettura (`sdk/core/tags.js`): al massimo 100 tag; `id` di 1-40 car
 
 Disposizioni dei menu scelte dall'utente: `{ "desktop.background": [ …voci… ] }`. Validate alla lettura (vedi `menus`).
 
-### `lilos:menubar`
+### `lilos:ribbon`
 
-Scelte dell'utente per ogni barra dei menu (`MenuBar`), per `id` della barra:
+Scelte dell'utente per ogni barra multifunzione (`Ribbon`), per `id` della barra:
 
 ```json
-{ "editor": { "style": "ribbon", "collapsed": true, "titles": true, "quick": true } }
+{ "editor": { "collapsed": true, "titles": true, "quick": true } }
 ```
 
-Scritta solo quando l'utente (o l'app con `setStyle`, `setCollapsed`…) cambia qualcosa; `reset()` toglie la voce della barra. Validata alla lettura: uno `style` che la barra non permette e i valori non booleani tornano a quelli dell'app.
+Scritta solo quando l'utente (o l'app con `setCollapsed`, `setTitles`, `setQuick`) cambia qualcosa; `reset()` toglie la voce della barra. Validata alla lettura: i valori non booleani tornano a quelli dell'app. Fino all'SDK 0.42 la chiave era `lilos:menubar` (con anche `style`): non si legge più. `MenuBar` e `Toolbar` non salvano niente.
 
 ### `lilos:editor-lang`
 

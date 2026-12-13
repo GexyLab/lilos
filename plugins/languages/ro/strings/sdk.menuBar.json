@@ -1,10 +1,7 @@
 {
   "bar": "Bară de meniuri",
+  "toolbar": "Bară de instrumente",
   "quick": "Acces rapid",
-  "style": "Stilul barei",
-  "style.classic": "Clasic",
-  "style.icons": "Pictograme",
-  "style.ribbon": "Panglică",
   "autoHide": "Ascundere automată",
   "titles": "Titlurile panourilor",
   "reset": "Așa cum o setează aplicația",

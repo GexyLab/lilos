@@ -1,10 +1,7 @@
 {
   "bar": "मेनू बार",
+  "toolbar": "टूलबार",
   "quick": "त्वरित एक्सेस",
-  "style": "बार की शैली",
-  "style.classic": "क्लासिक",
-  "style.icons": "आइकन",
-  "style.ribbon": "रिबन",
   "autoHide": "स्वतः छिपाएँ",
   "titles": "पैनल शीर्षक",
   "reset": "ऐप के अनुसार",

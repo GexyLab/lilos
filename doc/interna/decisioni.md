@@ -2725,6 +2725,8 @@ Solo per le app di sistema (`@lilos/system`): sono elementi del DOM della pagina
 
 ## D100. La barra dei menu: un modello per tre stili, scelti dall'utente
 
+> Superata da [D101](#d101-tre-barre-separate-scelte-dal-programmatore) (SDK 0.43.0): gli stili diventano tre componenti, e l'utente non passa più dall'uno all'altro.
+
 **Contesto.** Le app di lilOS avevano solo menu contestuali (`openMenu`) e pulsanti nelle loro barre degli strumenti; nessuna barra dei menu come quella di Windows (File, Modifica…). Logic Studio avrà molti comandi, per i quali serve qualcosa come la barra multifunzione di AutoCAD e Office. Proposta in `design/menubar.html`.
 
 **Decisione.** Decisa il 13 dicembre 2026: SDK 0.42.0, lilOS 1.58.0. Un componente dell'SDK, `MenuBar`:
@@ -2740,3 +2742,18 @@ Solo per le app di sistema (`@lilos/system`): sono elementi del DOM della pagina
 **Alternative scartate.** Due componenti separati (barra dei menu e barra multifunzione): l'app dovrebbe descrivere i comandi due volte e l'utente non potrebbe scegliere. I quattro stati di AutoCAD (completa, titoli dei pannelli, pulsanti dei pannelli, solo schede): la riduzione automatica fa già gli stati intermedi quando servono. Alt+lettera diretto: si scontra con le scorciatoie esistenti. Gallerie (scelte in riquadri) subito: nessuna app le chiede ancora.
 
 **Quando ripensarla.** Se un'app vuole far personalizzare all'utente il contenuto (accesso rapido, schede e pannelli nascosti, come fa AutoCAD): allora le voci devono avere id stabili e serve una disposizione salvata, come `menus` per i menu contestuali. Se più app vogliono lo stesso stile: la preferenza generale nel Pannello di controllo.
+
+## D101. Tre barre separate, scelte dal programmatore
+
+**Contesto.** La `MenuBar` di D100 metteva in un solo componente tre stili (classica, icone, multifunzione) e lasciava all'utente il cambio con il tasto destro. Il programmatore non poteva fissare il tipo di barra della sua app, ogni barra portava il codice di tutti e tre gli stili, e la barra classica aveva opzioni (a scomparsa) che a una barra dei menu non servono.
+
+**Decisione.** Decisa il 13 dicembre 2026: SDK 0.43.0, lilOS 1.59.0. Tre componenti dell'SDK, che sceglie il programmatore; l'utente non passa dall'uno all'altro:
+
+1. **`MenuBar`**: la barra dei menu classica (`menus: [{ label, items }]`). Non si chiude e non si espande: è sempre una riga. Nessuna scelta salvata. Alt o F10 sottolineano le lettere.
+2. **`Toolbar`**: l'ex stile a icone, come barra degli strumenti. Una riga di icone; le schede compaiono solo se ne è visibile più di una, altrimenti è una barra degli strumenti classica. Non si chiude. Nessun Alt: resta alla `MenuBar` della finestra.
+3. **`Ribbon`**: la barra multifunzione di D100 com'era (pannelli, pulsanti grandi e piccoli, pannelli che si allungano, File, accesso rapido, schede contestuali, Alt con le etichette), fissa o a scomparsa a scelta dell'utente con la puntina, il doppio clic o il tasto destro; le scelte in `lilos:ribbon` per id della barra.
+4. Le voci restano le stesse per tutte e tre; la parte comune (voci, pulsanti, menu, frecce, Alt) è in `sdk/ui/bar.js`, interno all'SDK.
+
+**Alternative scartate.** Tenere un componente con lo stile fissato dall'app (`styles: [uno]`): ogni barra avrebbe portato comunque il codice degli altri stili. Lo stile a icone come opzione della multifunzione: la barra degli strumenti è un'altra cosa (sempre aperta, senza pannelli).
+
+**Quando ripensarla.** Se un'app vuole dare all'utente la scelta tra barra dei menu e multifunzione: allora le due barre devono leggere la stessa descrizione dei comandi, come in D100.

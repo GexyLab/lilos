@@ -1,10 +1,7 @@
 {
   "bar": "Barre de menus",
+  "toolbar": "Barre d’outils",
   "quick": "Accès rapide",
-  "style": "Style de la barre",
-  "style.classic": "Classique",
-  "style.icons": "Icônes",
-  "style.ribbon": "Ruban",
   "autoHide": "Masquer automatiquement",
   "titles": "Titres des groupes",
   "reset": "Comme défini par l'application",

@@ -1,10 +1,7 @@
 {
   "bar": "Pasek menu",
+  "toolbar": "Pasek narzędzi",
   "quick": "Szybki dostęp",
-  "style": "Styl paska",
-  "style.classic": "Klasyczny",
-  "style.icons": "Ikony",
-  "style.ribbon": "Wstążka",
   "autoHide": "Autoukrywanie",
   "titles": "Tytuły paneli",
   "reset": "Tak, jak ustawia aplikacja",

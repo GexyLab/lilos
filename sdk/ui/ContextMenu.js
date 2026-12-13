@@ -18,7 +18,7 @@ export function closeMenu() {
  * Right to left (<html dir="rtl">): x is where the menu's right edge goes, submenus open on the left
  * and ← / → swap.
  *
- * Options for menus opened from a bar (MenuBar):
+ * Options for menus opened from a bar (MenuBar, Ribbon):
  *   focusFirst       focus the first enabled item at once (the menu was opened from the keyboard)
  *   anchor           element that opened the menu: pressing on it does not close the menu (its own click does)
  *   onEdge(dir)      ← or → on the first level where no submenu takes it: 'prev' or 'next' in reading order

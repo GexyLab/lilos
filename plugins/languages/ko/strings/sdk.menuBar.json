@@ -1,10 +1,7 @@
 {
   "bar": "메뉴 모음",
+  "toolbar": "도구 모음",
   "quick": "빠른 실행",
-  "style": "모음 스타일",
-  "style.classic": "클래식",
-  "style.icons": "아이콘",
-  "style.ribbon": "리본",
   "autoHide": "자동 숨기기",
   "titles": "패널 제목",
   "reset": "앱 설정대로",

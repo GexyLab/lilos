@@ -2328,25 +2328,25 @@ Ogni app ha di solito una sola finestra: avviandola di nuovo torna in primo pian
 
 La rotella sopra il contenuto di una finestra lo fa scorrere; Ctrl + rotella fa sempre zoom.
 
-### La barra dei menu
+### Barre dei menu, degli strumenti e multifunzione
 
-Alcune app hanno una barra dei menu in cima alla finestra. Per ora nessuna app di lilOS la usa ancora. La stessa barra si può vedere in tre modi:
+Alcune app hanno in cima alla finestra una barra con i loro comandi. Per ora nessuna app di lilOS ne usa una. Ogni app sceglie uno di tre tipi di barra, e resta quello:
 
-- **Classica**: File, Modifica, Visualizza… in una riga; un clic apre il menu, e passando con il mouse sugli altri nomi si aprono i loro menu.
-- **Icone**: le schede, e sotto una riga di pulsanti con la sola icona. Fermando il mouse su un pulsante vedi il nome e i tasti.
-- **Multifunzione**: le schede, e sotto i pannelli con pulsanti grandi e piccoli, con icona e nome, e il titolo del pannello in basso.
+- **Barra dei menu**: File, Modifica, Visualizza… in una riga; un clic apre il menu, e passando con il mouse sugli altri nomi si aprono i loro menu. È sempre visibile.
+- **Barra degli strumenti**: una riga di pulsanti con la sola icona; fermando il mouse su un pulsante vedi il nome e i tasti. Se l'app ha più gruppi di pulsanti, sopra la riga compaiono le schede per passare dall'uno all'altro. È sempre visibile.
+- **Barra multifunzione**: le schede, e sotto i pannelli con pulsanti grandi e piccoli, con icona e nome, e il titolo del pannello in basso.
 
-Con il **tasto destro** sulla barra scegli lo **Stile della barra** e, negli stili Icone e Multifunzione:
+La barra multifunzione si può tenere **fissa** o **a scomparsa**: a scomparsa si vedono solo le schede, e un clic su una scheda apre i suoi pannelli sopra il contenuto; si richiudono dopo un comando, con Esc o con un clic fuori. La **puntina** a destra delle schede (o il doppio clic su una scheda) passa dall'una all'altra. Con il **tasto destro** sulla barra multifunzione scegli anche:
 
-- **A scomparsa**: si vedono solo le schede. Un clic su una scheda apre il suo pannello sopra il contenuto; si richiude dopo un comando, con Esc o con un clic fuori. La **puntina** a destra delle schede (o il doppio clic su una scheda) passa da barra fissa a scomparsa e viceversa.
-- **Titoli dei pannelli** (solo Multifunzione) e **Accesso rapido** (le icone prima delle schede, per esempio Salva, Annulla, Ripeti): mostrarli o no.
+- **A scomparsa**: come la puntina.
+- **Titoli dei pannelli** e **Accesso rapido** (le icone prima delle schede, per esempio Salva, Annulla, Ripeti): mostrarli o no.
 - **Come l'app**: torna a com'era la barra all'inizio.
 
 La scelta vale per quell'app e resta anche dopo averla chiusa.
 
-Alcuni pulsanti hanno una **freccia ▾**: il pulsante fa il comando, la freccia apre le varianti (per esempio Incolla → Incolla come testo semplice). Un pannello con ▾ nel titolo ha altri comandi: un clic sul titolo lo allunga verso il basso, e la puntina in basso a sinistra lo tiene aperto. Una scheda colorata compare solo quando serve (per esempio quando selezioni un oggetto) e sparisce quando non serve più. Se la finestra è stretta, i pannelli si riducono a un pulsante col loro nome, e i comandi o i menu che non ci stanno finiscono in **⋯** o **≡**.
+Alcuni pulsanti hanno una **freccia ▾**: il pulsante fa il comando, la freccia apre le varianti (per esempio Incolla → Incolla come testo semplice). Nella barra multifunzione, un pannello con ▾ nel titolo ha altri comandi: un clic sul titolo lo allunga verso il basso, e la puntina in basso a sinistra lo tiene aperto. Una scheda colorata compare solo quando serve (per esempio quando selezioni un oggetto) e sparisce quando non serve più. Se la finestra è stretta, i pannelli si riducono a un pulsante col loro nome, e i pulsanti o i menu che non ci stanno finiscono in **⋯** o **≡**.
 
-**Con la tastiera**: premi e rilascia **Alt**, oppure **F10**. Nella barra classica si vedono le lettere sottolineate: premi la lettera per aprire il menu. Negli altri stili compaiono delle etichette con le lettere: una lettera apre la scheda e mostra le lettere dei suoi comandi; i numeri sono l'accesso rapido. Le frecce ← → passano da un menu o da una scheda all'altra, ↓ o Invio entrano, Esc torna indietro.
+**Con la tastiera**: nella barra dei menu e in quella multifunzione premi e rilascia **Alt**, oppure **F10**. Nella barra dei menu si vedono le lettere sottolineate: premi la lettera per aprire il menu. Nella multifunzione compaiono delle etichette con le lettere: una lettera apre la scheda e mostra le lettere dei suoi comandi; i numeri sono l'accesso rapido. Le frecce ← → passano da un menu o da una scheda all'altra, ↓ o Invio entrano, Esc torna indietro. La barra degli strumenti si raggiunge con Tab, e le frecce si muovono tra i pulsanti.
 
 ## Le notifiche
 
