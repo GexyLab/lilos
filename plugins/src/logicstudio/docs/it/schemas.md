@@ -53,7 +53,7 @@ Un blocco nuovo ha le impostazioni di serie del suo pacchetto e un id fatto dal 
 
 ### I blocchi in una finestra, come icone
 
-Al posto della scheda **Blocchi** puoi avere i blocchi **in una finestra a parte, come icone**: lo scegli in **Impostazioni di Logic Studio → Blocchi e componenti** (vedi [Le impostazioni di Logic Studio](ide/run)). Il pannello a sinistra tiene allora solo **Progetto**, e in **Visualizza → Pannelli** compare **Blocchi in una finestra** (**Componenti in una finestra** con una finestra aperta), che apre e chiude la finestra; anche **Ctrl+B** (anche mentre scrivi in un campo; il tasto si cambia nel Pannello di controllo → Usabilità → Scorciatoie).
+Di serie (da Logic Studio IDE 1.25.0) i blocchi stanno **in una finestra a parte, come icone**, e non nella scheda **Blocchi** a sinistra; se preferisci la scheda, scegli **Nel pannello a sinistra** in **Impostazioni di Logic Studio → Blocchi e componenti** (vedi [Le impostazioni di Logic Studio](ide/run)). Con la finestra il pannello a sinistra tiene solo **Progetto**, e in **Visualizza → Pannelli** compare **Blocchi in una finestra** (**Componenti in una finestra** con una finestra aperta), che apre e chiude la finestra; anche **Ctrl+B** (anche mentre scrivi in un campo; il tasto si cambia nel Pannello di controllo → Usabilità → Scorciatoie).
 
 - La finestra si apre sui **gruppi**: le categorie, ognuna con la sua icona, il suo colore e quanti blocchi ha. **Un clic su un gruppo** mostra i suoi blocchi come icone, con il nome sotto. Un gruppo con sottocategorie le mostra come sezioni, con **Altri** in fondo. **‹ Gruppi** torna indietro (anche **Alt+←**, o **Backspace** con la ricerca vuota).
 - **Cerca** in alto cerca **nella pagina aperta**: in un gruppo solo lì (sotto il campo c'è scritto **Cerca solo in Logica**); nella pagina dei gruppi, cioè in cima a tutto, **ovunque**, con i risultati divisi per gruppo e **Apri ›** per andare al gruppo. Se in un gruppo non trovi quello che cerchi ma altri gruppi sì, compare **Anche in altri gruppi: 3 · Cerca ovunque**, che porta ai gruppi con la stessa ricerca. Cerca nel nome, nel tipo (`core.add`) e nel simbolo (`+`, `π`). **Esc** svuota la ricerca, e un altro **Esc** torna ai gruppi.
@@ -118,12 +118,12 @@ I tasti valgono quando il foglio è in primo piano (dopo un clic sul foglio).
 
 ## Il Ribbon di uno schema
 
-Ogni scheda di schema ha il suo Ribbon (vedi [Com'è fatta la finestra dell'IDE](ide/index)). Gli stessi comandi sono nei menu col tasto destro.
+Ogni scheda di schema ha il suo Ribbon (vedi [Com'è fatta la finestra dell'IDE](ide/index)); la barra si apre sulla scheda **Home** e i comandi principali hanno un'icona colorata. Gli stessi comandi sono nei menu col tasto destro.
 
 | Scheda | Cosa c'è |
 |---|---|
-| **File** | **Nuovo** (Progetto…, Nuovo schema, Nuova finestra), **Apri progetto…**, **Apri recenti**, **Salva tutto**, **Opzioni del progetto**, **Crea app…**, **Impostazioni di Logic Studio**, **Chiudi scheda**. |
-| **Home** | **Annulla** (Annulla, Ripeti); **Selezione** (Seleziona tutto, Duplica, Elimina); **Blocchi** (**Aggiungi blocco ▾**: i blocchi per categoria, il blocco va al centro della vista; **Etichetta…**; **Specchia**); **Disponi** (**Allinea ▾** con gli 8 allineamenti, da 2 blocchi; **Raggruppa** Ctrl+G; **Sciogli il gruppo** Ctrl+Maiusc+G). |
+| **File** | **Nuovo** (**Nuovo progetto**, Nuovo schema, Nuova finestra); **Apri** (**Apri progetto…**, **Apri recenti**, che apre l'elenco dei progetti recenti); **Salva** (**Salva tutto**); **Progetto** (**Opzioni del progetto**, **Crea app…**); **Logic Studio IDE** (**Impostazioni di Logic Studio**); **Scheda** (**Chiudi scheda**). Non è un menu: è una scheda con i suoi pannelli, come le altre. |
+| **Home** | **Annulla** (Annulla, Ripeti); **Selezione** (Seleziona tutto, Duplica, Elimina); **Blocchi** (**Aggiungi blocco**: apre la finestra dei blocchi (come icone) o, se nelle impostazioni hai scelto il pannello a sinistra, mostra la scheda **Blocchi** (aprendo il pannello se è chiuso); il blocco va al centro della vista; **Etichetta…**; **Specchia**); **Disponi** (**Allinea ▾** con gli 8 allineamenti, da 2 blocchi; **Raggruppa** Ctrl+G; **Sciogli il gruppo** Ctrl+Maiusc+G). |
 | **Esegui** | **Prova** (F5; durante una prova diventa **Ferma**), **Argomenti…** (premuto quando le prove hanno argomenti; sopra c'è la riga), **Attiva**. |
 | **Visualizza** | **Zoom** (Adatta, Ingrandisci, Rimpicciolisci, Dimensione reale); **Pannelli** (Progetto e blocchi, Proprietà, Console, e **Blocchi in una finestra**, Ctrl+B, solo se le impostazioni li mettono in una finestra); **Vai a** (Mappa, Home). |
 | **Aiuto** | **Documentazione** (F1), **Guida degli schemi**, **Guida di Logic Studio**, **Scorciatoie da tastiera**. |

@@ -105,7 +105,8 @@ class Studio {
     const rightGrip = grip(this.right, 'right', true);
     // Both side panels fold into a thin strip, like the panel at the bottom; remembered with the sizes
     this.grips = { left: leftGrip, right: rightGrip };
-    this.collapsed = { left: sizes.leftCollapsed === true, right: sizes.rightCollapsed === true };
+    // Proprietà starts folded (IDE 1.25.0): it opens when something is selected (reveal)
+    this.collapsed = { left: sizes.leftCollapsed === true, right: sizes.rightCollapsed !== false };
     this.#applyCollapsed();
     // The tabs and the bar of the tab shown belong to the middle column: the side panels are full height
     this.main = h('div', { class: 'ls-main' }, this.tabBar.el, this.barHost, this.center, this.bottom.el);
@@ -409,6 +410,25 @@ class Studio {
     else this.openPalette();
   }
 
+  /**
+   * What a folded panel shows changed: it opens by itself, if Impostazioni di Logic Studio →
+   * Pannelli says so. 'right' (Proprietà: something selected) or 'bottom' (the consoles: a line,
+   * a problem). It is not remembered: the next start folds it again.
+   */
+  reveal(side) {
+    if (!prefs.get().autoPanels) return;
+    if (side === 'bottom') { if (this.bottom.collapsed) { this.bottom.setCollapsed(false, { remember: false }); this.refreshBar(); } return; }
+    if (this.collapsed[side]) this.setCollapsed(side, false, { remember: false });
+  }
+
+  /** Home → Aggiungi blocco / Aggiungi componente: the window of Blocchi / Componenti, or their tab in the left panel. */
+  showPalette() {
+    if (this.paletteInWindow) { this.openPalette(); return; }
+    this.leftTab = this.current?.kind === 'window' ? 'components' : 'blocks';
+    if (this.collapsed.left) this.setCollapsed('left', false);
+    else this.renderLeft();
+  }
+
   /** Impostazioni di Logic Studio → Blocchi e componenti changed: the panel, the bars and the window follow. */
   applyPrefs() {
     const p = prefs.get(), was = this.#paletteMode;
@@ -424,10 +444,11 @@ class Studio {
   }
 
   /** Folds a side panel ('left' | 'right') into its strip, or opens it again; remembered. */
-  setCollapsed(side, collapsed) {
+  /** Fold or open a side panel; remember: false when the IDE opens it by itself (reveal), so the next start folds it again. */
+  setCollapsed(side, collapsed, { remember = true } = {}) {
     this.collapsed[side] = collapsed;
     this.#applyCollapsed();
-    try { storage.set('logicstudio.panels', { ...storage.get('logicstudio.panels', {}), [`${side}Collapsed`]: collapsed }); } catch { /* not saved: only this session */ }
+    if (remember) try { storage.set('logicstudio.panels', { ...storage.get('logicstudio.panels', {}), [`${side}Collapsed`]: collapsed }); } catch { /* not saved: only this session */ }
     if (side === 'left') this.renderLeft(); else this.inspector.render();
     this.refreshBar();
   }

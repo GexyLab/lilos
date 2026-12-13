@@ -1,10 +1,12 @@
-import { h, icon, Window, messageBox, LogicConsoleView } from '@lilos/sdk';
+import { h, icon, Window, messageBox, LogicConsoleView, storage } from '@lilos/sdk';
+import { prefs } from './prefs.js';
 import { t } from './i18n.js';
 
 /**
  * The panel under the editors: a tab for each console of the project (the main one first, ★),
  * + to make another, and Problemi. While a test runs, the consoles show what its blocks write,
- * and the one with a question waiting has ⌨ and the line to answer.
+ * and the one with a question waiting has ⌨ and the line to answer. Folded at first (IDE 1.25.0):
+ * a line, a question or a problem opens it (Impostazioni di Logic Studio → Pannelli for the lines).
  */
 export class BottomPanel {
   el; #tabs; #body;
@@ -12,7 +14,7 @@ export class BottomPanel {
   #active = 'main';
   #views = new Map();        // console id → LogicConsoleView (of the running test)
   #problems = [];
-  #collapsed = false;
+  #collapsed = storage.get('logicstudio.panels', {})?.bottomCollapsed !== false;
 
   constructor(studio) {
     this.#studio = studio;
@@ -35,8 +37,12 @@ export class BottomPanel {
     for (const v of this.#views.values()) v.destroy();
     this.#views.clear();
     if (store) {
-      store.on('change', () => this.render());
-      store.on('ask', ({ console }) => { this.#active = console; this.#collapsed = false; this.render(); this.#views.get(console)?.focus(); });
+      store.on('change', ({ console: id }) => {
+        // A line in the folded panel: it opens on that console
+        if (id && this.#collapsed && prefs.get().autoPanels && store.get(id)?.lines.length) { this.#active = id; this.#studio.reveal('bottom'); }
+        this.render();
+      });
+      store.on('ask', ({ console }) => { this.#active = console; this.#collapsed = false; this.render(); this.#studio.refreshBar(); this.#views.get(console)?.focus(); });
       store.on('done', () => this.render());
     }
     this.render();
@@ -44,11 +50,16 @@ export class BottomPanel {
 
   /** The consoles folded down to their tabs (Visualizza → Console). */
   get collapsed() { return this.#collapsed; }
-  setCollapsed(collapsed) { this.#collapsed = !!collapsed; this.render(); }
+  /** remember: false when the IDE opens it by itself, so the next start folds it again. */
+  setCollapsed(collapsed, { remember = true } = {}) {
+    this.#collapsed = !!collapsed;
+    if (remember) try { storage.set('logicstudio.panels', { ...storage.get('logicstudio.panels', {}), bottomCollapsed: this.#collapsed }); } catch { /* not saved: only this session */ }
+    this.render();
+  }
 
   setProblems(list) {
     this.#problems = list;
-    if (list.length) { this.#active = 'problems'; this.#collapsed = false; }
+    if (list.length) { this.#active = 'problems'; this.#collapsed = false; this.#studio.refreshBar(); }
     this.render();
   }
 
@@ -57,7 +68,7 @@ export class BottomPanel {
     if (this.#active !== 'problems' && !consoles.some(c => c.id === this.#active)) this.#active = 'main';
     const tab = (key, label, extra = []) => h('button', {
       type: 'button', role: 'tab', class: this.#active === key ? 'on' : '', 'aria-selected': String(this.#active === key),
-      onclick: () => { this.#active = key; this.#collapsed = false; this.render(); },
+      onclick: () => { this.#active = key; if (this.#collapsed) { this.setCollapsed(false); this.#studio.refreshBar(); } else this.render(); },
     }, ...extra, label);
     const tabs = consoles.map(c => tab(c.id, c.name, [
       h('i', { class: 'cdot', style: `background:${c.color || '#6b7280'}` }),
@@ -69,7 +80,7 @@ export class BottomPanel {
     if (this.#active !== 'problems' && this.#studio.runner.consoles) {
       right.push(h('button', { type: 'button', class: 'act', onclick: () => this.#detach(this.#active) }, t('console.detach')));
     }
-    right.push(h('button', { type: 'button', class: 'act', title: t(this.#collapsed ? 'console.expand' : 'console.collapse'), onclick: () => { this.#collapsed = !this.#collapsed; this.render(); this.#studio.refreshBar(); } }, icon(this.#collapsed ? 'arrowUp' : 'arrowDown')));
+    right.push(h('button', { type: 'button', class: 'act', title: t(this.#collapsed ? 'console.expand' : 'console.collapse'), onclick: () => { this.setCollapsed(!this.#collapsed); this.#studio.refreshBar(); } }, icon(this.#collapsed ? 'arrowUp' : 'arrowDown')));
     // replaceChildren writes null as text («null» beside the tabs without a project): only the nodes
     this.#tabs.replaceChildren(...[...tabs,
       ws?.project ? h('button', { type: 'button', class: 'add', title: t('console.add'), onclick: () => this.#add() }, '+') : null,

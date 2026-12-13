@@ -53,7 +53,7 @@ A new block has the default settings of its package and an id made of its type a
 
 ### Blocks in a window, as icons
 
-Instead of the **Blocks** tab you can have the blocks **in a window of their own, as icons**: choose it in **Logic Studio settings → Blocks and components** (see [Logic Studio settings](ide/run)). The left panel then keeps only **Project**, and in **View → Panels** you get **Blocks in a window** (**Components in a window** with a window open), which opens and closes the window; **Ctrl+B** too (also while you type in a field; the key can be changed in Control Panel → Usability → Shortcuts).
+By default (from Logic Studio IDE 1.25.0) the blocks are **in a window of their own, as icons**, not in the **Blocks** tab on the left; if you prefer the tab, choose **In the left panel** in **Logic Studio settings → Blocks and components** (see [Logic Studio settings](ide/run)). With the window the left panel keeps only **Project**, and in **View → Panels** you get **Blocks in a window** (**Components in a window** with a window open), which opens and closes the window; **Ctrl+B** too (also while you type in a field; the key can be changed in Control Panel → Usability → Shortcuts).
 
 - The window opens on the **groups**: the categories, each with its icon, its colour and how many blocks it has. **A click on a group** shows its blocks as icons, with the name under them. A group with subcategories shows them as sections, with **Others** at the end. **‹ Groups** goes back (also **Alt+←**, or **Backspace** with an empty search).
 - **Search** at the top searches **the page shown**: in a group only there (under the field it says **Searches only in Logic**); on the groups' page, at the top of everything, **everywhere**, with the results divided by group and **Open ›** to go to the group. If a group has nothing for your search but other groups do, **Also in other groups: 3 · Search everywhere** appears and takes you to the groups with the same search. It searches the name, the type (`core.add`) and the symbol (`+`, `π`). **Esc** empties the search, and another **Esc** goes back to the groups.
@@ -118,12 +118,12 @@ The keys work when the sheet is in front (after a click on the sheet).
 
 ## The Ribbon of a schema
 
-Every schema tab has its own Ribbon (see [What the IDE window looks like](ide/index)). The same commands are in the right-click menus.
+Every schema tab has its own Ribbon (see [What the IDE window looks like](ide/index)); the bar opens on the **Home** tab and the main commands have a coloured icon. The same commands are in the right-click menus.
 
 | Tab | What is in it |
 |---|---|
-| **File** | **New** (Project…, New schema, New window), **Open project…**, **Open recent**, **Save all**, **Project options**, **Make app…**, **Logic Studio settings**, **Close tab**. |
-| **Home** | **Undo** (Undo, Redo); **Selection** (Select all, Duplicate, Delete); **Blocks** (**Add block ▾**: the blocks by category, the block goes to the middle of the view; **Label…**; **Mirror**); **Arrange** (**Align ▾** with the 8 alignments, from 2 blocks; **Make a group** Ctrl+G; **Ungroup** Ctrl+Shift+G). |
+| **File** | **New** (**New project**, New schema, New window); **Open** (**Open project…**, **Open recent**, which opens the list of recent projects); **Save** (**Save all**); **Project** (**Project options**, **Make app…**); **Logic Studio IDE** (**Logic Studio settings**); **Tab** (**Close tab**). It is not a menu: it is a tab with its panels, like the others. |
+| **Home** | **Undo** (Undo, Redo); **Selection** (Select all, Duplicate, Delete); **Blocks** (**Add block**: opens the blocks window (as icons) or, if in the settings you chose the left panel, shows the **Blocks** tab (opening the panel if it is folded); the block goes to the middle of the view; **Label…**; **Mirror**); **Arrange** (**Align ▾** with the 8 alignments, from 2 blocks; **Make a group** Ctrl+G; **Ungroup** Ctrl+Shift+G). |
 | **Run** | **Test** (F5; during a test it becomes **Stop**), **Arguments…** (pressed when the tests have arguments; the tooltip shows the line), **Activate**. |
 | **View** | **Zoom** (Fit, Zoom in, Zoom out, Actual size); **Panels** (Project and blocks, Properties, Consoles, and **Blocks in a window**, Ctrl+B, only when the settings put them in a window); **Go to** (Map, Home). |
 | **Help** | **Documentation** (F1), **Guide to schemas**, **Logic Studio guide**, **Keyboard shortcuts**. |

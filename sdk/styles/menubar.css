@@ -72,6 +72,15 @@
 .mbar-btn:hover:not(:disabled), .mbar-btn[aria-expanded="true"] { background: var(--hover); }
 .mbar-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
 .mbar-btn.mbar-danger { color: var(--danger); }
+/* item `tone`: only the icon takes the colour, the name stays as the text */
+.mbar-btn[data-tone] > .ico { color: var(--tone); }
+.mbar-btn[data-tone="blue"] { --tone: var(--tone-blue); }
+.mbar-btn[data-tone="green"] { --tone: var(--tone-green); }
+.mbar-btn[data-tone="orange"] { --tone: var(--tone-orange); }
+.mbar-btn[data-tone="red"] { --tone: var(--tone-red); }
+.mbar-btn[data-tone="purple"] { --tone: var(--tone-purple); }
+.mbar-btn[data-tone="teal"] { --tone: var(--tone-teal); }
+.mbar-btn[data-tone="yellow"] { --tone: var(--tone-yellow); }
 .mbar-gsep, .mbar-vsep { width: 1px; height: 20px; align-self: center; flex: none; margin: 0 5px; background: var(--border); }
 .mbar-vsep { height: 60px; margin: 4px 3px 0; align-self: flex-start; }
 

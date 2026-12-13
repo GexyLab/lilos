@@ -45,7 +45,7 @@ export class ProjectMap {
     this.#doc = new MapDoc(this);
     this.canvas = new LogicCanvas({ schema: this.#doc, catalog: { packages: [] }, lang: i18n.lang, labels: { error: t('port.error') } });
     this.el = h('div', { class: 'ls-editor ls-map' }, this.canvas.el);
-    this.canvas.on('select', () => { studio.inspector.render(); studio.refreshBar(); });
+    this.canvas.on('select', () => { if (this.selectedElement()) studio.reveal('right'); studio.inspector.render(); studio.refreshBar(); });
     this.canvas.on('open', ({ id }) => {
       const [kind, ...rest] = id.split('__');
       const name = this.#nameOf(id);

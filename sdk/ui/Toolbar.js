@@ -19,11 +19,12 @@ import { t, listOf, isItem, parseLabel, runItem, toMenu, itemButton, focusBefore
  *          context(id, true)
  *
  * Items:
- *   { id?, label, icon, action?, command?, shortcut?, tip?, disabled?, enabled?(), checked?, danger?, items? }
+ *   { id?, label, icon, action?, command?, shortcut?, tip?, disabled?, enabled?(), checked?, danger?, tone?, items? }
  *   '-'      separator
  *   command  a shortcuts command id: its keys show in the tip, it runs when there is no action,
  *            and the button is disabled while the command is not active
  *   checked  boolean or function: the button is a toggle (pressed)
+ *   tone     colour of the icon on the bar: blue, green, orange, red, purple, teal, yellow
  *   items    array or function. With action or command: a split button (the arrow opens them);
  *            without: a button that opens a menu.
  *   enabled, checked and items as functions are read each time the button is drawn; refresh() redraws.

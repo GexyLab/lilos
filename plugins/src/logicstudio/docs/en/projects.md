@@ -20,11 +20,11 @@ The **Home** tab is always the first and cannot be closed. It contains:
 - **Recent**: the last 10 projects or schemas you opened, with the folder where they are. A click opens them again. Those that no longer exist disappear from the list. If there are none: **No project opened yet**;
 - **My programs** and **What I use**: see [Test and active programs](ide/run).
 
-When no project is open, the only tab is the Home, which has no bar: its buttons are **New project** and **Open…** (you also find them in the **File** menu of the Ribbon of any other tab), and the **Project** tab says **Open or create a project from Home.**
+When no project is open, the only tab is the Home, which has no bar: its buttons are **New project** and **Open…** (you also find them in the **File** tab of the Ribbon of any other tab), and the **Project** tab says **Open or create a project from Home.**
 
 ## Creating a project
 
-1. In the Home (or in **File → New → Project…**) press **New project**.
+1. In the Home (or in **File → New project**) press **New project**.
 2. The **New project** window opens: «The project is a folder in «Logic Studio», with the folders schemi, ui and risorse.» Type the **Name** (at most 80 characters; **My project** is suggested) and press **Create**.
 3. The IDE creates, in your home:
 

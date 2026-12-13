@@ -6,12 +6,14 @@ Ogni progetto ha una **finestra main**: è quella che si apre dal menu delle app
 
 ## L'editor
 
-Un clic su una finestra nell'elenco **Progetto** la apre in una scheda. Al centro vedi la finestra disegnata **alla sua dimensione vera**, con la barra del titolo. A sinistra la scheda **Componenti** (al posto di **Blocchi**). Il Ribbon della scheda ha in **Home → Modalità** due pulsanti in più:
+Un clic su una finestra nell'elenco **Progetto** la apre in una scheda. Al centro vedi la finestra disegnata **alla sua dimensione vera**, con la barra del titolo. Le componenti sono nella finestra **Componenti** (di serie, come icone) o, se nelle impostazioni hai scelto il pannello a sinistra, nella scheda **Componenti** (al posto di **Blocchi**). Il Ribbon della scheda ha in **Home → Modalità** due pulsanti in più:
 
 | Pulsante | Cosa fa |
 |---|---|
 | **Progetta** | Il modo per costruire: le componenti non reagiscono, i contenitori mostrano dove vanno le cose, un clic seleziona. |
 | **Anteprima** | La finestra funziona come quella vera: puoi premere, scrivere, scegliere. Con una prova in corso è **dal vivo** (vedi sotto). |
+
+In **Home → Componenti** c'è **Aggiungi componente** (solo in **Progetta**): apre la finestra delle componenti o, se le hai nel pannello a sinistra, mostra la scheda **Componenti** (aprendo il pannello se è chiuso).
 
 La barra di stato dice «8 componenti / 200 · 480 × 360» (le componenti che hanno porte, il limite, la dimensione).
 

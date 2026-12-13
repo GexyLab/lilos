@@ -197,10 +197,11 @@ Firme, parametri ed esempi: [riferimento API](../doc/sviluppatore/api.md).
 
 ## Versione
 
-`0.44.1`. Finché la versione è `0.x` l'API può cambiare: ogni modifica incompatibile alza la versione minore e va annotata qui sotto.
+`0.45.0`. Finché la versione è `0.x` l'API può cambiare: ogni modifica incompatibile alza la versione minore e va annotata qui sotto.
 
 ### Modifiche
 
+- **0.45.0** (13 dicembre 2026, lilOS 1.61.0, compatibile): icone colorate nelle barre. Le voci di `Toolbar` e `Ribbon` (accesso rapido compreso) hanno `tone`: `'blue'`, `'green'`, `'orange'`, `'red'`, `'purple'`, `'teal'` o `'yellow'` colora l'icona (variabili `--tone-*` in `styles/tokens.css`); il nome resta del colore del testo, nei menu l'icona non cambia. [Riferimento API](../doc/sviluppatore/api.md#le-barre-di-una-finestra-menubarjs-toolbarjs-ribbonjs)
 - **0.44.1** (13 dicembre 2026, lilOS 1.60.1, compatibile): `Ribbon.refresh()` ridisegna anche i pulsanti dell'accesso rapido: prima restavano com'erano (Salva tutto ancora attivo dopo aver salvato) finché la barra non si ridisegnava per altro; il fuoco resta sullo stesso pulsante. [Riferimento API](../doc/sviluppatore/api.md#ribbon-la-barra-multifunzione)
 - **0.44.0** (13 dicembre 2026, lilOS 1.60.0, compatibile): impostazioni collegabili di Logic Studio (D102). Un'impostazione di un blocco può diventare un suo ingresso, `$` + la chiave (`SETTING_PORT`), che il motore 1.12.0 usa per cambiare l'impostazione mentre il programma gira. Nuovi export `linkableSettings(def)` (le impostazioni collegabili, dal campo `link` del catalogo), `linkedSettings(item, def)` e `settingPortLabel(campo, lang)`; `LogicSchema.setSettingLinked(id, chiave, on)`; i blocchi hanno `settings: [chiave]` (`parse` lo tiene); `portsOf` dà gli ingressi delle impostazioni, dopo gli altri, con `setting` (la chiave) e `trigger` spento di serie; `setPort` su un ingresso `$` salva `trigger: true` invece di `trigger: false`. `LogicCanvas` li disegna con un rombo sotto una riga tratteggiata. [Riferimento API](../doc/sviluppatore/api.md#sdkcorelogicjs-e-sdkcorelogicmodeljs-logic-studio)
 

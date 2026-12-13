@@ -6,12 +6,14 @@ Every project has a **main window**: the one that opens from the apps menu. A sc
 
 ## The editor
 
-A click on a window in the **Project** list opens it in a tab. In the middle you see the window drawn **at its real size**, with the title bar. On the left is the **Components** tab (in place of **Blocks**). The Ribbon of the tab has two more buttons in **Home → Mode**:
+A click on a window in the **Project** list opens it in a tab. In the middle you see the window drawn **at its real size**, with the title bar. The components are in the **Components** window (by default, as icons) or, if in the settings you chose the left panel, in the **Components** tab (in place of **Blocks**). The Ribbon of the tab has two more buttons in **Home → Mode**:
 
 | Button | What it does |
 |---|---|
 | **Design** | The mode for building: the components do not react, the containers show where things go, a click selects. |
 | **Preview** | The window works like the real one: you can press, type, choose. With a test in progress it is **live** (see below). |
+
+In **Home → Components** there is **Add component** (only in **Design**): it opens the components window or, if you have them in the left panel, shows the **Components** tab (opening the panel if it is folded).
 
 The status bar says «8 components / 200 · 480 × 360» (the components that have ports, the limit, the size).
 

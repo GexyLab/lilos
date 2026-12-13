@@ -26,7 +26,11 @@ export class SchemaEditor {
     });
     this.el = h('div', { class: 'ls-editor ls-schema' }, this.canvas.el);
     // the bar too: its contextual tabs and «Allinea», from 2 selected blocks
-    this.canvas.on('select', () => { studio.inspector.render(); studio.refreshBar(); });
+    this.canvas.on('select', () => {
+      const s = this.canvas.selection;
+      if (s.blocks.length + s.links.length + s.groups.length) studio.reveal('right');
+      studio.inspector.render(); studio.refreshBar();
+    });
     this.canvas.on('open', ({ id }) => this.open(id));
     this.canvas.on('contextmenu', e => this.#menu(e));
     this.canvas.on('linkDrop', e => this.#quickAdd(e));
@@ -196,9 +200,6 @@ export class SchemaEditor {
 
   /** The selected blocks that are in no group. */
   freeSelected() { return this.canvas.selection.blocks.filter(id => !this.doc.groupOf(id)); }
-
-  /** Home → Aggiungi blocco: the blocks by category, each one goes to the middle of the view. */
-  addItems() { return this.#addItems(null, null); }
 
   /** For selected blocks: make a group of them, put them into one, take them out of theirs. */
   #groupItemsOfBlocks(ids) {

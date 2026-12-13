@@ -157,6 +157,7 @@ export class WindowEditor {
     this.#sel = id;
     for (const el of this.#frame.querySelectorAll('.lui-sel')) el.classList.remove('lui-sel');
     if (id) this.#ui?.elementOf(id)?.classList.add('lui-sel');
+    if (id) this.#studio.reveal('right');
     this.#studio.inspector.render();
     this.#studio.refreshBar();
   }

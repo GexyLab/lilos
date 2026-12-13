@@ -30,12 +30,13 @@ import {
  *                context: true  a contextual tab, hidden until context(id, true)
  *
  * Items:
- *   { id?, label, icon?, action?, command?, shortcut?, tip?, disabled?, enabled?(), checked?, danger?, size?, items? }
+ *   { id?, label, icon?, action?, command?, shortcut?, tip?, disabled?, enabled?(), checked?, danger?, tone?, size?, items? }
  *   '-'      separator
  *   label    '&File' makes F the access key ('&&' is a plain '&'); otherwise the first free letter
  *   command  a shortcuts command id: its keys show next to the item, it runs when there is no
  *            action, and the item is disabled while the command is not active
  *   checked  boolean or function: the item is a toggle (pressed, or ✓ in menus)
+ *   tone     colour of the icon on the bar: blue, green, orange, red, purple, teal, yellow
  *   size     'large': icon above the name (small when room is short)
  *   items    array or function. With action or command: a split button (the arrow opens them);
  *            without: a button that opens a menu.

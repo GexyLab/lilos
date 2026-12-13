@@ -4046,6 +4046,7 @@ Le voci (`items`) sono le stesse per tutte e tre:
 | `disabled`, `enabled()` | Voce spenta: sempre, o finché la funzione restituisce `false`. |
 | `checked` | `true`/`false` o una funzione: la voce è un interruttore (pulsante premuto, ✓ nei menu). |
 | `danger` | Voce rossa. |
+| `tone` | Colore dell'icona sulla barra (`Toolbar`, `Ribbon`, accesso rapido): `'blue'`, `'green'`, `'orange'`, `'red'`, `'purple'`, `'teal'`, `'yellow'`; il nome resta del colore del testo. Nei menu l'icona resta senza colore. Da SDK 0.45.0. |
 | `size: 'large'` | Solo `Ribbon`: pulsante grande, icona sopra il nome (piccolo quando manca spazio). |
 | `items` | Array o funzione. Con `action` o `command` è un **pulsante diviso** (la freccia apre le voci; in un menu diventa un sottomenu con la voce stessa in cima); senza, un pulsante (o una voce) che apre un menu. |
 | `id` | Serve all'accesso rapido di `Ribbon`. |
@@ -4053,7 +4054,7 @@ Le voci (`items`) sono le stesse per tutte e tre:
 
 `enabled`, `checked` e gli `items` scritti come funzioni si leggono ogni volta che la voce si mostra: i menu a ogni apertura; i pulsanti di `Toolbar` e `Ribbon` dopo ogni loro comando, e negli altri casi quando l'app chiama `refresh()`.
 
-**Stile.** Classi `.mbar-*` in `sdk/styles/menubar.css` (`.mbar-classic`, `.mbar-toolbar`, `.mbar-ribbon`), proprietà logiche (da destra a sinistra si specchia da sola), colori del tema (`--chrome`, `--surface`, `--hover`, `--border`, `--accent`). Il colore delle schede contestuali è `--mbar-ctx`. Una barra si mette in cima al corpo della finestra: `win.body.prepend(bar.el)`.
+**Stile.** Classi `.mbar-*` in `sdk/styles/menubar.css` (`.mbar-classic`, `.mbar-toolbar`, `.mbar-ribbon`), proprietà logiche (da destra a sinistra si specchia da sola), colori del tema (`--chrome`, `--surface`, `--hover`, `--border`, `--accent`); le tinte delle icone (`tone`) sono `--tone-blue`, `--tone-green`, `--tone-orange`, `--tone-red`, `--tone-purple`, `--tone-teal`, `--tone-yellow` in `sdk/styles/tokens.css`, uguali nel tema chiaro e scuro. Il colore delle schede contestuali è `--mbar-ctx`. Una barra si mette in cima al corpo della finestra: `win.body.prepend(bar.el)`.
 
 #### `MenuBar`: la barra dei menu classica
 

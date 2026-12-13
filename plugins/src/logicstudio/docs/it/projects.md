@@ -20,11 +20,11 @@ La scheda **Home** è sempre la prima e non si chiude. Contiene:
 - **Recenti**: gli ultimi 10 progetti o schemi aperti da te, con la cartella dove stanno. Un clic li riapre. Quelli che non esistono più spariscono dall'elenco. Se non ce ne sono: **Nessun progetto aperto finora**;
 - **I miei programmi** e **Quello che uso**: vedi [Prova e programmi attivi](ide/run).
 
-Quando non c'è un progetto aperto, l'unica scheda è la Home, che non ha barra: i suoi pulsanti sono **Nuovo progetto** e **Apri…** (li trovi anche nel menu **File** del Ribbon di un'altra scheda), e la scheda **Progetto** dice **Apri o crea un progetto dalla Home.**
+Quando non c'è un progetto aperto, l'unica scheda è la Home, che non ha barra: i suoi pulsanti sono **Nuovo progetto** e **Apri…** (li trovi anche nella scheda **File** del Ribbon di un'altra scheda), e la scheda **Progetto** dice **Apri o crea un progetto dalla Home.**
 
 ## Creare un progetto
 
-1. Nella Home (o in **File → Nuovo → Progetto…**) premi **Nuovo progetto**.
+1. Nella Home (o in **File → Nuovo progetto**) premi **Nuovo progetto**.
 2. Si apre la finestra **Nuovo progetto**: «Il progetto è una cartella in «Logic Studio», con le cartelle schemi, ui e risorse.» Scrivi il **Nome** (al massimo 80 caratteri; è proposto **Il mio progetto**) e premi **Crea**.
 3. L'IDE crea, nella tua home:
 

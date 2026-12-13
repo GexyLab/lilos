@@ -28,6 +28,8 @@ export const { t } = locale.define('lilos:sdk.menuBar', {
 });
 
 const LETTER = /[\p{L}\p{N}]/u;
+/** Colours an item's icon can have (`tone`): --tone-<name> in tokens.css. */
+export const TONES = new Set(['blue', 'green', 'orange', 'red', 'purple', 'teal', 'yellow']);
 const SPARE_KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
 export const textOf = v => (typeof v === 'function' ? v() : v);
@@ -163,6 +165,7 @@ export function itemButton(item, kind, key, bar) {
   const menu = () => toMenu(listOf(item.items), x => bar.run(x));
   const main = h('button', {
     type: 'button', class: `mbar-btn mbar-${kind}${item.danger ? ' mbar-danger' : ''}`, disabled: off, tabindex: '-1',
+    'data-tone': TONES.has(item.tone) ? item.tone : null,
     title: kind === 'icon' || sc || item.tip ? tip : null,
     'aria-label': labelInMain ? null : text,
     'aria-pressed': toggle ? String(checked(item)) : null,

@@ -13,6 +13,14 @@
   --danger: #e5484d;
   --warning: #d9822b;
   --success: #30a46c;
+  /* Tones of icons in bars (item `tone`): read on light and dark surfaces alike */
+  --tone-blue: #3b82f6;
+  --tone-green: #22a05a;
+  --tone-orange: #e8892f;
+  --tone-red: #e5484d;
+  --tone-purple: #8b5cf6;
+  --tone-teal: #14a3a3;
+  --tone-yellow: #d4a20a;
 
   /* Window surfaces */
   --text: #1f2328;

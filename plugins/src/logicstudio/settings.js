@@ -282,6 +282,18 @@ function hardwareSections(rerender) {
   ];
 }
 
+/** Pannelli: Proprietà and the consoles open by themselves when what they show changes (a preference of the person). */
+function panelSections(rerender) {
+  const p = prefs.get();
+  return [{
+    title: t('settings.panels.title'),
+    rows: [{
+      label: t('settings.panels.auto'), description: t('settings.panels.autoHint'),
+      control: () => sdk.toggle({ value: p.autoPanels, label: t('settings.panels.auto'), onChange: v => { prefs.set({ autoPanels: v }); rerender(); } }),
+    }],
+  }];
+}
+
 /** The settings window of Logic Studio (one for the IDE), opened or brought forward on a tab. */
 export function openStudioSettings(studio, tab) {
   let win = studio.settingsWindow;
@@ -296,6 +308,7 @@ export function openStudioSettings(studio, tab) {
         { id: 'mine', icon: 'user', get label() { return t('settings.mine.label'); }, get description() { return t('settings.mine.description'); }, sections: () => mineSections(rerender) },
         { id: 'packages', icon: 'blocks', get label() { return t('settings.packages.label'); }, get description() { return t('settings.packages.description'); }, sections: () => packageSections(rerender) },
         { id: 'palette', icon: 'grid', get label() { return t('settings.palette.label'); }, get description() { return t('settings.palette.description'); }, sections: () => paletteSections(studio, rerender) },
+        { id: 'panels', icon: 'sidebar', get label() { return t('settings.panels.label'); }, get description() { return t('settings.panels.description'); }, sections: () => panelSections(rerender) },
         ...(admin ? [
           { get group() { return t('settings.group.admin'); } },
           { id: 'limits', icon: 'gauge', get label() { return t('settings.limits.label'); }, get description() { return t('settings.limits.description'); }, sections: () => limitSections(rerender) },
