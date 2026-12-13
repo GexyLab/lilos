@@ -34,7 +34,7 @@ button.nt-main { cursor: pointer; }
 
 /* The notification bar (notifications/NotificationBell.js): over the notification area, newest on top */
 .nt-stack {
-  position: fixed; inset-inline-end: 8px; bottom: calc(var(--taskbar-h) + 8px); z-index: 9001;
+  position: fixed; inset-inline-end: 8px; bottom: calc(var(--taskbar-h) + 8px); z-index: 9001; zoom: var(--ui-zoom, 1);
   width: min(360px, calc(100vw - 16px)); display: flex; flex-direction: column; gap: 6px;
 }
 .nt-stack[hidden] { display: none; }

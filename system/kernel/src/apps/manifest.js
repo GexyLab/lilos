@@ -45,6 +45,8 @@ import { defineStrings } from '../strings.js';
  *     dependencies?: [dependency],            kernel modules and apps it needs (see checkDependencies)
  *     restartOnUpdate?: true | '<2.0.0',     updating to this version needs lilOS to restart (always, or
  *                                             only from the versions in the range, like update's `from`)
+ *     scale?: 'self',                         the app scales its own contents to the interface scale
+ *                                             (--ui-scale): lilOS does not zoom its windows' bodies
  *     signature?: 'ed25519:<base64>'         over the manifest without "signature" (keys sorted)
  *   }
  *
@@ -138,6 +140,7 @@ const { t } = defineStrings('lilos:kernel.manifest', { en: { strings: {
   badge: 'Manifest: badge not valid ({ glyph, label })',
   updateFrom: 'Manifest: update: "from" not valid',
   restartOnUpdate: 'Manifest: restartOnUpdate: true or a range of versions such as "<2.0.0"',
+  scale: 'Manifest: scale: only "self"',
   signature: 'Manifest: signature not valid',
   tooLarge: 'Manifest: too large',
   'entry.shape': 'Manifest: entry point {entry}: name or shape not valid',
@@ -587,6 +590,7 @@ export function checkManifest(raw) {
   if (m.restartOnUpdate !== undefined && m.restartOnUpdate !== true && !(typeof m.restartOnUpdate === 'string' && /^(<=?|=)?\d+\.\d+\.\d+$/.test(m.restartOnUpdate))) {
     bad('restartOnUpdate');
   }
+  if (m.scale !== undefined && m.scale !== 'self') bad('scale');
   if (m.signature !== undefined && !/^ed25519:[A-Za-z0-9+/]{86}==$/.test(m.signature)) bad('signature');
   if (JSON.stringify(m).length > 256 << 10) bad('tooLarge');
   return m;

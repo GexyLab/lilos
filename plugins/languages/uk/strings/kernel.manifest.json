@@ -50,6 +50,7 @@
   "badge": "Маніфест: недійсний badge ({ glyph, label })",
   "updateFrom": "Маніфест: update: недійсний \"from\"",
   "restartOnUpdate": "Маніфест: restartOnUpdate: true або діапазон версій, наприклад \"<2.0.0\"",
+  "scale": "Маніфест: scale: лише \"self\"",
   "signature": "Маніфест: недійсний підпис",
   "tooLarge": "Маніфест: завеликий",
   "entry.shape": "Маніфест: точка входу {entry}: недійсна назва або структура",

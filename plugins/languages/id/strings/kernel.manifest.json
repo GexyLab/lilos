@@ -50,6 +50,7 @@
   "badge": "Manifes: badge tidak valid ({ glyph, label })",
   "updateFrom": "Manifes: update: \"from\" tidak valid",
   "restartOnUpdate": "Manifes: restartOnUpdate: true atau rentang versi seperti \"<2.0.0\"",
+  "scale": "Manifes: scale: hanya \"self\"",
   "signature": "Manifes: tanda tangan tidak valid",
   "tooLarge": "Manifes: terlalu besar",
   "entry.shape": "Manifes: titik masuk {entry}: nama atau bentuk tidak valid",

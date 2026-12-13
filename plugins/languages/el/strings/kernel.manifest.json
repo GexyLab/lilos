@@ -50,6 +50,7 @@
   "badge": "Manifest: μη έγκυρο σήμα ({ glyph, label })",
   "updateFrom": "Manifest: update: μη έγκυρο \"from\"",
   "restartOnUpdate": "Manifest: restartOnUpdate: true ή ένα εύρος εκδόσεων όπως \"<2.0.0\"",
+  "scale": "Manifest: scale: μόνο \"self\"",
   "signature": "Manifest: μη έγκυρη υπογραφή",
   "tooLarge": "Manifest: πολύ μεγάλο",
   "entry.shape": "Manifest: σημείο εισόδου {entry}: μη έγκυρο όνομα ή μορφή",

@@ -32,6 +32,12 @@
   overflow: hidden; border-radius: 0 0 var(--radius) var(--radius);
 }
 
+/* Interface scale (--ui-zoom, set by lilOS): title bar and body grow, the window keeps its size
+   (not on .window, or its width, height and resize handles would grow too). A window that scales its
+   own contents (new Window({ scale: 'self' }), manifest "scale": "self", remote apps) keeps a body at 1. */
+.win-titlebar, .win-body { zoom: var(--ui-zoom, 1); }
+.win-body.win-noscale { zoom: 1; }
+
 /* Resize handles: straddle the border (half outside, half inside), above everything.
    Only the extreme corner of the close button belongs to the top-right handle (top-left right to left).
    Physical on purpose: each handle is a compass side that Window.js resizes. */

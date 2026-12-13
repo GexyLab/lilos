@@ -50,6 +50,7 @@
   "badge": "Manifest: ongeldige badge ({ glyph, label })",
   "updateFrom": "Manifest: update: ongeldige \"from\"",
   "restartOnUpdate": "Manifest: restartOnUpdate: true of een versiebereik zoals \"<2.0.0\"",
+  "scale": "Manifest: scale: alleen \"self\"",
   "signature": "Manifest: ongeldige handtekening",
   "tooLarge": "Manifest: te groot",
   "entry.shape": "Manifest: ingangspunt {entry}: naam of vorm ongeldig",

@@ -114,12 +114,12 @@ function whenShown(el, run) {
 /**
  * An icon that becomes the file's thumbnail: `fallback` (the usual icon) until the thumbnail is
  * ready, and for good if there is none. `size` is in CSS pixels; the thumbnail is made for the
- * screen's pixel density. Asks only once the icon is on screen.
+ * screen's pixel density and the zoom of where it is (interface scale). Asks only once the icon is on screen.
  */
 export function thumbnailIcon(node, { size, fallback }) {
   if (!canThumbnail(node)) return fallback;
   const box = h('span', { class: 'icon-thumb-box' }, fallback);
-  whenShown(box, () => fileThumbnail(node, size * (window.devicePixelRatio || 1)).then(url => {
+  whenShown(box, () => fileThumbnail(node, size * (window.devicePixelRatio || 1) * (box.currentCSSZoom || 1)).then(url => {
     if (!url || !box.isConnected) return;
     const img = h('img', { class: 'icon-thumb', src: url, alt: '', draggable: 'false' });
     img.decode().then(() => {

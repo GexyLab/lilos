@@ -76,8 +76,10 @@ export function openMenu(x, y, items, { placement = 'below', focusFirst = false,
       left = (rtl ? before ?? after : after ?? before) ?? Math.max(4, p.left - r.width + 2);
       top = p.top - 5;
     }
-    el.style.left = Math.max(4, Math.min(left, innerWidth - r.width - 4)) + 'px';
-    el.style.top = Math.max(4, Math.min(top, innerHeight - r.height - 4)) + 'px';
+    // Screen pixels; the menu's own zoom (interface scale) multiplies left and top, so divide by it
+    const z = el.currentCSSZoom || 1;
+    el.style.left = Math.max(4, Math.min(left, innerWidth - r.width - 4)) / z + 'px';
+    el.style.top = Math.max(4, Math.min(top, innerHeight - r.height - 4)) / z + 'px';
   }
 
   function closeFrom(depth) {

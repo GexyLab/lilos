@@ -50,6 +50,7 @@
   "badge": "Manifest: nieprawidłowa plakietka ({ glyph, label })",
   "updateFrom": "Manifest: update: nieprawidłowe \"from\"",
   "restartOnUpdate": "Manifest: restartOnUpdate: true lub zakres wersji, taki jak \"<2.0.0\"",
+  "scale": "Manifest: scale: tylko \"self\"",
   "signature": "Manifest: nieprawidłowy podpis",
   "tooLarge": "Manifest: za duży",
   "entry.shape": "Manifest: punkt wejścia {entry}: nieprawidłowa nazwa lub struktura",

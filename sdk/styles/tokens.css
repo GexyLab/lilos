@@ -80,6 +80,9 @@
 
   /* Layout */
   --taskbar-h: 34px;
+  /* Interface scale (Control Panel → Appearance → Size): lilOS sets it on <html>; apps read it,
+     lilOS's own stylesheets zoom with --ui-zoom (set only in lilOS's page, never in an app's sandbox) */
+  --ui-scale: 1;
 
   /* Type */
   --font: Manrope, system-ui, "Segoe UI", sans-serif;

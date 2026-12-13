@@ -50,6 +50,7 @@
   "badge": "매니페스트: 잘못된 badge({ glyph, label })",
   "updateFrom": "매니페스트: update: 잘못된 \"from\"",
   "restartOnUpdate": "매니페스트: restartOnUpdate: true 또는 \"<2.0.0\"과 같은 버전 범위",
+  "scale": "매니페스트: scale: \"self\"만 가능",
   "signature": "매니페스트: 잘못된 서명",
   "tooLarge": "매니페스트: 너무 큼",
   "entry.shape": "매니페스트: 진입점 {entry}: 이름 또는 형식이 잘못되었습니다",

@@ -50,6 +50,7 @@
   "badge": "Manifest: badge geçersiz ({ glyph, label })",
   "updateFrom": "Manifest: update: \"from\" geçersiz",
   "restartOnUpdate": "Manifest: restartOnUpdate: true veya \"<2.0.0\" gibi bir sürüm aralığı",
+  "scale": "Manifest: scale: yalnızca \"self\"",
   "signature": "Manifest: imza geçersiz",
   "tooLarge": "Manifest: çok büyük",
   "entry.shape": "Manifest: {entry} giriş noktası: ad veya yapı geçersiz",

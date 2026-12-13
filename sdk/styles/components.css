@@ -21,7 +21,7 @@
 
 /* ---------- Menu ---------- */
 .menu {
-  position: fixed; z-index: 9600; min-width: 210px; padding: 4px;
+  position: fixed; z-index: 9600; min-width: 210px; padding: 4px; zoom: var(--ui-zoom, 1);
   background: var(--panel); border: 1px solid var(--panel-border); border-radius: 6px;
   box-shadow: var(--shadow-pop); color: var(--bar-text);
   animation: menu-in .08s ease-out;

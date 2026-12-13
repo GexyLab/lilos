@@ -45,6 +45,7 @@ settings.define({
   notifyShown: 5,          // notifications the notification bar shows together (notifications/NotificationBell.js)
   notifySeconds: 10,       // seconds the bar stays after the last one arrived
   taskbarWorkspaces: 'current',  // taskbar: 'current' (one button, the current workspace) or 'all' (one per workspace) (workspaces/WorkspaceSwitcher.js)
+  uiScale: 1,              // size of windows' contents and of the system chrome: one of UI_SCALES (see uiScale below)
 });
 
 /** How long the trash keeps what it holds (days; 0 never deletes by itself), labels in the system's language. */
@@ -110,4 +111,27 @@ settings.watch('theme', theme => {
 settings.watch('motion', on => {
   if (on) delete root.dataset.motion;
   else root.dataset.motion = 'off';
+});
+
+/**
+ * Interface scale (D103): text, controls and icons of windows and of the system chrome grow or
+ * shrink, while windows keep their size and their contents reflow. Fixed steps, like Windows' display
+ * scale. Two CSS variables on <html>:
+ *   --ui-zoom    what lilOS's stylesheets apply with `zoom` (window title bars and bodies, taskbar,
+ *                menus, start menu, user page, notifications, HUD). Set only in lilOS's page, so
+ *                the SDK's styles inside an app's sandbox never zoom twice.
+ *   --ui-scale   the same number, for apps: passed to isolated apps with the theme tokens.
+ */
+export const UI_SCALES = Object.freeze([0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2]);
+
+/** The scale in use: the stored value if it is one of UI_SCALES (stored values are untrusted), else 1. */
+export const uiScale = () => {
+  const value = Number(settings.get('uiScale'));
+  return UI_SCALES.includes(value) ? value : 1;
+};
+
+settings.watch('uiScale', () => {
+  const value = String(uiScale());
+  root.style.setProperty('--ui-zoom', value);
+  root.style.setProperty('--ui-scale', value);
 });

@@ -2777,3 +2777,25 @@ Solo per le app di sistema (`@lilos/system`): sono elementi del DOM della pagina
 **Alternative scartate.** Tutte le impostazioni come ingressi nascosti, mostrati con l'occhio: SerialPort avrebbe avuto 13 ingressi in più nella tabella. Solo le impostazioni che il pacchetto dichiara: andavano toccati tutti i 19 pacchetti di blocchi. Riavviare il blocco (`stop` + `start`) a ogni valore: avrebbe chiuso porte e connessioni anche per un valore uguale. Portare il valore dentro i limiti senza errore: una porta aperta alla velocità sbagliata senza avviso.
 
 **Quando ripensarla.** Se molti blocchi devono applicare il valore subito: allora `reconfigure` va aggiunto ai pacchetti, a partire dalle connessioni (seriale, database). Se le componenti delle finestre chiedono la stessa cosa per le loro proprietà.
+
+## D103. La scala dell'interfaccia
+
+**Contesto.** lilOS non aveva modo di ingrandire testo e controlli. Lo zoom della scrivania ingrandisce le finestre come una fotografia (e con loro lo spazio che occupano); lo zoom del browser ingrandisce tutta la pagina ed è del browser, non dell'utente lilOS. Serviva qualcosa come la scala dello schermo di Windows: elementi più grandi, finestre grandi com'erano.
+
+**Decisione.** Decisa il 13 dicembre 2026 (render `design/scala-interfaccia.html`, i consigli accettati): lilOS 1.63.0, SDK 0.47.0, Pannello di controllo 1.28.0, pacchetti di lingua 1.6.0.
+
+1. **Dove**: Pannello di controllo → Aspetto → **Dimensione** → «Scala dell'interfaccia», passi fissi 80, 90, 100, 110, 125, 150, 175, 200% (`UI_SCALES`); vale subito, come il tema. Impostazione `uiScale` dell'utente.
+2. **Cosa cresce**: barra del titolo e contenuto delle finestre, menu, finestre di messaggio, barra delle applicazioni, menu applicazioni, pagina utente, notifiche, HUD e angoli della scrivania. Le icone e i widget della scrivania no: hanno già lo zoom della scrivania.
+3. **Le finestre**: quelle aperte restano grandi come sono e il contenuto si ridistribuisce; quelle nuove partono da `width × scala` (non oltre il 90% dello schermo per la scala), e i limiti di dimensione seguono la scala. Le finestre ripristinate tornano con la misura salvata.
+4. **Tecnica**: la proprietà CSS `zoom` con la variabile `--ui-zoom` su `<html>`, sulla barra del titolo e sul corpo, mai su `.window` (la finestra e le sue maniglie restano in pixel veri). I popup posizionati da codice (il menu dell'SDK, i pannelli della Ribbon) dividono per il loro zoom.
+5. **App remote**: non si scalano (corpo a `zoom: 1`); sono siti con le loro regole.
+6. **App che disegnano da sole**: tutte scalate di serie; `"scale": "self"` nel manifesto, o `new Window({ scale: 'self' })`, lascia il corpo a 100% e l'app legge `--ui-scale`.
+7. **Per utente**, uguale su ogni dispositivo, come le altre preferenze (nel programma lilOS la scala dello schermo del sistema operativo vale già da sola).
+8. **Niente scorciatoia** da tastiera: Ctrl + Più è dello zoom della scrivania.
+9. **Niente scala per singola app**, per ora.
+
+Due variabili, non una: `--ui-zoom` la mette solo la pagina di lilOS ed è quella che i fogli di stile applicano; `--ui-scale` è il valore che leggono le app e arriva anche nelle sandbox con i token del tema. Così i fogli di stile dell'SDK caricati in una sandbox non zoomano una seconda volta. Chromium porta lo zoom del contenitore dentro l'iframe (provato: la pagina isolata ha `innerWidth` in pixel del contenuto e `devicePixelRatio` moltiplicato); un iframe nascosto con `zoom: 2` lo verifica una volta, e dove non succede il bridge mette lui lo `zoom` sulla pagina (`--frame-zoom`).
+
+**Alternative scartate.** Riscrivere il CSS in `rem` e cambiare la dimensione di base: circa 2500 valori in px tra core, SDK e app, e le app di terzi sarebbero rimaste fuori. Uno zoom su `.window`: avrebbe ingrandito anche la finestra, cioè lo zoom della scrivania. Un cursore libero: misure con mezzi pixel e nessun vantaggio reale. Salvarla per dispositivo: un'impostazione in più da spiegare, rimandata finché non serve.
+
+**Quando ripensarla.** Se un'app ufficiale non regge lo `zoom` (coordinate calcolate da rettangoli senza dividere per la scala, disegni su canvas): o la si corregge, o passa a `"scale": "self"`. Se gli utenti chiedono una scala diversa per dispositivo (portatile e monitor grande): «solo su questo dispositivo». Se Firefox o Safari si comportano diversamente con lo `zoom` dentro gli iframe: il sondaggio va rivisto.

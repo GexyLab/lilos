@@ -368,7 +368,12 @@ export const BRIDGE_SOURCE = `(() => {
     pending.set(id, { resolve, reject });
     parent.postMessage({ lilos: 1, id, method, params }, '*');
   });
-  const applyTheme = vars => { for (const [k, v] of Object.entries(vars || {})) document.documentElement.style.setProperty(k, v); };
+  // --frame-zoom: the interface scale this page must apply itself (1 where the browser already carries the window's)
+  const applyTheme = vars => {
+    for (const [k, v] of Object.entries(vars || {})) document.documentElement.style.setProperty(k, v);
+    const zoom = Number(vars && vars['--frame-zoom']);
+    if (zoom > 0) document.documentElement.style.zoom = zoom === 1 ? '' : String(zoom);
+  };
   applyTheme(info.theme);
   delete info.theme;
   const { api, emit, pipe } = lilosApi(call, info, i18nApi);

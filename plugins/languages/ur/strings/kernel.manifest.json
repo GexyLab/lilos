@@ -50,6 +50,7 @@
   "badge": "مینی فیسٹ: غلط badge ({ glyph, label })",
   "updateFrom": "مینی فیسٹ: update: غلط \"from\"",
   "restartOnUpdate": "مینی فیسٹ: restartOnUpdate: true یا ورژنز کی حد جیسے \"<2.0.0\"",
+  "scale": "مینی فیسٹ: scale: صرف \"self\"",
   "signature": "مینی فیسٹ: غلط دستخط",
   "tooLarge": "مینی فیسٹ: بہت بڑا ہے",
   "entry.shape": "مینی فیسٹ: انٹری پوائنٹ {entry}: غلط نام یا ساخت",

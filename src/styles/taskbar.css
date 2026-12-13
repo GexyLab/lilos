@@ -1,5 +1,6 @@
 .taskbar {
-  position: fixed; left: 0; right: 0; bottom: 0; height: var(--taskbar-h); z-index: 9000;
+  /* zoom: interface scale; its offsets and height grow with it, so the canvas leaves --taskbar-h × --ui-zoom */
+  position: fixed; left: 0; right: 0; bottom: 0; height: var(--taskbar-h); z-index: 9000; zoom: var(--ui-zoom, 1);
   display: flex; align-items: center; gap: 4px; padding: 0 4px;
   background: var(--bar); color: var(--bar-text); border-top: 1px solid var(--bar-border);
 }

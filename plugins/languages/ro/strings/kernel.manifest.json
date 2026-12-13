@@ -50,6 +50,7 @@
   "badge": "Manifest: badge nevalid ({ glyph, label })",
   "updateFrom": "Manifest: update: \"from\" nevalid",
   "restartOnUpdate": "Manifest: restartOnUpdate: true sau un interval de versiuni precum \"<2.0.0\"",
+  "scale": "Manifest: scale: doar \"self\"",
   "signature": "Manifest: semnătură nevalidă",
   "tooLarge": "Manifest: prea mare",
   "entry.shape": "Manifest: punctul de intrare {entry}: nume sau formă nevalidă",

@@ -1,5 +1,6 @@
 .canvas {
-  position: fixed; inset: 0 0 var(--taskbar-h) 0; overflow: hidden; touch-action: none;
+  /* Above the taskbar, which grows with the interface scale (--ui-zoom) */
+  position: fixed; inset: 0 0 calc(var(--taskbar-h) * var(--ui-zoom, 1)) 0; overflow: hidden; touch-action: none;
   background-color: var(--canvas);
   background-image: radial-gradient(circle, var(--canvas-dot) 1px, transparent 1.3px);
 }
@@ -14,7 +15,7 @@
 .canvas.panning, .canvas.panning * { cursor: grabbing !important; }
 
 /* Corners fixed over the desk (canvas/deskCorners.js): above the wallpaper, below items and windows */
-.desk-corner { position: absolute; top: 10px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.desk-corner { position: absolute; top: 10px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; zoom: var(--ui-zoom, 1); }
 .desk-corner-top-right { right: 12px; align-items: flex-end; }
 .desk-corner-top-left { left: 12px; align-items: flex-start; }
 .desk-corner > * { pointer-events: auto; }
@@ -26,7 +27,7 @@
 /* ---------- HUD ---------- */
 .hud {
   /* Always on the right: the desk is spatial (not mirrored) and its first icons are on the left */
-  position: fixed; right: 10px; bottom: calc(var(--taskbar-h) + 10px); z-index: 8000; width: 182px;
+  position: fixed; right: 10px; bottom: calc(var(--taskbar-h) + 10px); z-index: 8000; width: 182px; zoom: var(--ui-zoom, 1);
   background: var(--panel); border: 1px solid var(--panel-border); border-radius: 6px; overflow: hidden;
   color: var(--bar-dim);
 }

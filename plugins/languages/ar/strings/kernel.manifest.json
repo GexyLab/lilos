@@ -50,6 +50,7 @@
   "badge": "البيان: badge غير صالحة ({ glyph, label })",
   "updateFrom": "البيان: update: قيمة \"from\" غير صالحة",
   "restartOnUpdate": "البيان: restartOnUpdate: true أو نطاق إصدارات مثل \"<2.0.0\"",
+  "scale": "البيان: scale: فقط \"self\"",
   "signature": "البيان: توقيع غير صالح",
   "tooLarge": "البيان: كبير جدًا",
   "entry.shape": "البيان: نقطة الدخول {entry}: الاسم أو الشكل غير صالح",

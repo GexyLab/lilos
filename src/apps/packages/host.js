@@ -30,16 +30,45 @@ const { t } = locale.define('lilos:apps.host', {
   } },
 });
 
-const TOKENS = ['--accent', '--accent-soft', '--text', '--dim', '--faint', '--surface', '--chrome', '--side', '--field-bg', '--hover', '--border', '--danger', '--radius-sm'];
+const TOKENS = ['--accent', '--accent-soft', '--text', '--dim', '--faint', '--surface', '--chrome', '--side', '--field-bg', '--hover', '--border', '--danger', '--radius-sm', '--ui-scale'];
 const SHADOW_CSS = ':host{all:initial;display:block;height:100%;overflow:auto;box-sizing:border-box;background:var(--surface);color:var(--text);font:13px/1.4 var(--font)}';
 
-/** The theme tokens apps get as CSS variables (also the pages of the previews, filePreview.js). */
-export function theme() {
+/** The interface scale lilOS applies (--ui-zoom on <html>, see systemSettings.js). */
+const uiZoom = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-zoom')) || 1;
+
+/**
+ * Whether this browser carries a CSS zoom into the iframes under it (Chromium does: the sandboxed
+ * page lays out at the window's scale by itself). Checked once with a hidden iframe; until the
+ * answer comes, yes. Where it does not, the bridge zooms the sandboxed page itself (--frame-zoom).
+ */
+let zoomReachesFrames = true;
+{
+  const probe = h('div', { style: 'position:fixed;width:0;height:0;overflow:hidden;visibility:hidden;zoom:2', 'aria-hidden': 'true' });
+  const frame = h('iframe', { style: 'width:10px;height:10px;border:0', srcdoc: '' });
+  frame.addEventListener('load', () => {
+    try { zoomReachesFrames = frame.contentWindow.devicePixelRatio / devicePixelRatio > 1.5; } catch { /* keep the default */ }
+    probe.remove();
+  }, { once: true });
+  probe.append(frame);
+  (document.body ? Promise.resolve() : new Promise(r => addEventListener('DOMContentLoaded', r, { once: true }))).then(() => document.body.append(probe));
+}
+
+/**
+ * The theme tokens apps get as CSS variables (also the pages of the previews, filePreview.js).
+ * `--ui-scale` is the interface scale, for apps to read; `--frame-zoom` is what a sandboxed page
+ * must zoom itself by: 1 where the browser already carries the window's zoom into it, or for an app
+ * that scales itself (`self`).
+ */
+export function theme({ self = false } = {}) {
   const css = getComputedStyle(document.documentElement);
   const vars = Object.fromEntries(TOKENS.map(t => [t, css.getPropertyValue(t).trim()]).filter(([, v]) => v));
   vars['--font'] = getComputedStyle(document.body).fontFamily;
+  vars['--frame-zoom'] = String(self || zoomReachesFrames ? 1 : uiZoom());
   return vars;
 }
+
+/** The app scales its own contents (manifest "scale": "self"), or is a remote site, which is never scaled. */
+const scalesItself = pkg => pkg.manifest.scale === 'self' || pkg.manifest.kind === 'remote';
 
 let windows = 0;
 
@@ -47,7 +76,7 @@ let windows = 0;
 const windowPipe = (pkg, entry, handles, deliver) => pipeTarget({ key: `${pkg.id}#${entry}#w${++windows}`, pkg, entry, handles, deliver });
 
 /** Calls fn when theme or accent change; returns the functions that stop it. */
-const watchTheme = fn => ['theme', 'accent'].map(key => settings.watch(key, () => requestAnimationFrame(fn)));
+const watchTheme = fn => ['theme', 'accent', 'uiScale'].map(key => settings.watch(key, () => requestAnimationFrame(fn)));
 
 /** The current keys of the app's commands: { 'Ctrl+S': 'acme.notes.save' }. */
 function commandKeys(manifest) {
@@ -78,7 +107,7 @@ async function documentFor(pkg, args, entry) {
     `connect-src ${net.length ? net.join(' ') : "'none'"}`, "form-action 'none'", "base-uri 'none'",
   ].join('; ');
   const strings = locale.strings(pkg.id);
-  const info = { id: pkg.id, version: pkg.version, entry, args: args ?? null, keys: commandKeys(manifest), theme: theme(), locale: strings, texts: bridgeTexts() };
+  const info = { id: pkg.id, version: pkg.version, entry, args: args ?? null, keys: commandKeys(manifest), theme: theme({ self: scalesItself(pkg) }), locale: strings, texts: bridgeTexts() };
   // sdk '1': the module is the app; sdk '2': the entry point is one of its exports
   const run = String(manifest.sdk) === '2'
     ? `<script type="module">
@@ -159,7 +188,7 @@ function connectBridge(win, frame, pkg, handles, entry) {
   };
   addEventListener('message', onMessage);
   const offKeys = shortcuts.on('change', () => post({ event: 'keys', data: commandKeys(pkg.manifest) }));
-  const offTheme = watchTheme(() => post({ event: 'theme', data: theme() }));
+  const offTheme = watchTheme(() => post({ event: 'theme', data: theme({ self: scalesItself(pkg) }) }));
   const offLocale = locale.on('change', () => post({ event: 'locale', data: locale.strings(pkg.id) }));
   const offTerm = [...termEvents(pkg, what => post({ event: 'term', data: what })), ...callsEvents(pkg, what => post({ event: 'calls', data: what })), ...serialEvents(pkg, what => post({ event: 'serial', data: what })), ...scheduleEvents(pkg, what => post({ event: 'schedule', data: what }))];
   win.on('grant', ids => ids.forEach(id => handles.add(id)));
@@ -269,7 +298,7 @@ export function packageModule(pkg) {
       const size = ep.window ?? manifest.contributes?.window ?? {};
       const text = locale.manifest(manifest);
       const title = entry === 'main' ? text.name : entrypoints(text)[entry].label ?? text.name;
-      const win = new Window({ title, icon: manifest.icon?.glyph ?? 'help', width: size.width ?? 720, height: size.height ?? 480 });
+      const win = new Window({ title, icon: manifest.icon?.glyph ?? 'help', width: size.width ?? 720, height: size.height ?? 480, scale: scalesItself(pkg) ? 'self' : 'auto' });
       win.body.classList.add('pkg-body');
       const handles = new Set([...(args?.file ? [args.file] : []), ...files]);
       win.getState = () => (args?.file ? { file: args.file } : null);

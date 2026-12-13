@@ -50,6 +50,7 @@
   "badge": "Манифест: недопустимый badge ({ glyph, label })",
   "updateFrom": "Манифест: update: недопустимый \"from\"",
   "restartOnUpdate": "Манифест: restartOnUpdate: true или диапазон версий, например \"<2.0.0\"",
+  "scale": "Манифест: scale: только \"self\"",
   "signature": "Манифест: недопустимая подпись",
   "tooLarge": "Манифест: слишком большой",
   "entry.shape": "Манифест: точка входа {entry}: недопустимое имя или структура",

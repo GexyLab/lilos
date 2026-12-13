@@ -50,6 +50,7 @@
   "badge": "マニフェスト：badge が無効です（{ glyph, label }）",
   "updateFrom": "マニフェスト：update：\"from\" が無効です",
   "restartOnUpdate": "マニフェスト：restartOnUpdate：true または \"<2.0.0\" のようなバージョン範囲",
+  "scale": "マニフェスト：scale：「self」のみ",
   "signature": "マニフェスト：署名が無効です",
   "tooLarge": "マニフェスト：大きすぎます",
   "entry.shape": "マニフェスト：エントリポイント {entry}：名前または構造が無効です",

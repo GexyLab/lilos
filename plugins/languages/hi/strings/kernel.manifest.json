@@ -50,6 +50,7 @@
   "badge": "मैनिफ़ेस्ट: badge मान्य नहीं है ({ glyph, label })",
   "updateFrom": "मैनिफ़ेस्ट: update: \"from\" मान्य नहीं है",
   "restartOnUpdate": "मैनिफ़ेस्ट: restartOnUpdate: true या संस्करणों की एक सीमा, जैसे \"<2.0.0\"",
+  "scale": "मैनिफ़ेस्ट: scale: केवल \"self\"",
   "signature": "मैनिफ़ेस्ट: हस्ताक्षर मान्य नहीं है",
   "tooLarge": "मैनिफ़ेस्ट: बहुत बड़ा है",
   "entry.shape": "मैनिफ़ेस्ट: प्रवेश बिंदु {entry}: नाम या संरचना मान्य नहीं है",

@@ -746,6 +746,21 @@ export default function createSettings({ openWindow, args } = {}) {
               }],
             }],
           },
+          // Interface scale (lilOS 1.63.0 and later: older ones have no UI_SCALES)
+          ...(system.UI_SCALES ? [{
+            id: 'size', get label() { return t('appearance.size.label'); },
+            sections: () => [{
+              title: t('appearance.scale.label'),
+              rows: [{
+                label: t('appearance.scale.label'), description: t('appearance.scale.description'), keywords: t('appearance.scale.keywords'),
+                control: selectField({
+                  value: system.uiScale(), label: t('appearance.scale.label'),
+                  options: system.UI_SCALES.map(v => ({ value: v, label: t(v === 1 ? 'appearance.scale.default' : 'appearance.scale.option', { n: Math.round(v * 100) }) })),
+                  onChange: v => settings.set('uiScale', Number(v)),
+                }),
+              }],
+            }],
+          }] : []),
           {
             id: 'motion', get label() { return t('appearance.motion.label'); },
             sections: () => [{

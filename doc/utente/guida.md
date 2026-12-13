@@ -2424,6 +2424,7 @@ Le modifiche valgono subito e restano salvate.
 | Sezione | Scheda | Cosa puoi cambiare |
 | --- | --- | --- |
 | Aspetto | Colori | Il tema, **Chiaro** o **Scuro** (scrivania, barra delle applicazioni, menu e finestre), e il colore principale di lilOS: selezioni, pulsanti, schede attive, logo |
+| Aspetto | Dimensione | **Scala dell'interfaccia**: 80, 90, 100 (predefinita), 110, 125, 150, 175 o 200%. Ingrandisce o rimpicciolisce testo, pulsanti e icone delle finestre, dei menu, della barra delle applicazioni, del menu applicazioni, della pagina utente e delle notifiche, come la scala dello schermo di Windows. **Non è uno zoom**: le finestre restano grandi come sono e il contenuto si ridistribuisce (al 150% vedi meno righe, più grandi); le finestre che apri da quel momento partono più grandi, in proporzione. Vale subito, per il tuo utente su ogni dispositivo. Le icone sulla scrivania seguono invece lo zoom della scrivania (Ctrl + rotella). |
 | Aspetto | Movimento | Animazioni attive o spente. Se nel sistema operativo hai chiesto di ridurre il movimento, le animazioni restano ridotte comunque. |
 | Pagina utente | — | Cosa mostra la [pagina utente](#la-pagina-utente): un interruttore per ogni voce, in gruppi (vedi [Scegliere cosa mostra](#scegliere-cosa-mostra)) |
 | Lingua | — | La lingua di lilOS: quella del browser o una tra quelle installate; **Altre lingue** apre l'AppStore sulla scheda Lingue (vedi [La lingua](#la-lingua)) |

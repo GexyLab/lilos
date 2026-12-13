@@ -568,9 +568,10 @@ export class Ribbon extends Emitter {
     });
     const el = h('div', { class: 'mbar-slide', role: 'group', 'aria-label': label || t('moreCommands') }, content, pin);
     body.append(el);
-    const br = body.getBoundingClientRect(), pr = panel.getBoundingClientRect();
-    el.style.insetInlineStart = `${rtl() ? br.right - pr.right : pr.left - br.left}px`;
-    el.style.minWidth = `${pr.width}px`;
+    // Screen distances over the scale of the window's contents (interface scale, desk zoom)
+    const br = body.getBoundingClientRect(), pr = panel.getBoundingClientRect(), k = (br.width / body.offsetWidth) || 1;
+    el.style.insetInlineStart = `${(rtl() ? br.right - pr.right : pr.left - br.left) / k}px`;
+    el.style.minWidth = `${pr.width / k}px`;
     btn.setAttribute('aria-expanded', 'true');
     this.#slide = { gi, el, btn };
     this.#slidePinned = false;
@@ -709,15 +710,15 @@ export class Ribbon extends Emitter {
       }
     }
     const keys = assignKeys(entries);
-    const er = this.el.getBoundingClientRect();
+    const er = this.el.getBoundingClientRect(), k = (er.width / this.el.offsetWidth) || 1;
     entries.forEach((en, i) => {
       // Small buttons: under the icon, so the name stays readable
       const glyph = en.el.classList.contains('mbar-small') ? en.el.querySelector('.ico') : null;
       const r = (glyph ?? en.el).getBoundingClientRect();
       if (!keys[i] || !r.width) return;
       const tip = h('span', { class: 'mbar-kt', 'aria-hidden': 'true' }, keys[i]);
-      tip.style.left = `${r.left - er.left + r.width / 2}px`;
-      tip.style.top = `${r.bottom - er.top}px`;
+      tip.style.left = `${(r.left - er.left + r.width / 2) / k}px`;
+      tip.style.top = `${(r.bottom - er.top) / k}px`;
       this.el.append(tip);
       this.#tips.push({ key: keys[i], el: en.el, tip });
     });

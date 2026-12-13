@@ -76,6 +76,8 @@ win.setControl('close', false);     // si possono cambiare anche dopo
 win.setResizable(['e', 'w']);       // solo in larghezza
 ```
 
+Le misure sono al 100%: con la **scala dell'interfaccia** dell'utente (Pannello di controllo → Aspetto → Dimensione) lilOS ingrandisce barra del titolo e contenuto con lo `zoom` CSS, e la finestra parte da `width × scala`. Un'app che si adatta da sola usa `new Window({ scale: 'self' })` (o `"scale": "self"` nel manifesto) e legge la variabile CSS `--ui-scale`.
+
 ### Esempio: una finestra di impostazioni
 
 Ogni finestra che modifica impostazioni parte da `SettingsWindow`: tab principali in verticale a sinistra, contenuto al centro, tab secondari orizzontali facoltativi.

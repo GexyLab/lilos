@@ -12,6 +12,9 @@ const CONTROLS = [
   { name: 'maximize', glyph: 'max' },
   { name: 'close', glyph: 'x' },
 ];
+/** The interface scale lilOS applies (--ui-zoom on <html>; 1 where it is not set, as in an app's sandbox). */
+const uiZoom = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-zoom')) || 1;
+
 /** Resize handles: four sides and four corners. */
 export const WINDOW_EDGES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 
@@ -32,6 +35,12 @@ export const WINDOW_EDGES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
  * group (the window manager's `group`, by default the app that opened it) cannot be used. A press on
  * one of them brings the dialog forward and makes it flash; its title bar, body and edges get
  * `inert` and a layer covers it (setBlocked, called by the window manager).
+ *
+ * Interface scale (Control Panel → Aspetto → Dimensione): lilOS zooms the title bar and the body with
+ * the CSS variable --ui-zoom, so text and controls grow while the window keeps its size. Sizes given
+ * here are at 100%: a new window starts at width × scale and height × scale (never past 90% of the
+ * screen because of it), and the limits follow the scale in use. `scale: 'self'` keeps the body at
+ * 100%, for an app that scales its own contents (it reads --ui-scale; the title bar still scales).
  *
  * Before closing on the user's request, the window manager asks canClose() if the window sets it
  * (e.g. to offer saving changes): return true / false, or a Promise of it.
@@ -71,7 +80,7 @@ export class Window extends Emitter {
   constructor({
     title = '', subtitle = '', icon: glyph = 'help',
     width = 640, height = 440, minWidth = 320, minHeight = 200, maxWidth = Infinity, maxHeight = Infinity,
-    controls = {}, resizable = true, focusable = true, onTop = false, modal = false,
+    controls = {}, resizable = true, focusable = true, onTop = false, modal = false, scale = 'auto',
     // Shorthands, same as controls.minimize / controls.maximize / controls.close
     minimizable, maximizable, closable,
   } = {}) {
@@ -84,7 +93,7 @@ export class Window extends Emitter {
     this.titlebar = h('div', { class: 'win-titlebar' },
       h('div', { class: 'win-title' }, icon(glyph), this.titleText, this.subtitleText),
       this.controlBar);
-    this.body = h('div', { class: 'win-body', dataset: { wheel: 'native' } });
+    this.body = h('div', { class: scale === 'self' ? 'win-body win-noscale' : 'win-body', dataset: { wheel: 'native' } });
     this.edgeLayer = h('div', { class: 'win-edges', 'aria-hidden': 'true' });
     this.el = h('section', { class: 'window', dataset: { kind: 'window' }, role: 'dialog' }, this.titlebar, this.body, this.edgeLayer);
     if (this.modal) {
@@ -111,7 +120,10 @@ export class Window extends Emitter {
     this.#applyControls(given);
     this.#applyResizable(resizable);
     this.setTitle(title, subtitle);
-    this.resizeTo(width, height);
+    // At the interface scale, without growing past the screen because of it
+    const z = uiZoom();
+    const grow = (v, room) => (z > 1 ? Math.min(v * z, Math.max(v, room)) : v * z);
+    this.resizeTo(grow(width, innerWidth * 0.9), grow(height, innerHeight * 0.9));
   }
 
   get title() { return this.titleText.textContent; }
@@ -161,9 +173,10 @@ export class Window extends Emitter {
     this.el.style.top = Math.round(y) + 'px';
   }
 
-  /** Size within the window's min/max: { w, h }. */
+  /** Size within the window's min/max (given at 100%, so times the interface scale): { w, h }. */
   constrain(w, h) {
-    const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+    const z = uiZoom();
+    const clamp = (v, lo, hi) => Math.min(Math.max(v, lo * z), Math.max(lo * z, hi * z));
     return { w: clamp(w, this.minWidth, this.maxWidth), h: clamp(h, this.minHeight, this.maxHeight) };
   }
 

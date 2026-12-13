@@ -50,6 +50,7 @@
   "badge": "Manifesto: badge inválido ({ glyph, label })",
   "updateFrom": "Manifesto: update: \"from\" inválido",
   "restartOnUpdate": "Manifesto: restartOnUpdate: true ou um intervalo de versões como \"<2.0.0\"",
+  "scale": "Manifesto: scale: apenas \"self\"",
   "signature": "Manifesto: assinatura inválida",
   "tooLarge": "Manifesto: grande demais",
   "entry.shape": "Manifesto: ponto de entrada {entry}: nome ou forma inválidos",

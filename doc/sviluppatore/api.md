@@ -3005,6 +3005,7 @@ Validato dal kernel (`system/kernel/src/apps/manifest.js`), che scarta i campi c
 | `install?`, `update?`, `uninstall?` | Operazioni, vedi sotto. `update`: `[{ from: '<1.2.0', ops: [...] }]` (`from`: `<x.y.z`, `<=x.y.z` o `x.y.z`). |
 | `lilos?` | Le versioni di lilOS con cui l'app funziona: un limite (`'>=1.8.0'`) o due separati da uno spazio (`'>=1.8.0 <2.0.0'`); operatori `>=`, `>`, `<=`, `<`, `=` (senza operatore vale `=`), versione `x.y.z`. Il kernel non installa né aggiorna l'app su una versione di lilOS fuori intervallo (`conflict`), e non aggiorna lilOS a una versione che lascerebbe fuori un'app installata. Senza il campo conta solo `sdk`. |
 | `restartOnUpdate?` | `true` o un intervallo come `update.from` (`'<2.0.0'`, `'<=1.2.0'`, `'1.2.0'`): aggiornando a questa versione lilOS propone di riavviarsi. Con un intervallo vale solo se si arriva da una versione che lo soddisfa. Conta solo se la pagina ha già eseguito il codice vecchio dell'app. Altro: manifesto non valido. Da usare solo quando il ricaricamento a caldo non basta (stato condiviso nella pagina, moduli tenuti da altri): vedi [apps/updates.js](#appsupdatesjs). |
+| `scale?` | Solo `'self'` (altro: manifesto non valido): l'app adatta da sola il contenuto alla scala dell'interfaccia (legge `--ui-scale` e l'evento `theme`), e lilOS non applica lo `zoom` al corpo delle sue finestre. Senza, lilOS scala tutto (vedi [Window](#class-window-extends-emitter)). Le app `remote` non si scalano mai. |
 | `dependencies?` | I moduli del kernel e le app che servono a questa app: fino a 30 voci `{ module \| app, version?, repo?, optional?, reason? }`. L'AppStore le installa insieme all'app, dopo il consenso dell'amministratore. Vedi [Dipendenze nel manifesto e in `module.json`](#dipendenze-nel-manifesto-e-in-modulejson). Un lilOS più vecchio ignora il campo. |
 | `signature?` | `ed25519:<base64>` sul manifesto senza `signature`, con le chiavi in ordine. |
 
@@ -3198,7 +3199,7 @@ Con `sdk` `"1"` il modulo è l'app: gira per intero all'avvio con `window.lilos`
 | `lilos.schedule.open(entry = 'main', args?)` | Apre la Pianificazione al punto d'ingresso `'main'`, `'edit'` (`{ id }`: modifica quell'operazione), `'create'` (`{ when, what?, name? }`: una nuova già compilata) o `'history'` (`{ task?, run? }`); altri nomi sono rifiutati. Un'app propone il *quando*: `what` si tiene solo se è un promemoria (`notify`) o l'apertura dell'app stessa, altrimenti si toglie e il resto lo scrive l'utente. La Pianificazione riceve anche `from` (l'id dell'app). Non serve un permesso. |
 | `lilos.schedule.describe(when)` → testo | La regola in parole, nella lingua del sistema; `when` è controllata (se non è valida l'errore ha il messaggio per le persone). Non serve un permesso. |
 
-I percorsi sono quelli che l'utente vede dal workspace attuale: `~/Scrivania` è la scrivania del workspace in cui l'app gira. Le variabili di tema (`--accent`, `--text`, `--surface`…) sono disponibili nei CSS dell'app. Le scorciatoie arrivano come `command` con i tasti scelti dall'utente nel Pannello di controllo.
+I percorsi sono quelli che l'utente vede dal workspace attuale: `~/Scrivania` è la scrivania del workspace in cui l'app gira. Le variabili di tema (`--accent`, `--text`, `--surface`…) sono disponibili nei CSS dell'app, con `--ui-scale`, la scala dell'interfaccia scelta dall'utente (1 = 100%): lilOS la applica già alla finestra (`zoom` sul corpo; nei browser Chromium lo zoom arriva da solo dentro l'iframe, negli altri lo mette il bridge sulla pagina dell'app), a meno che il manifesto dica `"scale": "self"`. Quando cambia arriva l'evento `theme`. Le scorciatoie arrivano come `command` con i tasti scelti dall'utente nel Pannello di controllo.
 
 ### `packages.js`
 
@@ -3370,7 +3371,7 @@ Il codice (verificato con l'hash) e le librerie del manifesto si mandano all'avv
 
 (per le app **non** di sistema: quelle di sistema non hanno finestra isolata)
 
-- `theme()` → `{ '--accent': …, '--font': …, … }`: i token del tema (colori, `--radius-sm`, e in `--font` il carattere del `body`) che lilOS manda alle finestre isolate. È esportata anche per `filePreview.js`, che li mette nell'anteprima `html`.
+- `theme({ self? })` → `{ '--accent': …, '--font': …, … }`: i token del tema (colori, `--radius-sm`, `--ui-scale`, e in `--font` il carattere del `body`) che lilOS manda alle finestre isolate, di nuovo quando cambiano tema, colore o scala. `--frame-zoom` è lo `zoom` che la pagina isolata deve darsi da sola (il bridge lo mette su `<html>`): `1` se il browser porta già nell'iframe lo zoom della finestra (Chromium; lo verifica una volta un iframe nascosto con `zoom: 2`) o se l'app si scala da sola (`self`: manifesto `"scale": "self"` o app `remote`, che hanno anche il corpo della finestra a `zoom: 1`), altrimenti la scala. È esportata anche per `filePreview.js`, che li mette nell'anteprima `html`.
 
 - `packageModule(pkg)` → `{ default: ({ args, entry = 'main' }) => Window }`: il modulo che il launcher carica per un'app installata. Una finestra per app e punto d'ingresso, come le altre; titolo e dimensioni vengono dal punto d'ingresso (`label`, `window`), poi da `contributes.window`. `getState()` restituisce `{ file }` se l'app è stata aperta con un file (così le workarea la riaprono con lo stesso file).
 - App `local` non isolata (solo `sdk` `"2"`): il modulo si importa da un `Blob` e la funzione `entry` riceve `{ lilos, root, args }`, con `root` uno Shadow DOM (`.pkg-host`) dentro la finestra. Gli stili di lilOS non vi entrano (le variabili di tema `--accent`, `--text`… sì, perché ereditano); le scorciatoie di `contributes.commands` valgono per la finestra attiva dell'app. Se la funzione restituisce una funzione, la chiama alla chiusura della finestra.
@@ -3475,8 +3476,9 @@ Dichiara le impostazioni del sistema e le applica. Va importato per primo da `sy
 | `notifySeconds` | `10` | Secondi per cui la barra resta dopo l'ultima notifica arrivata (almeno 1 nel codice). Il Pannello di controllo propone 3, 5, 8, 10, 15, 30 e 60 |
 | `taskbarWorkspaces` | `'current'` | Workspace nella barra delle applicazioni: `'current'` un pulsante con quello attuale, `'all'` un pulsante per ognuno (vedi [WorkspaceSwitcher.js](#workspaceswitcherjs)); ogni altro valore vale `'current'` |
 | `userPageHidden` | `[]` | Chiavi delle voci che la pagina utente non mostra (`USER_PAGE_ITEMS[].key`). Le chiavi sconosciute si ignorano e i doppioni si tolgono alla lettura |
+| `uiScale` | `1` | Scala dell'interfaccia ([D103](../interna/decisioni.md#d103-la-scala-dellinterfaccia)): uno di `UI_SCALES` = `[0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2]`, ogni altro valore vale `1` (`uiScale()`). Mette lo stesso numero in `--ui-zoom` e `--ui-scale` su `<html>`. `--ui-zoom` lo usano i fogli di stile di lilOS con `zoom`: barra del titolo e corpo delle finestre, `.menu`, `.msgbox-layer`, `.taskbar`, `.start-menu`, `.user-page`, `.nt-stack`, `.hud`, `.desk-corner`; `.canvas` lascia sotto `--taskbar-h × --ui-zoom`. Le icone e i widget della scrivania no: hanno lo zoom della scrivania. `--ui-scale` è il valore per le app (arriva anche a quelle isolate, con il tema) |
 
-Esporta anche `ACCENTS`, i colori proposti dall'app Pannello di controllo, `DESK_COLORS` (`[{ value, label }]`: 10 colori per `deskColor`, sei scuri e quattro chiari: Grafite, Notte, Blu profondo, Bosco, Prugna, Terra, Nebbia, Cielo, Salvia, Sabbia), `RETENTION_OPTIONS` (`[{ value, label }]`: 1, 7, 14, 30, 60, 90, 365 giorni e `0` «Per sempre», per `trashRetention`), `LASSO_OPTIONS` e `selectionMode(event)` → `{ mode: 'lasso' | 'rect', additive }`: percorso libero se sono premuti tutti i modificatori di `lasso`; `additive` (si aggiunge alla selezione) con Ctrl/Cmd o Shift, se non fanno parte della combinazione del percorso.
+Esporta anche `UI_SCALES` e `uiScale()` (la scala in uso, già controllata), `ACCENTS`, i colori proposti dall'app Pannello di controllo, `DESK_COLORS` (`[{ value, label }]`: 10 colori per `deskColor`, sei scuri e quattro chiari: Grafite, Notte, Blu profondo, Bosco, Prugna, Terra, Nebbia, Cielo, Salvia, Sabbia), `RETENTION_OPTIONS` (`[{ value, label }]`: 1, 7, 14, 30, 60, 90, 365 giorni e `0` «Per sempre», per `trashRetention`), `LASSO_OPTIONS` e `selectionMode(event)` → `{ mode: 'lasso' | 'rect', additive }`: percorso libero se sono premuti tutti i modificatori di `lasso`; `additive` (si aggiunge alla selezione) con Ctrl/Cmd o Shift, se non fanno parte della combinazione del percorso.
 
 ---
 
@@ -4289,6 +4291,7 @@ new Window({
   focusable = true,                                             // false: non prende mai il focus
   onTop = false,                                                // true: resta sopra le finestre senza
   modal = false,                                                // true: finestra di dialogo (SDK 0.30.0)
+  scale = 'auto',                                               // 'self': il corpo non segue la scala dell'interfaccia (SDK 0.47.0)
   minimizable?, maximizable?, closable?,                        // scorciatoie per controls.*
 })
 ```
@@ -4308,6 +4311,8 @@ win.setResizable(['e', 'w']);         // solo in larghezza
 
 **Finestre di dialogo** (`modal: true`, da SDK 0.30.0). Finché è aperta, le finestre del suo **gruppo** aperte **prima** di lei non si possono usare (il gruppo lo dà `wm.open`, di serie l'app che l'ha aperta: per un'app è una finestra modale per l'app, non per tutto lilOS). Ha la classe `modal` e `aria-modal="true"`. Il `WindowManager` chiama `setBlocked(true)` sulle finestre bloccate: classe `blocked`, `inert` su barra del titolo, corpo e bordi e uno strato `.win-blocker` sopra tutto che prende i clic; un clic su una di loro porta avanti la finestra di dialogo e la fa lampeggiare (`flash()`, classe `flash` per 0,6 s, senza animazione con `prefers-reduced-motion`).
 
+**Scala dell'interfaccia** (da SDK 0.47.0, [D103](../interna/decisioni.md#d103-la-scala-dellinterfaccia)). lilOS mette `--ui-zoom` su `<html>` (l'impostazione `uiScale`, Pannello di controllo → Aspetto → Dimensione) e `sdk/styles/window.css` applica `zoom: var(--ui-zoom, 1)` a `.win-titlebar` e `.win-body`, **non** a `.window`: testo, controlli e icone crescono, la finestra resta grande com'è e il contenuto si ridistribuisce. Le misure del costruttore sono al 100%: una finestra nuova parte da `width × scala` e `height × scala` (per la scala non supera il 90% dello schermo; mai sotto la misura data), e `constrain` moltiplica per la scala in uso `minWidth`, `minHeight`, `maxWidth` e `maxHeight`, che restano al 100%. Con `scale: 'self'` il corpo ha la classe `win-noscale` (`zoom: 1`): l'app si adatta da sola leggendo `--ui-scale`; la barra del titolo segue comunque la scala. Dentro il corpo lo `zoom` è standard: `getBoundingClientRect` e le coordinate del mouse sono in pixel dello schermo, `left`, `top`, `width` (e `offsetWidth`) in pixel del contenuto; chi posiziona un elemento con la differenza di due rettangoli divide per `rect.width / el.offsetWidth` (lo fanno `Ribbon` e il menu dell'SDK), come già serve con lo zoom della scrivania.
+
 DOM: `section.window[data-kind="window"][role="dialog"]` con `.win-titlebar` (e i pulsanti in `.win-controls`), `.win-body` (`data-wheel="native"`) e `.win-edges` con una `.win-edge[data-edge]` per ogni bordo attivo. Le maniglie stanno a cavallo del bordo (4 px dentro e 4 fuori). La classe `resizable` indica che c'è almeno un bordo attivo.
 
 | Membro | Descrizione |
@@ -4316,13 +4321,13 @@ DOM: `section.window[data-kind="window"][role="dialog"]` con `.win-titlebar` (e 
 | `title`, `subtitle`, `glyph` | Titolo, sottotitolo, simbolo. |
 | `controls` | Copia di `{ minimize, maximize, close }`. |
 | `resizable` | Bordi attivi, nell'ordine di `WINDOW_EDGES` (`[]` se non si ridimensiona). |
-| `minWidth`, `minHeight`, `maxWidth`, `maxHeight` | Limiti delle dimensioni. |
+| `minWidth`, `minHeight`, `maxWidth`, `maxHeight` | Limiti delle dimensioni, al 100% (`constrain` li moltiplica per la scala dell'interfaccia). |
 | `focusable`, `onTop`, `modal` | Le opzioni del costruttore, lette dal `WindowManager`. |
 | `setBlocked(bool)`, `blocked` | Una finestra di dialogo la blocca (chiamato dal `WindowManager`); se è bloccata. |
 | `flash()` | Fa lampeggiare la cornice (la finestra di dialogo quando si preme una finestra che blocca). |
 | `setControl(name, enabled)`, `setControls({ … })` | Accende o spegne uno o più controlli; emette `controls`. |
 | `setResizable(value)` | `true`, `false` o elenco di bordi; emette `controls`. |
-| `constrain(w, h)` | `{ w, h }` riportati entro i limiti. |
+| `constrain(w, h)` | `{ w, h }` riportati entro i limiti, alla scala dell'interfaccia in uso. |
 | `canClose` | Facoltativo: funzione `() => boolean \| Promise<boolean>` chiesta dal gestore prima di chiudere su richiesta dell'utente (pulsante, Alt W). Per esempio un'app che non tiene da parte il testo la usa per proporre di salvare. |
 | `getState` | Facoltativo: funzione `() => dati JSON` (oggetto semplice) con cui ricreare la finestra. Le workarea la chiamano prima di chiudere le finestre delle app e danno il risultato all'app come `args` quando la riaprono. Vedi la [ricetta](ricette.md#far-riaprire-la-finestra-di-unapp-da-una-workarea). Predefinito `null`: la finestra si riapre senza argomenti. Per dire quali file mostra, restituisce `file` (id) o, con più schede, `files` (lista di id): il sistema li legge per `files:locked` e `files:shown`. |
 | `selection` | Facoltativo: funzione `() => string[]` con gli id dei file e delle cartelle che l'utente ha selezionato nella finestra. La usa ciò che agisce su «la selezione» da fuori (la scorciatoia di un'automazione, `connectAutomation`): con una finestra attiva si chiede a lei; senza `selection` vale come nessuna selezione. Gli id che non esistono più si scartano. Il File Manager risponde con la selezione della vista (vuota nel cestino). |

@@ -50,6 +50,7 @@
   "badge": "清单：badge 无效（{ glyph, label }）",
   "updateFrom": "清单：update：\"from\" 无效",
   "restartOnUpdate": "清单：restartOnUpdate：true 或版本范围，例如 \"<2.0.0\"",
+  "scale": "清单：scale：只能是 \"self\"",
   "signature": "清单：签名无效",
   "tooLarge": "清单：过大",
   "entry.shape": "清单：入口点 {entry}：名称或结构无效",

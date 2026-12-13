@@ -50,6 +50,7 @@
   "badge": "Manifeste : badge non valide ({ glyph, label })",
   "updateFrom": "Manifeste : update : \"from\" non valide",
   "restartOnUpdate": "Manifeste : restartOnUpdate : true ou une plage de versions comme \"<2.0.0\"",
+  "scale": "Manifeste : scale : uniquement \"self\"",
   "signature": "Manifeste : signature non valide",
   "tooLarge": "Manifeste : trop volumineux",
   "entry.shape": "Manifeste : point d’entrée {entry} : nom ou forme non valide",

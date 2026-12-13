@@ -50,6 +50,7 @@
   "badge": "Manifest: ungültiges badge ({ glyph, label })",
   "updateFrom": "Manifest: update: ungültiges \"from\"",
   "restartOnUpdate": "Manifest: restartOnUpdate: true oder ein Versionsbereich wie \"<2.0.0\"",
+  "scale": "Manifest: scale: nur \"self\"",
   "signature": "Manifest: ungültige Signatur",
   "tooLarge": "Manifest: zu groß",
   "entry.shape": "Manifest: Einstiegspunkt {entry}: Name oder Form ungültig",
