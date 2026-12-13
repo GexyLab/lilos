@@ -1,0 +1,18 @@
+{
+  "bar": "메뉴 모음",
+  "quick": "빠른 실행",
+  "style": "모음 스타일",
+  "style.classic": "클래식",
+  "style.icons": "아이콘",
+  "style.ribbon": "리본",
+  "autoHide": "자동 숨기기",
+  "titles": "패널 제목",
+  "reset": "앱 설정대로",
+  "pin": "모음을 열어 둠",
+  "unpin": "모음 자동 숨기기",
+  "menus": "다른 메뉴",
+  "more": "더 보기",
+  "moreCommands": "명령 더 보기",
+  "keepOpen": "열어 둠",
+  "options": "{name}: 옵션"
+}

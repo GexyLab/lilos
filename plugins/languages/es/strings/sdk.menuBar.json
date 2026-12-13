@@ -1,0 +1,18 @@
+{
+  "bar": "Barra de menús",
+  "quick": "Acceso rápido",
+  "style": "Estilo de la barra",
+  "style.classic": "Clásico",
+  "style.icons": "Iconos",
+  "style.ribbon": "Cinta de opciones",
+  "autoHide": "Ocultar automáticamente",
+  "titles": "Títulos de los paneles",
+  "reset": "Como lo define la aplicación",
+  "pin": "Mantener la barra abierta",
+  "unpin": "Ocultar la barra automáticamente",
+  "menus": "Otros menús",
+  "more": "Más",
+  "moreCommands": "Más comandos",
+  "keepOpen": "Mantener abierto",
+  "options": "{name}: opciones"
+}

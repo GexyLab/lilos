@@ -1,0 +1,18 @@
+{
+  "bar": "菜单栏",
+  "quick": "快速访问",
+  "style": "菜单栏样式",
+  "style.classic": "经典",
+  "style.icons": "图标",
+  "style.ribbon": "功能区",
+  "autoHide": "自动隐藏",
+  "titles": "面板标题",
+  "reset": "按应用设置",
+  "pin": "保持菜单栏展开",
+  "unpin": "自动隐藏菜单栏",
+  "menus": "其他菜单",
+  "more": "更多",
+  "moreCommands": "更多命令",
+  "keepOpen": "保持展开",
+  "options": "{name}：选项"
+}

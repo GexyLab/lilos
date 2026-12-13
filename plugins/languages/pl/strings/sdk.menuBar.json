@@ -1,0 +1,18 @@
+{
+  "bar": "Pasek menu",
+  "quick": "Szybki dostęp",
+  "style": "Styl paska",
+  "style.classic": "Klasyczny",
+  "style.icons": "Ikony",
+  "style.ribbon": "Wstążka",
+  "autoHide": "Autoukrywanie",
+  "titles": "Tytuły paneli",
+  "reset": "Tak, jak ustawia aplikacja",
+  "pin": "Pozostaw pasek otwarty",
+  "unpin": "Ukrywaj pasek automatycznie",
+  "menus": "Inne menu",
+  "more": "Więcej",
+  "moreCommands": "Więcej poleceń",
+  "keepOpen": "Pozostaw otwarte",
+  "options": "{name}: opcje"
+}

@@ -1,0 +1,18 @@
+{
+  "bar": "Menü çubuğu",
+  "quick": "Hızlı erişim",
+  "style": "Çubuk stili",
+  "style.classic": "Klasik",
+  "style.icons": "Simgeler",
+  "style.ribbon": "Şerit",
+  "autoHide": "Otomatik gizle",
+  "titles": "Panel başlıkları",
+  "reset": "Uygulamanın ayarladığı gibi",
+  "pin": "Çubuğu açık tut",
+  "unpin": "Çubuğu otomatik gizle",
+  "menus": "Diğer menüler",
+  "more": "Daha fazla",
+  "moreCommands": "Daha fazla komut",
+  "keepOpen": "Açık tut",
+  "options": "{name}: seçenekler"
+}

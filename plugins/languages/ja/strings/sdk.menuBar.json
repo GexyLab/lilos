@@ -1,0 +1,18 @@
+{
+  "bar": "メニュー バー",
+  "quick": "クイック アクセス",
+  "style": "バーのスタイル",
+  "style.classic": "クラシック",
+  "style.icons": "アイコン",
+  "style.ribbon": "リボン",
+  "autoHide": "自動的に隠す",
+  "titles": "パネルのタイトル",
+  "reset": "アプリの設定に従う",
+  "pin": "バーを開いたままにする",
+  "unpin": "バーを自動的に隠す",
+  "menus": "その他のメニュー",
+  "more": "その他",
+  "moreCommands": "その他のコマンド",
+  "keepOpen": "開いたままにする",
+  "options": "{name}: オプション"
+}

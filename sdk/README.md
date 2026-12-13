@@ -141,6 +141,7 @@ const win = new SettingsWindow({
 | `shortcuts`, `comboFromEvent` | core/shortcuts.js | Scorciatoie da tastiera: comandi, combinazioni modificabili dall'utente, esecuzione |
 | `icon`, `logo` | ui/icons.js | Simboli dell'interfaccia e logo (`note` dalla 0.19.0) |
 | `openMenu`, `closeMenu` | ui/ContextMenu.js | Menu a comparsa, con sottomenu |
+| `MenuBar` | ui/MenuBar.js | Barra dei menu di una finestra in tre stili (classica, icone, multifunzione), fissa o a scomparsa, scelti dall'utente (dalla 0.42.0) |
 | `menus` | core/menus.js | Menu configurabili: azioni (con `enabled` e, dalla 0.19.0, `visible`), disposizione predefinita, disposizione scelta dall'utente |
 | `toast` | ui/toast.js | Vecchio nome: manda una notifica da lilOS (`toast(testo, { level })`; `timeout` ignorato) |
 | `avatar` | ui/avatar.js | Iniziali dell'utente |
@@ -194,9 +195,11 @@ Firme, parametri ed esempi: [riferimento API](../doc/sviluppatore/api.md).
 
 ## Versione
 
-`0.41.0`. Finché la versione è `0.x` l'API può cambiare: ogni modifica incompatibile alza la versione minore e va annotata qui sotto.
+`0.42.0`. Finché la versione è `0.x` l'API può cambiare: ogni modifica incompatibile alza la versione minore e va annotata qui sotto.
 
 ### Modifiche
+
+- **0.42.0** (13 dicembre 2026, lilOS 1.58.0, compatibile): nuova `MenuBar`, la barra dei menu di una finestra. L'app descrive i comandi una volta sola (schede → pannelli → voci) e la barra li mostra come menu classici, come icone o come barra multifunzione, fissa o a scomparsa; l'utente sceglie lo stile con il tasto destro (salvato in `lilos:menubar`). Pulsanti divisi, interruttori, pannelli che si allungano, schede contestuali, accesso rapido, riduzione quando la finestra è stretta, tastiera con Alt o F10. `openMenu` ha le opzioni `focusFirst`, `anchor`, `onEdge` e `onClose`; `shortcuts` ha `active(id)` e `run(id)`; nuovi simboli `pin`, `more` e `menu`. Per ora nessuna app la usa. [Riferimento API](../doc/sviluppatore/api.md#menubarjs)
 
 - **0.41.0** (28 novembre 2026, lilOS 1.57.0, compatibile): nuovi simboli `mic` (microfono), `micOff` (microfono barrato) e `speaker` (altoparlante) in `icon()`. Li usa l'icona della voce di Synergy4Lilos. [Riferimento API](../doc/sviluppatore/api.md#iconsjs)
 - **0.40.0** (28 novembre 2026, lilOS 1.56.0, compatibile): nuovi simboli `fullscreen` (frecce verso l'esterno) e `fullscreenExit` (frecce verso l'interno) in `icon()`. Li usa il pulsante schermo intero / finestra del pannello dello zoom. [Riferimento API](../doc/sviluppatore/api.md#createhudcanvas--htmlelement)

@@ -4,7 +4,7 @@ import { icon } from './icons.js';
 let current = null;
 
 export function closeMenu() {
-  current?.close();
+  current?.close('replaced');
 }
 
 /**
@@ -17,8 +17,14 @@ export function closeMenu() {
  * Keyboard: ↑ ↓ move, → or Enter opens a submenu, ← or Esc closes it (Esc on the first level closes all).
  * Right to left (<html dir="rtl">): x is where the menu's right edge goes, submenus open on the left
  * and ← / → swap.
+ *
+ * Options for menus opened from a bar (MenuBar):
+ *   focusFirst       focus the first enabled item at once (the menu was opened from the keyboard)
+ *   anchor           element that opened the menu: pressing on it does not close the menu (its own click does)
+ *   onEdge(dir)      ← or → on the first level where no submenu takes it: 'prev' or 'next' in reading order
+ *   onClose(reason)  after the menu closed: 'escape', 'action', 'outside' or 'replaced' (another menu opened)
  */
-export function openMenu(x, y, items, { placement = 'below' } = {}) {
+export function openMenu(x, y, items, { placement = 'below', focusFirst = false, anchor = null, onEdge = null, onClose = null } = {}) {
   const rtl = document.documentElement.dir === 'rtl';
   const [back, forward] = rtl ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
   closeMenu();
@@ -35,7 +41,7 @@ export function openMenu(x, y, items, { placement = 'below' } = {}) {
         'aria-haspopup': sub ? 'menu' : null, 'aria-expanded': sub ? 'false' : null,
         onclick: () => {
           if (sub) return openSub(button, item, depth, true);
-          close();
+          close('action');
           item.action?.();
         },
         onpointerenter: () => {
@@ -98,17 +104,25 @@ export function openMenu(x, y, items, { placement = 'below' } = {}) {
 
   const root = panel(items, 0);
   place(root.el, x, y, { above: placement === 'above' });
+  if (focusFirst) root.buttons.find(b => !b.disabled)?.focus();
 
-  const onPointerDown = e => { if (!levels.some(l => l.el.contains(e.target))) close(); };
+  const onPointerDown = e => {
+    if (levels.some(l => l.el.contains(e.target)) || anchor?.contains(e.target)) return;
+    close('outside');
+  };
   const onKey = e => {
     // While a menu is open it owns the keyboard
     e.stopPropagation();
     const depth = levels.findIndex(l => l.el.contains(document.activeElement));
     const level = levels[depth] ?? levels[levels.length - 1];
     const d = depth === -1 ? levels.length - 1 : depth;
+    if (e.key === back && d === 0 && onEdge) {
+      e.preventDefault();
+      return onEdge('prev');
+    }
     if (e.key === 'Escape' || (e.key === back && d > 0)) {
       e.preventDefault();
-      if (d === 0) return close();
+      if (d === 0) return close('escape');
       const owner = levels[d].owner;
       closeFrom(d);
       owner?.focus();
@@ -119,6 +133,9 @@ export function openMenu(x, y, items, { placement = 'below' } = {}) {
       if (b?.classList.contains('has-sub') && level.buttons.includes(b)) {
         e.preventDefault();
         b.click();
+      } else if (e.key === forward && d === 0 && onEdge) {
+        e.preventDefault();
+        onEdge('next');
       }
       return;
     }
@@ -130,23 +147,28 @@ export function openMenu(x, y, items, { placement = 'below' } = {}) {
     enabled[(next + enabled.length) % enabled.length]?.focus();
   };
 
-  function close() {
+  let closed = false;
+  function close(reason = 'outside') {
+    if (closed) return;
+    closed = true;
     closeFrom(0);
     removeEventListener('pointerdown', onPointerDown, true);
     removeEventListener('keydown', onKey, true);
-    removeEventListener('wheel', close, true);
-    removeEventListener('resize', close);
-    removeEventListener('blur', close);
+    removeEventListener('wheel', closeOutside, true);
+    removeEventListener('resize', closeOutside);
+    removeEventListener('blur', closeOutside);
     if (current === api) current = null;
+    onClose?.(reason);
   }
+  const closeOutside = () => close('outside');
 
   addEventListener('pointerdown', onPointerDown, true);
   addEventListener('keydown', onKey, true);
-  addEventListener('wheel', close, { capture: true, passive: true });
-  addEventListener('resize', close);
-  addEventListener('blur', close);
+  addEventListener('wheel', closeOutside, { capture: true, passive: true });
+  addEventListener('resize', closeOutside);
+  addEventListener('blur', closeOutside);
 
-  const api = { el: root.el, close };
+  const api = { el: root.el, close: (reason = 'outside') => close(reason) };
   current = api;
   return api;
 }

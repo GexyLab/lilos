@@ -2722,3 +2722,21 @@ Solo per le app di sistema (`@lilos/system`): sono elementi del DOM della pagina
 **Alternative scartate.** Un'API nell'SDK con stati predefiniti (icona, colore, animazione): troppo stretta per l'icona che pulsa con la voce, e ogni app vorrebbe la sua. Mettere l'icona della voce nel core: Synergy è un progetto a parte e deve restarlo.
 
 **Quando ripensarla.** Se un'app isolata deve mostrare qualcosa nell'area di notifica o in un angolo: allora serve una versione dichiarativa nell'SDK (icona, testo, stato), disegnata da lilOS.
+
+## D100. La barra dei menu: un modello per tre stili, scelti dall'utente
+
+**Contesto.** Le app di lilOS avevano solo menu contestuali (`openMenu`) e pulsanti nelle loro barre degli strumenti; nessuna barra dei menu come quella di Windows (File, Modifica…). Logic Studio avrà molti comandi, per i quali serve qualcosa come la barra multifunzione di AutoCAD e Office. Proposta in `design/menubar.html`.
+
+**Decisione.** Decisa il 13 dicembre 2026: SDK 0.42.0, lilOS 1.58.0. Un componente dell'SDK, `MenuBar`:
+
+1. **Un modello solo** (schede → pannelli → voci) per tre stili: `classic` (menu a discesa), `icons` (riga di icone), `ribbon` (pannelli con pulsanti grandi e piccoli). L'app scrive i comandi una volta; lo stile `classic` fa di ogni scheda un menu e di ogni pannello un gruppo tra separatori.
+2. **L'app sceglie lo stile di partenza, l'utente lo cambia** per ogni barra con il tasto destro; la scelta è in `lilos:menubar`, per id della barra. Una preferenza generale nel Pannello di controllo può venire dopo.
+3. **Due stati**, fissa e a scomparsa, più la riduzione automatica quando la finestra è stretta (pannelli da grandi a piccoli, poi a un solo pulsante; menu e icone in eccesso in ≡ e ⋯).
+4. **Nel primo rilascio**: pulsanti divisi, interruttori, pannelli che si allungano con la puntina, schede contestuali, accesso rapido deciso dall'app.
+5. **Tastiera**: le lettere compaiono dopo Alt rilasciato da solo o F10, in tutti gli stili; nessun Alt+lettera diretto, così le scorciatoie Alt+… già usate (`Alt+N`, `Alt+D`, `Alt+W`) restano.
+6. **Le voci si collegano alle scorciatoie** con `command`: la barra mostra i tasti scelti dall'utente e il comando si esegue con `shortcuts.run`.
+7. **Per ora nessuna app la usa**; la prima sarà Logic Studio.
+
+**Alternative scartate.** Due componenti separati (barra dei menu e barra multifunzione): l'app dovrebbe descrivere i comandi due volte e l'utente non potrebbe scegliere. I quattro stati di AutoCAD (completa, titoli dei pannelli, pulsanti dei pannelli, solo schede): la riduzione automatica fa già gli stati intermedi quando servono. Alt+lettera diretto: si scontra con le scorciatoie esistenti. Gallerie (scelte in riquadri) subito: nessuna app le chiede ancora.
+
+**Quando ripensarla.** Se un'app vuole far personalizzare all'utente il contenuto (accesso rapido, schede e pannelli nascosti, come fa AutoCAD): allora le voci devono avere id stabili e serve una disposizione salvata, come `menus` per i menu contestuali. Se più app vogliono lo stesso stile: la preferenza generale nel Pannello di controllo.

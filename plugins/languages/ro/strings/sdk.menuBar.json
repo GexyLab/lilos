@@ -1,0 +1,18 @@
+{
+  "bar": "Bară de meniuri",
+  "quick": "Acces rapid",
+  "style": "Stilul barei",
+  "style.classic": "Clasic",
+  "style.icons": "Pictograme",
+  "style.ribbon": "Panglică",
+  "autoHide": "Ascundere automată",
+  "titles": "Titlurile panourilor",
+  "reset": "Așa cum o setează aplicația",
+  "pin": "Păstrează bara deschisă",
+  "unpin": "Ascunde automat bara",
+  "menus": "Alte meniuri",
+  "more": "Mai multe",
+  "moreCommands": "Mai multe comenzi",
+  "keepOpen": "Păstrează deschis",
+  "options": "{name}: opțiuni"
+}

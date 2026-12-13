@@ -1,0 +1,18 @@
+{
+  "bar": "Barre de menus",
+  "quick": "Accès rapide",
+  "style": "Style de la barre",
+  "style.classic": "Classique",
+  "style.icons": "Icônes",
+  "style.ribbon": "Ruban",
+  "autoHide": "Masquer automatiquement",
+  "titles": "Titres des groupes",
+  "reset": "Comme défini par l'application",
+  "pin": "Garder la barre ouverte",
+  "unpin": "Masquer automatiquement la barre",
+  "menus": "Autres menus",
+  "more": "Plus",
+  "moreCommands": "Plus de commandes",
+  "keepOpen": "Garder ouvert",
+  "options": "{name} : options"
+}

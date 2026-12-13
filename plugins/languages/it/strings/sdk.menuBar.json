@@ -1,0 +1,18 @@
+{
+  "bar": "Barra dei menu",
+  "quick": "Accesso rapido",
+  "style": "Stile della barra",
+  "style.classic": "Classica",
+  "style.icons": "Icone",
+  "style.ribbon": "Multifunzione",
+  "autoHide": "A scomparsa",
+  "titles": "Titoli dei pannelli",
+  "reset": "Come l'app",
+  "pin": "Tieni la barra aperta",
+  "unpin": "Barra a scomparsa",
+  "menus": "Altri menu",
+  "more": "Altro",
+  "moreCommands": "Altri comandi",
+  "keepOpen": "Tieni aperto",
+  "options": "{name}: opzioni"
+}

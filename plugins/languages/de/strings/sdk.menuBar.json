@@ -1,0 +1,18 @@
+{
+  "bar": "Menüleiste",
+  "quick": "Schnellzugriff",
+  "style": "Leistenstil",
+  "style.classic": "Klassisch",
+  "style.icons": "Symbole",
+  "style.ribbon": "Multifunktionsleiste",
+  "autoHide": "Automatisch ausblenden",
+  "titles": "Gruppentitel",
+  "reset": "Wie von der App vorgegeben",
+  "pin": "Leiste geöffnet lassen",
+  "unpin": "Leiste automatisch ausblenden",
+  "menus": "Weitere Menüs",
+  "more": "Mehr",
+  "moreCommands": "Weitere Befehle",
+  "keepOpen": "Geöffnet lassen",
+  "options": "{name}: Optionen"
+}

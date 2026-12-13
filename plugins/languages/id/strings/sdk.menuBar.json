@@ -1,0 +1,18 @@
+{
+  "bar": "Bilah menu",
+  "quick": "Akses Cepat",
+  "style": "Gaya bilah",
+  "style.classic": "Klasik",
+  "style.icons": "Ikon",
+  "style.ribbon": "Pita",
+  "autoHide": "Sembunyikan otomatis",
+  "titles": "Judul panel",
+  "reset": "Sesuai pengaturan aplikasi",
+  "pin": "Biarkan bilah tetap terbuka",
+  "unpin": "Sembunyikan bilah otomatis",
+  "menus": "Menu lainnya",
+  "more": "Lainnya",
+  "moreCommands": "Perintah lainnya",
+  "keepOpen": "Biarkan terbuka",
+  "options": "{name}: opsi"
+}

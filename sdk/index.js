@@ -36,6 +36,7 @@ export { splitName, fileType, fileTypeList } from './core/fileTypes.js';
 // UI
 export { icon, logo } from './ui/icons.js';
 export { openMenu, closeMenu } from './ui/ContextMenu.js';
+export { MenuBar } from './ui/MenuBar.js';
 export { avatar } from './ui/avatar.js';
 export { appIcon } from './ui/appIcon.js';
 export { toggle, checkbox, selectField, segmented, radios, swatches, slider, textField, actionButton, busyButton } from './ui/controls.js';

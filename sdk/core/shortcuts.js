@@ -196,6 +196,19 @@ class Shortcuts extends Emitter {
     return null;
   }
 
+  /** True if the command is registered and active now (its when(), if any, returns true). */
+  active(id) {
+    const cmd = this.#commands.get(id);
+    return !!cmd && (!cmd.when || !!cmd.when());
+  }
+
+  /** Run a command as its keys would, if it is active (menus, buttons). Returns true if it ran. */
+  run(id, event = null) {
+    if (!this.active(id)) return false;
+    this.#commands.get(id).run(event);
+    return true;
+  }
+
   /** True if the event matches one of the command's combos. */
   matches(event, id) {
     const combo = comboFromEvent(event);
