@@ -75,7 +75,7 @@ Sotto gli editor c'è una scheda per ogni console del progetto, la principale pe
 Senza prova il pannello dice «Prova il progetto per vedere qui le sue console.» Durante una prova:
 
 - ogni riga ha l'ora (`14:05:32`) e il colore del suo livello; le domande e le risposte hanno un loro stile;
-- il pannello mostra le ultime 1000 righe di ogni console e scorre da solo, se eri in fondo;
+- il pannello mostra le ultime 1000 righe di ogni console e **scorre da solo** finché la barra di scorrimento è alla fine; se la sposti più su per rileggere, lo scorrimento automatico si ferma e la console resta dove sei; riportando la barra alla fine riparte da solo. Vale anche per una console staccata in una finestra, per una console fuori dall'IDE e per la componente console di una finestra;
 - quando un blocco fa una domanda, il pannello si apre su quella console e mette il cursore nel campo della risposta: a sinistra la domanda e `›`, a destra «Invio manda · Esc annulla · numero» (il tipo di dato);
 - **Invio** manda la risposta, **Esc** annulla la domanda; con **un tasto** basta premere il tasto.
 

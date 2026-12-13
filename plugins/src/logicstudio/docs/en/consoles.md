@@ -75,7 +75,7 @@ Under the editors there is a tab for each console of the project, the main one f
 Without a test the panel says «Test the project to see its consoles here.» During a test:
 
 - each line has the time (`14:05:32`) and the colour of its level; questions and answers have a style of their own;
-- the panel shows the last 1000 lines of each console and scrolls by itself, if you were at the bottom;
+- the panel shows the last 1000 lines of each console and **scrolls by itself** while the scroll bar is at the end; if you move it up to read back, automatic scrolling stops and the console stays where you are; moving the bar back to the end starts it again by itself. The same goes for a console detached in a window, a console outside the IDE and the console component of a window;
 - when a block asks a question, the panel opens on that console and puts the cursor in the answer field: on the left the question and `›`, on the right «Enter sends · Esc cancels · number» (the kind of answer);
 - **Enter** sends the answer, **Esc** cancels the question; with **a key** you just press the key.
 

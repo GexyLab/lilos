@@ -82,7 +82,8 @@ export class BottomPanel {
       view = new LogicConsoleView(store, { console: this.#active, labels: { hint: t('console.hint'), kinds: { text: t('kind.text'), number: t('kind.number'), bool: t('kind.bool'), key: t('kind.key') } } });
       this.#views.set(this.#active, view);
     }
-    this.#body.replaceChildren(view.el);
+    // Re-attaching the same view would reset its scroll position: leave it in place.
+    if (this.#body.childNodes.length !== 1 || this.#body.firstChild !== view.el) this.#body.replaceChildren(view.el);
   }
 
   #problemList() {

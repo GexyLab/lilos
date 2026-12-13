@@ -199,6 +199,8 @@ Firme, parametri ed esempi: [riferimento API](../doc/sviluppatore/api.md).
 
 ### Modifiche
 
+- **0.42.1** (13 dicembre 2026, lilOS 1.58.1, compatibile): `LogicConsoleView` scorre da sola finché la barra di scorrimento è alla fine, si ferma se l'utente scorre più su e riparte quando la barra torna alla fine; non perde più il segno quando la vista viene nascosta o rimessa nel DOM. [Riferimento API](../doc/sviluppatore/api.md#logicconsoles-e-logicconsoleview-uilogiclogicconsolejs)
+
 - **0.42.0** (13 dicembre 2026, lilOS 1.58.0, compatibile): nuova `MenuBar`, la barra dei menu di una finestra. L'app descrive i comandi una volta sola (schede → pannelli → voci) e la barra li mostra come menu classici, come icone o come barra multifunzione, fissa o a scomparsa; l'utente sceglie lo stile con il tasto destro (salvato in `lilos:menubar`). Pulsanti divisi, interruttori, pannelli che si allungano, schede contestuali, accesso rapido, riduzione quando la finestra è stretta, tastiera con Alt o F10. `openMenu` ha le opzioni `focusFirst`, `anchor`, `onEdge` e `onClose`; `shortcuts` ha `active(id)` e `run(id)`; nuovi simboli `pin`, `more` e `menu`. Per ora nessuna app la usa. [Riferimento API](../doc/sviluppatore/api.md#menubarjs)
 
 - **0.41.0** (28 novembre 2026, lilOS 1.57.0, compatibile): nuovi simboli `mic` (microfono), `micOff` (microfono barrato) e `speaker` (altoparlante) in `icon()`. Li usa l'icona della voce di Synergy4Lilos. [Riferimento API](../doc/sviluppatore/api.md#iconsjs)

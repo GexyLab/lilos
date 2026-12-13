@@ -1728,7 +1728,7 @@ Eventi: `select` `{ blocks, links }`, `open` `{ id }` (doppio clic su un blocco,
 Le console di un programma in esecuzione.
 
 - `new LogicConsoles(live)`: tiene le righe (le ultime 2000 per console) e le domande che arrivano dal `LiveProgram`. `list()`, `get(id)`, `asking()` (le console con una domanda), `answer(id, valore)`, `cancel(id)`, `destroy()`. Eventi: `change` `{ console }` (`null` = tutte), `ask` `{ console, ask }`, `done` `{ console }`.
-- `new LogicConsoleView(store, { console = 'main', labels })`: `el`, `show(id)` (`null` = tutte insieme, ogni riga col nome della sua console), `focus()`, `render()`, `destroy()`. Se c'è una domanda mostra la riga per rispondere: **Invio** manda, **Esc** annulla; per le domande di tipo «un tasto» basta il tasto; le risposte segrete sono nascoste.
+- `new LogicConsoleView(store, { console = 'main', labels })`: `el`, `show(id)` (`null` = tutte insieme, ogni riga col nome della sua console), `focus()`, `render()`, `destroy()`. Se c'è una domanda mostra la riga per rispondere: **Invio** manda, **Esc** annulla; per le domande di tipo «un tasto» basta il tasto; le risposte segrete sono nascoste. Le righe nuove scorrono in vista finché la barra di scorrimento è alla fine (tolleranza 4 px); se l'utente scorre più su la vista resta ferma, e riprende a seguire quando la barra torna alla fine. Nascosta, staccata dal DOM o ridimensionata, la vista torna alla fine se stava seguendo (dalla 0.42.1).
 
 ### `LogicUI` e `COMMON_INPUTS` (`ui/logic/LogicUI.js`)
 

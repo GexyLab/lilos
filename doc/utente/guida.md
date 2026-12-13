@@ -1862,7 +1862,7 @@ Un pulsante può anche, al clic, **aprire un'altra finestra** del progetto o **c
 
 Un programma scrive righe in una **console** e può fare domande a chi lo usa. Il blocco **Print (console.log)** scrive (con un livello: normale, informazione, avviso, errore); **Input (readline)** fa una domanda e aspetta la risposta, di un tipo che scegli: testo, numero, sì/no, un tasto. Puoi dargli un valore predefinito, un tempo massimo e la richiesta di nascondere quello che si scrive (per le password). Se la risposta non va bene, la domanda si ripete (si può spegnere); **Esc** annulla.
 
-In basso nell'IDE c'è una scheda per ogni console del progetto: la **principale** (con la stella) c'è sempre. Nelle **Opzioni del progetto → Console** puoi aggiungerne altre (fino a 10, con nome e colore), scegliere quante righe tenere, e scegliere **cosa succede fuori dall'IDE**, cioè quando il programma gira senza che l'IDE sia aperto:
+In basso nell'IDE c'è una scheda per ogni console del progetto: la **principale** (con la stella) c'è sempre. Una console scorre da sola mentre la sua barra di scorrimento è alla fine; se la sposti più su per rileggere si ferma, e riparte quando la riporti alla fine. Nelle **Opzioni del progetto → Console** puoi aggiungerne altre (fino a 10, con nome e colore), scegliere quante righe tenere, e scegliere **cosa succede fuori dall'IDE**, cioè quando il programma gira senza che l'IDE sia aperto:
 
 | Scelta | Cosa succede |
 | --- | --- |

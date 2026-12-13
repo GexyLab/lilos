@@ -69,10 +69,15 @@ export class LogicConsoles extends Emitter {
 
 const TIME = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-/** One console (or all of them together), with the line where a question is answered. */
+/**
+ * One console (or all of them together), with the line where a question is answered.
+ * It follows the new lines while its scroll bar is at the end; scrolled up, it stays where it is,
+ * and it follows again once the bar is back at the end.
+ */
 export class LogicConsoleView {
   el; #lines; #input; #field; #question; #hint;
   #store; #console; #labels; #off;
+  #follow = true;   // the scroll bar is at the end: new lines scroll into view
 
   constructor(store, { console = 'main', labels = {} } = {}) {
     this.#store = store;
@@ -84,6 +89,14 @@ export class LogicConsoleView {
     this.#hint = h('span', { class: 'h' });
     this.#input = h('div', { class: 'lgcon-in', hidden: true }, this.#question, this.#field, this.#hint);
     this.el = h('div', { class: 'lgcon lgc-scope' }, this.#lines, this.#input);
+    // Only the user's scrolling decides: hidden or detached, the box has no height to judge by.
+    this.#lines.addEventListener('scroll', () => {
+      if (!this.#lines.isConnected || !this.#lines.clientHeight) return;
+      this.#follow = this.#atEnd();
+    });
+    // Shown again (tab, panel, window) or resized: back to the end if following.
+    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (this.#follow) this.#toEnd(); }) : null;
+    resize?.observe(this.#lines);
     this.#field.addEventListener('keydown', e => {
       const c = this.#asking();
       if (!c) return;
@@ -95,7 +108,7 @@ export class LogicConsoleView {
     store.on('change', onChange);
     store.on('ask', onChange);
     store.on('done', onChange);
-    this.#off = () => { store.off('change', onChange); store.off('ask', onChange); store.off('done', onChange); };
+    this.#off = () => { store.off('change', onChange); store.off('ask', onChange); store.off('done', onChange); resize?.disconnect(); };
     this.render();
   }
 
@@ -103,6 +116,9 @@ export class LogicConsoleView {
   show(id) { this.#console = id; this.render(); }
   focus() { if (!this.#input.hidden) this.#field.focus(); }
   destroy() { this.#off(); this.el.remove(); }
+
+  #atEnd() { return this.#lines.scrollHeight - this.#lines.scrollTop - this.#lines.clientHeight <= 4; }
+  #toEnd() { this.#lines.scrollTop = this.#lines.scrollHeight; }
 
   #asking() {
     if (this.#console !== null) { const c = this.#store.get(this.#console); return c?.ask ? c : null; }
@@ -115,12 +131,11 @@ export class LogicConsoleView {
     const lines = all
       ? list.flatMap(c => c.lines.map(l => ({ l, c }))).sort((a, b) => a.l.at - b.l.at)
       : (list[0]?.lines ?? []).map(l => ({ l, c: list[0] }));
-    const atBottom = this.#lines.scrollHeight - this.#lines.scrollTop - this.#lines.clientHeight < 24;
     this.#lines.replaceChildren(...lines.slice(-1000).map(({ l, c }) => h('div', { class: `lgcon-line ${l.level}` },
       h('span', { class: 't' }, TIME.format(l.at)),
       all && !c.main ? h('span', { class: 'src', style: `background:${c.color || '#6b7280'}` }, c.name) : null,
       l.text)));
-    if (atBottom) this.#lines.scrollTop = this.#lines.scrollHeight;
+    if (this.#follow) this.#toEnd();
     const c = this.#asking();
     this.#input.hidden = !c;
     if (c) {
