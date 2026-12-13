@@ -2757,3 +2757,23 @@ Solo per le app di sistema (`@lilos/system`): sono elementi del DOM della pagina
 **Alternative scartate.** Tenere un componente con lo stile fissato dall'app (`styles: [uno]`): ogni barra avrebbe portato comunque il codice degli altri stili. Lo stile a icone come opzione della multifunzione: la barra degli strumenti è un'altra cosa (sempre aperta, senza pannelli).
 
 **Quando ripensarla.** Se un'app vuole dare all'utente la scelta tra barra dei menu e multifunzione: allora le due barre devono leggere la stessa descrizione dei comandi, come in D100.
+
+## D102. Logic Studio: le impostazioni collegabili
+
+**Contesto.** Le impostazioni di un blocco si scrivevano solo nelle Proprietà e restavano fisse mentre il programma girava. Per cambiarle da un collegamento serviva un ingresso apposta nel pacchetto (come `path` di SerialPort): la velocità di una porta seriale, per esempio, non si poteva scegliere da una finestra.
+
+**Decisione.** Decisa il 13 dicembre 2026 (render `design/logic-studio-impostazioni-collegabili.html`, i consigli accettati): motore 1.12.0, IDE 1.24.0, SDK 0.44.0, lilOS 1.60.0.
+
+1. **Collega** accanto a ogni impostazione nelle Proprietà: l'impostazione diventa l'ingresso `$` + chiave (`$baudRate`), in fondo agli ingressi, con un rombo sotto una riga tratteggiata. Nel file il blocco ha `settings: [chiave]`. Il valore scritto resta come valore di partenza.
+2. **Non si collegano** password (`secret`), codice (`code`), console (`console`), `atStart`, i blocchi con un `role` e le impostazioni con `linkable: false` (in Hardware: gli intervalli di lettura, `watch`, `mode` di GPIO; in Numerico: `auto` di Simula). Lo decide il registro del motore e lo dice il catalogo (`link` di ogni impostazione): IDE e `project.js` leggono la stessa cosa.
+3. **Il valore vale dal prossimo uso**: il motore lo mette in `b.config`, e i blocchi lo leggono quando lo usano. Un blocco che deve applicarlo subito ha `reconfigure(key, value, b)`; per ora nessuno ce l'ha.
+4. **«lo avvia» è spento** per questi ingressi; nel file resta `trigger: true` quando l'utente lo accende.
+5. **Un valore sbagliato** (tipo, minimo e massimo, passo intero, valori ammessi) va sull'Exception e l'impostazione resta com'era; `null` rimette il valore salvato. Le scelte accettano anche l'etichetta.
+6. **Un ingresso che fa già la stessa cosa** (stesso nome della chiave, o `input` nella definizione) è quello che **Collega** mostra o nasconde: nessun doppione e nessun progetto da convertire. Sono 146 impostazioni in tutto.
+7. Le impostazioni che dipendono da una collegata (`when`) si vedono tutte.
+8. Solo i blocchi: le componenti delle finestre hanno già i loro ingressi.
+9. La regola è nella guida dell'IDE (pagina «Impostazioni collegabili»); le pagine dei blocchi dicono solo le eccezioni.
+
+**Alternative scartate.** Tutte le impostazioni come ingressi nascosti, mostrati con l'occhio: SerialPort avrebbe avuto 13 ingressi in più nella tabella. Solo le impostazioni che il pacchetto dichiara: andavano toccati tutti i 19 pacchetti di blocchi. Riavviare il blocco (`stop` + `start`) a ogni valore: avrebbe chiuso porte e connessioni anche per un valore uguale. Portare il valore dentro i limiti senza errore: una porta aperta alla velocità sbagliata senza avviso.
+
+**Quando ripensarla.** Se molti blocchi devono applicare il valore subito: allora `reconfigure` va aggiunto ai pacchetti, a partire dalle connessioni (seriale, database). Se le componenti delle finestre chiedono la stessa cosa per le loro proprietà.

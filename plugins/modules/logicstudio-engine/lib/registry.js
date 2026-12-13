@@ -237,7 +237,7 @@ function describeBlock(def, pack) {
   return {
     pack, type: def.type, version: def.version, category: String(def.category ?? 'other'), icon: def.icon ?? 'blocks',
     label: cleanLabel(def.label, def.type), description: def.description ? cleanLabel(def.description, '') : null,
-    inputs: plainList(def.inputs), outputs: plainList(def.outputs), config: plainList(def.config),
+    inputs: plainList(def.inputs), outputs: plainList(def.outputs), config: describeConfig(def),
     grow: def.grow ? JSON.parse(JSON.stringify(def.grow)) : null, role: def.role ?? null, showError: def.showError === true,
     execution: def.execution === 'loop' ? 'loop' : 'run', upgradable: typeof def.upgrade === 'function',
     // obsolete: replaced by other blocks; saved schemas still run it, the IDE no longer offers it
@@ -246,6 +246,38 @@ function describeBlock(def, pack) {
     glyph: cleanGlyph(def.glyph),
   };
 }
+
+/**
+ * Settings that can become inputs (linkable settings): never these types (a password would leave
+ * its seal, code would be chosen by the data, a console is a choice of the project) nor `atStart`
+ * (read only when the block starts). A definition turns others off with `linkable: false`.
+ */
+const UNLINKABLE_TYPES = new Set(['secret', 'code', 'console']);
+const UNLINKABLE_KEYS = new Set(['atStart']);
+
+/**
+ * A block's settings as the IDE and project.js see them, each with `link`: the name of the input
+ * that already sets it (its `input`, or an input with the same name as its key: shown with
+ * «Collega» instead of a new port), 'port' (it becomes the input `$<key>` when the user links it),
+ * or null (it cannot be linked). `portLabel`: a short name for that input.
+ */
+function describeConfig(def) {
+  const inputs = new Set((def.inputs ?? []).map(p => p?.name));
+  return plainList(def.config).map(c => {
+    if (!c || typeof c !== 'object' || typeof c.key !== 'string') return c;
+    const out = { ...c };
+    const input = typeof c.input === 'string' && inputs.has(c.input) ? c.input : inputs.has(c.key) ? c.key : null;
+    if (c.linkable === false || def.role) out.link = null;
+    else if (input) out.link = input;
+    else out.link = SETTING_KEY.test(c.key) && !UNLINKABLE_TYPES.has(c.type) && !UNLINKABLE_KEYS.has(c.key) ? 'port' : null;
+    if (out.portLabel !== undefined) out.portLabel = cleanLabel(c.portLabel, c.key);
+    delete out.input;
+    return out;
+  });
+}
+
+/** A setting's key that can be the name of its input (`$` + key, see project.js). */
+const SETTING_KEY = /^[a-zA-Z][a-zA-Z0-9]{0,30}$/;
 
 /** A component's definition: ports seen from the schema (inputs = the schema sets, outputs = the user does). */
 function describeComponent(def, pack) {

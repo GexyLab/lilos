@@ -228,6 +228,7 @@ Su **Print** premi **Aggiungi ingresso** e rinomina la porta in `nome`. Scrivere
 
 ## Vedi anche
 
+- [Impostazioni collegabili](ide/linked-settings): un'impostazione che diventa un ingresso
 - [Collegamenti e tipi delle porte](ide/links)
 - [Schemi](ide/schemas)
 - [Console](ide/consoles)

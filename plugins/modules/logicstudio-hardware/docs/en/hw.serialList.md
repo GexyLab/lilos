@@ -27,6 +27,8 @@ Lists the serial ports of the computer where lilOS runs: the real ones, those of
 | **Watch: send when they change** (`watch`) | yes/no | no | The block reads the list by itself, now and then, and sends the outputs when it changes (the first time right away). |
 | **Check every (seconds)** (`seconds`) | from 1 to 3600 | 5 | How often it reads the list again. It is seen only with **Watch**. |
 
+«Watch: send when they change» and «Check every (seconds)» are read only when the block starts: they cannot be linked (see [Linked settings](ide/linked-settings)).
+
 ## How it works
 
 The kernel asks the system for the list with the `serialport` library. Each port is an object:
@@ -51,7 +53,7 @@ With **Watch** the **changed** output sends a pulse only when the list changes c
 [On start (main)] pulse ──▶ list [SerialPort.list (serial ports)] paths ──▶ options [Selection: select1] value ──▶ path [SerialPort (COM port)]
 ```
 
-At start the [Selection](ui.select) of the window fills with the ports; the chosen one goes to the **path** input (hidden: show it in the Properties) of the serial port, which then opens with **open**.
+At start the [Selection](ui.select) of the window fills with the ports; the chosen one goes to the **path** input (hidden: show it in the Properties with **Link** beside **Port**, or with the eye) of the serial port, which then opens with **open**.
 
 ### 2. Warning when an Arduino is plugged in
 

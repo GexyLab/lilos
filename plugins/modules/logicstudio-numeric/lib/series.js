@@ -158,7 +158,7 @@ export const blocks = [
       { key: 'tick', type: 'number', default: 100, min: 20, max: 60000, label: L('Send every (ms)', 'Invia ogni (ms)') },
       { key: 'speed', type: 'number', default: 1, min: 0.001, max: 100000, label: L('Speed (simulated time per real second)', 'Velocità (tempo simulato per secondo reale)') },
       { key: 'tMax', type: 'number', default: 0, min: 0, label: L('Stop at t (0: never)', 'Fermati a t (0: mai)') },
-      { key: 'auto', type: 'checkbox', default: false, label: L('Start by itself when the program starts', 'Parti da solo all\'avvio del programma') },
+      { key: 'auto', type: 'checkbox', default: false, linkable: false, label: L('Start by itself when the program starts', 'Parti da solo all\'avvio del programma') },
     ],
     grow: { inputs: { type: 'text', max: 15, name: 'number', label: L('equation', 'equazione') } },
     start(c) {

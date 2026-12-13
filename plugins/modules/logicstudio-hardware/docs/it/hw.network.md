@@ -26,6 +26,8 @@ Le interfacce di rete del computer dove gira lilOS (cavo, Wi-Fi, VPN): indirizzi
 | **Leggi da solo ogni (secondi, 0 = mai)** (`seconds`) | da 0 a 86400 | 0 | Con un numero, il blocco legge da solo e manda le uscite solo quando qualcosa cambia. |
 | **Anche quelle interne (loopback)** (`internal`) | sì/no | no | |
 
+«Leggi da solo ogni (secondi, 0 = mai)» si legge solo quando il blocco parte: non si collega (vedi [Impostazioni collegabili](ide/linked-settings)).
+
 ## Come funziona
 
 Ogni interfaccia: `{ name, label, ip4, ip6, mac, internal, up, type, speed, default }`. `up` dice se è collegata, `type` è `wired` o `wireless` quando il sistema lo sa, `speed` in Mbit/s, `default` è `true` per quella principale.

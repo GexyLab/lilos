@@ -189,10 +189,13 @@ Dall'alto:
 | JSON | Un valore JSON (`{"a": 1}`, `[1, 2]`); se non è JSON valido viene tenuto come testo. |
 | Testo | Al massimo 2000 caratteri. |
 
+   Accanto a ogni impostazione c'è **Collega**: l'impostazione diventa un ingresso del blocco e quello scritto resta come valore di partenza. Vedi [Impostazioni collegabili](ide/linked-settings).
+
 5. Per **Parametro** e **Return**, dopo le impostazioni: **Collegamenti nel progetto** con gli schemi collegati a questa porta, ognuno con **Scollega**, e il pulsante **Nella mappa**. Se non è collegata: «Non ancora collegata: collegala nella mappa.» In uno schema da solo: «In un progetto, questa porta si collega agli altri schemi nella mappa.»
 6. **Porte**: la tabella di **Ingressi** e **Uscite**, con il tipo di ognuna:
    - una porta di base ha il lucchetto, «Porta di base: non si toglie»;
    - una porta aggiunta ha **↑** (Sposta su), **↓** (Sposta giù) e **Togli**, e un campo per il nome se il blocco lascia sceglierlo;
+   - l'ingresso di un'impostazione collegata ha **Scollega**, e il suo **lo avvia** è spento di serie;
    - sotto ogni ingresso: **lo avvia** e il campo **iniziale** (non c'è per gli ingressi di tipo impulso). Vedi [Come funziona un blocco](ide/blocks);
    - **Aggiungi ingresso** / **Aggiungi uscita** e **Aggiunte: 2 di 16**, solo per i blocchi che lo permettono.
 7. **Blocco**: tipo, versione e pacchetto, per esempio `core.add v1 · logicstudio-core 1.0.0`.

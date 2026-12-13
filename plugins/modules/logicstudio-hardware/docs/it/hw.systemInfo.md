@@ -27,6 +27,8 @@ Le informazioni del computer dove gira lilOS: il processore e quanto lavora, la 
 |---|---|---|---|
 | **Leggi da solo ogni (secondi, 0 = mai)** (`seconds`) | da 0 a 86400 | 0 | Con un numero, il blocco legge da solo e manda le uscite ogni tanto. |
 
+«Leggi da solo ogni (secondi, 0 = mai)» si legge solo quando il blocco parte: non si collega (vedi [Impostazioni collegabili](ide/linked-settings)).
+
 ## Come funziona
 
 L'oggetto **info**:

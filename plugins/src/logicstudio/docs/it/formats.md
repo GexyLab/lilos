@@ -155,7 +155,8 @@ Un esempio completo, con un blocco con etichetta, un valore iniziale, una porta 
 | `blocks[].label` | L'etichetta (facoltativa, al massimo 80 caratteri). |
 | `blocks[].mirror` | `true` per un blocco specchiato (ingressi a destra, uscite a sinistra); solo il disegno, il motore lo ignora. Un blocco normale non ce l'ha. |
 | `blocks[].config` | Le impostazioni, con le chiavi interne (al massimo 64 KB). Quelle che mancano prendono il valore di serie. |
-| `blocks[].ports` | Per ingresso: `start` (il valore iniziale) e `trigger: false` (non lo avvia). Un ingresso senza niente di speciale non c'è. |
+| `blocks[].ports` | Per ingresso: `start` (il valore iniziale) e `trigger: false` (non lo avvia). Un ingresso senza niente di speciale non c'è. Per l'ingresso di un'impostazione collegata è il contrario: `trigger: true` se lo avvia. |
+| `blocks[].settings` | Le [impostazioni collegate](ide/linked-settings): le loro chiavi, per esempio `["baudRate"]`. Ognuna è l'ingresso `$` + chiave (`$baudRate`), che si collega come gli altri (`"to": ["serial1", "$baudRate"]`). Un blocco senza impostazioni collegate non ce l'ha; il motore ignora le chiavi che non si possono collegare. |
 | `blocks[].added` | Le porte aggiunte: `inputs` e `outputs`, ognuna `{ "id": "x1", "name": "c" }`. Gli id `x` + numero sono unici nel blocco (tra ingressi e uscite). |
 | `links` | I collegamenti: `from` = `[id del blocco, uscita]`, `to` = `[id del blocco, ingresso]`. L'uscita Exception si chiama `error`. |
 | `notes` | Riservato, vuoto. |

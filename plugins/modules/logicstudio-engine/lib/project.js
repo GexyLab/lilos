@@ -6,7 +6,9 @@
  *
  * .lsproj  { format: 'lilos-lsproj/1', name, schemas: { <name>: path }, windows: { <name>: path },
  *            main, links: [{ from: 'schema:port', to: 'schema:port' }], consoles, options, entrypoints, … }
- * .lsch    { format: 'lilos-lsch/1', name, blocks: [{ id, type, v, config, ports, added, x, y, label }],
+ * .lsch    { format: 'lilos-lsch/1', name, blocks: [{ id, type, v, config, ports, added, settings?, x, y, label }],
+ *            settings: [key] the linked settings: each is the input `$<key>`, which sets that setting
+ *            while the program runs (runtime.js); it starts the block only with ports[`$key`].trigger true
  *            links: [{ from: [block, port], to: [block, port] }], groups?, consoles? (a schema alone), view, notes }
  *            groups: [{ id, name, blocks: [ids], thread, collapsed, expose }]: a block is in one group at
  *            most; a group's port «run» is reached with its id: [group, 'run'] as `to` from a block
@@ -116,12 +118,18 @@ export function buildSpec(documents, registry, limits) {
         inputs = new Set([...cdef.inputs.map(p => p.name), ...comp.added.inputs.map(p => p.id)]);
         outputs = new Set([...cdef.outputs.map(p => p.name), ...comp.added.outputs.map(p => p.id), 'error']);
       }
+      // Linked settings: each becomes the input `$<key>` (see settingKeys)
+      const settings = def.role === 'component' ? [] : settingKeys(raw.settings, def);
+      for (const key of settings) inputs.add(SETTING + key);
       const ports = {};
       for (const [port, p] of Object.entries(plain(raw.ports) ? raw.ports : {})) {
         if (!inputs.has(port) || !plain(p)) continue;
-        ports[port] = { ...(p.start !== undefined && { start: p.start }), ...(p.trigger === false && { trigger: false }) };
+        // a setting's input starts the block only when the user says so (trigger: true)
+        const trigger = port.startsWith(SETTING) ? p.trigger === true : p.trigger !== false;
+        ports[port] = { ...(p.start !== undefined && { start: p.start }), ...(!trigger && { trigger: false }) };
       }
       for (const p of def.inputs) if (p.trigger === false && !ports[p.name]) ports[p.name] = { trigger: false };
+      for (const key of settings) ports[SETTING + key] ??= { trigger: false };
       byId.set(raw.id, { inputs, outputs });
       // The ports that carry a pulse (true, then back to false): the runtime needs them for the proxies too
       const types = def.role === 'component' ? registry.componentDef(windows[config.window].components[config.component].type) : def;
@@ -190,6 +198,19 @@ export function buildSpec(documents, registry, limits) {
   }
 
   return { schemas, projectLinks, windows, consoles: consolesOf(project ?? schemaDocs[schemaNames[0]], limits), options: optionsOf(project) };
+}
+
+/** The name of a linked setting's input: `$` + the setting's key (never the name of a defined port). */
+export const SETTING = '$';
+
+/**
+ * The linked settings of a block (its `settings`: [key]): only the keys of settings that become a
+ * port of their own (catalog `link: 'port'`); the others are left out, as the IDE would.
+ */
+function settingKeys(raw, def) {
+  if (!Array.isArray(raw)) return [];
+  const ok = new Set((def.config ?? []).filter(c => c?.link === 'port').map(c => c.key));
+  return [...new Set(raw.filter(k => typeof k === 'string' && ok.has(k)))];
 }
 
 function splitRef(ref) {

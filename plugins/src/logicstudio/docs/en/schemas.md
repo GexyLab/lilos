@@ -189,10 +189,13 @@ From the top:
 | JSON | A JSON value (`{"a": 1}`, `[1, 2]`); if it is not valid JSON it is kept as text. |
 | Text | At most 2000 characters. |
 
+   Beside each setting there is **Link**: the setting becomes an input of the block and what is written stays as the value at the start. See [Linked settings](ide/linked-settings).
+
 5. For **Parameter** and **Return**, after the settings: **Links in the project** with the schemas linked to this port, each with **Unlink**, and the **In the map** button. If it is not linked: «Not linked yet: link it in the map.» In a schema alone: «In a project, this port can be linked to other schemas in the map.»
 6. **Ports**: the table of **Inputs** and **Outputs**, with the type of each:
    - a base port has the padlock, «Base port: it cannot be removed»;
    - an added port has **↑** (Move up), **↓** (Move down) and **Remove**, and a field for the name if the block lets you choose it;
+   - the input of a linked setting has **Unlink**, and its **starts it** is off by default;
    - under each input: **starts it** and the **at start** field (it is not there for inputs of type pulse). See [How a block works](ide/blocks);
    - **Add input** / **Add output** and **Added: 2 of 16**, only for the blocks that allow it.
 7. **Block**: type, version and package, for example `core.add v1 · logicstudio-core 1.0.0`.

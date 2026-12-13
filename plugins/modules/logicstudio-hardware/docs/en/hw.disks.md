@@ -24,6 +24,8 @@ The disks of the computer where lilOS runs: for each one the total, used and fre
 |---|---|---|---|
 | **Read by itself every (seconds, 0 = never)** (`seconds`) | from 0 to 86400 | 0 | |
 
+«Read by itself every (seconds, 0 = never)» is read only when the block starts: it cannot be linked (see [Linked settings](ide/linked-settings)).
+
 ## How it works
 
 `mount` is where the disk is seen (`C:`, `/`, `/mnt/dati`), `fs` the device, `type` the type (NTFS, ext4…); `size`, `used` and `free` are in bytes, `percent` from 0 to 100. USB sticks and network disks mounted in the system are there too.

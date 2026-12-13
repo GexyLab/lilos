@@ -58,6 +58,9 @@
 .lgc-p.added > span { font-style: italic; }
 .lgc-p.dim { opacity: .45; }
 .lgc-p.notrigger > span { text-decoration: underline dotted; }
+/* a linked setting's input: a diamond, after the other inputs (the first one under a dashed line) */
+.lgc-p.setting .lgc-dot { border-radius: 2px; transform: rotate(45deg) scale(.85); }
+.lgc-p.setting.first { margin-top: 3px; border-top: 1px dashed color-mix(in srgb, var(--on-canvas) 25%, transparent); }
 /* the output Exception: bright red, never dimmed, so it is seen even when nothing is linked to it */
 .lgc-p.error { color: var(--lt-error); font-weight: 700; }
 .lgc-p.error.dim { opacity: 1; }

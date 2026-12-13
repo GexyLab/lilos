@@ -60,6 +60,7 @@ I due pannelli laterali si allargano e si stringono trascinando la barra tra lor
 |---|---|
 | [Progetti](ide/projects) | Creare, aprire, salvare, chiudere un progetto; l'elenco **Progetto**; le **Opzioni del progetto**. |
 | [Schemi](ide/schemas) | L'editor degli schemi: mettere blocchi, selezionare, spostare, i menu, le Proprietà di un blocco, la **Mappa**. |
+| [Impostazioni collegabili](ide/linked-settings) | **Collega**: un'impostazione di un blocco diventa un ingresso, e il suo valore arriva mentre il programma gira. |
 | [Collegamenti e tipi delle porte](ide/links) | Come si fanno e si tolgono i collegamenti, i tipi delle porte, quando un collegamento è segnato, i collegamenti tra schemi. |
 | [Gruppi](ide/groups) | Raggruppare blocchi, la porta **Run**, le porte esposte, comprimere un gruppo in un blocco, il thread a parte. |
 | [Come funziona un blocco](ide/blocks) | Ingressi, «lo avvia», valore iniziale, una cosa alla volta, l'uscita **Exception**, le porte aggiuntive, i cicli. |

@@ -211,7 +211,9 @@ export class LogicCanvas extends Emitter {
     const portEls = new Map();
     const row = (p, side) => {
       const el = portRow(p, side, b.id, p.name, (side === 'in' ? linkedIn : linkedOut).has(p.name));
-      if (side === 'in' && b.ports?.[p.name]?.trigger === false) el.classList.add('notrigger');
+      if (side === 'in' && (p.setting ? !p.trigger : b.ports?.[p.name]?.trigger === false)) el.classList.add('notrigger');
+      // a linked setting's input: a diamond, the first one under a dashed line
+      if (p.setting) el.classList.add('setting', ...(p === ports.inputs.find(q => q.setting) ? ['first'] : []));
       if (exposed.has(`${side}:${p.name}`)) el.classList.add('exposed');
       portEls.set(`${side}:${p.name}`, el);
       return el;

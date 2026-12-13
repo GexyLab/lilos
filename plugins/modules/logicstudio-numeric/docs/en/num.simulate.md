@@ -44,6 +44,8 @@ With **Add input** (in Properties) you add more **equations**: every added input
 | **Stop at t (0: never)** (`tMax`) | number (from 0) | `0` | The simulated time to stop at (0: never). |
 | **Start by itself when the program starts** (`auto`) | yes / no | no | If turned on, the simulation starts by itself when the schema starts (only if **start** is not linked). |
 
+«Start by itself when the program starts» is read only when the block starts: it cannot be linked (see [Linked settings](ide/linked-settings)).
+
 ## How it works
 
 The equations are in the form `y' = f(t, y)`: write the right side, with `t` for the time and the name of the variable (`-0.5 y` for `y' = -0.5 y`). A system has one equation per variable, in the order of **Variables**: for an oscillator with `y` and `v` write `v; -k*y`. The syntax of the expressions is explained in the page [Functions and derivatives](logicstudio-functions), section «Expressions»; angles are in radians.

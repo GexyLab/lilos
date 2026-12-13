@@ -155,7 +155,8 @@ A complete example, with a block with a label, a start value, an added port, a S
 | `blocks[].label` | The label (optional, at most 80 characters). |
 | `blocks[].mirror` | `true` for a mirrored block (inputs on the right, outputs on the left); only the drawing, the engine ignores it. A normal block does not have it. |
 | `blocks[].config` | The settings, with the internal keys (at most 64 KB). Missing ones take the default value. |
-| `blocks[].ports` | Per input: `start` (the start value) and `trigger: false` (it does not start it). An input with nothing special is not there. |
+| `blocks[].ports` | Per input: `start` (the start value) and `trigger: false` (it does not start it). An input with nothing special is not there. For the input of a linked setting it is the other way round: `trigger: true` when it starts it. |
+| `blocks[].settings` | The [linked settings](ide/linked-settings): their keys, for example `["baudRate"]`. Each is the input `$` + key (`$baudRate`), linked like the others (`"to": ["serial1", "$baudRate"]`). A block without linked settings does not have it; the engine ignores keys that cannot be linked. |
 | `blocks[].added` | The added ports: `inputs` and `outputs`, each `{ "id": "x1", "name": "c" }`. The ids `x` + number are unique in the block (among inputs and outputs). |
 | `links` | The links: `from` = `[id of the block, output]`, `to` = `[id of the block, input]`. The Exception output is called `error`. |
 | `notes` | Reserved, empty. |

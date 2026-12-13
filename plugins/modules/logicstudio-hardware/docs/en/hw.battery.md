@@ -28,6 +28,8 @@ The battery of the computer where lilOS runs (a laptop, a Raspberry Pi with a UP
 | **Read by itself every (seconds, 0 = never)** (`seconds`) | from 0 to 86400 | 60 | How often the block reads by itself. |
 | **Low under (%)** (`threshold`) | from 1 to 99 | 20 | |
 
+«Read by itself every (seconds, 0 = never)» is read only when the block starts: it cannot be linked (see [Linked settings](ide/linked-settings)).
+
 ## How it works
 
 The **battery** object: `{ present, percent, charging, plugged, minutesLeft, cycles, health, voltage, model }`. `present` is `false` on a computer without a battery (the other outputs are then `null` or `false`); `minutesLeft` is the minutes left when the system knows; `health` is the present capacity compared with the one when new, in percent.

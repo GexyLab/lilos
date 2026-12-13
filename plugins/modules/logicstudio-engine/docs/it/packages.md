@@ -134,6 +134,7 @@ Quando tutto va bene il log dice: `Logic Studio: pacchetto logicstudio-esempio 1
 | `step(inputs, b)` | Solo per `execution: 'loop'` |
 | `stop(b)` | Facoltativa: quando il programma si ferma |
 | `upgrade(config, from, added)` | Facoltativa: aggiorna le impostazioni salvate da una versione vecchia del blocco |
+| `reconfigure(key, value, b)` | Facoltativa, dal motore 1.12.0: un'impostazione collegata (vedi sotto) ha appena cambiato valore (`b.config[key]` è già `value`); applicalo subito se serve (per esempio riaprendo una connessione) |
 | `role` | Riservato ai blocchi di base (`schemaIn`, `schemaOut`, `component`, `catchAll`): non usarlo |
 | `showError` | `true`: l'uscita **Exception** si vede nel disegno da subito, invece di essere nascosta di serie (dal motore 1.4.1 e lilOS 1.44.0). Per i blocchi il cui scopo è proprio lanciare eccezioni, come [Throw](core.throw) |
 | `obsolete` | Un'etichetta `{ en, it }` (o `true`) per un blocco sostituito da altri. Il motore lo esegue ancora negli schemi già salvati (dal motore 1.8.0), il catalogo lo dà come `obsolete`, l'IDE (dal 1.17.0) non lo mostra nell'elenco **Blocchi** e scrive il testo nel pannello **Proprietà**. Per esempio `core.convert`, sostituito da [Cast in numero (Number())](core.toNumber) e dagli altri quattro Cast |
@@ -168,7 +169,7 @@ L'utente può dare a ogni ingresso un **valore iniziale**, che il motore manda a
 
 ### Le impostazioni: config
 
-`config` è una lista: `{ key, type, default, label, options, min, max, step, when }`.
+`config` è una lista: `{ key, type, default, label, options, min, max, step, when, linkable, input, portLabel }`.
 
 | `type` | Nelle Proprietà | Valore in `b.config` |
 |---|---|---|
@@ -182,9 +183,24 @@ L'utente può dare a ogni ingresso un **valore iniziale**, che il motore manda a
 | `secret` | Una password: quello che si scrive non si vede e non torna mai indietro; il motore lo **cifra** per l'utente su questo lilOS (motore 1.7.0) | Il testo cifrato `ls1:…` (o `''`): aprilo nell'azione con `tools.secret(testo)`, mai nel worker |
 
 - `default` è il valore di partenza: `b.config` ha sempre i predefiniti, coperti da quello che l'utente ha scelto.
-- `min`, `max` e `step` valgono solo per il campo dell'IDE: il motore **non** li controlla. Controlla tu i valori in `run`.
+- `min`, `max` e `step` valgono per il campo dell'IDE e per i valori che arrivano a un'impostazione collegata; il motore **non** li controlla per quello che è scritto nel file. Controlla tu i valori in `run`.
 - `when: { chiave: valore }` (o `{ chiave: [valori] }`) mostra l'impostazione solo quando un'altra ha quel valore.
 - Le impostazioni di un blocco salvate in uno schema sono al massimo 64 KB.
+
+### Le impostazioni collegate
+
+Dal motore 1.12.0 (IDE 1.24.0, lilOS 1.60.0) l'utente può far diventare un'impostazione un ingresso del blocco, con **Collega** nelle Proprietà (vedi [Impostazioni collegabili](ide/linked-settings)). L'ingresso si chiama `$` + la chiave (`$baudRate`) e di serie non avvia il blocco. Il valore che arriva viene controllato con le regole del campo (`type`, `min`, `max`, `step` intero, `options`) e messo in `b.config[key]` finché il programma gira; un valore sbagliato va sull'**Exception** e l'impostazione resta com'era; `null` rimette il valore salvato.
+
+Niente da fare nel pacchetto: un blocco che legge `b.config` quando lo usa prende il valore nuovo **dal prossimo uso**. Per il resto:
+
+| Campo | Cosa fa |
+|---|---|
+| `linkable: false` | L'impostazione non si collega. Mettilo sulle impostazioni lette **solo in `start()`** (un intervallo di lettura, una modalità scelta all'avvio): cambiarle dopo non farebbe niente. Non si collegano mai `secret`, `code`, `console` e `atStart` |
+| `input: 'nome'` | Il blocco ha già un ingresso che fa la stessa cosa: **Collega** mostra quello invece di aggiungerne uno. Un ingresso con lo **stesso nome** della chiave vale già così (per esempio `path` di [SerialPort](logicstudio-hardware/hw.serial)) |
+| `portLabel: { en, it }` | Il nome dell'ingresso nel disegno; di serie è `label` senza la parte tra parentesi finale («Velocità (baud)» → «Velocità») |
+| `reconfigure(key, value, b)` (nella definizione) | Per applicare il valore **subito**: per esempio una connessione aperta da riaprire. Quello che lancia va sull'**Exception** |
+
+I blocchi con un `role` non hanno impostazioni collegabili. Il catalogo dà a ogni impostazione `link`: `'port'`, il nome dell'ingresso che la imposta, o `null`.
 
 ### Le porte aggiunte: grow
 

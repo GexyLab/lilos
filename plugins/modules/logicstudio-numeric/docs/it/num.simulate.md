@@ -44,6 +44,8 @@ Con **Aggiungi ingresso** (nelle Proprietà) si aggiungono altre **equazioni**: 
 | **Fermati a t (0: mai)** (`tMax`) | numero (da 0) | `0` | Il tempo simulato a cui fermarsi (0: mai). |
 | **Parti da solo all'avvio del programma** (`auto`) | sì / no | no | Se attivata, la simulazione parte da sola all'avvio dello schema (solo se **avvia** non è collegato). |
 
+«Parti da solo all'avvio del programma» si legge solo quando il blocco parte: non si collega (vedi [Impostazioni collegabili](ide/linked-settings)).
+
 ## Come funziona
 
 Le equazioni sono nella forma `y' = f(t, y)`: si scrive il lato destro, con `t` per il tempo e il nome della variabile (`-0.5 y` per `y' = -0.5 y`). Un sistema ha un'equazione per variabile, nell'ordine di **Variabili**: per un oscillatore con `y` e `v` si scrive `v; -k*y`. La sintassi delle espressioni è spiegata nella pagina [Funzioni e derivate](logicstudio-functions), sezione «Le espressioni»; gli angoli sono in radianti.

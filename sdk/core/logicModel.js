@@ -109,6 +109,13 @@ export function portsOf(item, def, { lang = 'en', component = null, errorLabel =
   const extra = side => (added?.[side] ?? []).map(p => ({ name: p.id, label: p.name, type: src?.grow?.[side]?.type ?? 'any', added: true, trigger: true }));
   const inputs = [...base('inputs'), ...extra('inputs')];
   const outputs = [...base('outputs'), ...extra('outputs')];
+  // Linked settings, after the other inputs: `setting` is the key, `trigger` off unless turned on
+  if (!component) {
+    for (const s of linkedSettings(item, def)) {
+      const name = SETTING_PORT + s.key;
+      inputs.push({ name, label: settingPortLabel(s.field, lang), type: SETTING_TYPES[s.field.type] ?? 'any', added: false, setting: s.key, trigger: item?.ports?.[name]?.trigger === true, hiddenByDefault: false });
+    }
+  }
   // A schema port has the type chosen in its settings
   if (def?.role === 'schemaIn' && outputs[0]) outputs[0].type = item?.config?.type ?? 'any';
   if (def?.role === 'schemaOut' && inputs[0]) inputs[0].type = item?.config?.type ?? 'any';
@@ -118,6 +125,36 @@ export function portsOf(item, def, { lang = 'en', component = null, errorLabel =
   for (const p of inputs) p.hidden = portHidden(item, 'inputs', p.name, p.hiddenByDefault);
   for (const p of outputs) p.hidden = portHidden(item, 'outputs', p.name, p.hiddenByDefault);
   return { inputs, outputs };
+}
+
+/**
+ * Linked settings: a setting of a block that becomes one of its inputs while the program runs
+ * (the engine checks the value with the setting's rules; the saved value is the one at the start).
+ * The catalog gives each setting `link`: 'port' (it gets an input of its own, `$<key>`, when its
+ * key is in the block's `settings`), the name of an input that already sets it (shown instead of a
+ * new port), or null (it cannot be linked: a password, code, «atStart», `linkable: false`…).
+ */
+export const SETTING_PORT = '$';
+const SETTING_TYPES = { number: 'number', checkbox: 'bool', bool: 'bool', select: 'text', text: 'text', textarea: 'text', color: 'text', json: 'any' };
+
+/** The settings of a definition that can be linked: [{ key, field, link }] (link 'port' or an input's name). */
+export function linkableSettings(def) {
+  if (!def || def.role) return [];
+  return (def.config ?? []).filter(c => c?.key && c.link).map(c => ({ key: c.key, field: c, link: c.link }));
+}
+
+/** The settings of a block linked with an input of their own (its `settings`, kept only when the catalog allows them). */
+export function linkedSettings(item, def) {
+  const keys = new Set(Array.isArray(item?.settings) ? item.settings : []);
+  return linkableSettings(def).filter(s => s.link === 'port' && keys.has(s.key));
+}
+
+/** The name on the drawing of a setting's input: its `portLabel`, else its label without the part in brackets. */
+export function settingPortLabel(field, lang = 'en') {
+  const own = label(field?.portLabel, lang);
+  if (own) return own;
+  const full = label(field?.label, lang) || String(field?.key ?? '');
+  return full.replace(/\s*\([^)]*\)\s*$/, '').trim() || full;
 }
 
 /**
@@ -132,6 +169,13 @@ export function portHidden(item, side, name, byDefault = null) {
   const v = item?.hide?.[side]?.[name];
   if (typeof v === 'boolean') return v;
   return typeof byDefault === 'boolean' ? byDefault : side === 'outputs' && name === 'error';
+}
+
+/** item.settings of a file (the linked settings): keys only, each once, or null. */
+function cleanSettings(raw) {
+  if (!Array.isArray(raw)) return null;
+  const keys = [...new Set(raw.filter(k => typeof k === 'string' && /^[a-zA-Z][a-zA-Z0-9]{0,30}$/.test(k)))].slice(0, 200);
+  return keys.length ? keys : null;
 }
 
 /** item.hide of a file, kept only as { inputs: { name: bool }, outputs: { name: bool } }. */
@@ -249,6 +293,7 @@ export class LogicSchema extends LogicDocument {
         ...(plain(b.added) && { added: { inputs: Array.isArray(b.added.inputs) ? b.added.inputs : [], outputs: Array.isArray(b.added.outputs) ? b.added.outputs : [] } }),
         ...(cleanHide(b.hide) && { hide: cleanHide(b.hide) }),
         ...(b.mirror === true && { mirror: true }),
+        ...(cleanSettings(b.settings) && { settings: cleanSettings(b.settings) }),
       }));
     // A group's «run» is reached with the group's id
     const groupIds = new Set((Array.isArray(raw.groups) ? raw.groups : []).map(g => g?.id).filter(id => typeof id === 'string' && !ids.has(id)));
@@ -509,15 +554,44 @@ export class LogicSchema extends LogicDocument {
     });
   }
 
-  /** An input's options: start (a value at the start) and trigger (false: it keeps the value without starting the block). */
+  /**
+   * An input's options: start (a value at the start) and trigger (false: it keeps the value without
+   * starting the block). A linked setting's input (`$<key>`) is the other way round: it starts the
+   * block only with trigger true, kept in the file.
+   */
   setPort(id, port, { start, trigger } = {}) {
     this.edit('port', data => {
       const b = data.blocks.find(x => x.id === id);
       if (!b) return;
       const p = { ...(b.ports[port] ?? {}) };
       if (start !== undefined) { if (start === null || start === '') delete p.start; else p.start = clone(start); }
-      if (trigger !== undefined) { if (trigger) delete p.trigger; else p.trigger = false; }
+      if (trigger !== undefined) {
+        if (String(port).startsWith(SETTING_PORT)) { if (trigger) p.trigger = true; else delete p.trigger; }
+        else if (trigger) delete p.trigger; else p.trigger = false;
+      }
       if (Object.keys(p).length) b.ports[port] = p; else delete b.ports[port];
+    });
+  }
+
+  /**
+   * Links a setting of a block (it becomes its input `$<key>`) or unlinks it (one step of the
+   * history): unlinked, its input goes with its links, its options and its exposure by a group.
+   * Only for the settings whose catalog `link` is 'port' (see linkableSettings).
+   */
+  setSettingLinked(id, key, on) {
+    this.edit('setting', data => {
+      const b = data.blocks.find(x => x.id === id);
+      if (!b || typeof key !== 'string' || !/^[a-zA-Z][a-zA-Z0-9]{0,30}$/.test(key)) return;
+      const list = (b.settings ?? []).filter(k => k !== key);
+      if (on) list.push(key);
+      if (list.length) b.settings = list; else delete b.settings;
+      if (on) return;
+      const port = SETTING_PORT + key;
+      delete b.ports[port];
+      if (b.hide?.inputs) { delete b.hide.inputs[port]; if (!cleanHide(b.hide)) delete b.hide; }
+      data.links = data.links.filter(l => !(l.to[0] === id && l.to[1] === port));
+      for (const g of data.groups ?? []) g.expose = g.expose.filter(e => !(e.block === id && e.side === 'in' && e.port === port));
+      tidyGroups(data);
     });
   }
 

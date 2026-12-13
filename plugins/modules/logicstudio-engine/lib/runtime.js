@@ -43,9 +43,19 @@
  * reached their inputs stays). With nothing linked to «run» the group never starts. A value that
  * reaches a block of a group not started stays on its input without starting it. A group with
  * `thread` runs in a worker of its own (host.thread): here its blocks are stubs that pass values on.
+ *
+ * Linked settings: a value on the input `$<key>` (see project.js) is checked with the setting's
+ * rules (settings.js) and becomes b.config[key] until the program stops (the saved project never
+ * changes); null brings back the saved value. A wrong value goes to the Exception and the setting
+ * stays as it was. Blocks read b.config when they use it: the new value counts from their next
+ * use; a definition may apply it at once with reconfigure(key, value, b). The input starts the
+ * block only when its `trigger` is on (off by default, project.js). A group started again keeps it.
  */
 
+import { coerceSetting } from './settings.js';
+
 const ERROR_PORT = 'error';
+const SETTING = '$';
 const RUN_PORT = 'run';
 const YIELD_EVERY = 200;
 const MIN_LOOP_MS = 10;
@@ -155,7 +165,7 @@ export class Program {
       out: [...(def.outputs ?? []).filter(p => p.type === 'pulse').map(p => p.name), ...(def.grow?.outputs?.type === 'pulse' ? added.outputs.map(p => p.id) : [])],
     };
     const node = {
-      key: `${schema}/${b.id}`, schema, id: b.id, def, config, label: b.label ?? null,
+      key: `${schema}/${b.id}`, schema, id: b.id, def, config, saved: { ...config }, label: b.label ?? null,
       ports: b.ports ?? {}, added,
       pulseIn: new Set(pulses.in ?? []), pulseOut: new Set(pulses.out ?? []), pulsed: new Set(),
       values: {}, links: new Map(), linkedIn: new Set(), memory: {}, timers: new Set(), inbox: [], pumping: false, failed: false,
@@ -421,6 +431,8 @@ export class Program {
           node.pulsed.clear();
           continue;
         }
+        // A linked setting: it changes b.config (a wrong value: the Exception, nothing else)
+        if (port.startsWith(SETTING) && !(await this.#setting(node, port.slice(SETTING.length), value))) continue;
         // Its group has not started: the value stays on the input, the block does not start
         if (node.grp && !node.grp.running) { this.#unpulse(node); continue; }
         if (node.pulseIn.has(port) && !isOn(value)) continue;
@@ -433,6 +445,27 @@ export class Program {
     } finally {
       node.pumping = false;
     }
+  }
+
+  /**
+   * A value on a linked setting's input: b.config[key] changes (null: back to the saved value), then
+   * the definition's reconfigure() if it has one. false when the value is wrong: the message goes to
+   * the block's Exception and the setting stays as it was.
+   */
+  async #setting(node, key, value) {
+    const field = (node.def.config ?? []).find(c => c?.key === key);
+    if (!field) return false;
+    let next;
+    if (value === null) next = node.saved[key];
+    else {
+      try { next = coerceSetting(field, value); } catch (err) {
+        this.#emit(node, ERROR_PORT, { message: messageOf(err), block: node.id, type: node.def.type, schema: node.schema, at: Date.now() });
+        return false;
+      }
+    }
+    if (next === undefined) delete node.config[key]; else node.config[key] = next;
+    if (typeof node.def.reconfigure === 'function') await this.#guarded(node, () => node.def.reconfigure(key, next, node.ctx));
+    return !this.#stopped;
   }
 
   /** At most runsPer10s runs in 10 s: more means a loop that never ends (a cycle of links). */

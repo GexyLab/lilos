@@ -228,6 +228,7 @@ On **Print** press **Add input** and rename the port to `nome`. Typing in the fi
 
 ## See also
 
+- [Linked settings](ide/linked-settings): a setting that becomes an input
 - [Links and port types](ide/links)
 - [Schemas](ide/schemas)
 - [Consoles](ide/consoles)

@@ -24,6 +24,8 @@ I dischi del computer dove gira lilOS: per ognuno lo spazio totale, usato e libe
 |---|---|---|---|
 | **Leggi da solo ogni (secondi, 0 = mai)** (`seconds`) | da 0 a 86400 | 0 | |
 
+«Leggi da solo ogni (secondi, 0 = mai)» si legge solo quando il blocco parte: non si collega (vedi [Impostazioni collegabili](ide/linked-settings)).
+
 ## Come funziona
 
 `mount` è dove si vede il disco (`C:`, `/`, `/mnt/dati`), `fs` il dispositivo, `type` il tipo (NTFS, ext4…); `size`, `used` e `free` sono in byte, `percent` da 0 a 100. Ci sono anche le chiavette USB e i dischi di rete montati nel sistema.

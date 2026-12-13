@@ -36,6 +36,8 @@ A GPIO line of a Linux board, like a Raspberry Pi: reading a button or a sensor,
 | **PWM frequency (Hz)** (`frequency`) | from 1 to 1000000 | 1000 | |
 | **Starts on its own (edges)** (`atStart`) | yes/no | yes | With Input: edges, starts watching when the program starts. |
 
+«Use» is read only when the block starts: it cannot be linked (see [Linked settings](ide/linked-settings)).
+
 ## How it works
 
 The kernel uses the programs of **libgpiod** (`sudo apt install gpiod`, versions 1 and 2), never a shell: only checked numbers.

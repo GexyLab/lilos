@@ -132,6 +132,7 @@ When all goes well the log says: `Logic Studio: pacchetto logicstudio-esempio 1.
 | `step(inputs, b)` | Only for `execution: 'loop'` |
 | `stop(b)` | Optional: when the program stops |
 | `upgrade(config, from, added)` | Optional: upgrades the settings saved by an old version of the block |
+| `reconfigure(key, value, b)` | Optional, from engine 1.12.0: a linked setting (see below) has just changed (`b.config[key]` is already `value`); apply it at once if needed (for example by opening a connection again) |
 | `role` | Reserved for the base blocks (`schemaIn`, `schemaOut`, `component`, `catchAll`): do not use it |
 | `showError` | `true`: the **Exception** output is shown on the drawing from the start, instead of being hidden by default (from engine 1.4.1 and lilOS 1.44.0). For blocks whose purpose is to throw exceptions, like [Throw](core.throw) |
 | `obsolete` | A label `{ en, it }` (or `true`) for a block replaced by others. The engine still runs it in schemas already saved (from engine 1.8.0), the catalog gives it as `obsolete`, the IDE (from 1.17.0) does not show it in the **Blocks** list and writes the text in the **Properties** panel. For example `core.convert`, replaced by [Cast to number (Number())](core.toNumber) and the other four Casts |
@@ -166,7 +167,7 @@ The user can give every input a **start value**, which the engine sends at start
 
 ### The settings: config
 
-`config` is a list: `{ key, type, default, label, options, min, max, step, when }`.
+`config` is a list: `{ key, type, default, label, options, min, max, step, when, linkable, input, portLabel }`.
 
 | `type` | In the Properties | Value in `b.config` |
 |---|---|---|
@@ -180,9 +181,24 @@ The user can give every input a **start value**, which the engine sends at start
 | `secret` | A password: what is typed is never shown nor given back; the engine **encrypts** it for the user on this lilOS (engine 1.7.0) | The encrypted text `ls1:…` (or `''`): open it in the action with `tools.secret(text)`, never in the worker |
 
 - `default` is the starting value: `b.config` always has the defaults, covered by what the user chose.
-- `min`, `max` and `step` hold only for the field of the IDE: the engine does **not** check them. Check the values yourself in `run`.
+- `min`, `max` and `step` hold for the field of the IDE and for the values that reach a linked setting; the engine does **not** check them for what is written in the file. Check the values yourself in `run`.
 - `when: { key: value }` (or `{ key: [values] }`) shows the setting only when another one has that value.
 - The settings of a block saved in a schema are at most 64 KB.
+
+### Linked settings
+
+From engine 1.12.0 (IDE 1.24.0, lilOS 1.60.0) the user can turn a setting into an input of the block, with **Link** in the Properties (see [Linked settings](ide/linked-settings)). The input is named `$` + the key (`$baudRate`) and by default it does not start the block. The value that arrives is checked with the field's rules (`type`, `min`, `max`, whole `step`, `options`) and put in `b.config[key]` while the program runs; a wrong value goes to the **Exception** and the setting stays as it was; `null` brings back the saved value.
+
+Nothing to do in the package: a block that reads `b.config` when it uses it gets the new value **from its next use**. Otherwise:
+
+| Field | What it does |
+|---|---|
+| `linkable: false` | The setting cannot be linked. Put it on settings read **only in `start()`** (a reading interval, a mode chosen at the start): changing them later would do nothing. `secret`, `code`, `console` and `atStart` are never linked |
+| `input: 'name'` | The block already has an input that does the same: **Link** shows it instead of adding one. An input with the **same name** as the key already counts (for example `path` of [SerialPort](logicstudio-hardware/hw.serial)) |
+| `portLabel: { en, it }` | The input's name on the drawing; by default the `label` without the final part in brackets («Speed (baud)» → «Speed») |
+| `reconfigure(key, value, b)` (in the definition) | To apply the value **at once**: for example an open connection to open again. What it throws goes to the **Exception** |
+
+Blocks with a `role` have no linkable settings. The catalog gives each setting `link`: `'port'`, the name of the input that sets it, or `null`.
 
 ### Added ports: grow
 

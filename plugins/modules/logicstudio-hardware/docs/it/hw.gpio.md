@@ -36,6 +36,8 @@ Una linea GPIO di una scheda Linux, come un Raspberry Pi: leggere un pulsante o 
 | **Frequenza PWM (Hz)** (`frequency`) | da 1 a 1000000 | 1000 | |
 | **Parte da solo (fronti)** (`atStart`) | sì/no | sì | Con Ingresso: fronti, comincia a sorvegliare quando parte il programma. |
 
+«Uso» si legge solo quando il blocco parte: non si collega (vedi [Impostazioni collegabili](ide/linked-settings)).
+
 ## Come funziona
 
 Il kernel usa i programmi di **libgpiod** (`sudo apt install gpiod`, versioni 1 e 2), mai una shell: solo numeri controllati.

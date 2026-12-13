@@ -164,6 +164,14 @@
 .ls-field { display: grid; gap: 3px; margin-bottom: 8px; }
 .ls-field > span { color: var(--dim); font-size: 11.5px; }
 .ls-field.ro { grid-template-columns: 1fr auto; align-items: center; }
+/* a setting with «Collega» beside it; linked: its field is the value at the start */
+.ls-set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: end; }
+.ls-set > .ls-field { min-width: 0; }
+.ls-set-link { margin-bottom: 8px; color: var(--faint); }
+.ls-set-link[aria-disabled="true"] { opacity: .35; cursor: default; }
+.ls-set-link.on { background: var(--accent); color: #fff; }
+.ls-set.linked > .ls-field > span { color: var(--accent); font-weight: 600; }
+.ls-set-hint { margin: -6px 0 8px; }
 .ls-ro { color: var(--text); }
 .ls-port-line { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
 .ls-port-line em { margin-left: auto; color: var(--faint); font-style: normal; font-size: 11px; }

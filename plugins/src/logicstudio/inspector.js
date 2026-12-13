@@ -1,4 +1,4 @@
-import { h, icon, textField, selectField, checkbox, actionButton, messageBox, portsOf, PORT_TYPES, logic } from '@lilos/sdk';
+import { h, icon, textField, selectField, checkbox, actionButton, messageBox, portsOf, PORT_TYPES, logic, SETTING_PORT, settingPortLabel } from '@lilos/sdk';
 import { docButton, blockDocAddress } from './docs.js';
 import { textareaField, colorField } from './fields.js';
 import { t, i18n } from './i18n.js';
@@ -11,6 +11,9 @@ import { t, i18n } from './i18n.js';
  * (not when it is linked); the Exception output starts hidden. For a block in a group, the button
  * beside the eye exposes the port (reached from outside the group). For a group: its name,
  * collapsed or not, its thread, its «Run» and the ports it exposes.
+ * «Collega» beside a setting makes it an input of the block (a linked setting, see linkableSettings
+ * of the SDK): what is written stays as the value at the start; settings that depend on a linked
+ * one (`when`) are all shown. Unlinking an input with links asks first.
  */
 export class Inspector {
   el;
@@ -185,10 +188,18 @@ export class Inspector {
     const config = (def.config ?? []).filter(c => !(def.role === 'component'));
     if (config.length) {
       out.push(this.#section(t('inspector.settings')));
+      // linked settings: their value arrives while the program runs, so what depends on them is all shown
+      const linked = new Set(config.filter(c => this.#settingLinked(doc, block, def, c)).map(c => c.key));
       for (const c of config) {
-        if (c.when && !Object.entries(c.when).every(([k, want]) => (Array.isArray(want) ? want.includes(block.config[k]) : block.config[k] === want))) continue;
-        if (c.type === 'checkbox') out.push(h('div', { class: 'ls-field' }, checkbox({ value: !!block.config[c.key], label: studio.label(c), onChange: v => view.doc.setConfig(block.id, c.key, v) })));
-        else out.push(this.#row(studio.label(c), this.#control(view, block, def, c)));
+        if (c.when && !Object.entries(c.when).every(([k, want]) => linked.has(k) || (Array.isArray(want) ? want.includes(block.config[k]) : block.config[k] === want))) continue;
+        const field = c.type === 'checkbox'
+          ? h('div', { class: 'ls-field' }, checkbox({ value: !!block.config[c.key], label: studio.label(c), onChange: v => view.doc.setConfig(block.id, c.key, v) }))
+          : this.#row(studio.label(c), this.#control(view, block, def, c));
+        out.push(h('div', { class: `ls-set${linked.has(c.key) ? ' linked' : ''}` }, field, this.#linkButton(view, block, def, c, linked.has(c.key))));
+        if (linked.has(c.key)) {
+          const input = c.link === 'port' ? settingPortLabel(c, i18n.lang) : portsOf(block, def, { lang: i18n.lang }).inputs.find(p => p.name === c.link)?.label ?? c.link;
+          out.push(h('p', { class: 'ls-hint ls-set-hint' }, t(c.link === 'port' ? 'inspector.settingLinked' : 'inspector.settingInput', { name: input })));
+        }
       }
       if (def.role === 'schemaIn' || def.role === 'schemaOut') out.push(...this.#schemaPortLinks(view, block, def));
     }
@@ -240,7 +251,11 @@ export class Inspector {
           ? textField({ value: p.label, maxLength: 60, className: 'ls-port-name', onChange: v => doc.renamePort(block.id, side, p.name, v) })
           : h('span', { class: p.added ? 'added' : '' }, p.label);
         let tail;
-        if (!p.added) tail = h('span', { class: 'ls-lock', title: t('inspector.basePort') }, icon('lock'));
+        // a linked setting's input goes with «Scollega» (the setting is fixed again)
+        if (p.setting) {
+          const c = (def.config ?? []).find(x => x.key === p.setting);
+          tail = h('button', { type: 'button', class: 'ls-link-btn danger', disabled: view.canvas?.readOnly, onclick: () => c && this.#linkSetting(view, block, def, c, false) }, t('inspector.unlinkShort'));
+        } else if (!p.added) tail = h('span', { class: 'ls-lock', title: t('inspector.basePort') }, icon('lock'));
         else if (comp) tail = h('span', { class: 'ls-hint' }, t('inspector.ofComponent'));
         else {
           const i = added.indexOf(p);
@@ -261,6 +276,50 @@ export class Inspector {
   }
 
   #linked(doc, block, side, p) { return doc.linksOf(block.id, p.name, side).length > 0; }
+
+  /**
+   * Whether a setting is linked: with an input of its own (`$<key>`, in the block's `settings`), or
+   * (a setting an input of the block already sets) when that input is shown or linked.
+   */
+  #settingLinked(doc, block, def, c) {
+    if (!c.link) return false;
+    if (c.link === 'port') return (block.settings ?? []).includes(c.key);
+    const p = portsOf(block, def, { lang: i18n.lang }).inputs.find(x => x.name === c.link);
+    return !!p && (!p.hidden || doc.linksOf(block.id, p.name, 'inputs').length > 0);
+  }
+
+  /** «Collega» beside a setting: it becomes an input of the block, or a fixed setting again. Off (with why) when it cannot be linked. */
+  #linkButton(view, block, def, c, on) {
+    const can = !!c.link;
+    const title = !can ? t('inspector.notLinkable') : t(on ? 'inspector.unlinkSetting' : 'inspector.linkSetting');
+    return h('button', {
+      type: 'button', class: `ls-icon-btn ls-set-link${on ? ' on' : ''}`, title, 'aria-label': `${title}: ${this.#studio.label(c)}`,
+      'aria-pressed': can ? (on ? 'true' : 'false') : null,
+      // not `disabled` when it cannot be linked: its tooltip says why
+      'aria-disabled': can ? null : 'true',
+      disabled: view.canvas?.readOnly,
+      onclick: () => { if (can) this.#linkSetting(view, block, def, c, !on); },
+    }, icon('link'));
+  }
+
+  /** Links a setting or unlinks it; unlinking an input with links asks first (they go too). */
+  async #linkSetting(view, block, def, c, on) {
+    const doc = view.doc;
+    const port = c.link === 'port' ? SETTING_PORT + c.key : c.link;
+    const links = on ? [] : doc.linksOf(block.id, port, 'inputs');
+    if (links.length) {
+      const res = await messageBox(this.#studio.win, {
+        icon: 'warning', title: t('inspector.unlinkSettingQ', { name: this.#studio.label(c) }), text: t('inspector.removeLinks', { n: links.length }),
+        buttons: ['cancel', { value: 'ok', label: t('inspector.unlinkShort'), danger: true }],
+      });
+      if (res !== 'ok') return;
+    }
+    if (c.link === 'port') { doc.setSettingLinked(block.id, c.key, on); return; }
+    // a setting an input already sets: «Collega» shows that input (unlinked: its links go, then it is hidden)
+    const p = portsOf(block, def, { lang: i18n.lang }).inputs.find(x => x.name === port);
+    if (links.length) doc.disconnect(links);
+    doc.setPortHidden(block.id, 'inputs', port, !on, p?.hiddenByDefault ?? null);
+  }
 
   /** The eye of a port: hides it on the drawing or shows it again; a linked port is always shown. */
   #eye(view, block, side, p) {
@@ -288,7 +347,8 @@ export class Inspector {
   #inputOptions(doc, block, p) {
     const opt = block.ports?.[p.name] ?? {};
     return h('span', { class: 'ls-in-opts' },
-      checkbox({ value: opt.trigger !== false, label: t('inspector.starts'), onChange: on => doc.setPort(block.id, p.name, { trigger: on }) }),
+      // a linked setting's input starts the block only when turned on
+      checkbox({ value: p.setting ? opt.trigger === true : opt.trigger !== false, label: t('inspector.starts'), onChange: on => doc.setPort(block.id, p.name, { trigger: on }) }),
       p.type !== 'pulse' ? textField({ value: opt.start === undefined ? '' : JSON.stringify(opt.start), placeholder: t('inspector.startValue'), className: 'ls-start', mono: true,
         onChange: v => { let value = v.trim(); if (value === '') value = null; else { try { value = JSON.parse(value); } catch { /* a word: text */ } } doc.setPort(block.id, p.name, { start: value }); } }) : null);
   }

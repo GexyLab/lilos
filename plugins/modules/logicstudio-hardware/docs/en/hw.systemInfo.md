@@ -27,6 +27,8 @@ The information about the computer where lilOS runs: the processor and how hard 
 |---|---|---|---|
 | **Read by itself every (seconds, 0 = never)** (`seconds`) | from 0 to 86400 | 0 | With a number, the block reads by itself and sends the outputs now and then. |
 
+«Read by itself every (seconds, 0 = never)» is read only when the block starts: it cannot be linked (see [Linked settings](ide/linked-settings)).
+
 ## How it works
 
 The **info** object:

@@ -108,7 +108,8 @@ function every(b, type, seconds, fn) {
 }
 
 const usbField = (key, en, it) => ({ key, type: 'text', default: '', label: L(`${en} (hex, e.g. 2341)`, `${it} (esadecimale, es. 2341)`) });
-const pollField = (def = 0) => ({ key: 'seconds', type: 'number', default: def, min: 0, max: 86400, label: L('Read by itself every (seconds, 0 = never)', 'Leggi da solo ogni (secondi, 0 = mai)') });
+// read only when the block starts: never a linked setting (linkable: false)
+const pollField = (def = 0) => ({ key: 'seconds', type: 'number', default: def, min: 0, max: 86400, linkable: false, label: L('Read by itself every (seconds, 0 = never)', 'Leggi da solo ogni (secondi, 0 = mai)') });
 const atStartField = (en, it, def = false) => ({ key: 'atStart', type: 'checkbox', default: def, label: L(en, it) });
 const cameraField = { key: 'camera', type: 'text', default: '', label: L('Webcam (name; empty: the first one)', 'Webcam (nome; vuoto: la prima)') };
 const micField = (en = 'Microphone (name; empty: the default one)', it = 'Microfono (nome; vuoto: quello predefinito)') => ({ key: 'mic', type: 'text', default: '', label: L(en, it) });
@@ -177,8 +178,8 @@ export const blocks = [
       { name: 'changed', type: 'pulse', label: L('changed', 'cambiate') },
     ],
     config: [
-      { key: 'watch', type: 'checkbox', default: false, label: L('Watch: send when they change', 'Sorveglia: manda quando cambiano') },
-      { key: 'seconds', type: 'number', default: 5, min: 1, max: 3600, label: L('Check every (seconds)', 'Controlla ogni (secondi)'), when: { watch: true } },
+      { key: 'watch', type: 'checkbox', default: false, linkable: false, label: L('Watch: send when they change', 'Sorveglia: manda quando cambiano') },
+      { key: 'seconds', type: 'number', default: 5, min: 1, max: 3600, linkable: false, label: L('Check every (seconds)', 'Controlla ogni (secondi)'), when: { watch: true } },
     ],
     start(b) {
       if (!b.config.watch) return;
@@ -740,7 +741,7 @@ export const blocks = [
       { name: 'falling', type: 'pulse', label: L('falling edge', 'fronte di discesa') },
     ],
     config: [
-      { key: 'mode', type: 'select', default: 'input', label: L('Use', 'Uso'), options: [
+      { key: 'mode', type: 'select', default: 'input', linkable: false, label: L('Use', 'Uso'), options: [
         { value: 'input', label: L('Input: read', 'Ingresso: leggi') }, { value: 'output', label: L('Output: write', 'Uscita: scrivi') },
         { value: 'edges', label: L('Input: edges', 'Ingresso: fronti') }, { value: 'pwm', label: L('PWM (sysfs)', 'PWM (sysfs)') },
       ] },
