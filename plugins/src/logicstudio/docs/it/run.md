@@ -4,16 +4,16 @@ Un progetto (o uno schema da solo) gira nel **motore** di Logic Studio come **pr
 
 | Tipo | Come parte | Cosa fa girare | Quanto dura |
 |---|---|---|---|
-| **Prova** | **Prova** nell'IDE (o **F5**) | Il progetto **com'è negli editor**, anche non salvato | Finché premi **Ferma**, chiudi l'IDE o apri un altro progetto, e al massimo **5 minuti** (di serie) |
-| **Attivo** | **Attiva** nell'IDE | Il progetto **salvato** | Finché lo fermi: anche con l'IDE chiuso, anche con lilOS chiuso nel browser; riparte quando riparte il computer su cui gira lilOS |
+| **Prova** | **Esegui → Prova** nell'IDE (o **F5**) | Il progetto **com'è negli editor**, anche non salvato | Finché premi **Ferma**, chiudi l'IDE o apri un altro progetto, e al massimo **5 minuti** (di serie) |
+| **Attivo** | **Esegui → Attiva** nell'IDE | Il progetto **salvato** | Finché lo fermi: anche con l'IDE chiuso, anche con lilOS chiuso nel browser; riparte quando riparte il computer su cui gira lilOS |
 | **App (non installata)** | Aprendo il file `.lsapp` di un'app fatta con **Crea app…** | La copia del progetto dentro l'app | Finché le sue finestre sono aperte |
 | **Riga di comando** | `lilos logic run FILE ARGOMENTI…` in un terminale del computer | Il progetto **salvato**, con gli argomenti | Finché il comando lo aspetta; vedi [I programmi](logicstudio-engine/programs) |
 
 ## Prova
 
-1. Premi **Prova** (▶) nella barra, o **F5** (anche mentre scrivi in un campo).
+1. Premi **Prova** (▶) in **Esegui → Prova** o nell'accesso rapido, oppure **F5** (non mentre scrivi in un campo).
 2. Prima di chiamare il motore, l'IDE controlla il progetto. Se trova un problema grave, la prova **non parte** e la scheda **Problemi** si apre con l'elenco.
-3. Se va tutto bene, il pulsante diventa **Prova in corso 00:12** (il tempo che passa, anche nella barra di stato) e compare **Ferma**.
+3. Se va tutto bene, il pulsante diventa **Ferma** e la barra di stato dice **Prova in corso 00:12** (il tempo che passa).
 4. Per fermarla: **Ferma**, oppure **F5** di nuovo.
 
 La prova usa **tutti** gli schemi e le finestre del progetto: quelli aperti nelle schede così come sono adesso, gli altri come sono salvati. Uno schema da solo fa girare solo se stesso.
@@ -102,7 +102,7 @@ I messaggi del motore sono in italiano qualunque sia la lingua di lilOS.
 
 **Attiva** fa girare il progetto come **programma attivo**: va avanti con l'IDE chiuso e con lilOS chiuso nel browser, perché gira sul computer di lilOS. È il modo per un programma che deve lavorare sempre (accendere qualcosa ogni mattina, controllare un sito ogni ora, contare gli eventi della giornata).
 
-1. Premi **Attiva** («Fa girare il progetto salvato come programma attivo: va avanti anche a lilOS chiuso»).
+1. Premi **Esegui → Attiva** («Fa girare il progetto salvato come programma attivo: va avanti anche a lilOS chiuso»).
 2. Se ci sono modifiche non salvate: **Salvare prima di attivare?** — «Un programma attivo fa girare il progetto salvato.» con **Annulla** e **Salva tutto**.
 3. Se lo stesso progetto (lo stesso file) è già attivo: **«Nome» è già attivo** — «Il programma attivo si ferma e riparte con il progetto com'è adesso.» con **Annulla** e **Sostituisci**. **Sostituisci** ferma e toglie il vecchio.
 4. Se va bene: **«Nome» è attivo** — «Gira in lilOS anche con questa finestra e lilOS chiusi, finché non lo fermi dalla Home.»
@@ -166,7 +166,7 @@ E sotto: «Al massimo il 25% della CPU e 128 MB di memoria per tutti i miei prog
 
 ## Le impostazioni di Logic Studio
 
-La finestra **Impostazioni di Logic Studio** si apre con il pulsante ≡ nella barra in alto (c'è sempre, anche senza un progetto aperto) o con **Impostazioni** nella Home. Se è già aperta, torna davanti. Prima di Logic Studio IDE 1.21.0 queste impostazioni erano una sezione del Pannello di controllo.
+La finestra **Impostazioni di Logic Studio** si apre con **File → Impostazioni di Logic Studio** o con **Impostazioni** nella Home. Se è già aperta, torna davanti. Prima di Logic Studio IDE 1.21.0 queste impostazioni erano una sezione del Pannello di controllo.
 
 | Scheda | Chi la vede | Cosa c'è |
 |---|---|---|

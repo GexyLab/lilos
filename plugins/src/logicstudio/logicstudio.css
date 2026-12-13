@@ -2,22 +2,15 @@
 .ls { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--surface); color: var(--text); font-size: 12.5px; }
 .ls .ico { width: 14px; height: 14px; flex: none; }
 
-.ls-tbar { flex: none; display: flex; align-items: center; gap: 2px; padding: 4px 8px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
-.ls-tb { height: 26px; min-width: 28px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; border-radius: var(--radius-sm); border: 0; background: none; color: var(--text); cursor: pointer; font: inherit; }
-.ls-tb:hover:not(:disabled) { background: var(--hover); }
-.ls-tb:disabled { opacity: .45; cursor: default; }
-.ls-tb.test { color: var(--success); font-weight: 600; }
-.ls-tb.run { color: #1d7c4d; font-weight: 600; opacity: 1; background: color-mix(in srgb, var(--success) 14%, transparent); }
-.ls-tb.stop { color: var(--danger); }
-.ls-tb.pct { min-width: 46px; justify-content: center; color: var(--dim); }
-.ls-tbar .sep { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
-.ls-tbar .sp { flex: 1; }
 
 .ls-work { flex: 1; display: flex; min-height: 0; }
 .ls-left, .ls-right { flex: none; display: flex; flex-direction: column; min-height: 0; background: var(--side); }
 .ls-left { border-right: 1px solid var(--border); }
 .ls-right { border-left: 1px solid var(--border); background: var(--surface); }
 .ls-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* the Ribbon of the tab shown, under the tab strip (Home has none) */
+.ls-barhost { flex: none; min-width: 0; }
+.ls-barhost:empty { display: none; }
 .ls-center { flex: 1; min-height: 0; position: relative; display: flex; }
 .ls-editor { flex: 1; min-width: 0; min-height: 0; display: flex; position: relative; }
 .ls-editor > .lgc { flex: 1; }
@@ -299,7 +292,6 @@
 .ls-wtitle > i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
 .ls-wbody { flex: 1; min-height: 0; overflow: auto; padding: 0; }
 .ls-wbody > .lui { height: 100%; }
-.ls-tb.on { background: var(--accent-soft); color: var(--accent); }
 .lui-moving { opacity: .4; }
 .ls-app-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 8px; }
 .ls-app-preview .app-icon { width: 40px; height: 40px; }

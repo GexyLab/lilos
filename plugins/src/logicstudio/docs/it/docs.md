@@ -18,7 +18,7 @@ La documentazione di Logic Studio si legge dentro l'IDE, nella finestra **Docume
 | La palette (Blocchi o Componenti) | Tasto destro sulla voce → **Documentazione**, oppure **F1** sulla voce | La pagina di quel blocco o di quella componente. |
 | L'elenco **Progetto** | Tasto destro su un gruppo, una cartella o un elemento → **Documentazione** | Schemi, Finestre o [Progetti](ide/projects). |
 | Le **Proprietà** | Il pulsante **?** accanto al nome del blocco o della componente | La pagina di ciò che è selezionato. |
-| Ovunque nell'IDE | **F1**, oppure il pulsante **?** a destra nella barra degli strumenti | La pagina di ciò che è selezionato; senza selezione, la pagina dell'editor aperto (Schemi, Finestre, la Mappa porta a Progetti, la Home a questa guida). |
+| Ovunque nell'IDE | **F1** (non mentre scrivi in un campo), oppure **Aiuto → Documentazione** nel Ribbon | La pagina di ciò che è selezionato; senza selezione, la pagina dell'editor aperto (Schemi, Finestre, la Mappa porta a Progetti, la Home a questa guida). |
 
 La finestra è una sola: se è già aperta, va in primo piano e mostra la pagina nuova.
 

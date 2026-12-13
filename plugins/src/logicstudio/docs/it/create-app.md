@@ -6,7 +6,7 @@
 
 ## Passo passo
 
-1. Apri il progetto e premi **Crea app…** nella barra («Fa un'app di lilOS dal progetto, e la esegue»).
+1. Apri il progetto e premi **File → Crea app…** («Fa un'app di lilOS dal progetto, e la esegue»).
 2. Se ci sono modifiche non salvate, l'IDE **salva tutto** senza chiedere.
 3. Si apre **Crea un'app da «Nome»**: «L'app ha le finestre del progetto e usa il motore di questo lilOS. Per ora non si installa: gira dalla sua cartella, solo per te, mentre le sue finestre sono aperte.» In alto vedi l'icona come sarà, e «Il pacchetto va in `~/App create/<id>`: apri il suo file .lsapp per eseguirla di nuovo.»
 4. Compila i campi:

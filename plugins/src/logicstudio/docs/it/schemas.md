@@ -53,7 +53,7 @@ Un blocco nuovo ha le impostazioni di serie del suo pacchetto e un id fatto dal 
 
 ### I blocchi in una finestra, come icone
 
-Al posto della scheda **Blocchi** puoi avere i blocchi **in una finestra a parte, come icone**: lo scegli in **Impostazioni di Logic Studio → Blocchi e componenti** (vedi [Le impostazioni di Logic Studio](ide/run)). Il pannello a sinistra tiene allora solo **Progetto**, e nella barra compare il pulsante **Blocchi** (**Componenti** con una finestra aperta), che apre e chiude la finestra; anche **Ctrl+B**.
+Al posto della scheda **Blocchi** puoi avere i blocchi **in una finestra a parte, come icone**: lo scegli in **Impostazioni di Logic Studio → Blocchi e componenti** (vedi [Le impostazioni di Logic Studio](ide/run)). Il pannello a sinistra tiene allora solo **Progetto**, e in **Visualizza → Pannelli** compare **Blocchi in una finestra** (**Componenti in una finestra** con una finestra aperta), che apre e chiude la finestra; anche **Ctrl+B** (anche mentre scrivi in un campo; il tasto si cambia nel Pannello di controllo → Usabilità → Scorciatoie).
 
 - La finestra si apre sui **gruppi**: le categorie, ognuna con la sua icona, il suo colore e quanti blocchi ha. **Un clic su un gruppo** mostra i suoi blocchi come icone, con il nome sotto. Un gruppo con sottocategorie le mostra come sezioni, con **Altri** in fondo. **‹ Gruppi** torna indietro (anche **Alt+←**, o **Backspace** con la ricerca vuota).
 - **Cerca** in alto cerca **nella pagina aperta**: in un gruppo solo lì (sotto il campo c'è scritto **Cerca solo in Logica**); nella pagina dei gruppi, cioè in cima a tutto, **ovunque**, con i risultati divisi per gruppo e **Apri ›** per andare al gruppo. Se in un gruppo non trovi quello che cerchi ma altri gruppi sì, compare **Anche in altri gruppi: 3 · Cerca ovunque**, che porta ai gruppi con la stessa ricerca. Cerca nel nome, nel tipo (`core.add`) e nel simbolo (`+`, `π`). **Esc** svuota la ricerca, e un altro **Esc** torna ai gruppi.
@@ -74,9 +74,9 @@ In questi menu non c'è il blocco **Parametro** e l'oggetto delle componenti: pr
 
 | Cosa | Come |
 |---|---|
-| Ingrandire e rimpicciolire | **Rotella** del mouse (con o senza **Ctrl**), intorno al puntatore; nella barra **−** e **+** (di 1,2 volte) intorno al centro. Da 20% a 250%. |
-| Tornare al 100% | Clic sulla percentuale nella barra (**Dimensione reale**). |
-| Vedere tutto | **Adatta** nella barra o nel menu del foglio: mostra tutti i blocchi, al massimo al 120%. |
+| Ingrandire e rimpicciolire | **Rotella** del mouse (con o senza **Ctrl**), intorno al puntatore; in **Visualizza → Zoom** **Ingrandisci** e **Rimpicciolisci** (di 1,2 volte) intorno al centro. Da 20% a 250%. |
+| Tornare al 100% | **Visualizza → Zoom → Dimensione reale**. |
+| Vedere tutto | **Visualizza → Zoom → Adatta** o nel menu del foglio: mostra tutti i blocchi, al massimo al 120%. |
 | Spostare la vista | Tieni premuto **Spazio** e trascina; oppure trascina con il **tasto centrale**; **Maiusc+rotella** sposta in orizzontale. |
 | Raggiungere un blocco fuori vista | Quando un collegamento porta a un blocco che non si vede, sul bordo della vista, dove il collegamento esce, c'è un'etichetta con una freccia e il **nome di quel blocco**. Se più collegamenti della stessa porta escono vicini, l'etichetta ha i nomi di tutti i loro blocchi (fino a tre, poi «+2»…). Un clic su un nome porta quel blocco al centro della vista, allo stesso zoom, e lo seleziona. |
 
@@ -106,7 +106,7 @@ Ogni spostamento, duplicazione o eliminazione si annulla con **Ctrl+Z**.
 
 Un blocco **specchiato** ha gli **ingressi a destra** e le **uscite a sinistra**: serve quando un blocco riceve da destra e manda a sinistra, per esempio in un ciclo che torna indietro, così i collegamenti non fanno il giro del blocco. Cambia solo il disegno: il blocco funziona come prima.
 
-- Seleziona uno o più blocchi e premi **Specchia** nella barra in alto; oppure tasto destro su un blocco → **Specchia**.
+- Seleziona uno o più blocchi e premi **Home → Blocchi → Specchia** (o **Specchia** nella scheda **Blocco**); oppure tasto destro su un blocco → **Specchia**.
 - Ogni blocco selezionato si gira: uno normale diventa specchiato, uno specchiato torna normale. Premere di nuovo lo rimette com'era.
 - I collegamenti escono e arrivano dal lato nuovo; il titolo e le scritte restano leggibili.
 - È un passo di Annulla (**Ctrl+Z**) e si salva nello schema; una copia (**Ctrl+D**) resta specchiata.
@@ -115,6 +115,24 @@ Un blocco **specchiato** ha gli **ingressi a destra** e le **uscite a sinistra**
 > **Ctrl+D** non controlla il numero massimo di blocchi: oltre il limite te ne accorgi alla prova. Duplicando un **oggetto di componente** ottieni due oggetti della stessa componente nello stesso schema, e la prova lo rifiuta («La componente … ha già il suo oggetto in questo schema: …»): cambia la componente della copia o eliminala.
 
 I tasti valgono quando il foglio è in primo piano (dopo un clic sul foglio).
+
+## Il Ribbon di uno schema
+
+Ogni scheda di schema ha il suo Ribbon (vedi [Com'è fatta la finestra dell'IDE](ide/index)). Gli stessi comandi sono nei menu col tasto destro.
+
+| Scheda | Cosa c'è |
+|---|---|
+| **File** | **Nuovo** (Progetto…, Nuovo schema, Nuova finestra), **Apri progetto…**, **Apri recenti**, **Salva tutto**, **Opzioni del progetto**, **Crea app…**, **Impostazioni di Logic Studio**, **Chiudi scheda**. |
+| **Home** | **Annulla** (Annulla, Ripeti); **Selezione** (Seleziona tutto, Duplica, Elimina); **Blocchi** (**Aggiungi blocco ▾**: i blocchi per categoria, il blocco va al centro della vista; **Etichetta…**; **Specchia**); **Disponi** (**Allinea ▾** con gli 8 allineamenti, da 2 blocchi; **Raggruppa** Ctrl+G; **Sciogli il gruppo** Ctrl+Maiusc+G). |
+| **Esegui** | **Prova** (F5; durante una prova diventa **Ferma**), **Argomenti…** (premuto quando le prove hanno argomenti; sopra c'è la riga), **Attiva**. |
+| **Visualizza** | **Zoom** (Adatta, Ingrandisci, Rimpicciolisci, Dimensione reale); **Pannelli** (Progetto e blocchi, Proprietà, Console, e **Blocchi in una finestra**, Ctrl+B, solo se le impostazioni li mettono in una finestra); **Vai a** (Mappa, Home). |
+| **Aiuto** | **Documentazione** (F1), **Guida degli schemi**, **Guida di Logic Studio**, **Scorciatoie da tastiera**. |
+
+Con la selezione compaiono schede in più, che diventano la scheda mostrata e spariscono quando la selezione si svuota:
+
+- **Blocco** (blocchi selezionati): **Etichetta…**, **Scrivi il testo** (per i disegni), **Specchia**, **Duplica**, **Apri la sua finestra** (per l'oggetto di una componente), **Documentazione del blocco**; il pannello **Gruppo** (**Raggruppa**, **Aggiungi al gruppo ▾**, **Togli dal gruppo**); il pannello **Disponi** (**Allinea ▾**, **Elimina**).
+- **Gruppo** (un gruppo selezionato, nessun blocco): **Ridotto** (interruttore), **Rinomina il gruppo**, l'interruttore del thread, **Duplica**, **Sciogli il gruppo**, **Documentazione dei gruppi**, **Elimina**.
+- **Collegamento** (solo collegamenti selezionati): **Documentazione dei collegamenti**, **Elimina il collegamento**.
 
 ## I menu (tasto destro)
 
@@ -213,7 +231,7 @@ Quando cambi il nome di una porta, i collegamenti della mappa che la usano lo se
 
 ## La Mappa
 
-Il pulsante **Mappa** (nella barra o accanto al nome del progetto) apre la scheda **«Progetto» · Mappa**, sempre seconda dopo la Home:
+**Visualizza → Vai a → Mappa** apre la scheda **«Progetto» · Mappa**, sempre seconda dopo la Home:
 
 - ogni **schema** è un riquadro con il suo nome, i suoi **Ingressi di schema** a sinistra e le **Uscite di schema** a destra;
 - ogni **finestra** è un riquadro con il nome (★ se è la main) e una riga che dice quante componenti ha e in quali schemi stanno i loro oggetti: «6 componenti · oggetti in comandi, nord» o «6 componenti · nessun oggetto negli schemi»;
@@ -228,7 +246,7 @@ Cosa puoi fare:
 
 Senza niente di selezionato, le Proprietà della mappa mostrano **Progetto** (**Nome**, **Finestra main**) e **Collegamenti tra schemi**, ognuno con **Scollega**, o **Nessun collegamento**. In fondo: «Trascina da un'uscita di uno schema a un ingresso di un altro per collegarli. Le finestre si raggiungono con gli oggetti delle loro componenti negli schemi.»
 
-La barra ha **Adatta**; la barra di stato dice «4 schemi · 2 finestre · 3 collegamenti tra schemi». Nella mappa non si creano né si eliminano elementi: si fa dall'elenco **Progetto**. Annulla e Ripeti, con la mappa in primo piano, agiscono sul progetto.
+Il Ribbon ha **Visualizza → Zoom → Adatta** e, in **Home → Progetto**, **Nuovo schema** e **Nuova finestra**; con un riquadro selezionato compare la scheda **Elemento** (**Apri**, **Rendi principale** per le finestre, **Documentazione**). La barra di stato dice «4 schemi · 2 finestre · 3 collegamenti tra schemi». Nella mappa non si creano né si eliminano elementi: si fa dall'elenco **Progetto**. Annulla e Ripeti, con la mappa in primo piano, agiscono sul progetto.
 
 ## Esempi
 
@@ -267,7 +285,7 @@ Nello schema **display**:
 
 1. **Ctrl+A** per selezionare tutto, poi trascina un blocco qualsiasi: si sposta tutto insieme.
 2. Seleziona un gruppo di blocchi con un rettangolo e premi **Ctrl+D** per copiarli; trascina le copie dove servono.
-3. **Adatta** per rivedere l'intero schema.
+3. **Visualizza → Zoom → Adatta** per rivedere l'intero schema.
 
 ## Vedi anche
 

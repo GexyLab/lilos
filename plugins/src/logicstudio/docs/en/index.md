@@ -25,12 +25,12 @@ The IDE is the place where you draw and test. What runs the programs is the **en
 ## What the IDE window looks like
 
 ```
-┌ Home │ Map │ main │ Principale ─────────────────────────────────────────────┐  tabs of the editors
-├ 🖫 │ ↶ ↷ │ ▶ >_ ⏻ │ − 100% + ⤢ ⇹ ⇆         ▦ ▣ ⚙ ≡ ? ┤  toolbar (icons only)
-├──────────────┬────────────────────────────────────┬──────────────────┤
-│ Project      │                                    │ Properties       │
-│ Blocks       │        the open sheet              │                  │
-│ (Components) │                                    │                  │
+┌──────────────┬────────────────────────────────────┬──────────────────┐
+│ Project      │ Home │ Map │ main │ Principale     │ Properties       │  tabs of the editors
+│ Blocks       ├────────────────────────────────────┤                  │
+│ (Components) │ 🖫 ↶ ↷ ▶ │ File Home Run …         │                  │  Ribbon of the tab
+│              ├────────────────────────────────────┤                  │
+│              │        the open sheet              │                  │
 │              ├────────────────────────────────────┤                  │
 │              │ ★ Main │ + │ Problems              │                  │  consoles and Problems
 ├──────────────┴────────────────────────────────────┴──────────────────┤
@@ -38,10 +38,16 @@ The IDE is the place where you draw and test. What runs the programs is the **en
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-- **At the top** are the tabs of the open editors: the **Home** (it cannot be closed), the **Map** of the project, the schemas and the windows. You reorder the tabs by dragging them; a dot marks the ones with unsaved changes.
-- **The toolbar** has icons only: the name of each button (and its shortcut, like **Ctrl+S**) shows when you hold the mouse over it. It changes with the tab: see [Projects](ide/projects) for the common buttons, [Schemas](ide/schemas) and [Windows](ide/windows) for those of each editor. Next to **?** there is always **Logic Studio settings** (≡), which opens the settings window: see [Logic Studio settings](ide/run).
-- **On the left** there are two tabs: **Project** (the list of schemas, windows and resources) and **Blocks**, which becomes **Components** when the open tab is a window. If you prefer, blocks and components are instead in a **window of their own, as icons**, and only **Project** stays on the left: see [Blocks in a window, as icons](ide/schemas).
-- **On the right** are the **Properties** of what you selected.
+- **At the top, in the middle column,** are the tabs of the open editors: the **Home** (it cannot be closed), the **Map** of the project, the schemas and the windows. You reorder the tabs by dragging them; a dot marks the ones with unsaved changes.
+- **Under the tabs** is the **Ribbon** (the multi-function bar) of the tab shown. Every schema tab, every window tab and the Map has its own. The **Home** has no bar: it already has its buttons (**New project**, **Open**, **Settings**); with no tab open there is no bar. Up to Logic Studio IDE 1.22 the commands were in a toolbar of icons.
+  - The Ribbon tabs are **File** (a menu: New, Open, Open recent, Save all, Project options, Make app…, Logic Studio settings, Close tab), **Home**, **Run**, **View** and **Help**. Which commands they have depends on the kind of tab: see [Projects](ide/projects) for the common ones, [Schemas](ide/schemas) and [Windows](ide/windows) for those of each editor.
+  - **Quick access**: the icons left of the Ribbon tabs, always visible: **Save all**, **Undo**, **Redo**, **Test** (during a test it becomes **Stop**).
+  - With the selection, **contextual tabs** appear (for example **Block**, **Group**, **Link** in a schema; **Component** in a window; **Element** in the Map): they become the tab shown and go away when the selection is empty.
+  - Every Ribbon can be **fixed** or **auto-hide**: the pin at the right end of its row of tabs, a double click on a Ribbon tab, or right click on the bar → **Auto-hide**, **Panel titles**, **Quick access**, **Like the app**. The choice is per bar: folding the bar of one tab leaves the bars of the other tabs as they are; a new tab of the same kind (schema, window, Map) starts as the last one of that kind was left.
+  - **Alt** (pressed and released) or **F10** shows letters for the Ribbon's tabs and commands.
+- **On the left**, for the whole height of the window, there are two tabs: **Project** (the list of schemas, windows and resources) and **Blocks**, which becomes **Components** when the open tab is a window. If you prefer, blocks and components are instead in a **window of their own, as icons**, and only **Project** stays on the left: see [Blocks in a window, as icons](ide/schemas).
+- **On the right**, also for the whole height, are the **Properties** of what you selected.
+- **Logic Studio settings** opens from **File → Logic Studio settings** (or with **Settings** in the Home): see [Logic Studio settings](ide/run).
 - The two side panels **fold** like the consoles' one: the arrow in their header (**Hide the panel**) reduces them to a thin strip, with the tabs written vertically; the strip's arrow (**Show the panel**) or a click on a tab opens them again. The state stays at the next opening of the IDE.
 - **At the bottom** there is a tab for each console of the project and the **Problems** tab.
 - **At the very bottom** is the status bar: whether the engine answers and how many packages it has, the numbers of the open editor (blocks and links, components, zoom), the time of the test in progress, the name of the project.
@@ -140,15 +146,15 @@ What happens: every 2 seconds **Interval** sends a pulse, the **Counter** goes u
 
 ### 4. Test
 
-1. Press **Test** (the green triangle ▶) in the toolbar, or **F5**. The button turns green, with the mouse over it it says **Testing 00:00**, and **Stop** (the red square) appears next to it.
+1. Press **Test** (the green triangle ▶) in **Run → Test** or in quick access, or **F5**. The button becomes **Stop** (the red square), and the status bar says **Testing 00:00**.
 2. On the sheet you see the values that go by: a coloured label halfway along each link, the last value next to each input, the light blue border on the block that is working.
 3. At the bottom, in the **Main** console, `1`, `2`, `3`, `4`, `5` appear (one every 2 seconds) and right after the 5 the line `Fatto!`. Then nothing else happens: **Interval** is off.
 4. Press **Stop** (or **F5** again). A test stops by itself after 5 minutes anyway.
 
 ### 5. Save and activate
 
-1. Press **Save** (or **Ctrl+S**).
-2. If you want it to run on its own, even with lilOS closed, press **Activate**: it becomes an **active program** and you find it in the Home under **My programs**, where you can stop it with **Stop**.
+1. Press **Save all** (in quick access, or **File → Save all**, or **Ctrl+S**).
+2. If you want it to run on its own, even with lilOS closed, press **Run → Activate**: it becomes an **active program** and you find it in the Home under **My programs**, where you can stop it with **Stop**.
 
 To understand why the counter starts from 1 and what happens when two values arrive together, read [How a block works](ide/blocks).
 

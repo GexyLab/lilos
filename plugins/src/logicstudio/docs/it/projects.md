@@ -20,11 +20,11 @@ La scheda **Home** è sempre la prima e non si chiude. Contiene:
 - **Recenti**: gli ultimi 10 progetti o schemi aperti da te, con la cartella dove stanno. Un clic li riapre. Quelli che non esistono più spariscono dall'elenco. Se non ce ne sono: **Nessun progetto aperto finora**;
 - **I miei programmi** e **Quello che uso**: vedi [Prova e programmi attivi](ide/run).
 
-Quando non c'è un progetto aperto, la barra in alto ha solo **Nuovo progetto** e **Apri…**, e la scheda **Progetto** dice **Apri o crea un progetto dalla Home.**
+Quando non c'è un progetto aperto, l'unica scheda è la Home, che non ha barra: i suoi pulsanti sono **Nuovo progetto** e **Apri…** (li trovi anche nel menu **File** del Ribbon di un'altra scheda), e la scheda **Progetto** dice **Apri o crea un progetto dalla Home.**
 
 ## Creare un progetto
 
-1. Nella Home (o nella barra) premi **Nuovo progetto**.
+1. Nella Home (o in **File → Nuovo → Progetto…**) premi **Nuovo progetto**.
 2. Si apre la finestra **Nuovo progetto**: «Il progetto è una cartella in «Logic Studio», con le cartelle schemi, ui e risorse.» Scrivi il **Nome** (al massimo 80 caratteri; è proposto **Il mio progetto**) e premi **Crea**.
 3. L'IDE crea, nella tua home:
 
@@ -48,7 +48,7 @@ Quando non c'è un progetto aperto, la barra in alto ha solo **Nuovo progetto** 
 
 ## Aprire
 
-- **Apri…** (Home o barra) apre la finestra di scelta dei file con i tipi `.lsproj` e `.lsch`.
+- **Apri…** (Home, o **File → Apri progetto…**) apre la finestra di scelta dei file con i tipi `.lsproj` e `.lsch`.
 - Un **doppio clic** su un `.lsproj` o un `.lsch` nel File Manager o sulla scrivania apre l'IDE con quel file. Se l'IDE è già aperto, il file si apre lì.
 - Aprendo una **finestra** (`.lsui`), l'IDE cerca il `.lsproj` nella sua cartella e in quelle sopra, apre quel progetto e poi la finestra. Se non lo trova: **Questa finestra non è in un progetto** — «Una finestra (.lsui) si apre con il suo progetto: nella sua cartella e in quelle sopra non c'è un .lsproj.»
 - Un file `.lsapp` non si apre nell'IDE: lo fa partire lilOS come app (vedi [Fare un'app](ide/create-app)).
@@ -78,7 +78,7 @@ L'IDE legge i file con tolleranza, e quello che non è valido **lo lascia fuori*
 - in una finestra: una componente senza id valido ne riceve uno nuovo; i contenitori annidati oltre 32 livelli spariscono; una larghezza sotto 160 o un'altezza sotto 120 pixel vengono alzate;
 - nel progetto: gli elementi senza nome o senza percorso spariscono; le opzioni che mancano prendono il valore di serie.
 
-Quello che hai perso così sparisce davvero al primo **Salva**. Il motore, quando provi, ricontrolla tutto e se trova ancora qualcosa che non va lo scrive nei **Problemi** (vedi [Prova e programmi attivi](ide/run)).
+Quello che hai perso così sparisce davvero al primo **Salva tutto**. Il motore, quando provi, ricontrolla tutto e se trova ancora qualcosa che non va lo scrive nei **Problemi** (vedi [Prova e programmi attivi](ide/run)).
 
 ### Il progetto e le sue cartelle si allineano
 
@@ -175,14 +175,14 @@ Nell'elenco: **↑** e **↓** passano da una riga all'altra, **Invio** apre (o 
 
 ## Salvare
 
-- **Salva** nella barra (o **Ctrl+S**) salva **tutto** quello che è cambiato: ogni schema e finestra aperti e il `.lsproj`. Il pulsante è spento quando non c'è niente da salvare.
+- **Salva tutto** (nell'accesso rapido, o **File → Salva tutto**, o **Ctrl+S**) salva **tutto** quello che è cambiato: ogni schema e finestra aperti e il `.lsproj`. Il pulsante è spento quando non c'è niente da salvare. **Ctrl+S** funziona anche mentre scrivi in un campo.
 - Alcune azioni salvano il `.lsproj` da sole: creare, rinominare, spostare ed eliminare elementi, **Rendila la finestra main** dal menu.
-- Le modifiche fatte nelle **Opzioni del progetto**, nella **Mappa** e nelle console vanno nel `.lsproj` subito, ma su disco solo con **Salva**.
+- Le modifiche fatte nelle **Opzioni del progetto**, nella **Mappa** e nelle console vanno nel `.lsproj` subito, ma su disco solo con **Salva tutto**.
 - Se il salvataggio non riesce (per esempio il file è stato cancellato nel frattempo): **Salvataggio non riuscito** con il motivo, per esempio **Il file non c'è più**.
 
 ### Annulla e Ripeti
 
-Ogni schema, ogni finestra e il progetto hanno la loro **storia** (fino a 200 passi): **Annulla** (↶, **Ctrl+Z**) e **Ripeti** (↷, **Ctrl+Y** o **Ctrl+Maiusc+Z**) agiscono sull'editor della scheda aperta. Le modifiche al `.lsproj` (collegamenti nella mappa, opzioni, console, nomi delle porte di schema) si annullano con la scheda **Mappa** in primo piano. Annullare fino al punto salvato toglie il pallino di «non salvato».
+Ogni schema, ogni finestra e il progetto hanno la loro **storia** (fino a 200 passi): **Annulla** (↶, **Ctrl+Z**) e **Ripeti** (↷, **Ctrl+Y** o **Ctrl+Maiusc+Z**), nell'accesso rapido e in **Home → Annulla**, agiscono sull'editor della scheda aperta. Le modifiche al `.lsproj` (collegamenti nella mappa, opzioni, console, nomi delle porte di schema) si annullano con la scheda **Mappa** in primo piano. Annullare fino al punto salvato toglie il pallino di «non salvato».
 
 ## Chiudere
 
@@ -190,11 +190,11 @@ Ogni schema, ogni finestra e il progetto hanno la loro **storia** (fino a 200 pa
 - Chiudendo l'IDE, aprendo un altro progetto o creandone uno nuovo con modifiche in sospeso: **Il progetto «Nome» ha modifiche non salvate**, con **Annulla**, **Non salvare** e **Salva tutto**.
 - Chiudere l'IDE ferma la prova in corso. I programmi attivi continuano.
 
-> In questa versione **Non salvare** sulla scheda di uno schema chiude la scheda ma **non toglie** le modifiche: restano in memoria, la prova le usa, **Salva** le scrive e riaprendo la scheda le ritrovi. Per buttarle via davvero usa **Annulla** (Ctrl+Z) prima di chiudere, oppure chiudi il progetto con **Non salvare**.
+> In questa versione **Non salvare** sulla scheda di uno schema chiude la scheda ma **non toglie** le modifiche: restano in memoria, la prova le usa, **Salva tutto** le scrive e riaprendo la scheda le ritrovi. Per buttarle via davvero usa **Annulla** (Ctrl+Z) prima di chiudere, oppure chiudi il progetto con **Non salvare**.
 
 ## Opzioni del progetto
 
-Il pulsante **Opzioni del progetto** (l'ingranaggio, nella barra) apre una finestra a parte con il nome del progetto. A sinistra quattro schede: **Generale**, **Finestre**, **Console**, **L'app e le sue finestre**. Ogni cambiamento va subito nel progetto (con Annulla dalla scheda Mappa) e su disco con **Salva** nell'IDE. La finestra si apre una volta sola: premendo di nuovo l'ingranaggio torna davanti.
+Il comando **File → Opzioni del progetto** apre una finestra a parte con il nome del progetto. A sinistra quattro schede: **Generale**, **Finestre**, **Console**, **L'app e le sue finestre**. Ogni cambiamento va subito nel progetto (con Annulla dalla scheda Mappa) e su disco con **Salva tutto** nell'IDE. La finestra si apre una volta sola: richiamando il comando di nuovo torna davanti.
 
 Le Opzioni non ci sono per uno schema da solo.
 
@@ -302,7 +302,7 @@ Nel `.lsproj`: `"schemas": { "comandi": "schemi/comandi.lsch", "nord": "schemi/z
 
 1. Nel File Manager copia `vecchio/schemi/allarme.lsch` dentro `Orto/schemi/`.
 2. Riapri il progetto **Orto** (Home → **Recenti**).
-3. Nell'elenco compare **allarme** con il pallino del progetto modificato: premi **Salva**.
+3. Nell'elenco compare **allarme** con il pallino del progetto modificato: premi **Salva tutto**.
 
 Se lo schema usa blocchi di un pacchetto che qui non è installato, li vedi tratteggiati con **Manca il pacchetto** (vedi [Schemi](ide/schemas)).
 

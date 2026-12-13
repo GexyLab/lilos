@@ -14,9 +14,8 @@ import { Inspector } from './inspector.js';
 import { BottomPanel } from './bottom.js';
 import { Runner } from './run.js';
 import { Home } from './home.js';
-import { openProjectOptions } from './options.js';
-import { openStudioSettings } from './settings.js';
-import { createApp } from './createApp.js';
+import { createBar, refreshBar as updateBar, rebuildBar } from './ribbon.js';
+import { attachStudio } from './commands.js';
 import { showDoc, blockDocAddress } from './docs.js';
 import { t, i18n } from './i18n.js';
 import './logicstudio.css';
@@ -30,7 +29,8 @@ import './logicstudio.css';
  *            or Progetto alone, with Blocchi / Componenti in a window of their own, as icons
  *            (paletteWindow.js; Impostazioni di Logic Studio → Blocchi e componenti, prefs.js)
  *   center   the tabs: Home (home.js), the project's map (projectMap.js), schemas (schemaEditor.js),
- *            windows (windowEditor.js)
+ *            windows (windowEditor.js); under the tab strip, the Ribbon of the tab shown (ribbon.js:
+ *            each tab has its own, Home none). The side panels go from the top to the bottom.
  *   right    Proprietà of what is selected (inspector.js); ports are added and removed only there
  *   bottom   the consoles of the running test, Problemi (bottom.js)
  *
@@ -59,7 +59,7 @@ const isApp = id => fs.get(id)?.name.toLowerCase().endsWith('.lsapp');
 
 class Studio {
   win; openWindow; ws = null; catalog = null;
-  tabs = [];            // [{ key, kind: 'home'|'map'|'schema'|'window', label, path, view, doc }]
+  tabs = [];            // [{ key, kind: 'home'|'map'|'schema'|'window', label, path, view, doc, bar }]
   active = null;
   paletteWindow = null;   // Blocchi / Componenti in a window of their own (paletteWindow.js)
   #paletteMode = prefs.get().palette;   // 'panel' | 'window' as last applied (applyPrefs)
@@ -73,14 +73,15 @@ class Studio {
     this.win.el.dataset.pan = 'native';
     this.win.getState = () => ({ file: this.ws ? this.ws.projectFile ?? this.ws.single : null });
     this.win.canClose = () => this.canClose();
-    this.win.on('destroy', () => { this.#abort.abort(); this.runner?.stop(); this.closePalette(); });
+    const detach = attachStudio(this);
+    this.win.on('destroy', () => { this.#abort.abort(); detach(); this.runner?.stop(); this.closePalette(); for (const tab of this.tabs) tab.bar?.destroy(); });
 
     this.tabBar = new TabBar({ t, signal: this.#abort.signal, label: t('tabs.label'), newButton: false, reorder: true });
     this.tabBar.on('select', key => this.show(key));
     this.tabBar.on('close', key => this.closeTab(key));
     this.tabBar.on('move', ({ key, index }) => { const i = this.tabs.findIndex(x => x.key === key); const [tab] = this.tabs.splice(i, 1); this.tabs.splice(index, 0, tab); this.renderTabs(); });
 
-    this.toolbar = h('div', { class: 'ls-tbar' });
+    this.barHost = h('div', { class: 'ls-barhost' });
     this.center = h('div', { class: 'ls-center' });
     this.explorer = new Explorer(this);
     this.palette = new Palette(this);
@@ -106,9 +107,9 @@ class Studio {
     this.grips = { left: leftGrip, right: rightGrip };
     this.collapsed = { left: sizes.leftCollapsed === true, right: sizes.rightCollapsed === true };
     this.#applyCollapsed();
-    this.main = h('div', { class: 'ls-main' }, this.center, this.bottom.el);
+    // The tabs and the bar of the tab shown belong to the middle column: the side panels are full height
+    this.main = h('div', { class: 'ls-main' }, this.tabBar.el, this.barHost, this.center, this.bottom.el);
     this.win.body.append(h('div', { class: 'ls lgc-scope' },
-      this.tabBar.el, this.toolbar,
       h('div', { class: 'ls-work' }, this.left, leftGrip, this.main, rightGrip, this.right),
       this.status));
     this.leftTab = 'project';
@@ -211,10 +212,10 @@ class Studio {
 
   setWorkspace(ws) {
     this.runner.stop();
-    for (const tab of this.tabs.filter(x => x.kind !== 'home')) tab.view?.destroy?.();
+    for (const tab of this.tabs.filter(x => x.kind !== 'home')) { tab.view?.destroy?.(); tab.bar?.destroy(); }
     this.tabs = this.tabs.filter(x => x.kind === 'home');
     this.ws = ws;
-    ws.on('dirty', () => { this.renderTabs(); this.renderToolbar(); });
+    ws.on('dirty', () => { this.renderTabs(); this.refreshBar(); });
     ws.on('change', () => { this.explorer.render(); this.inspector.render(); });
     ws.project?.on('change', () => this.bottom.render());
     this.win.setTitle(t('app.name'), ws.name);
@@ -265,7 +266,7 @@ class Studio {
     this.show('map');
   }
 
-  /** The Home tab: it closes like the others and comes back (first) from the toolbar or the empty page. */
+  /** The Home tab: it closes like the others and comes back (first) from Visualizza → Vai a or the empty page. */
   openHome() {
     if (!this.tabs.some(x => x.kind === 'home')) this.tabs.unshift({ key: 'home', kind: 'home', label: t('tabs.home'), view: this.home });
     this.show('home');
@@ -279,9 +280,11 @@ class Studio {
     this.current?.view?.hide?.();
     this.active = key;
     this.center.replaceChildren(tab.view.el);
+    if (tab.kind !== 'home') tab.bar ??= createBar(this, tab);
+    this.barHost.replaceChildren(...(tab.bar ? [tab.bar.el] : []));
     tab.view.show?.();
     this.renderTabs();
-    this.renderToolbar();
+    this.refreshBar();
     this.renderLeft();
     this.paletteWindow?.render();
     this.inspector.render();
@@ -299,7 +302,7 @@ class Studio {
       if (!res || res === 'cancel') return;
       if (res === 'save') await this.ws.save(tab.doc);
     }
-    if (tab.kind !== 'home') tab.view.destroy?.();   // Home is kept, to come back
+    if (tab.kind !== 'home') { tab.view.destroy?.(); tab.bar?.destroy(); }   // Home is kept, to come back
     const i = this.tabs.indexOf(tab);
     this.tabs.splice(i, 1);
     if (this.active !== key) this.renderTabs();
@@ -311,11 +314,12 @@ class Studio {
   #showEmpty() {
     this.current?.view?.hide?.();
     this.active = null;
+    this.barHost.replaceChildren();
     this.center.replaceChildren(h('div', { class: 'ls-notabs' },
       h('p', {}, t('empty.text')),
       actionButton({ label: t('tb.home'), icon: icon('home'), onClick: () => this.openHome() })));
     this.renderTabs();
-    this.renderToolbar();
+    this.refreshBar();
     this.renderLeft();
     this.paletteWindow?.render();
     this.inspector.render();
@@ -329,57 +333,25 @@ class Studio {
     })), this.active);
   }
 
-  // ------------------------------------------------------------------ toolbar
+  // ------------------------------------------------------------------ the bar of the tab
 
-  renderToolbar() {
+  /** The document of the tab shown, for Annulla and Ripeti: the schema or window, the project on the map. */
+  get currentDoc() {
     const tab = this.current;
-    const doc = tab?.doc ?? (tab?.kind === 'map' ? this.ws?.project : null);
-    // Icons only: the name is in the tooltip (and read by screen readers); a button without an icon (the zoom %) shows its text
-    const b = (glyph, label, onClick, { disabled = false, cls = '', title = null } = {}) => h('button', {
-      class: `ls-tb ${cls}`, type: 'button', disabled, title: title ?? label ?? '', 'aria-label': title ?? label ?? '', onclick: onClick,
-    }, glyph ? icon(glyph) : h('span', {}, label));
-    const items = [];
-    if (this.ws) {
-      items.push(b('save', t('tb.save'), () => this.saveAll(), { disabled: !this.ws.dirty, title: `${t('tb.save')} (Ctrl+S)` }));
-      items.push(h('span', { class: 'sep' }));
-      items.push(b('undo', null, () => doc?.history.undo(), { disabled: !doc?.history.canUndo, title: t('tb.undo') }));
-      items.push(b('redo', null, () => doc?.history.redo(), { disabled: !doc?.history.canRedo, title: t('tb.redo') }));
-      items.push(h('span', { class: 'sep' }));
-      if (this.runner.program) {
-        items.push(b('play', this.runner.statusText(), null, { cls: 'run', disabled: true }));
-        items.push(b('stop', t('tb.stop'), () => this.runner.stop(), { cls: 'stop' }));
-      } else {
-        items.push(b('play', t('tb.test'), () => this.runner.test(), { cls: 'test', title: `${t('tb.test')} (F5)` }));
-      }
-      {
-        const args = this.runner.argsText();
-        items.push(b('terminal', args ? t('tb.argsSet') : t('tb.args'), () => this.runner.editArgs(), { cls: args ? 'on' : '', title: args ? `${t('tb.argsHint')}: ${args}` : t('tb.argsHint'), disabled: !!this.runner.program }));
-      }
-      items.push(b('power', t('tb.activate'), () => this.runner.activate(), { title: t('tb.activateHint') }));
-      items.push(h('span', { class: 'sep' }));
-      if (tab?.view?.toolbar) items.push(...tab.view.toolbar(b));
-      this.current?.view?.setLimits?.(this.limits ?? {});
-      items.push(h('span', { class: 'sp' }));
-      if (this.ws.project) {
-        items.push(b('grid', t('tb.map'), () => this.openMap()));
-        items.push(b('archive', t('tb.createApp'), () => createApp(this), { title: t('tb.createAppHint') }));
-        items.push(b('gear', t('tb.options'), () => openProjectOptions(this)));
-      }
-    } else {
-      items.push(b('plus', t('home.new'), () => this.newProject()));
-      items.push(b('open', t('home.open'), () => this.openProjectPicker()));
-      items.push(h('span', { class: 'sp' }));
-    }
-    if (!this.tabs.some(x => x.kind === 'home')) items.push(b('home', t('tb.home'), () => this.openHome()));
-    if (this.paletteInWindow) {
-      const label = tab?.kind === 'window' ? t('left.components') : t('left.blocks');
-      items.push(b('blocks', label, () => this.togglePalette(), { cls: this.paletteWindow ? 'on' : '', title: `${label} (Ctrl+B)` }));
-    }
-    items.push(b('slider', t('tb.settings'), () => openStudioSettings(this)));
-    items.push(b('help', null, () => this.showDoc(this.docOfSelection()), { title: `${t('tb.docs')} (F1)` }));
-    this.toolbar.replaceChildren(...items);
-    doc?.history && !doc._lsHistory && (doc._lsHistory = true, doc.history.on('change', () => this.renderToolbar()));
+    return tab?.doc ?? (tab?.kind === 'map' ? this.ws?.project : null);
   }
+
+  /** Something changed (selection, history, test, settings): the bar of the tab shown follows. */
+  refreshBar() {
+    const tab = this.current;
+    tab?.view?.setLimits?.(this.limits ?? {});
+    const doc = this.currentDoc;
+    if (doc?.history && !doc._lsHistory) { doc._lsHistory = true; doc.history.on('change', () => this.refreshBar()); }
+    updateBar(this, tab);
+  }
+
+  /** The projects opened lately, for File → Apri recenti. */
+  recentFiles() { return recent.list(); }
 
   renderLeft() {
     const tab = this.current;
@@ -415,10 +387,10 @@ class Studio {
     let pw = this.paletteWindow;
     if (!pw || pw.closed) {
       pw = this.paletteWindow = new PaletteWindow(this);
-      pw.win.on('destroy', () => { if (this.paletteWindow === pw) { this.paletteWindow = null; this.renderToolbar(); } });
+      pw.win.on('destroy', () => { if (this.paletteWindow === pw) { this.paletteWindow = null; this.refreshBar(); } });
       const at = pw.at;
       this.openWindow(pw.win, `logicstudio-palette:${this.#id}`, at ? { at } : {});
-      this.renderToolbar();
+      this.refreshBar();
     } else if (focus) {
       this.openWindow(pw.win, `logicstudio-palette:${this.#id}`);
     }
@@ -437,7 +409,7 @@ class Studio {
     else this.openPalette();
   }
 
-  /** Impostazioni di Logic Studio → Blocchi e componenti changed: the panel, the toolbar and the window follow. */
+  /** Impostazioni di Logic Studio → Blocchi e componenti changed: the panel, the bars and the window follow. */
   applyPrefs() {
     const p = prefs.get(), was = this.#paletteMode;
     this.#paletteMode = p.palette;
@@ -446,7 +418,9 @@ class Studio {
     // Just moved from the panel to a window while a schema or a window is open: it opens at once
     else if (was !== 'window' && p.autoOpen && ['schema', 'window'].includes(this.current?.kind)) this.openPalette({ focus: false });
     this.renderLeft();
-    this.renderToolbar();
+    // «Blocchi in una finestra» comes and goes in Visualizza
+    for (const tab of this.tabs) if (tab.bar) rebuildBar(this, tab);
+    this.refreshBar();
   }
 
   /** Folds a side panel ('left' | 'right') into its strip, or opens it again; remembered. */
@@ -455,6 +429,7 @@ class Studio {
     this.#applyCollapsed();
     try { storage.set('logicstudio.panels', { ...storage.get('logicstudio.panels', {}), [`${side}Collapsed`]: collapsed }); } catch { /* not saved: only this session */ }
     if (side === 'left') this.renderLeft(); else this.inspector.render();
+    this.refreshBar();
   }
 
   #applyCollapsed() {
@@ -474,7 +449,7 @@ class Studio {
       await messageBox(this.win, { icon: 'error', title: t('save.failed'), text: err.message });
     }
     this.renderTabs();
-    this.renderToolbar();
+    this.refreshBar();
   }
 
   async canClose() {
@@ -488,16 +463,17 @@ class Studio {
     return true;
   }
 
+  /**
+   * Salva tutto, Prova, Documentazione and the window of Blocchi are in the keyboard registry
+   * (commands.js). Annulla and Ripeti stay here: lilOS has its own Annulla in the registry, for the desk.
+   */
   #keys() {
     this.win.el.addEventListener('keydown', e => {
       const mod = e.ctrlKey || e.metaKey;
-      const editing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '');
-      if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); this.saveAll(); return; }
-      if (e.key === 'F5') { e.preventDefault(); this.runner.program ? this.runner.stop() : this.runner.test(); return; }
-      if (e.key === 'F1') { e.preventDefault(); this.showDoc(this.docOfSelection()); return; }
-      if (mod && !e.shiftKey && e.key.toLowerCase() === 'b' && this.paletteInWindow) { e.preventDefault(); this.togglePalette(); return; }
-      if (editing) return;
-      const doc = this.current?.doc ?? (this.current?.kind === 'map' ? this.ws?.project : null);
+      // F5 never reloads lilOS from here and F1 never opens the browser's help, not even while typing in a field
+      if ((e.key === 'F5' || e.key === 'F1') && !mod && !e.altKey) e.preventDefault();
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '')) return;
+      const doc = this.currentDoc;
       if (mod && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); doc?.history.undo(); }
       else if (mod && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); doc?.history.redo(); }
     }, { signal: this.#abort.signal });

@@ -53,7 +53,7 @@ A new block has the default settings of its package and an id made of its type a
 
 ### Blocks in a window, as icons
 
-Instead of the **Blocks** tab you can have the blocks **in a window of their own, as icons**: choose it in **Logic Studio settings → Blocks and components** (see [Logic Studio settings](ide/run)). The left panel then keeps only **Project**, and the toolbar gets the **Blocks** button (**Components** with a window open), which opens and closes the window; **Ctrl+B** too.
+Instead of the **Blocks** tab you can have the blocks **in a window of their own, as icons**: choose it in **Logic Studio settings → Blocks and components** (see [Logic Studio settings](ide/run)). The left panel then keeps only **Project**, and in **View → Panels** you get **Blocks in a window** (**Components in a window** with a window open), which opens and closes the window; **Ctrl+B** too (also while you type in a field; the key can be changed in Control Panel → Usability → Shortcuts).
 
 - The window opens on the **groups**: the categories, each with its icon, its colour and how many blocks it has. **A click on a group** shows its blocks as icons, with the name under them. A group with subcategories shows them as sections, with **Others** at the end. **‹ Groups** goes back (also **Alt+←**, or **Backspace** with an empty search).
 - **Search** at the top searches **the page shown**: in a group only there (under the field it says **Searches only in Logic**); on the groups' page, at the top of everything, **everywhere**, with the results divided by group and **Open ›** to go to the group. If a group has nothing for your search but other groups do, **Also in other groups: 3 · Search everywhere** appears and takes you to the groups with the same search. It searches the name, the type (`core.add`) and the symbol (`+`, `π`). **Esc** empties the search, and another **Esc** goes back to the groups.
@@ -74,9 +74,9 @@ These menus do not contain the **Parameter** block and the object of components:
 
 | What | How |
 |---|---|
-| Zoom in and out | Mouse **wheel** (with or without **Ctrl**), around the pointer; in the toolbar **−** and **+** (by 1.2 times) around the centre. From 20% to 250%. |
-| Back to 100% | Click on the percentage in the toolbar (**Actual size**). |
-| See everything | **Fit** in the toolbar or in the menu of the sheet: shows all the blocks, at most at 120%. |
+| Zoom in and out | Mouse **wheel** (with or without **Ctrl**), around the pointer; in **View → Zoom** **Zoom in** and **Zoom out** (by 1.2 times) around the centre. From 20% to 250%. |
+| Back to 100% | **View → Zoom → Actual size**. |
+| See everything | **View → Zoom → Fit** or in the menu of the sheet: shows all the blocks, at most at 120%. |
 | Move the view | Hold down **Space** and drag; or drag with the **middle button**; **Shift+wheel** moves horizontally. |
 | Reach a block out of view | When a link leads to a block you cannot see, on the edge of the view, where the link leaves it, a label shows an arrow and the **name of that block**. When more links of the same port leave close to each other, the label has the names of all their blocks (up to three, then «+2»…). A click on a name brings that block to the middle of the view, at the same zoom, and selects it. |
 
@@ -106,7 +106,7 @@ Every move, duplication or removal can be undone with **Ctrl+Z**.
 
 A **mirrored** block has its **inputs on the right** and its **outputs on the left**: it helps when a block receives from the right and sends to the left, for example in a loop that goes back, so that the links do not go around the block. Only the drawing changes: the block works as before.
 
-- Select one or more blocks and press **Mirror** in the toolbar at the top; or right click on a block → **Mirror**.
+- Select one or more blocks and press **Home → Blocks → Mirror** (or **Mirror** in the **Block** tab); or right click on a block → **Mirror**.
 - Each selected block turns over: a normal one becomes mirrored, a mirrored one goes back to normal. Pressing again puts it back as it was.
 - The links leave and arrive on the new side; the title and the texts stay readable.
 - It is one Undo step (**Ctrl+Z**) and it is saved in the schema; a copy (**Ctrl+D**) stays mirrored.
@@ -115,6 +115,24 @@ A **mirrored** block has its **inputs on the right** and its **outputs on the le
 > **Ctrl+D** does not check the maximum number of blocks: beyond the limit you notice it when you test. If you duplicate an **object of a component** you get two objects of the same component in the same schema, and the test rejects it («La componente … ha già il suo oggetto in questo schema: …», "The component … already has its object in this schema: …"): change the component of the copy or remove it.
 
 The keys work when the sheet is in front (after a click on the sheet).
+
+## The Ribbon of a schema
+
+Every schema tab has its own Ribbon (see [What the IDE window looks like](ide/index)). The same commands are in the right-click menus.
+
+| Tab | What is in it |
+|---|---|
+| **File** | **New** (Project…, New schema, New window), **Open project…**, **Open recent**, **Save all**, **Project options**, **Make app…**, **Logic Studio settings**, **Close tab**. |
+| **Home** | **Undo** (Undo, Redo); **Selection** (Select all, Duplicate, Delete); **Blocks** (**Add block ▾**: the blocks by category, the block goes to the middle of the view; **Label…**; **Mirror**); **Arrange** (**Align ▾** with the 8 alignments, from 2 blocks; **Make a group** Ctrl+G; **Ungroup** Ctrl+Shift+G). |
+| **Run** | **Test** (F5; during a test it becomes **Stop**), **Arguments…** (pressed when the tests have arguments; the tooltip shows the line), **Activate**. |
+| **View** | **Zoom** (Fit, Zoom in, Zoom out, Actual size); **Panels** (Project and blocks, Properties, Consoles, and **Blocks in a window**, Ctrl+B, only when the settings put them in a window); **Go to** (Map, Home). |
+| **Help** | **Documentation** (F1), **Guide to schemas**, **Logic Studio guide**, **Keyboard shortcuts**. |
+
+With the selection, more tabs appear: they become the tab shown and go away when the selection is empty.
+
+- **Block** (blocks selected): **Label…**, **Write the text** (for drawings), **Mirror**, **Duplicate**, **Open its window** (for the object of a component), **Block documentation**; the **Group** panel (**Make a group**, **Add to the group ▾**, **Remove from the group**); the **Arrange** panel (**Align ▾**, **Delete**).
+- **Group** (a group selected, no blocks): **Collapsed** (switch), **Rename the group**, the thread switch, **Duplicate**, **Ungroup**, **Group documentation**, **Delete**.
+- **Link** (only links selected): **Link documentation**, **Delete the link**.
 
 ## The menus (right click)
 
@@ -213,7 +231,7 @@ When you change the name of a port, the links of the map that use it follow. A p
 
 ## The Map
 
-The **Map** button (in the toolbar or next to the name of the project) opens the **«Project» · Map** tab, always second after the Home:
+**View → Go to → Map** opens the **«Project» · Map** tab, always second after the Home:
 
 - each **schema** is a box with its name, its **Schema inputs** on the left and the **Schema outputs** on the right;
 - each **window** is a box with the name (★ if it is the main one) and a line that says how many components it has and in which schemas their objects are: «6 components · objects in comandi, nord» or «6 components · no object in the schemas»;
@@ -228,7 +246,7 @@ What you can do:
 
 With nothing selected, the Properties of the map show **Project** (**Name**, **Main window**) and **Links between schemas**, each with **Unlink**, or **No links yet**. At the bottom: «Drag from an output of a schema to an input of another to link them. Windows are reached through the objects of their components in the schemas.»
 
-The toolbar has **Fit**; the status bar says «4 schemas · 2 windows · 3 links between schemas». In the map you do not create or remove elements: you do it from the **Project** list. Undo and Redo, with the map in front, act on the project.
+The Ribbon has **View → Zoom → Fit** and, in **Home → Project**, **New schema** and **New window**; with a box selected the **Element** tab appears (**Open**, **Make main** for windows, **Documentation**). The status bar says «4 schemas · 2 windows · 3 links between schemas». In the map you do not create or remove elements: you do it from the **Project** list. Undo and Redo, with the map in front, act on the project.
 
 ## Examples
 
@@ -267,7 +285,7 @@ In the schema **display**:
 
 1. **Ctrl+A** to select everything, then drag any block: everything moves together.
 2. Select a group of blocks with a rectangle and press **Ctrl+D** to copy them; drag the copies where they are needed.
-3. **Fit** to see the whole schema again.
+3. **View → Zoom → Fit** to see the whole schema again.
 
 ## See also
 

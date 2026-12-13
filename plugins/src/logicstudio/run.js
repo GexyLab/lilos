@@ -86,8 +86,10 @@ export class Runner {
     this.live.on('error', ({ message }) => studio.bottom.setProblems([{ message }]));
     studio.bottom.attach(this.consoles);
     this.attachAll();
-    this.#timer = setInterval(() => { studio.renderToolbar(); studio.renderStatus(); }, 1000);
-    studio.renderToolbar();
+    // the time of the test, in the status bar
+    this.#timer = setInterval(() => studio.renderStatus(), 1000);
+    studio.refreshBar();
+    studio.renderStatus();
   }
 
   /** The arguments of the tests of this project (or schema alone), as typed. */
@@ -122,7 +124,7 @@ export class Runner {
     const keys = Object.keys(all);
     for (const k of keys.slice(0, Math.max(0, keys.length - 50))) delete all[k];
     try { storage.set(ARGS_KEY, all); } catch { /* not saved: only this session */ }
-    studio.renderToolbar();
+    studio.refreshBar();
   }
 
   /** The schemas open in tabs show the running test. */
@@ -154,7 +156,7 @@ export class Runner {
     this.program = null;
     this.live = null;
     // The consoles stay readable until the next test
-    this.#studio.renderToolbar();
+    this.#studio.refreshBar();
     this.#studio.renderStatus();
   }
 

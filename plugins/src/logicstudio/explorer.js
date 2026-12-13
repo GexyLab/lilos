@@ -40,7 +40,7 @@ export class Explorer {
         oncontextmenu: e => this.#menu(e, { group: g.key, folder: g.folder, top: true }),
         onkeydown: e => { if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { const r = e.target.getBoundingClientRect(); this.#menu({ clientX: r.left + 20, clientY: r.bottom, preventDefault() {} }, { group: g.key, folder: g.folder, top: true }); } },
       }, h('span', {}, t(`group.${g.key}`)), h('span', { class: 'n' }, String(count)),
-      h('button', { type: 'button', class: 'ls-icon-btn', title: t(`explorer.new.${g.key}`), onclick: () => this.#create(g.key, g.folder) }, icon('plus'))));
+      h('button', { type: 'button', class: 'ls-icon-btn', title: t(`explorer.new.${g.key}`), onclick: () => this.create(g.key, g.folder) }, icon('plus'))));
       this.#dropTarget(rows.at(-1), g.folder, g.key);
       rows.push(...this.#children(g.folder, g.key, 1));
     }
@@ -132,7 +132,7 @@ export class Explorer {
     const items = [];
     const where = folder ?? (node ? node.parent : null);
     if (folder || top) {
-      if (group !== 'resources') items.push({ label: t(`explorer.new.${group}`), icon: group === 'schemas' ? 'blocks' : 'window', action: () => this.#create(group, where) });
+      if (group !== 'resources') items.push({ label: t(`explorer.new.${group}`), icon: group === 'schemas' ? 'blocks' : 'window', action: () => this.create(group, where) });
       items.push({ label: t('explorer.newFolder'), icon: 'folderPlus', action: () => this.#newFolder(where) });
     }
     if (node?.type === 'file') {
@@ -149,7 +149,9 @@ export class Explorer {
     openMenu(e.clientX, e.clientY, items);
   }
 
-  async #create(group, folderId) {
+  /** A new schema or window: in `folderId`, else at the top of its group (File → Nuovo, the map). */
+  async create(group, folderId = null) {
+    folderId ??= this.#studio.ws?.groups.find(g => g.key === group)?.folder ?? null;
     const ws = this.#studio.ws;
     const res = await messageBox(this.#studio.win, {
       icon: group === 'schemas' ? 'blocks' : 'window', title: t(`explorer.new.${group}`),

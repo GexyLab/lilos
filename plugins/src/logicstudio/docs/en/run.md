@@ -4,16 +4,16 @@ A project (or a schema alone) runs in the Logic Studio **engine** as a **program
 
 | Kind | How it starts | What it runs | How long it lasts |
 |---|---|---|---|
-| **Test** | **Test** in the IDE (or **F5**) | The project **as it is in the editors**, even unsaved | Until you press **Stop**, close the IDE or open another project, and at most **5 minutes** (default) |
-| **Active** | **Activate** in the IDE | The **saved** project | Until you stop it: even with the IDE closed, even with lilOS closed in the browser; it starts again when the computer lilOS runs on starts again |
+| **Test** | **Run → Test** in the IDE (or **F5**) | The project **as it is in the editors**, even unsaved | Until you press **Stop**, close the IDE or open another project, and at most **5 minutes** (default) |
+| **Active** | **Run → Activate** in the IDE | The **saved** project | Until you stop it: even with the IDE closed, even with lilOS closed in the browser; it starts again when the computer lilOS runs on starts again |
 | **App (not installed)** | Opening the `.lsapp` file of an app made with **Make app…** | The copy of the project inside the app | As long as its windows are open |
 | **Command line** | `lilos logic run FILE ARGUMENTS…` in a terminal of the computer | The **saved** project, with the arguments | As long as the command waits for it; see [Programs](logicstudio-engine/programs) |
 
 ## Test
 
-1. Press **Test** (▶) in the toolbar, or **F5** (also while you type in a field).
+1. Press **Test** (▶) in **Run → Test** or in quick access, or **F5** (not while you type in a field).
 2. Before calling the engine, the IDE checks the project. If it finds a serious problem, the test **does not start** and the **Problems** tab opens with the list.
-3. If all is well, the button becomes **Testing 00:12** (the time passing, also in the status bar) and **Stop** appears.
+3. If all is well, the button becomes **Stop** and the status bar says **Testing 00:12** (the time passing).
 4. To stop it: **Stop**, or **F5** again.
 
 The test uses **all** the schemas and windows of the project: those open in tabs as they are now, the others as they are saved. A schema alone runs only itself.
@@ -102,7 +102,7 @@ The engine's messages are in Italian whatever the language of lilOS.
 
 **Activate** runs the project as an **active program**: it goes on with the IDE closed and with lilOS closed in the browser, because it runs on the lilOS computer. It is the way for a program that must always work (turn something on every morning, check a site every hour, count the events of the day).
 
-1. Press **Activate** («Run the saved project as an active program: it goes on with lilOS closed»).
+1. Press **Run → Activate** («Run the saved project as an active program: it goes on with lilOS closed»).
 2. If there are unsaved changes: **Save before activating?** — «An active program runs the saved project.» with **Cancel** and **Save all**.
 3. If the same project (the same file) is already active: **«Name» is already active** — «The active program stops and starts again with the project as it is now.» with **Cancel** and **Replace**. **Replace** stops and removes the old one.
 4. If all is well: **«Name» is active** — «It runs in lilOS also with this window and lilOS closed, until you stop it from Home.»
@@ -166,7 +166,7 @@ And below: «At most 25% of the CPU and 128 MB of memory for all my programs.» 
 
 ## Logic Studio settings
 
-The **Logic Studio settings** window opens with the ≡ button in the toolbar (always there, even with no project open) or with **Settings** in the Home. If it is already open, it comes to the front. Before Logic Studio IDE 1.21.0 these settings were a section of the Control Panel.
+The **Logic Studio settings** window opens with **File → Logic Studio settings** or with **Settings** in the Home. If it is already open, it comes to the front. Before Logic Studio IDE 1.21.0 these settings were a section of the Control Panel.
 
 | Tab | Who sees it | What is in it |
 |---|---|---|

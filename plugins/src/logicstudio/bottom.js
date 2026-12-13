@@ -42,6 +42,10 @@ export class BottomPanel {
     this.render();
   }
 
+  /** The consoles folded down to their tabs (Visualizza → Console). */
+  get collapsed() { return this.#collapsed; }
+  setCollapsed(collapsed) { this.#collapsed = !!collapsed; this.render(); }
+
   setProblems(list) {
     this.#problems = list;
     if (list.length) { this.#active = 'problems'; this.#collapsed = false; }
@@ -65,7 +69,7 @@ export class BottomPanel {
     if (this.#active !== 'problems' && this.#studio.runner.consoles) {
       right.push(h('button', { type: 'button', class: 'act', onclick: () => this.#detach(this.#active) }, t('console.detach')));
     }
-    right.push(h('button', { type: 'button', class: 'act', title: t(this.#collapsed ? 'console.expand' : 'console.collapse'), onclick: () => { this.#collapsed = !this.#collapsed; this.render(); } }, icon(this.#collapsed ? 'arrowUp' : 'arrowDown')));
+    right.push(h('button', { type: 'button', class: 'act', title: t(this.#collapsed ? 'console.expand' : 'console.collapse'), onclick: () => { this.#collapsed = !this.#collapsed; this.render(); this.#studio.refreshBar(); } }, icon(this.#collapsed ? 'arrowUp' : 'arrowDown')));
     // replaceChildren writes null as text («null» beside the tabs without a project): only the nodes
     this.#tabs.replaceChildren(...[...tabs,
       ws?.project ? h('button', { type: 'button', class: 'add', title: t('console.add'), onclick: () => this.#add() }, '+') : null,

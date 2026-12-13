@@ -20,11 +20,11 @@ The **Home** tab is always the first and cannot be closed. It contains:
 - **Recent**: the last 10 projects or schemas you opened, with the folder where they are. A click opens them again. Those that no longer exist disappear from the list. If there are none: **No project opened yet**;
 - **My programs** and **What I use**: see [Test and active programs](ide/run).
 
-When no project is open, the toolbar at the top has only **New project** and **Open…**, and the **Project** tab says **Open or create a project from Home.**
+When no project is open, the only tab is the Home, which has no bar: its buttons are **New project** and **Open…** (you also find them in the **File** menu of the Ribbon of any other tab), and the **Project** tab says **Open or create a project from Home.**
 
 ## Creating a project
 
-1. In the Home (or in the toolbar) press **New project**.
+1. In the Home (or in **File → New → Project…**) press **New project**.
 2. The **New project** window opens: «The project is a folder in «Logic Studio», with the folders schemi, ui and risorse.» Type the **Name** (at most 80 characters; **My project** is suggested) and press **Create**.
 3. The IDE creates, in your home:
 
@@ -48,7 +48,7 @@ When no project is open, the toolbar at the top has only **New project** and **O
 
 ## Opening
 
-- **Open…** (Home or toolbar) opens the file picker with the types `.lsproj` and `.lsch`.
+- **Open…** (Home, or **File → Open project…**) opens the file picker with the types `.lsproj` and `.lsch`.
 - A **double click** on a `.lsproj` or a `.lsch` in the File Manager or on the desk opens the IDE with that file. If the IDE is already open, the file opens there.
 - When you open a **window** (`.lsui`), the IDE looks for the `.lsproj` in its folder and in those above, opens that project and then the window. If it does not find it: **This window is not in a project** — «A window (.lsui) opens with its project: no .lsproj was found in its folder or above.»
 - An `.lsapp` file is not opened in the IDE: lilOS starts it as an app (see [Making an app](ide/create-app)).
@@ -78,7 +78,7 @@ The IDE reads files with tolerance, and what is not valid it **leaves out** inst
 - in a window: a component without a valid id gets a new one; containers nested beyond 32 levels disappear; a width below 160 or a height below 120 pixels is raised;
 - in the project: elements without a name or without a path disappear; missing options take the default value.
 
-What you lost this way really disappears at the first **Save**. The engine, when you test, checks everything again and if it still finds something wrong it writes it in the **Problems** (see [Test and active programs](ide/run)).
+What you lost this way really disappears at the first **Save all**. The engine, when you test, checks everything again and if it still finds something wrong it writes it in the **Problems** (see [Test and active programs](ide/run)).
 
 ### The project and its folders line up
 
@@ -175,14 +175,14 @@ In the list: **↑** and **↓** move from one row to the other, **Enter** opens
 
 ## Saving
 
-- **Save** in the toolbar (or **Ctrl+S**) saves **everything** that changed: every open schema and window and the `.lsproj`. The button is off when there is nothing to save.
+- **Save all** (in quick access, or **File → Save all**, or **Ctrl+S**) saves **everything** that changed: every open schema and window and the `.lsproj`. The button is off when there is nothing to save. **Ctrl+S** works also while you type in a field.
 - Some actions save the `.lsproj` by themselves: creating, renaming, moving and removing elements, **Make it the main window** from the menu.
-- The changes made in the **Project options**, in the **Map** and in the consoles go into the `.lsproj` at once, but on disk only with **Save**.
+- The changes made in the **Project options**, in the **Map** and in the consoles go into the `.lsproj` at once, but on disk only with **Save all**.
 - If saving fails (for example the file was deleted in the meantime): **Saving failed** with the reason, for example **The file is not there any more**.
 
 ### Undo and Redo
 
-Every schema, every window and the project have their own **history** (up to 200 steps): **Undo** (↶, **Ctrl+Z**) and **Redo** (↷, **Ctrl+Y** or **Ctrl+Shift+Z**) act on the editor of the open tab. The changes to the `.lsproj` (links in the map, options, consoles, names of schema ports) are undone with the **Map** tab in front. Undoing back to the saved point removes the «not saved» dot.
+Every schema, every window and the project have their own **history** (up to 200 steps): **Undo** (↶, **Ctrl+Z**) and **Redo** (↷, **Ctrl+Y** or **Ctrl+Shift+Z**), in quick access and in **Home → Undo**, act on the editor of the open tab. The changes to the `.lsproj` (links in the map, options, consoles, names of schema ports) are undone with the **Map** tab in front. Undoing back to the saved point removes the «not saved» dot.
 
 ## Closing
 
@@ -190,11 +190,11 @@ Every schema, every window and the project have their own **history** (up to 200
 - When you close the IDE, open another project or create a new one with pending changes: **The project «Name» has changes not saved**, with **Cancel**, **Do not save** and **Save all**.
 - Closing the IDE stops the test in progress. Active programs go on.
 
-> In this version **Do not save** on the tab of a schema closes the tab but **does not remove** the changes: they stay in memory, the test uses them, **Save** writes them and when you reopen the tab you find them. To really throw them away use **Undo** (Ctrl+Z) before closing, or close the project with **Do not save**.
+> In this version **Do not save** on the tab of a schema closes the tab but **does not remove** the changes: they stay in memory, the test uses them, **Save all** writes them and when you reopen the tab you find them. To really throw them away use **Undo** (Ctrl+Z) before closing, or close the project with **Do not save**.
 
 ## Project options
 
-The **Project options** button (the gear, in the toolbar) opens a separate window with the name of the project. On the left are four tabs: **General**, **Windows**, **Consoles**, **The app and its windows**. Every change goes into the project at once (with Undo from the Map tab) and on disk with **Save** in the IDE. The window opens only once: pressing the gear again brings it to the front.
+The **File → Project options** command opens a separate window with the name of the project. On the left are four tabs: **General**, **Windows**, **Consoles**, **The app and its windows**. Every change goes into the project at once (with Undo from the Map tab) and on disk with **Save all** in the IDE. The window opens only once: calling the command again brings it to the front.
 
 The Options are not there for a schema alone.
 
@@ -302,7 +302,7 @@ In the `.lsproj`: `"schemas": { "comandi": "schemi/comandi.lsch", "nord": "schem
 
 1. In the File Manager copy `vecchio/schemi/allarme.lsch` into `Orto/schemi/`.
 2. Open the project **Orto** again (Home → **Recent**).
-3. In the list **allarme** appears with the dot of the modified project: press **Save**.
+3. In the list **allarme** appears with the dot of the modified project: press **Save all**.
 
 If the schema uses blocks of a package that is not installed here, you see them dashed with **The package is missing** (see [Schemas](ide/schemas)).
 

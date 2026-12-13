@@ -54,18 +54,14 @@ export class WindowEditor {
     return t('status.window', { n, max: this.#studio.limits?.maxComponents ?? 200, w: this.doc.data.size.w, h: this.doc.data.size.h });
   }
 
-  toolbar(b) {
-    return [
-      b('pencil', t('window.design'), () => this.setMode('design'), { cls: this.#mode === 'design' ? 'on' : '' }),
-      b('eye', t('window.preview'), () => this.setMode('preview'), { cls: this.#mode !== 'design' ? 'on' : '' }),
-    ];
-  }
+  /** 'design' (Progetta) or 'preview' (Anteprima, live while a test runs). */
+  get mode() { return this.#mode; }
 
   setMode(mode) {
     this.#mode = mode;
     this.#designAfterTest = false;   // chosen by hand: it stays
     this.render();
-    this.#studio.renderToolbar();
+    this.#studio.refreshBar();
   }
 
   /**
@@ -74,13 +70,13 @@ export class WindowEditor {
    */
   attach(live) {
     this.#live = live;
-    if (this.#mode === 'design') { this.#mode = 'preview'; this.#designAfterTest = true; this.#studio.renderToolbar(); }
+    if (this.#mode === 'design') { this.#mode = 'preview'; this.#designAfterTest = true; this.#studio.refreshBar(); }
     this.render();
   }
 
   detach() {
     this.#live = null;
-    if (this.#designAfterTest) { this.#mode = 'design'; this.#designAfterTest = false; this.#studio.renderToolbar(); }
+    if (this.#designAfterTest) { this.#mode = 'design'; this.#designAfterTest = false; this.#studio.refreshBar(); }
     this.render();
   }
 
@@ -162,6 +158,7 @@ export class WindowEditor {
     for (const el of this.#frame.querySelectorAll('.lui-sel')) el.classList.remove('lui-sel');
     if (id) this.#ui?.elementOf(id)?.classList.add('lui-sel');
     this.#studio.inspector.render();
+    this.#studio.refreshBar();
   }
 
   #isContainer(type) { return !!this.#studio.componentDef(type)?.container; }
@@ -205,7 +202,7 @@ export class WindowEditor {
     });
     s.addEventListener('dblclick', e => {
       const c = e.target.closest('.lui-c');
-      if (c && this.#mode === 'design') this.#openObject(c.dataset.id);
+      if (c && this.#mode === 'design') this.openObject(c.dataset.id);
     });
     // The context menu: the component under the pointer (selected), or the window
     s.addEventListener('contextmenu', e => {
@@ -217,12 +214,12 @@ export class WindowEditor {
       const node = id ? this.doc.find(id)?.node : null;
       const items = [];
       if (node) {
-        const objects = this.#objectsOf(id);
-        if (objects.length === 1) items.push({ label: t('menu.openObject'), icon: 'blocks', action: () => this.#openObject(id) });
-        else if (objects.length) items.push({ label: t('menu.openObject'), icon: 'blocks', items: objects.map(o => ({ label: o.schema, action: () => this.#openObject(id, o.schema) })) });
+        const objects = this.objectsOf(id);
+        if (objects.length === 1) items.push({ label: t('menu.openObject'), icon: 'blocks', action: () => this.openObject(id) });
+        else if (objects.length) items.push({ label: t('menu.openObject'), icon: 'blocks', items: objects.map(o => ({ label: o.schema, action: () => this.openObject(id, o.schema) })) });
         items.push({ label: t('menu.docs'), icon: 'help', shortcut: 'F1', action: () => this.#studio.showDoc(node.type) });
         items.push('-');
-        items.push({ label: t('window.remove'), icon: 'trash', danger: true, shortcut: 'Canc', action: () => this.#remove(id) });
+        items.push({ label: t('window.remove'), icon: 'trash', danger: true, shortcut: 'Canc', action: () => this.remove(id) });
       } else {
         items.push({ label: t('menu.docsWindow'), icon: 'help', shortcut: 'F1', action: () => this.#studio.showDoc('ide/windows') });
       }
@@ -231,7 +228,7 @@ export class WindowEditor {
     });
     s.addEventListener('keydown', e => {
       if (this.#mode !== 'design' || !this.#sel || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); this.#remove(this.#sel); }
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); this.remove(this.#sel); }
       if (e.key === 'Escape') this.select(null);
     });
     // From the palette
@@ -371,14 +368,14 @@ export class WindowEditor {
    * Removes a component (a container with the components inside it) and their objects in every
    * schema. When an object is linked to other blocks it asks first: those links go too.
    */
-  async #remove(id) {
+  async remove(id) {
     const found = this.doc.find(id);
     if (!found) return;
     await this.#loadSchemas();
     const ids = [];
     const walk = n => { ids.push(n.id); (n.children ?? []).forEach(walk); };
     walk(found.node);
-    const objects = ids.flatMap(c => this.#objectsOf(c));
+    const objects = ids.flatMap(c => this.objectsOf(c));
     const linked = objects.filter(o => o.links);
     if (linked.length) {
       const res = await messageBox(this.#studio.win, {
@@ -411,7 +408,7 @@ export class WindowEditor {
    * The objects of a component, in the schemas loaded (all of them once #loadSchemas is done): at
    * most one per schema. [{ schema, path, doc, block, links }], `links`: how many links it has.
    */
-  #objectsOf(id) {
+  objectsOf(id) {
     const ws = this.#studio.ws;
     if (!ws?.project) return [];
     const out = [];
@@ -426,8 +423,8 @@ export class WindowEditor {
   }
 
   /** Shows the object of a component in its schema (`schema`: in that one; else the first). */
-  async #openObject(id, schema = null) {
-    const objects = this.#objectsOf(id);
+  async openObject(id, schema = null) {
+    const objects = this.objectsOf(id);
     const obj = objects.find(o => o.schema === schema) ?? objects[0];
     if (!obj) return;
     await this.#studio.openElement('schemas', obj.path);
@@ -447,15 +444,15 @@ export class WindowEditor {
     const def = (this.#studio.catalog?.packages ?? []).flatMap(p => p.blocks).find(b => b.role === 'component');
     if (!path || !def) return;
     const doc = await ws.doc(path);
-    if (this.#objectsOf(id).some(o => o.schema === schema)) { if (show) await this.#openObject(id, schema); return; }
+    if (this.objectsOf(id).some(o => o.schema === schema)) { if (show) await this.openObject(id, schema); return; }
     const node = this.doc.find(id)?.node;
     const v = doc.data.view ?? { x: 0, y: 0, zoom: 1 };
     // the objects made one after the other do not fall on top of each other
     const step = (doc.data.blocks.filter(b => this.#studio.blockDef(b.type)?.role === 'component').length % 8) * 24;
     const blockId = doc.addBlock(def, { x: Math.round((-v.x + 300) / (v.zoom || 1)) + step, y: Math.round((-v.y + 160) / (v.zoom || 1)) + step, config: { window: this.name, component: id } });
     if (node?.props?.label || node?.props?.text) doc.setLabel(blockId, String(node.props.label || node.props.text).slice(0, 80));
-    if (show) await this.#openObject(id, schema);
-    else { this.#studio.inspector.render(); this.#studio.renderToolbar(); }
+    if (show) await this.openObject(id, schema);
+    else { this.#studio.inspector.render(); this.#studio.refreshBar(); }
   }
 
   /** A component just added: asks in which schema its object (logic block) goes, or a new schema. */
@@ -553,11 +550,11 @@ export class WindowEditor {
       // Its object in a schema
       // Its objects in the schemas: one per schema, in as many schemas as wanted
       out.push(sec(t('window.object')));
-      const objects = this.#objectsOf(node.id);
+      const objects = this.objectsOf(node.id);
       const ws = studio.ws;
       for (const obj of objects) {
         out.push(h('div', { class: 'ls-port-line' }, icon('blocks'), h('span', {}, `${obj.schema} › ${obj.block}`),
-          h('button', { type: 'button', class: 'ls-obj-open', title: t('window.openObject'), 'aria-label': t('window.openObject'), onclick: () => this.#openObject(node.id, obj.schema) }, icon('open'))));
+          h('button', { type: 'button', class: 'ls-obj-open', title: t('window.openObject'), 'aria-label': t('window.openObject'), onclick: () => this.openObject(node.id, obj.schema) }, icon('open'))));
       }
       if (ws?.project) {
         const schemas = Object.keys(ws.project.data.schemas).filter(x => !objects.some(o => o.schema === x));
@@ -572,7 +569,7 @@ export class WindowEditor {
         }
       }
     }
-    out.push(h('div', { class: 'ls-insp-acts' }, actionButton({ label: t('window.remove'), icon: icon('trash'), danger: true, onClick: () => this.#remove(node.id) })));
+    out.push(h('div', { class: 'ls-insp-acts' }, actionButton({ label: t('window.remove'), icon: icon('trash'), danger: true, onClick: () => this.remove(node.id) })));
     return out;
   }
 

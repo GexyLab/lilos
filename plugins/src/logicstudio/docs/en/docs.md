@@ -18,7 +18,7 @@ The Logic Studio documentation is read inside the IDE, in the **Logic Studio doc
 | The palette (Blocks or Components) | Right click on the entry → **Documentation**, or **F1** on the entry | The page of that block or component. |
 | The **Project** list | Right click on a group, a folder or an element → **Documentation** | Schemas, Windows or [Projects](ide/projects). |
 | The **Properties** | The **?** button next to the name of the block or component | The page of what is selected. |
-| Anywhere in the IDE | **F1**, or the **?** button on the right of the toolbar | The page of what is selected; with no selection, the page of the open editor (Schemas, Windows; the Map leads to Projects, the Home to this guide). |
+| Anywhere in the IDE | **F1** (not while you type in a field), or **Help → Documentation** in the Ribbon | The page of what is selected; with no selection, the page of the open editor (Schemas, Windows; the Map leads to Projects, the Home to this guide). |
 
 There is only one window: if it is already open, it comes to the front and shows the new page.
 

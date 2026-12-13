@@ -25,9 +25,9 @@ export class SchemaEditor {
       },
     });
     this.el = h('div', { class: 'ls-editor ls-schema' }, this.canvas.el);
-    // the toolbar too: «Allinea» works from 2 selected blocks
-    this.canvas.on('select', () => { studio.inspector.render(); studio.renderToolbar(); });
-    this.canvas.on('open', ({ id }) => this.#open(id));
+    // the bar too: its contextual tabs and «Allinea», from 2 selected blocks
+    this.canvas.on('select', () => { studio.inspector.render(); studio.refreshBar(); });
+    this.canvas.on('open', ({ id }) => this.open(id));
     this.canvas.on('contextmenu', e => this.#menu(e));
     this.canvas.on('linkDrop', e => this.#quickAdd(e));
     this.canvas.on('view', () => studio.renderStatus());
@@ -82,22 +82,8 @@ export class SchemaEditor {
     return t('status.schema', { blocks: this.doc.data.blocks.length, maxBlocks: this.#limits.maxBlocks, links: this.doc.data.links.length, maxLinks: this.#limits.maxLinks, zoom: Math.round(this.canvas.view.zoom * 100) });
   }
 
-  toolbar(b) {
-    return [
-      b('minus', null, () => this.canvas.zoomAt(1 / 1.2), { title: t('tb.zoomOut') }),
-      b(null, `${Math.round(this.canvas.view.zoom * 100)}%`, () => this.canvas.setView({ ...this.canvas.view, zoom: 1 }), { cls: 'pct', title: t('tb.zoomReset') }),
-      b('plus', null, () => this.canvas.zoomAt(1.2), { title: t('tb.zoomIn') }),
-      b('fit', t('tb.fit'), () => this.canvas.fit()),
-      b('cols', t('tb.align'), e => {
-        const r = e.currentTarget.getBoundingClientRect();
-        openMenu(r.left, r.bottom + 2, this.#alignItems());
-      }, { disabled: this.canvas.readOnly || this.canvas.selection.blocks.length < 2, title: t('tb.alignHint') }),
-      b('mirror', t('tb.mirror'), () => this.mirror(), { disabled: this.canvas.readOnly || !this.#mirrorable().length, title: t('tb.mirrorHint') }),
-    ];
-  }
-
   /** The selected blocks that can be mirrored: those with ports (not the drawings). */
-  #mirrorable() {
+  mirrorable() {
     return this.canvas.selection.blocks.filter(id => {
       const b = this.doc.block(id);
       return b && this.#studio.blockDef(b.type)?.role !== 'drawing';
@@ -106,12 +92,12 @@ export class SchemaEditor {
 
   /** Mirrors the selected blocks (one step of the history): each one turns over, inputs and outputs change side. */
   mirror() {
-    const ids = this.#mirrorable();
+    const ids = this.mirrorable();
     if (ids.length && !this.canvas.readOnly) this.doc.setMirror(ids);
   }
 
   /** The «Allinea» menu: horizontally (left, centre, right, spread), vertically (top, middle, bottom, spread). */
-  #alignItems() {
+  alignItems() {
     const n = this.canvas.selection.blocks.length;
     const item = (how, disabled = false) => ({ label: t(`align.${how}`), disabled, action: () => this.align(how) });
     return [
@@ -158,7 +144,8 @@ export class SchemaEditor {
     if (moved.length) this.doc.place(Object.fromEntries(moved.map(r => [r.id, pos[r.id]])));
   }
 
-  #open(id) {
+  /** A double click (or «Apri finestra»): the window of a component's object. */
+  open(id) {
     const block = this.doc.block(id);
     const def = block && this.#studio.blockDef(block.type);
     // The object of a component: its window
@@ -176,11 +163,11 @@ export class SchemaEditor {
       const def = this.#studio.blockDef(block?.type);
       items.push({ label: t('menu.duplicate'), icon: 'copy', shortcut: 'Ctrl+D', action: () => this.canvas.duplicateSelection() });
       if (def?.role === 'drawing') items.push({ label: t('menu.editText'), icon: 'pencil', disabled: this.canvas.readOnly, action: () => this.canvas.editText(e.id) });
-      else items.push({ label: t('menu.label'), icon: 'pencil', action: () => this.#rename(e.id) });
+      else items.push({ label: t('menu.label'), icon: 'pencil', action: () => this.rename(e.id) });
       if (def?.role !== 'drawing') items.push({ label: t('menu.mirror'), icon: 'mirror', disabled: this.canvas.readOnly, action: () => this.mirror() });
       items.push(...this.#groupItemsOfBlocks(sel.blocks));
-      if (sel.blocks.length > 1 && !this.canvas.readOnly) items.push({ label: t('tb.align'), icon: 'cols', items: this.#alignItems() });
-      if (def?.role === 'component') items.push({ label: t('menu.openWindow'), icon: 'window', action: () => this.#open(e.id) });
+      if (sel.blocks.length > 1 && !this.canvas.readOnly) items.push({ label: t('tb.align'), icon: 'cols', items: this.alignItems() });
+      if (def?.role === 'component') items.push({ label: t('menu.openWindow'), icon: 'window', action: () => this.open(e.id) });
       items.push({ label: t('menu.docs'), icon: 'help', shortcut: 'F1', action: () => this.#studio.showDoc(blockDocAddress(this.#studio, block, b => this.componentOf(b))) });
       items.push('-');
       items.push({ label: t(sel.blocks.length > 1 ? 'menu.removeBlocks' : 'menu.removeBlock', { n: sel.blocks.length }), icon: 'trash', danger: true, shortcut: 'Canc', action: () => this.canvas.removeSelection() });
@@ -199,6 +186,19 @@ export class SchemaEditor {
     }
     openMenu(e.clientX, e.clientY, items);
   }
+
+  /** The block «Etichetta» works on: one block selected, not a drawing. */
+  labelTarget() {
+    const ids = this.canvas.selection.blocks;
+    const block = ids.length === 1 ? this.doc.block(ids[0]) : null;
+    return block && this.#studio.blockDef(block.type)?.role !== 'drawing' ? block.id : null;
+  }
+
+  /** The selected blocks that are in no group. */
+  freeSelected() { return this.canvas.selection.blocks.filter(id => !this.doc.groupOf(id)); }
+
+  /** Home → Aggiungi blocco: the blocks by category, each one goes to the middle of the view. */
+  addItems() { return this.#addItems(null, null); }
 
   /** For selected blocks: make a group of them, put them into one, take them out of theirs. */
   #groupItemsOfBlocks(ids) {
@@ -241,7 +241,8 @@ export class SchemaEditor {
     if (res?.button === 'ok' && String(res.values.name ?? '').trim()) this.doc.setGroup(id, { name: String(res.values.name) });
   }
 
-  async #rename(id) {
+  /** «Etichetta»: the name of a block shown on it. */
+  async rename(id) {
     const block = this.doc.block(id);
     const res = await messageBox(this.#studio.win, {
       icon: 'pencil', title: t('menu.label'), text: t('menu.labelText'),
@@ -263,11 +264,19 @@ export class SchemaEditor {
       const def = studio.blockDef(block?.type);
       fromType = def ? portsOf(block, def).outputs.find(p => p.name === from[1])?.type ?? 'any' : 'any';
     }
+    const items = this.#addItems(world, from && { from, fromType });
+    if (items.length) openMenu(clientX, clientY, items);
+  }
+
+  /** The blocks to add, by category: at `world` (else the middle of the view); with `link`, the first input that fits gets it. */
+  #addItems(world, link) {
+    const studio = this.#studio;
+    const { from = null, fromType = null } = link ?? {};
     const defs = (studio.catalog?.packages ?? []).flatMap(p => p.blocks).filter(d => !d.role || d.role === 'schemaOut');
     const fitting = defs.filter(d => !from || d.inputs.some(p => typesMatch(fromType, p.type ?? 'any')));
     const byCat = new Map();
     for (const d of fitting) (byCat.get(d.category) ?? byCat.set(d.category, []).get(d.category)).push(d);
-    const items = [...byCat].map(([cat, list]) => ({
+    return [...byCat].map(([cat, list]) => ({
       label: t(`cat.blocks.${cat}`) ?? cat,
       items: list.sort((a, b) => studio.label(a).localeCompare(studio.label(b))).map(d => ({
         label: studio.label(d), icon: d.icon,
@@ -279,7 +288,6 @@ export class SchemaEditor {
         },
       })),
     }));
-    if (items.length) openMenu(clientX, clientY, items);
   }
 
   /** The links of the selection that would go if these blocks went (for the inspector's message). */

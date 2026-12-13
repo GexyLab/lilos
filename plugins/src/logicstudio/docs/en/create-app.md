@@ -6,7 +6,7 @@
 
 ## Step by step
 
-1. Open the project and press **Make app…** in the toolbar («Make a lilOS app from the project, and run it»).
+1. Open the project and press **File → Make app…** («Make a lilOS app from the project, and run it»).
 2. If there are unsaved changes, the IDE **saves everything** without asking.
 3. **Make an app from «Name»** opens: «The app has the windows of the project and uses the engine of this lilOS. For now it is not installed: it runs from its folder, only for you, while its windows are open.» At the top you see the icon as it will be, and «The package goes into `~/Apps made/<id>`: open its .lsapp file to run it again.»
 4. Fill in the fields:

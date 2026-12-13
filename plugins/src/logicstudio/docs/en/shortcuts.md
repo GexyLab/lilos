@@ -6,12 +6,13 @@ All the keys of Logic Studio IDE. On a Mac, **Ctrl** is also **Cmd**.
 
 | Keys | What they do | Notes |
 |---|---|---|
-| **Ctrl+S** | Saves everything. | Works also while you type in a field. |
-| **F5** | **Test**; if a test is in progress, it stops it. | Works also while you type in a field. |
+| **Ctrl+S** | Saves everything. | Works also while you type in a field. Can be changed in Control Panel → Usability → Shortcuts (group «Logic Studio IDE»); the Ribbon shows the keys chosen. |
+| **F5** | **Test**; if a test is in progress, it stops it. | Does not run while you type in a field (it used to). It never reloads lilOS. Can be changed like Ctrl+S. |
+| **Alt** (pressed and released) or **F10** | Shows letters for the Ribbon's tabs and commands. | One letter after the other takes you to the command. |
 | **Ctrl+Z** | Undo, in the editor of the open tab. | Not while you type in a field (there it undoes the text). With the **Map** open it undoes the changes to the project. |
-| **Ctrl+Y** or **Ctrl+Shift+Z** | Redo. | As above. |
-| **Ctrl+B** | Opens or closes the window of blocks (or components). | Only with the blocks **in a window, as icons** (Logic Studio settings → Blocks and components). |
-| **F1** | Opens the documentation of what is selected (a block, a component); with no selection, that of the open editor. On the entry of the palette, that of the block or component. | Works also while you type in a field. See [The documentation](ide/docs). |
+| **Ctrl+Y** or **Ctrl+Shift+Z** | Redo. | As above. **Ctrl+Z**, **Ctrl+Y** and **Ctrl+Shift+Z** cannot be changed. |
+| **Ctrl+B** | Opens or closes the window of blocks (or components). | Only with the blocks **in a window, as icons** (Logic Studio settings → Blocks and components). Works also while you type in a field. Can be changed like Ctrl+S. |
+| **F1** | Opens the documentation of what is selected (a block, a component); with no selection, that of the open editor. On the entry of the palette, that of the block or component. | Does not run while you type in a field, and never opens the browser's help. Can be changed like Ctrl+S. See [The documentation](ide/docs). |
 
 ## The editor tabs
 

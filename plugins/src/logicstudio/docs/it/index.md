@@ -25,12 +25,12 @@ L'IDE è il posto dove disegni e provi. Chi fa girare i programmi è il **motore
 ## Com'è fatta la finestra dell'IDE
 
 ```
-┌ Home │ Mappa │ main │ Principale ───────────────────────────────────┐  schede degli editor
-├ 🖫 │ ↶ ↷ │ ▶ >_ ⏻ │ − 100% + ⤢ ⇹ ⇆         ▦ ▣ ⚙ ≡ ? ┤  barra (solo icone)
-├──────────────┬────────────────────────────────────┬──────────────────┤
-│ Progetto     │                                    │ Proprietà        │
-│ Blocchi      │        il foglio aperto            │                  │
-│ (Componenti) │                                    │                  │
+┌──────────────┬────────────────────────────────────┬──────────────────┐
+│ Progetto     │ Home │ Mappa │ main │ Principale   │ Proprietà        │  schede degli editor
+│ Blocchi      ├────────────────────────────────────┤                  │
+│ (Componenti) │ 🖫 ↶ ↷ ▶ │ File Home Esegui …      │                  │  Ribbon della scheda
+│              ├────────────────────────────────────┤                  │
+│              │        il foglio aperto            │                  │
 │              ├────────────────────────────────────┤                  │
 │              │ ★ Principale │ + │ Problemi        │                  │  console e Problemi
 ├──────────────┴────────────────────────────────────┴──────────────────┤
@@ -38,10 +38,16 @@ L'IDE è il posto dove disegni e provi. Chi fa girare i programmi è il **motore
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-- **In alto** le schede degli editor aperti: la **Home** (non si chiude), la **Mappa** del progetto, gli schemi e le finestre. Le schede si riordinano trascinandole; un pallino segna quelle con modifiche non salvate.
-- **La barra** ha solo icone: il nome di ogni pulsante (e la sua scorciatoia, come **Ctrl+S**) compare tenendoci sopra il mouse. Cambia con la scheda: vedi [Progetti](ide/projects) per i pulsanti comuni, [Schemi](ide/schemas) e [Finestre](ide/windows) per quelli di ogni editor. Accanto a **?** c'è sempre **Impostazioni di Logic Studio** (≡), che apre la finestra delle impostazioni: vedi [Le impostazioni di Logic Studio](ide/run).
-- **A sinistra** due schede: **Progetto** (l'elenco di schemi, finestre e risorse) e **Blocchi**, che diventa **Componenti** quando la scheda aperta è una finestra. Se preferisci, i blocchi e le componenti stanno invece in una **finestra a parte, come icone**, e a sinistra resta solo **Progetto**: vedi [I blocchi in una finestra, come icone](ide/schemas).
-- **A destra** le **Proprietà** di quello che hai selezionato.
+- **In alto, nella colonna di mezzo,** le schede degli editor aperti: la **Home** (non si chiude), la **Mappa** del progetto, gli schemi e le finestre. Le schede si riordinano trascinandole; un pallino segna quelle con modifiche non salvate.
+- **Sotto le schede** c'è il **Ribbon** (la barra multifunzione) della scheda mostrata. Ogni scheda di schema, di finestra e la Mappa ha il suo. La **Home** non ha barra: ha già i suoi pulsanti (**Nuovo progetto**, **Apri**, **Impostazioni**); senza schede aperte non c'è barra. Fino a Logic Studio IDE 1.22 i comandi erano in una barra degli strumenti a icone.
+  - Le schede del Ribbon sono **File** (un menu: Nuovo, Apri, Apri recenti, Salva tutto, Opzioni del progetto, Crea app…, Impostazioni di Logic Studio, Chiudi scheda), **Home**, **Esegui**, **Visualizza** e **Aiuto**. Quali comandi hanno dipende dal tipo di scheda: vedi [Progetti](ide/projects) per quelli comuni, [Schemi](ide/schemas) e [Finestre](ide/windows) per quelli di ogni editor.
+  - **Accesso rapido**: le icone a sinistra delle schede del Ribbon, sempre visibili: **Salva tutto**, **Annulla**, **Ripeti**, **Prova** (durante una prova diventa **Ferma**).
+  - Con la selezione compaiono **schede contestuali** (per esempio **Blocco**, **Gruppo**, **Collegamento** in uno schema; **Componente** in una finestra; **Elemento** nella Mappa): diventano la scheda mostrata e spariscono quando la selezione si svuota.
+  - Ogni Ribbon può essere **fisso** o **a scomparsa**: la puntina a destra della sua riga di schede, un doppio clic su una scheda del Ribbon, oppure tasto destro sulla barra → **A scomparsa**, **Titoli dei pannelli**, **Accesso rapido**, **Come l'app**. La scelta vale per quella barra: ridurre quella di una scheda lascia com'è quella delle altre; una scheda nuova dello stesso tipo (schema, finestra, Mappa) parte come l'ultima di quel tipo.
+  - **Alt** (premuto e rilasciato) o **F10** mostra le lettere delle schede e dei comandi del Ribbon.
+- **A sinistra**, per tutta l'altezza della finestra, due schede: **Progetto** (l'elenco di schemi, finestre e risorse) e **Blocchi**, che diventa **Componenti** quando la scheda aperta è una finestra. Se preferisci, i blocchi e le componenti stanno invece in una **finestra a parte, come icone**, e a sinistra resta solo **Progetto**: vedi [I blocchi in una finestra, come icone](ide/schemas).
+- **A destra**, anche per tutta l'altezza, le **Proprietà** di quello che hai selezionato.
+- **Impostazioni di Logic Studio** si apre da **File → Impostazioni di Logic Studio** (o con **Impostazioni** nella Home): vedi [Le impostazioni di Logic Studio](ide/run).
 - I due pannelli laterali si **comprimono** come quello delle console: la freccia nella loro intestazione (**Nascondi il pannello**) li riduce a una striscia stretta, con le schede scritte in verticale; la freccia della striscia (**Mostra il pannello**) o un clic su una scheda li riapre. Lo stato resta anche alla prossima apertura dell'IDE.
 - **In basso** una scheda per ogni console del progetto e la scheda **Problemi**.
 - **In fondo** la barra di stato: se il motore risponde e quanti pacchetti ha, i numeri dell'editor aperto (blocchi e collegamenti, componenti, zoom), il tempo della prova in corso, il nome del progetto.
@@ -140,15 +146,15 @@ Cosa succede: ogni 2 secondi **Intervallo** manda un impulso, il **Contatore** s
 
 ### 4. Prova
 
-1. Premi **Prova** (il triangolo verde ▶) nella barra, o **F5**. Il pulsante si colora di verde, tenendoci sopra il mouse dice **Prova in corso 00:00**, e accanto compare **Ferma** (il quadrato rosso).
+1. Premi **Prova** (il triangolo verde ▶) in **Esegui → Prova** o nell'accesso rapido, oppure **F5**. Il pulsante diventa **Ferma** (il quadrato rosso), e la barra di stato dice **Prova in corso 00:00**.
 2. Sul foglio vedi i valori che passano: un'etichetta colorata a metà di ogni collegamento, l'ultimo valore accanto a ogni ingresso, il bordo azzurro sul blocco che lavora.
 3. In basso, nella console **Principale**, compaiono `1`, `2`, `3`, `4`, `5` (uno ogni 2 secondi) e subito dopo il 5 la riga `Fatto!`. Poi non succede più niente: **Intervallo** è spento.
 4. Premi **Ferma** (o di nuovo **F5**). Una prova si ferma comunque da sola dopo 5 minuti.
 
 ### 5. Salva e attiva
 
-1. Premi **Salva** (o **Ctrl+S**).
-2. Se vuoi che giri da solo, anche a lilOS chiuso, premi **Attiva**: diventa un **programma attivo** e lo trovi nella Home sotto **I miei programmi**, dove puoi fermarlo con **Ferma**.
+1. Premi **Salva tutto** (nell'accesso rapido, o **File → Salva tutto**, o **Ctrl+S**).
+2. Se vuoi che giri da solo, anche a lilOS chiuso, premi **Esegui → Attiva**: diventa un **programma attivo** e lo trovi nella Home sotto **I miei programmi**, dove puoi fermarlo con **Ferma**.
 
 Per capire perché il contatore parte da 1 e cosa succede quando due valori arrivano insieme, leggi [Come funziona un blocco](ide/blocks).
 

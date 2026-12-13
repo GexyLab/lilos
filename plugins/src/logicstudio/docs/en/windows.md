@@ -6,7 +6,7 @@ Every project has a **main window**: the one that opens from the apps menu. A sc
 
 ## The editor
 
-A click on a window in the **Project** list opens it in a tab. In the middle you see the window drawn **at its real size**, with the title bar. On the left is the **Components** tab (in place of **Blocks**). The toolbar at the top has two more buttons:
+A click on a window in the **Project** list opens it in a tab. In the middle you see the window drawn **at its real size**, with the title bar. On the left is the **Components** tab (in place of **Blocks**). The Ribbon of the tab has two more buttons in **Home → Mode**:
 
 | Button | What it does |
 |---|---|
@@ -47,9 +47,11 @@ In **Design**:
 - **Delete** or **Backspace**: removes the selected component (and what it contains); **Esc**: clears the selection;
 - **double click**: opens the schema with the **object** of the component and selects it, if the object exists.
 
+With a component selected the Ribbon shows the **Component** tab, with **Open the object** (the arrow ▾ lets you choose the schema when the component has more objects), **Component documentation** and **Delete**.
+
 When you remove a component (**Del**, **Remove the component** or the right click) **its objects in every schema are removed too** (for a container, also the objects of every component inside it). If none of those objects is linked, it happens without asking. If at least one is linked to other blocks, the IDE asks first **Remove the component?** — «Its objects in the schemas go too, and they are linked to other blocks: «main» (3 links), «Calcolo» (1 link). Those links will be removed.»
 
-The schemas that changed are saved with **Save** like any other change (they get the unsaved dot). **Ctrl+Z** in the window editor brings the component back but **not** its objects: each object comes back with **Ctrl+Z** in the history of its own schema (links included).
+The schemas that changed are saved with **Save all** like any other change (they get the unsaved dot). **Ctrl+Z** in the window editor brings the component back but **not** its objects: each object comes back with **Ctrl+Z** in the history of its own schema (links included).
 
 Every change can be undone with **Ctrl+Z**.
 

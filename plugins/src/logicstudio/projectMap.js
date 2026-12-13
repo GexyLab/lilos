@@ -45,7 +45,7 @@ export class ProjectMap {
     this.#doc = new MapDoc(this);
     this.canvas = new LogicCanvas({ schema: this.#doc, catalog: { packages: [] }, lang: i18n.lang, labels: { error: t('port.error') } });
     this.el = h('div', { class: 'ls-editor ls-map' }, this.canvas.el);
-    this.canvas.on('select', () => studio.inspector.render());
+    this.canvas.on('select', () => { studio.inspector.render(); studio.refreshBar(); });
     this.canvas.on('open', ({ id }) => {
       const [kind, ...rest] = id.split('__');
       const name = this.#nameOf(id);
@@ -129,8 +129,14 @@ export class ProjectMap {
 
   statusText() { return t('status.map', { schemas: Object.keys(this.project.data.schemas).length, windows: Object.keys(this.project.data.windows).length, links: this.project.data.links.length }); }
 
-  toolbar(b) {
-    return [b('fit', t('tb.fit'), () => this.canvas.fit())];
+  /** The element of the box selected (one): { kind 'schemas' | 'windows', name, path }, else null. */
+  selectedElement() {
+    const sel = this.canvas.selection.blocks;
+    if (sel.length !== 1 || !this.#studio.ws?.project) return null;
+    const kind = sel[0].startsWith('s__') ? 'schemas' : 'windows';
+    const name = this.#nameOf(sel[0]);
+    const path = this.project.data[kind][name];
+    return path ? { kind, name, path } : null;
   }
 
   /** Proprietà for the map: the project, or the selected box. */

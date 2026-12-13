@@ -6,12 +6,13 @@ Tutti i tasti di Logic Studio IDE. Su un Mac, **Ctrl** è anche **Cmd**.
 
 | Tasti | Cosa fanno | Note |
 |---|---|---|
-| **Ctrl+S** | Salva tutto. | Funziona anche mentre scrivi in un campo. |
-| **F5** | **Prova**; se una prova è in corso, la ferma. | Funziona anche mentre scrivi in un campo. |
+| **Ctrl+S** | Salva tutto. | Funziona anche mentre scrivi in un campo. Si cambia in Pannello di controllo → Usabilità → Scorciatoie (gruppo «Logic Studio IDE»); il Ribbon mostra i tasti scelti. |
+| **F5** | **Prova**; se una prova è in corso, la ferma. | Non parte mentre scrivi in un campo (prima partiva). Non ricarica mai lilOS. Si cambia come Ctrl+S. |
+| **Alt** (premuto e rilasciato) o **F10** | Mostra le lettere delle schede e dei comandi del Ribbon. | Una lettera dopo l'altra arrivi al comando. |
 | **Ctrl+Z** | Annulla, nell'editor della scheda aperta. | Non mentre scrivi in un campo (lì annulla il testo). Con la **Mappa** aperta annulla le modifiche al progetto. |
-| **Ctrl+Y** o **Ctrl+Maiusc+Z** | Ripeti. | Come sopra. |
-| **Ctrl+B** | Apre o chiude la finestra dei blocchi (o delle componenti). | Solo con i blocchi **in una finestra, come icone** (Impostazioni di Logic Studio → Blocchi e componenti). |
-| **F1** | Apre la documentazione di ciò che è selezionato (un blocco, una componente); senza selezione, quella dell'editor aperto. Sulla voce della palette, quella del blocco o della componente. | Funziona anche mentre scrivi in un campo. Vedi [La documentazione](ide/docs). |
+| **Ctrl+Y** o **Ctrl+Maiusc+Z** | Ripeti. | Come sopra. **Ctrl+Z**, **Ctrl+Y** e **Ctrl+Maiusc+Z** non si cambiano. |
+| **Ctrl+B** | Apre o chiude la finestra dei blocchi (o delle componenti). | Solo con i blocchi **in una finestra, come icone** (Impostazioni di Logic Studio → Blocchi e componenti). Funziona anche mentre scrivi in un campo. Si cambia come Ctrl+S. |
+| **F1** | Apre la documentazione di ciò che è selezionato (un blocco, una componente); senza selezione, quella dell'editor aperto. Sulla voce della palette, quella del blocco o della componente. | Non parte mentre scrivi in un campo, e non apre mai l'aiuto del browser. Si cambia come Ctrl+S. Vedi [La documentazione](ide/docs). |
 
 ## Le schede degli editor
 

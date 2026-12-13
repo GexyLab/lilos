@@ -6,7 +6,7 @@ Ogni progetto ha una **finestra main**: è quella che si apre dal menu delle app
 
 ## L'editor
 
-Un clic su una finestra nell'elenco **Progetto** la apre in una scheda. Al centro vedi la finestra disegnata **alla sua dimensione vera**, con la barra del titolo. A sinistra la scheda **Componenti** (al posto di **Blocchi**). La barra in alto ha due pulsanti in più:
+Un clic su una finestra nell'elenco **Progetto** la apre in una scheda. Al centro vedi la finestra disegnata **alla sua dimensione vera**, con la barra del titolo. A sinistra la scheda **Componenti** (al posto di **Blocchi**). Il Ribbon della scheda ha in **Home → Modalità** due pulsanti in più:
 
 | Pulsante | Cosa fa |
 |---|---|
@@ -47,9 +47,11 @@ In **Progetta**:
 - **Canc** o **Backspace**: elimina la componente selezionata (e quello che contiene); **Esc**: toglie la selezione;
 - **doppio clic**: apre lo schema con l'**oggetto** della componente e lo seleziona, se l'oggetto c'è.
 
+Con una componente selezionata il Ribbon mostra la scheda **Componente**, con **Apri l'oggetto** (la freccia ▾ fa scegliere lo schema quando la componente ha più oggetti), **Documentazione del componente** ed **Elimina**.
+
 Eliminando una componente (**Canc**, **Elimina la componente** o il tasto destro) si eliminano **anche i suoi oggetti in tutti gli schemi** (per un contenitore, anche gli oggetti di tutte le componenti dentro). Se nessuno di quegli oggetti è collegato, succede senza chiedere. Se almeno uno è collegato ad altri blocchi, l'IDE chiede prima **Eliminare la componente?** — «Si eliminano anche i suoi oggetti negli schemi, e sono collegati ad altri blocchi: «main» (3 collegamenti), «Calcolo» (1 collegamento). Quei collegamenti verranno tolti.»
 
-Gli schemi cambiati si salvano con **Salva** come ogni altra modifica (hanno il puntino delle modifiche non salvate). **Ctrl+Z** nell'editor della finestra riporta la componente ma **non** i suoi oggetti: ogni oggetto torna con **Ctrl+Z** nella cronologia del suo schema (con i suoi collegamenti).
+Gli schemi cambiati si salvano con **Salva tutto** come ogni altra modifica (hanno il puntino delle modifiche non salvate). **Ctrl+Z** nell'editor della finestra riporta la componente ma **non** i suoi oggetti: ogni oggetto torna con **Ctrl+Z** nella cronologia del suo schema (con i suoi collegamenti).
 
 Ogni cambiamento si annulla con **Ctrl+Z**.
 
