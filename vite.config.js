@@ -50,6 +50,10 @@ export default defineConfig({
   // (ws: the WebSockets of the remote terminals go through too)
   server: {
     proxy: api,
+    // system/ is the kernel's (code, installed packages, modules' data): nothing the page imports.
+    // Watching it on Windows keeps a handle on every folder, so a module that unpacks into
+    // modules-data and renames the folder (arduino's clangd) failed with EPERM
+    watch: { ignored: ['**/system/**'] },
   },
   preview: {
     proxy: api,

@@ -53,7 +53,7 @@ Il kernel di sviluppo ascolta sulla **8791** (`port` di `config.json`), così pu
 - Se nella configurazione non c'è un modulo di accesso lilOS ha un solo utente e il kernel accetta solo `host` 127.0.0.1.
 - All'avvio, se il browser ha dati di prima del kernel (`lilos:*` in `localStorage`), lilOS propone di portarli nel tuo account (solo se la tua cartella è vuota).
 
-Dopo aver modificato `vite.config.js` (o se lo crei) riavvia `npm run dev`: un server già avviato non vede un file di configurazione creato dopo il suo avvio, e la pagina dà errore 500 su `src/main.js`.
+Dopo aver modificato `vite.config.js` (o se lo crei) riavvia `npm run dev`: un server già avviato non vede un file di configurazione creato dopo il suo avvio, e la pagina dà errore 500 su `src/main.js`. Vite non osserva `system/` (kernel, pacchetti installati, dati dei moduli): su Windows il suo watcher tiene aperta ogni cartella e un modulo che rinomina una cartella appena estratta (clangd di `arduino`) fallirebbe con `EPERM`.
 
 Non ci sono dipendenze a runtime: solo Vite come strumento di sviluppo (le dipendenze dell'Editor e delle altre app ufficiali sono in `plugins/package.json`). Il codice è JavaScript moderno (moduli ES, campi privati `#`) senza framework e senza TypeScript.
 
@@ -101,7 +101,7 @@ Il codice è diviso in due parti:
 
 ```
 index.html              shell: font, favicon, #app, script principale
-vite.config.js          collega il nome @lilos/sdk alla cartella sdk/; inoltra /api al kernel
+vite.config.js          collega il nome @lilos/sdk alla cartella sdk/; inoltra /api al kernel; non osserva system/
 jsconfig.json           lo stesso collegamento per l'editor
 public/favicon.svg      logo
 design/
