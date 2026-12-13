@@ -4165,7 +4165,7 @@ Le schede, e sotto i pannelli con pulsanti grandi (icona sopra il nome) e piccol
 | `select(id)` | Sceglie una scheda (non `menu`). |
 | `context(id, show = true)` | Come in `Toolbar`. |
 | `setTabs(tabs)` | Sostituisce le schede. |
-| `refresh()` | Ridisegna i pulsanti (rilegge `enabled`, `checked`, `items`). |
+| `refresh()` | Ridisegna i pulsanti, anche quelli dell'accesso rapido (dalla 0.44.1; prima solo i pannelli): rilegge `enabled`, `checked`, `items`. |
 | `destroy()` | Toglie la barra e i suoi ascoltatori. |
 
 Eventi: `change` con `{ collapsed, titles, quick }`; `tab` con `{ id }`.

@@ -169,8 +169,9 @@ export class Ribbon extends Emitter {
     if (changed) this.emit('tab', { id: tab.id });
   }
 
-  /** Redraw the buttons: enabled, checked and items are read again. */
+  /** Redraw the buttons, quick access included: enabled, checked and items are read again. */
   refresh() {
+    this.#renderQuick();
     this.#renderBody();
   }
 
@@ -262,13 +263,7 @@ export class Ribbon extends Emitter {
     this.#clearTips();
     this.#width = -1;
     const tabs = this.#visibleTabs();
-    const quickItems = st.quick ? this.#o.quick.map(id => this.#findItem(id)).filter(Boolean) : [];
-    const quick = quickItems.length
-      ? h('div', { class: 'mbar-quick', role: 'toolbar', 'aria-label': t('quick') }, quickItems.map((item, i) => itemButton(item, 'icon', `quick/${i}`, this.#bar)))
-      : null;
-    quick?.addEventListener('keydown', e => lineKey(e, [...quick.querySelectorAll('button.mbar-btn')]));
-    const firstQuick = quick?.querySelector('button.mbar-btn');
-    if (firstQuick) firstQuick.tabIndex = 0;
+    const quick = this.#quickEl();
     const tabButtons = tabs.map(tab => {
       const b = h('button', {
         type: 'button', role: tab.menu ? 'button' : 'tab',
@@ -294,6 +289,35 @@ export class Ribbon extends Emitter {
     this.#updateTabs();
     this.#renderBody(false);
     this.#fit();
+  }
+
+  /** The quick access buttons, or null when there are none or the user hid them. */
+  #quickEl() {
+    const items = this.#state.quick ? this.#o.quick.map(id => this.#findItem(id)).filter(Boolean) : [];
+    if (!items.length) return null;
+    const quick = h('div', { class: 'mbar-quick', role: 'toolbar', 'aria-label': t('quick') },
+      items.map((item, i) => itemButton(item, 'icon', `quick/${i}`, this.#bar)));
+    quick.addEventListener('keydown', e => lineKey(e, [...quick.querySelectorAll('button.mbar-btn')]));
+    const first = quick.querySelector('button.mbar-btn');
+    if (first) first.tabIndex = 0;
+    return quick;
+  }
+
+  /** Quick access again (refresh): the focus stays on the same button. */
+  #renderQuick() {
+    const { head, quick: old } = this.#els ?? {};
+    if (!head) return;
+    const buttons = el => [...(el?.querySelectorAll('button.mbar-btn') ?? [])];
+    const at = buttons(old).indexOf(document.activeElement);
+    const quick = this.#quickEl();
+    if (old) old.replaceWith(...(quick ? [quick] : []));
+    else if (quick) head.prepend(quick);
+    this.#els.quick = quick;
+    if (at >= 0) {
+      const list = buttons(quick);
+      const target = list[at] ?? list[0];
+      if (target) { list.forEach(b => { b.tabIndex = -1; }); target.tabIndex = 0; target.focus(); }
+    }
   }
 
   #updateTabs() {
