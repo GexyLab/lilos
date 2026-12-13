@@ -1797,7 +1797,7 @@ I pacchetti dei database portano blocchi per leggere e scrivere dati in un datab
 
 I blocchi **Hardware** (categoria **Hardware**) fanno usare a un programma i dispositivi del **computer su cui gira lilOS**: le porte seriali (per esempio un Arduino), i dispositivi USB, le webcam, il microfono e gli altoparlanti, la voce che legge un testo, le tastiere e le schede MIDI, le informazioni sul computer (processore, memoria, batteria, dischi, rete), le stampanti e, su Linux, i pin GPIO e il bus I²C (per esempio su un Raspberry Pi). Non sono i dispositivi del computer da cui guardi lilOS nel browser: se lilOS gira su un altro computer, la webcam è la sua. Si installano dall'[AppStore](#lappstore), scheda **Kernel**, e funzionano anche a lilOS chiuso. Il pacchetto chiede lilOS dalla 1.51.0 e l'IDE dalla 1.16.0.
 
-- **Chi può usarli.** Di serie **solo gli amministratori**. Un amministratore può permettere ogni tipo di dispositivo (porte seriali, USB, HID, webcam, audio, MIDI, informazioni di sistema e stampanti, GPIO e I²C) a tutti, o a singoli utenti, in **Logic Studio → Impostazioni → Hardware**. Senza il permesso il blocco esce dalla porta **Exception** con un messaggio che lo dice.
+- **Chi può usarli.** Di serie **solo gli amministratori**. Un amministratore può permettere ogni tipo di dispositivo (porte seriali, USB, HID, webcam, audio, MIDI, informazioni di sistema e stampanti, GPIO e I²C) a tutti, o a singoli utenti, nel **Pannello di controllo → Logic Studio → Hardware**. Senza il permesso il blocco esce dalla porta **Exception** con un messaggio che lo dice.
 - **Un dispositivo alla volta per programma.** Una porta, una webcam o un dispositivo aperti da un programma non li può usare un altro programma finché il primo non li chiude o non si ferma. Ogni utente ne può tenere aperti al massimo 16.
 - **Webcam e registrazioni** (foto, fotogrammi, video, registrazione audio, livello del microfono) usano il programma **ffmpeg**, che deve essere già installato sul computer: lilOS non lo porta con sé. Anche la voce, i suoni, il volume e la stampa usano programmi del sistema operativo; la pagina di ogni blocco dice quali.
 - **USB su Windows.** I trasferimenti diretti con un dispositivo USB funzionano solo se il dispositivo ha il driver **WinUSB** (si installa con un programma come Zadig). Le tastiere non si aprono mai; nei trasferimenti USB diretti non si usano nemmeno le memorie di massa, gli hub e i dispositivi HID.
@@ -1836,7 +1836,7 @@ Nelle **Proprietà** di un blocco che sta in un gruppo, accanto all'occhio di og
 
 Con **Esegui in un thread a parte** (nel menu o nelle Proprietà del gruppo) i blocchi del gruppo lavorano separati dal resto del programma. Così un gruppo che calcola a lungo non rallenta gli altri blocchi.
 
-- Ogni utente ha un numero massimo di thread (di serie **4**, lo cambia un amministratore: [Le impostazioni di Logic Studio](#le-impostazioni-di-logic-studio)). Se non ce n'è uno libero il gruppo gira insieme agli altri e la console principale scrive un avviso.
+- Ogni utente ha un numero massimo di thread (di serie **4**, lo cambia un amministratore nel Pannello di controllo → Logic Studio → Limiti: vedi [Le impostazioni di Logic Studio](#le-impostazioni-di-logic-studio)). Se non ce n'è uno libero il gruppo gira insieme agli altri e la console principale scrive un avviso.
 - Un gruppo in un thread a parte **non può contenere** blocchi **Ingresso** e **Uscita di schema** né oggetti delle finestre: lo schema non parte e ti dice quale blocco toglie. Le Proprietà del gruppo lo avvisano.
 - Parte solo se Run è collegata.
 
@@ -1929,16 +1929,23 @@ L'app ha le finestre del progetto e usa il motore di questo lilOS: serve lilOS d
 
 ### Le impostazioni di Logic Studio
 
-Le impostazioni di Logic Studio hanno una finestra loro, **Impostazioni di Logic Studio**: la apri con **File → Impostazioni** nella barra di uno schema, di una finestra o della mappa, o con **Impostazioni** sotto **Quello che uso** nella Home (c'è sempre, anche senza un progetto aperto). Fino a Logic Studio IDE 1.20.0 erano una sezione del Pannello di controllo. A sinistra ci sono le schede, divise in **Generale** e, solo per gli amministratori, **Amministrazione**; i numeri si rileggono ogni volta che cambi scheda:
+Le impostazioni di Logic Studio hanno una finestra loro, **Impostazioni di Logic Studio**: la apri con **File → Impostazioni** nella barra di uno schema, di una finestra o della mappa, o con **Impostazioni** sotto **Quello che uso** nella Home (c'è sempre, anche senza un progetto aperto). Fino a Logic Studio IDE 1.20.0 erano una sezione del Pannello di controllo. Ci sono le impostazioni di ognuno; i numeri si rileggono ogni volta che cambi scheda:
 
-| Scheda | Chi la vede | Cosa c'è |
-| --- | --- | --- |
-| Il mio uso | Tutti | Quanti programmi attivi e prove hai, le richieste di rete di questo minuto, il registro, la CPU e la memoria che puoi usare; i tuoi programmi, con **Ferma** e **Togli** |
-| Pacchetti | Tutti | I pacchetti di blocchi e componenti installati, con quanti blocchi e componenti danno |
-| Limiti | Amministratori | I limiti per tutti: programmi attivi e memoria in tutto, esecuzioni di blocchi, tempo massimo di un blocco, durata di una prova, gruppi in un thread a parte per utente, blocchi e collegamenti per schema, schemi, finestre e componenti per progetto, console. Valgono per i programmi che partono dopo |
-| Quote | Amministratori | Le quote di ogni utente (programmi attivi, prove, CPU %, memoria, richieste al minuto, registro) e, per un utente, quote sue: una casella vuota vuol dire la quota di tutti; **Predefinita** toglie le quote sue |
-| In esecuzione | Amministratori | I programmi di tutti gli utenti, da fermare |
-| Hardware | Amministratori | Chi può usare quali dispositivi del computer (porte seriali, USB, HID, webcam, audio, MIDI, informazioni di sistema, GPIO e I²C): un interruttore **Permesso a tutti** per ogni tipo e, per ogni utente, **Come tutti**, **Sì** o **No**. In **Trovati su questo computer** vedi quali librerie e quali programmi del sistema (come ffmpeg) ci sono; **Cerca di nuovo** li cerca un'altra volta. Se il pacchetto non c'è, dice «Il pacchetto Hardware non è installato» |
+| Scheda | Cosa c'è |
+| --- | --- |
+| Il mio uso | Quanti programmi attivi e prove hai, le richieste di rete di questo minuto, il registro, la CPU e la memoria che puoi usare; i tuoi programmi, con **Ferma** e **Togli**. Per gli amministratori anche la sezione **Amministrazione**, con **Apri il Pannello di controllo** |
+| Pacchetti | I pacchetti di blocchi e componenti installati, con quanti blocchi e componenti danno |
+| Blocchi e componenti | Se i blocchi e le componenti stanno in una finestra a parte, come icone, o nel pannello a sinistra, e come appare quella finestra |
+| Pannelli | Se Proprietà e le console si aprono da sole quando servono |
+
+Quello che gli amministratori decidono per tutti gli utenti di Logic Studio sta nel **Pannello di controllo → Logic Studio**, che vedono solo loro (Pannello di controllo 1.27.0; da Logic Studio IDE 1.21.0 alla 1.25.x era nella finestra delle impostazioni, gruppo **Amministrazione**). I numeri si rileggono ogni volta che apri la scheda:
+
+| Scheda | Cosa c'è |
+| --- | --- |
+| Limiti | I limiti per tutti: programmi attivi e memoria in tutto, esecuzioni di blocchi, tempo massimo di un blocco, durata di una prova, gruppi in un thread a parte per utente, blocchi e collegamenti per schema, schemi, finestre e componenti per progetto, console. Valgono per i programmi che partono dopo |
+| Quote | Le quote di ogni utente (programmi attivi, prove, CPU %, memoria, richieste al minuto, registro) e, per un utente, quote sue: una casella vuota vuol dire la quota di tutti; **Predefinita** toglie le quote sue |
+| In esecuzione | I programmi di tutti gli utenti, da fermare |
+| Hardware | Chi può usare quali dispositivi del computer (porte seriali, USB, HID, webcam, audio, MIDI, informazioni di sistema, GPIO e I²C): un interruttore **Permesso a tutti** per ogni tipo e, per ogni utente, **Come tutti**, **Sì** o **No**. In **Trovati su questo computer** vedi quali librerie e quali programmi del sistema (come ffmpeg) ci sono; **Cerca di nuovo** li cerca un'altra volta. Se il pacchetto non c'è, dice «Il pacchetto Hardware non è installato» |
 
 ### La documentazione
 
@@ -2437,6 +2444,7 @@ Le modifiche valgono subito e restano salvate.
 | Avvio | Servizi | Le parti delle app che lavorano in sottofondo: se sono accese, quando partono, e i pulsanti per accenderle, spegnerle e leggerne il registro (vedi [Servizi in sottofondo](#servizi-in-sottofondo)) |
 | Avvio | App | Quali app si aprono da sole, con quale finestra e con quali scelte (cartella, file…) |
 | Rete | — | Solo amministratori, dalla 1.25.0: dove il computer di lilOS può collegarsi per gli utenti (cartella Rete, Terminale, NetTest). Con più utenti, **Questo computer (localhost)** e **Tutta la rete locale** (due interruttori) e **Solo questi indirizzi** (un elenco separato da virgole, per esempio `192.168.1.50/32`) sono le eccezioni; valgono subito. Gli indirizzi link-local (come i metadati dei servizi cloud), multicast e riservati restano sempre chiusi, anche con **Solo questi indirizzi**. Con un solo utente, senza accesso, tutto è già aperto e la scheda lo dice |
+| Logic Studio | Limiti, Quote, In esecuzione, Hardware | Solo amministratori, con il motore di Logic Studio installato: i limiti e le quote di tutti, i programmi di tutti gli utenti da fermare, chi può usare quali dispositivi (vedi [Le impostazioni di Logic Studio](#le-impostazioni-di-logic-studio)). Le impostazioni di ognuno sono nell'IDE, **File → Impostazioni** |
 | OneDrive | — | Compare solo se il tuo lilOS ha OneDrive. L'app su Azure e le cartelle condivise (le cambia un amministratore), dove va **Carica su OneDrive e apri**, il doppio clic sui documenti Office (vedi [La scheda OneDrive](#la-scheda-onedrive-del-pannello-di-controllo)) |
 | Archiviazione | Il mio spazio | Quanto spazio usano le tue impostazioni e il contenuto dei tuoi file, quanto ne hai a disposizione e il file più grande che puoi salvare; ripristino di impostazioni (anche colore e immagine di sfondo), scorciatoie e app dei tipi di file; ripristino della scrivania e dei file iniziali (con i workspace). Vedi [Spazio e limiti dei file](#spazio-e-limiti-dei-file) |
 | Archiviazione | Limiti | Solo amministratori: la dimensione massima di un file e le altre soglie |

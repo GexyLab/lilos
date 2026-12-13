@@ -57,7 +57,7 @@ Il [Debounce](core.debounce) manda una notifica sola anche se il rumore continua
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per l'audio. |
+| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per l'audio. |
 | Manca ffmpeg: installalo sul computer dove gira lilOS (…), poi riavvia lilOS | ffmpeg non c'è. |
 | Non c'è nessun microfono | Nessun microfono. |
 | Il microfono «USB Mic» non c'è (microfoni presenti: …) | Il nome non è nell'elenco. |

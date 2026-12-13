@@ -67,7 +67,7 @@ Con **N** 4 e passo 0, una lista di 6 valori manda `[1, 2, 3, 4]` e lascia 2 cam
 | Messaggio | Quando |
 |---|---|
 | La finestra deve avere almeno un campione | **Lunghezza finestra N** è minore di 1. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | **N** (o un segnale in arrivo) supera il limite del motore (65536 di serie). Vedi [Limiti](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | **N** (o un segnale in arrivo) supera il limite del motore (65536 di serie). Vedi [Limiti](logicstudio-engine/limits). |
 | Il valore deve essere un numero, una lista di numeri o un segnale | È arrivato altro (un testo che non è un numero, un sì/no, un oggetto che non è un segnale). |
 | I campioni: il valore N non è un numero | Nella lista, l'elemento N non è un numero. |
 | Il segnale ha una frequenza di campionamento (fs) non valida / Il segnale: il valore N non è un numero / Il segnale ha samples e im di lunghezze diverse | Il segnale in arrivo è sbagliato (come per gli altri blocchi dei segnali). |

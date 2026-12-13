@@ -63,7 +63,7 @@ Con le **Colonne** della [Tabella](ui.table) `vendorId, productId, name, classNa
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare i dispositivi USB: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per i dispositivi USB. |
+| Non hai il permesso di usare i dispositivi USB: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per i dispositivi USB. |
 | La libreria usb non funziona su questo computer: … | La libreria non si carica. |
 
 ## Vedi anche

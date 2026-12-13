@@ -70,7 +70,7 @@ With **Start again at the end** the signal loops: useful to simulate a sensor. A
 | Il segnale ha una frequenza di campionamento (fs) non valida ("The signal has an invalid sampling rate (fs)") | In the object, `fs` is 0, negative or not a number. |
 | Il segnale: il valore N non è un numero ("The signal: value N is not a number") | A sample (number N) is not a number. |
 | Il segnale ha samples e im di lunghezze diverse ("The signal has samples and im of different lengths") | In the object, `samples` and `im` do not have the same length. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) ("Signal too long: … samples, at most …") | The signal has more samples than the limit of the engine (65536 by default). See [Limits](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long: … samples, at most …") | The signal has more samples than the limit of the engine (65536 by default). See [Limits](logicstudio-engine/limits). |
 
 ## See also
 

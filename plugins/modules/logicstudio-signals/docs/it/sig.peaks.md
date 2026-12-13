@@ -80,7 +80,7 @@ Con un segnale al posto dello spettro, **picchi** dà `{ t, value, index }`: per
 | Il dato ha una frequenza di campionamento (fs) non valida | Il segnale ha `fs` mancante o non maggiore di 0. |
 | Il dato: il valore N non è un numero | Il campione N (da 1) della lista non è un numero. |
 | Il dato ha samples e im di lunghezze diverse | La parte immaginaria ha un numero di campioni diverso. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | Il segnale supera il limite `signalSamples` (65536 di serie). Vedi [i limiti](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | Il segnale supera il limite `signalSamples` (65536 di serie). Vedi [i limiti](logicstudio-engine/limits). |
 | Lo spettro ha f e valori di lunghezze diverse | Le liste `f` e `mag` (o `psd`) non sono lunghe uguali. |
 
 ## Vedi anche

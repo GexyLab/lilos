@@ -84,7 +84,7 @@ Un segnale di 1000 campioni con **Arrotonda a una potenza di 2** dà 1024 punti:
 | Il segnale ha una frequenza di campionamento (fs) non valida | `fs` manca o non è maggiore di 0. |
 | Il segnale: il valore N non è un numero | Il campione N (da 1) della lista non è un numero. |
 | Il segnale ha samples e im di lunghezze diverse | La parte immaginaria ha un numero di campioni diverso. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | Il segnale, o i **Punti** della FFT, superano il limite `signalSamples` (65536 di serie). Vedi [i limiti](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | Il segnale, o i **Punti** della FFT, superano il limite `signalSamples` (65536 di serie). Vedi [i limiti](logicstudio-engine/limits). |
 | Servono almeno 2 campioni | Il segnale ha meno di 2 campioni. |
 | Finestra sconosciuta: … | La finestra scelta nelle Proprietà non esiste (può succedere con una configurazione scritta a mano). |
 

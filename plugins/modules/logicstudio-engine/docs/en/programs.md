@@ -104,7 +104,7 @@ An error inside a block does **not** stop the program: it comes out of the **Exc
 - **Remove** removes it from the list (and an active program also from the saved programs). In the Home and in the Logic Studio settings **Remove** appears only for programs that are not running.
 - Stopped tests and apps disappear from the list by themselves after a minute.
 
-An administrator can stop everybody's programs from **Logic Studio → Settings → Running**. The reason that stays is «Fermato da un amministratore» ("Stopped by an administrator").
+An administrator can stop everybody's programs from the **Control Panel → Logic Studio → Running**. The reason that stays is «Fermato da un amministratore» ("Stopped by an administrator").
 
 ### Replacing an active program
 

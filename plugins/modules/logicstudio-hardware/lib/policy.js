@@ -71,4 +71,4 @@ export function allowed(policy, user, cls) {
   return policy?.defaultAllow?.[cls] === true;
 }
 
-export const denied = cls => oops(`Non hai il permesso di usare ${CLASS_NAMES[cls] ?? cls}: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware)`);
+export const denied = cls => oops(`Non hai il permesso di usare ${CLASS_NAMES[cls] ?? cls}: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware)`);

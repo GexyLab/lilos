@@ -71,7 +71,7 @@ Ogni volta che premi un tasto della pulsantiera, la console scrive il secondo by
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare i dispositivi HID: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per i dispositivi HID. |
+| Non hai il permesso di usare i dispositivi HID: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per i dispositivi HID. |
 | Servono VID e PID del dispositivo HID, oppure il suo percorso dall'elenco | Né percorso né VID e PID. |
 | Nessun dispositivo HID con VID 1209 e PID 2201 (le tastiere non si aprono) | Non è collegato, o è una tastiera. |
 | Il dispositivo HID scelto non c'è (o è una tastiera, che non si apre) | Il percorso non è nell'elenco. |

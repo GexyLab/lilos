@@ -125,7 +125,7 @@ An administrator changes them, in the settings of the `logicstudio-mongodb` modu
 | Connections to the server, per connection block | 5 |
 | Watches ([MongoDB · Watch changes (watch)](mongo.watch)) per connection | 10 |
 | Changes waiting to be read, per watch | 1000 (the oldest are lost; the hidden **lost** output says how many) |
-| Time limit of a block | 30 seconds by default (Logic Studio → Settings → **Limits**): it holds even if the time limit of an operation is longer |
+| Time limit of a block | 30 seconds by default (Control Panel → Logic Studio → **Limits**): it holds even if the time limit of an operation is longer |
 
 The operations are those of the database; they are not to be confused with the network requests of the [Network blocks](logicstudio-net) package. See also [Limits](logicstudio-engine/limits).
 

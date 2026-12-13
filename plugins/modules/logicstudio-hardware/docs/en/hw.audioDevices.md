@@ -53,7 +53,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use audio (microphone, speakers, voice): ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for audio. |
+| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use audio (microphone, speakers, voice): ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for audio. |
 | Manca ffmpeg: installalo sul computer dove gira lilOS (…), poi riavvia lilOS ("ffmpeg is missing: install it on the computer where lilOS runs (…), then restart lilOS") | Only the microphones are not listed. |
 
 ## See also

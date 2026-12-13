@@ -37,9 +37,9 @@ A user who tries to open a program of another receives «Programma sconosciuto»
 
 A user with the **administrator** role also has:
 
-- in **Logic Studio → Settings**, the **Limits**, **Quotas**, **Running** and **Hardware** tabs (who can use which devices: see below);
+- in the **Control Panel → Logic Studio**, the **Limits**, **Quotas**, **Running** and **Hardware** tabs (who can use which devices: see below);
 - the list of the programs of all users, with **Stop** and **Remove**. A program stopped by an administrator reports «Fermato da un amministratore» ("Stopped by an administrator");
-- for the engine, the possibility of watching and using a program of another user as if it were their own: its consoles (including the questions waiting), its windows, the values. Today lilOS has no button for this (the Logic Studio settings only have **Stop** and **Remove**), but the engine allows it to an app or a script that talks to it on behalf of the administrator.
+- for the engine, the possibility of watching and using a program of another user as if it were their own: its consoles (including the questions waiting), its windows, the values. Today lilOS has no button for this (**Running** in the Control Panel only has **Stop** and **Remove**), but the engine allows it to an app or a script that talks to it on behalf of the administrator.
 
 An administrator **cannot**:
 
@@ -70,12 +70,12 @@ For example:
 
 ### The permissions of the hardware
 
-The Hardware blocks have one permission for each class of devices: `serial`, `usb`, `hid`, `camera`, `audio`, `midi`, `system` (printers too) and `gpio` (GPIO and I²C). By default **only administrators** use them. An administrator, in **Logic Studio → Settings → Hardware**, can:
+The Hardware blocks have one permission for each class of devices: `serial`, `usb`, `hid`, `camera`, `audio`, `midi`, `system` (printers too) and `gpio` (GPIO and I²C). By default **only administrators** use them. An administrator, in the **Control Panel → Logic Studio → Hardware**, can:
 
 - turn on a **Allowed to everybody** switch for a class;
 - choose for a user **As everybody**, **Yes** or **No**: the choice for the user wins over the one for everybody, both ways.
 
-Without the permission the block comes out of the **Exception** port with «Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware)» (the message is always in Italian). If the permission is taken away while a device is open, the device closes at the next read. An open device belongs to **one program at a time** (and to one user): another program does not see it. Each user can open at most 16.
+Without the permission the block comes out of the **Exception** port with «Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware)» (the message is always in Italian). If the permission is taken away while a device is open, the device closes at the next read. An open device belongs to **one program at a time** (and to one user): another program does not see it. Each user can open at most 16.
 
 In the same tab, **Found on this computer** says which libraries of the package and which programs of the system (like `ffmpeg`) are there; **Look again** looks for them once more. The permissions are kept in the data of the `logicstudio-hardware` module.
 
@@ -142,7 +142,7 @@ An app made with Make app also counts in your quota of active programs while it 
 
 ### 1. Two users, two programs
 
-Luca and Sara each have an active program «Backup». Luca sees only his own in the Home; Sara only hers. The administrator, in **Logic Studio → Settings → Running**, sees both, with the name of the user next to them. Luca's «Backup» writes to `~/Documenti/backup.txt`, that is in Luca's home: it cannot write in Sara's home, not even with the path `/home/sara/…` («Puoi usare solo i file della tua home…», "You can use only the files of your home…").
+Luca and Sara each have an active program «Backup». Luca sees only his own in the Home; Sara only hers. The administrator, in the **Control Panel → Logic Studio → Running**, sees both, with the name of the user next to them. Luca's «Backup» writes to `~/Documenti/backup.txt`, that is in Luca's home: it cannot write in Sara's home, not even with the path `/home/sara/…` («Puoi usare solo i file della tua home…», "You can use only the files of your home…").
 
 ### 2. An app received from a colleague
 
@@ -150,7 +150,7 @@ A colleague gives you the folder of an app made with Make app, «Report vendite�
 
 ### 3. An administrator and a pending question
 
-Marta's active program «Serra» asks in the console «Accendo l'irrigazione?» ("Shall I turn on the irrigation?") and Marta is on holiday. The administrator opens **Logic Studio → Settings → Running**, sees Marta's «Serra» running and can stop it with **Stop**. The program stays stopped until Marta activates it again. If instead the administrator answers the question (with an app that has the `kernel:logicstudio-engine` permission), what the program does afterwards it always does as Marta, not as the administrator.
+Marta's active program «Serra» asks in the console «Accendo l'irrigazione?» ("Shall I turn on the irrigation?") and Marta is on holiday. The administrator opens **Control Panel → Logic Studio → Running**, sees Marta's «Serra» running and can stop it with **Stop**. The program stays stopped until Marta activates it again. If instead the administrator answers the question (with an app that has the `kernel:logicstudio-engine` permission), what the program does afterwards it always does as Marta, not as the administrator.
 
 ## See also
 

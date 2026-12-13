@@ -269,7 +269,7 @@ The gauge follows the temperature; the lamp turns on when it goes over the thres
 
 ## Known limits
 
-- At most 200 components per window (containers and root included), by default; an administrator can change it in Logic Studio → Settings → Limits. Beyond that: «Troppe componenti nella finestra Principale: al massimo 200» ("Too many components in the window Principale: at most 200").
+- At most 200 components per window (containers and root included), by default; an administrator can change it in the Control Panel → Logic Studio → Limits. Beyond that: «Troppe componenti nella finestra Principale: al massimo 200» ("Too many components in the window Principale: at most 200").
 - Containers have no object that can be made from the IDE (see above).
 - In the Free area you cannot give width and height to the pieces.
 - A piece moved from a Free area to another container keeps its coordinates and appears shifted by those pixels in the new place too: put it back in a Free area and drag it to the corner, or remove it and add it again.

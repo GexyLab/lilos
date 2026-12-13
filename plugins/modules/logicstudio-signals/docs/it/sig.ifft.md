@@ -59,7 +59,7 @@ Se nella FFT scegli **Hann**, il segnale che torna sale e scende dolcemente agli
 |---|---|
 | Serve uno spettro di FFT (con re e im) | L'ingresso non è un oggetto con `f`, `re` e `im` (per esempio una lista o una PSD). |
 | Lo spettro non ha n e fs validi | `n` non è almeno 1 oppure `fs` non è maggiore di 0. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | `n` supera il limite `signalSamples` (65536 di serie). Vedi [i limiti](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | `n` supera il limite `signalSamples` (65536 di serie). Vedi [i limiti](logicstudio-engine/limits). |
 
 ## Vedi anche
 

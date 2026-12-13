@@ -87,7 +87,7 @@ An [Interval (setInterval)](core.every) sends a pulse every second to **generate
 |---|---|
 | La frequenza di campionamento deve essere più di 0 ("The sampling rate must be more than 0") | **fs** is 0 or negative. |
 | Serve almeno un campione ("At least one sample is needed") | **Samples N** is less than 1. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) ("Signal too long: … samples, at most …") | **Samples N** is over the limit of the engine (65536 by default). See [Limits](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long: … samples, at most …") | **Samples N** is over the limit of the engine (65536 by default). See [Limits](logicstudio-engine/limits). |
 
 ## See also
 

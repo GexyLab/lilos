@@ -104,8 +104,8 @@ La richiesta parte dal kernel, cioè dal computer su cui gira lilOS. Per non far
 |---|---|---|
 | Tempo massimo di una richiesta (reindirizzamenti e lettura compresi) | 20 secondi | Impostazioni del modulo: **Tempo massimo di una richiesta (secondi)**, da 1 a 120 |
 | Dimensione massima di una risposta (dopo la decompressione) | 1024 KB | Impostazioni del modulo: **Dimensione massima di una risposta (KB)**, da 1 a 10240 |
-| Richieste di rete al minuto, per utente | 120 | Logic Studio → Impostazioni → **Quote** (**Richieste/min**) |
-| Tempo massimo di un blocco | 30 secondi | Logic Studio → Impostazioni → **Limiti** |
+| Richieste di rete al minuto, per utente | 120 | Pannello di controllo → Logic Studio → **Quote** (**Richieste/min**) |
+| Tempo massimo di un blocco | 30 secondi | Pannello di controllo → Logic Studio → **Limiti** |
 
 - Le impostazioni del modulo le cambia un amministratore e valgono subito, dalla richiesta successiva.
 - **Ogni** richiesta conta nella quota di rete al minuto, e ogni reindirizzamento conta come una richiesta in più. La quota è dell'utente: vale per tutti i suoi programmi insieme, prove comprese.

@@ -30,7 +30,7 @@ Why frames? The engine makes at most a certain number of runs per second ([Limit
 
 ### How long it can be
 
-A signal has at most **65,536 samples** by default. An administrator can change the limit in **Logic Studio → Settings → Limits**, under **Samples per signal, at most** (from 1024 to 1,048,576). A longer signal raises the exception «Segnale troppo lungo» (signal too long).
+A signal has at most **65,536 samples** by default. An administrator can change the limit in the **Control Panel → Logic Studio → Limits**, under **Samples per signal, at most** (from 1024 to 1,048,576). A longer signal raises the exception «Segnale troppo lungo» (signal too long).
 
 ## The blocks
 

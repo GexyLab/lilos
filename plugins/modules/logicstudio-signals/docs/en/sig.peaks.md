@@ -80,7 +80,7 @@ With a signal instead of a spectrum, **peaks** gives `{ t, value, index }`: for 
 | Il dato ha una frequenza di campionamento (fs) non valida ("The data has an invalid sampling rate") | The signal has `fs` missing or not above 0. |
 | Il dato: il valore N non è un numero ("value N is not a number") | Sample N (from 1) of the list is not a number. |
 | Il dato ha samples e im di lunghezze diverse ("samples and im have different lengths") | The imaginary part has a different number of samples. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) ("Signal too long") | The signal exceeds the `signalSamples` limit (65536 by default). See [the limits](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long") | The signal exceeds the `signalSamples` limit (65536 by default). See [the limits](logicstudio-engine/limits). |
 | Lo spettro ha f e valori di lunghezze diverse ("The spectrum has f and values of different lengths") | The `f` and `mag` (or `psd`) lists are not the same length. |
 
 ## See also

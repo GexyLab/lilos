@@ -108,7 +108,7 @@ Ogni pacchetto arriva come `[2, 17, 0, 200, 13, 10]`; il blocco [Get proprietà 
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per le porte seriali. |
+| Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per le porte seriali. |
 | Manca la porta: scrivi il percorso (COM3, /dev/ttyUSB0…) oppure VID e PID | **Porta** è vuota. |
 | La porta «COM7» non c'è (porte presenti: COM3, COM5) | Il percorso non è tra le porte del computer. |
 | «COM3» è già in uso nel programma «Serra»: chiudilo prima di aprirlo di nuovo | La porta è aperta da un altro tuo programma (o da un altro blocco). |

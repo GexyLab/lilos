@@ -35,7 +35,7 @@ const round12 = x => (Number.isFinite(x) ? Number(x.toPrecision(12)) : x);
 const DEFAULT_MAX = 65536;
 const maxN = b => { const n = Number(b.limits?.signalSamples); return Number.isInteger(n) && n > 0 ? n : DEFAULT_MAX; };
 function checkN(n, b) {
-  if (n > maxN(b)) throw new Error(`Segnale troppo lungo: ${n} campioni, al massimo ${maxN(b)} (Logic Studio → Impostazioni → Limiti)`);
+  if (n > maxN(b)) throw new Error(`Segnale troppo lungo: ${n} campioni, al massimo ${maxN(b)} (Pannello di controllo → Logic Studio → Limiti)`);
 }
 const listFs = b => { const v = cnum(b, 'listFs', 1000); return v > 0 ? v : 1000; };
 

@@ -79,7 +79,7 @@ A tone buried in noise: in a single FFT the peak is lost in the fluctuations; wi
 | Il segnale ha una frequenza di campionamento (fs) non valida ("The signal has an invalid sampling rate") | `fs` is missing or not above 0. |
 | Il segnale: il valore N non è un numero ("value N is not a number") | Sample N (from 1) of the list is not a number. |
 | Il segnale ha samples e im di lunghezze diverse ("samples and im have different lengths") | The imaginary part has a different number of samples. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) ("Signal too long") | The signal exceeds the `signalSamples` limit (65536 by default). See [the limits](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long") | The signal exceeds the `signalSamples` limit (65536 by default). See [the limits](logicstudio-engine/limits). |
 | Servono almeno 2 campioni ("At least 2 samples are needed") | The signal has fewer than 2 samples. |
 | Il segmento deve avere almeno 2 campioni ("The segment must have at least 2 samples") | **Segment** is below 2. |
 | Finestra sconosciuta: … ("Unknown window") | The window chosen in Properties does not exist (hand-written configuration). |

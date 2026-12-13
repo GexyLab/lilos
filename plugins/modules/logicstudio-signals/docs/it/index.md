@@ -30,7 +30,7 @@ Gli **spettri** sono oggetti con le frequenze `f` e i valori: lo spettro della [
 
 ### Quanto può essere lungo
 
-Un segnale ha al massimo **65.536 campioni** di serie. Un amministratore può cambiare il limite in **Logic Studio → Impostazioni → Limiti**, alla voce **Campioni per segnale, al massimo** (da 1024 a 1.048.576). Un segnale più lungo fa uscire un'eccezione «Segnale troppo lungo».
+Un segnale ha al massimo **65.536 campioni** di serie. Un amministratore può cambiare il limite nel **Pannello di controllo → Logic Studio → Limiti**, alla voce **Campioni per segnale, al massimo** (da 1024 a 1.048.576). Un segnale più lungo fa uscire un'eccezione «Segnale troppo lungo».
 
 ## I blocchi
 

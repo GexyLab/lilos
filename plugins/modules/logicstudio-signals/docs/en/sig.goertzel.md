@@ -77,7 +77,7 @@ It prints `[2, 0]` (about: 2 and 3·10⁻¹⁶). **frequency → amplitude** wou
 | Il segnale ha una frequenza di campionamento (fs) non valida ("The signal has an invalid sampling rate") | `fs` is missing or not above 0. |
 | Il segnale: il valore N non è un numero ("value N is not a number") | Sample N (from 1) of the list is not a number. |
 | Il segnale ha samples e im di lunghezze diverse ("samples and im have different lengths") | The imaginary part has a different number of samples. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) ("Signal too long") | The signal exceeds the `signalSamples` limit (65536 by default). See [the limits](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long") | The signal exceeds the `signalSamples` limit (65536 by default). See [the limits](logicstudio-engine/limits). |
 | Il segnale è vuoto ("The signal is empty") | The list has no samples. |
 | Scrivi le frequenze come lista, per esempio [50, 100] ("Write the frequencies as a list, for example [50, 100]") | **Frequencies (Hz)** is not a list or is empty. |
 | Le frequenze devono stare tra 0 e fs/2 (… Hz) ("The frequencies must be between 0 and fs/2") | A frequency is negative, not a number or above fs/2. In DTMF it happens if fs is below 3266 Hz. |

@@ -96,7 +96,7 @@ Con la console visibile il valore predefinito **si vede solo come suggerimento**
 
 ### Attenzione: il tempo massimo di un blocco
 
-Il motore non lascia lavorare un blocco più di un certo tempo: **30 secondi** di serie (**Tempo massimo di un blocco**, in Logic Studio → Impostazioni → Limiti; vedi [Limiti](logicstudio-engine/limits)). Il blocco Input (readline) conta come al lavoro **finché aspetta la risposta**. Per questo oggi, se nessuno risponde entro quel tempo:
+Il motore non lascia lavorare un blocco più di un certo tempo: **30 secondi** di serie (**Tempo massimo di un blocco**, nel Pannello di controllo → Logic Studio → Limiti; vedi [Limiti](logicstudio-engine/limits)). Il blocco Input (readline) conta come al lavoro **finché aspetta la risposta**. Per questo oggi, se nessuno risponde entro quel tempo:
 
 - il blocco manda su **Exception** il messaggio «Input (readline) ha impiegato più di 30 s» (con il numero di secondi del limite);
 - la domanda **resta nella console**, ma la risposta data dopo **non esce** più su **valore** (va persa);

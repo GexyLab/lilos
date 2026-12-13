@@ -93,7 +93,7 @@ When a point arrives without an x, the chart sets it: on the number axis it is t
 ## How many points a chart keeps
 
 - Every series keeps at most **Points kept per series** (property, 1000 if you do not change it). When one more point arrives, **the oldest** goes away; with **data** the last ones of the list are kept (on the number and time axes: the ones with the largest x).
-- There is also a limit for everyone, set by an administrator: **Points kept per chart series** (Logic Studio → Settings → Limits, 1000 by default, from 10 to 100000). The **smaller** of the two applies: raising the property above 1000 does nothing until the administrator raises the limit. See [Limits](logicstudio-engine/limits).
+- There is also a limit for everyone, set by an administrator: **Points kept per chart series** (Control Panel → Logic Studio → Limits, 1000 by default, from 10 to 100000). The **smaller** of the two applies: raising the property above 1000 does nothing until the administrator raises the limit. See [Limits](logicstudio-engine/limits).
 - Real time and Steps also remove the points that left the **Time shown** (they keep one just before it, so that the line or the state enters from the left edge).
 
 ## The points are in the window, not in the program

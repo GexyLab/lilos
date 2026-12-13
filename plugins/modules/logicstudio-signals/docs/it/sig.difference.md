@@ -116,7 +116,7 @@ Dà `0.1, 0.19, 0.271, 0.3439, …`. Se le finestre arrivano una dopo l'altra, l
 | Il segnale ha una frequenza di campionamento (fs) non valida | `fs` non è maggiore di 0. |
 | Il segnale ha samples e im di lunghezze diverse | `im` e `samples` non hanno la stessa lunghezza. |
 | Il segnale: il valore N non è un numero | Il campione numero N non è un numero. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | Il segnale supera il limite del motore (vedi [Limiti](logicstudio-engine/limits)). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | Il segnale supera il limite del motore (vedi [Limiti](logicstudio-engine/limits)). |
 
 ## Vedi anche
 

@@ -18,6 +18,7 @@ import { creditsSections } from './credits.js';
 import { computerTab } from './computer.js';
 import { networkTab } from './network.js';
 import { storageTab, watchStorage, reloadStorage } from './storage.js';
+import { logicStudioTab, reloadLogicStudio } from './logicstudio.js';
 import { t, i18n } from './i18n.js';
 import './settings-app.css';
 
@@ -856,6 +857,9 @@ export default function createSettings({ openWindow, args } = {}) {
       },
       // Where users may make the kernel connect, and the admin's exceptions (lilOS 1.25.0)
       networkTab({ rerender: () => view?.render() }),
+      // Logic Studio for administrators: limits, quotas, every user's programs, hardware (lilOS 1.37.0, D88;
+      // what is of each person is in Logic Studio, Impostazioni)
+      logicStudioTab({ rerender: () => view?.render() }),
       // The program lilOS (lilos-desktop): only inside it, not in a browser
       computerTab({ rerender: () => view?.render() }),
       // OneDrive, Google Drive, Google Foto, Azure Blob Storage, NFS and the provider apps they
@@ -955,6 +959,8 @@ export default function createSettings({ openWindow, args } = {}) {
     if (isCloudTab(win.view.tab?.id)) { reloadCloud(win.view.tab.id); win.view.render(); }
     // The space used changes all the time: read again each time the tab is shown
     if (win.view.tab?.id === 'storage') { reloadStorage(); win.view.render(); }
+    // Programs start and stop, quotas and limits change meanwhile: Logic Studio read again too
+    if (win.view.tab?.id === 'logicstudio') { reloadLogicStudio(); win.view.render(); }
   });
   const offStorage = watchStorage(() => win.view.render());
   const offNet = sdk.net?.on?.('mounts', () => { if (win.view.tab?.id === 'onedrive') win.view.render(); });

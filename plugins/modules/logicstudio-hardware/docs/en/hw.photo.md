@@ -65,7 +65,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare la webcam: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use the webcam: ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for the webcam. |
+| Non hai il permesso di usare la webcam: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use the webcam: ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for the webcam. |
 | Manca ffmpeg: installalo sul computer dove gira lilOS (…), poi riavvia lilOS ("ffmpeg is missing: install it on the computer where lilOS runs (…), then restart lilOS") | ffmpeg is not there. |
 | Non c'è nessuna webcam ("There is no webcam") | **Webcam** is empty and there is none. |
 | La webcam «Logitech» non c'è (webcam presenti: Integrated Camera) ("The webcam «Logitech» is not there (webcams present: Integrated Camera)") | The name is not in the list. |

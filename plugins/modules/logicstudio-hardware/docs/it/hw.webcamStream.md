@@ -61,7 +61,7 @@ Con 0,2 fotogrammi al secondo la finestra si aggiorna ogni 5 secondi e il comput
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare la webcam: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per la webcam. |
+| Non hai il permesso di usare la webcam: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per la webcam. |
 | Manca ffmpeg: installalo sul computer dove gira lilOS (…), poi riavvia lilOS | ffmpeg non c'è. |
 | La webcam «Logitech» non c'è (webcam presenti: Integrated Camera) | Il nome non è nell'elenco. |
 | «Integrated Camera» è già in uso nel programma «Ingresso»: chiudilo prima di aprirlo di nuovo | La usa un altro tuo programma. |

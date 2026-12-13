@@ -58,7 +58,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use audio (microphone, speakers, voice): ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for audio. |
+| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use audio (microphone, speakers, voice): ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for audio. |
 | Non c'è testo da leggere ("There is no text to read") | The text is empty. |
 | Testo troppo lungo da leggere: al massimo 2000 caratteri ("Text too long to read: at most 2000 characters") | Over 2000 characters. |
 | La voce «Alice» non c'è (voci: Microsoft Elsa Desktop, Microsoft Zira Desktop) ("The voice «Alice» is not there (voices: Microsoft Elsa Desktop, Microsoft Zira Desktop)") | Neither the name nor the language is among the voices. |

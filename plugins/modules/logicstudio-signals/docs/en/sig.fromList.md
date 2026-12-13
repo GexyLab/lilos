@@ -71,7 +71,7 @@ With `[1, 2, 3]` and `[0, 1, 0]` it sends `{ "samples": [1, 2, 3], "im": [0, 1, 
 | La frequenza di campionamento deve essere più di 0 ("The sampling rate must be more than 0") | The **fs** in Properties is 0 or negative and no number above 0 arrives on the **fs** port. |
 | I campioni devono essere una lista di numeri ("The samples must be a list of numbers") | **samples** is not a list (a text, a number, an object). |
 | I campioni: il valore N non è un numero ("Samples: value N is not a number") | Element N of the list is not a number. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) ("Signal too long: … samples, at most …") | The list has more elements than the limit of the engine (65536 by default). See [Limits](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long: … samples, at most …") | The list has more elements than the limit of the engine (65536 by default). See [Limits](logicstudio-engine/limits). |
 | La parte immaginaria deve essere una lista di numeri ("The imaginary part must be a list of numbers") | **imaginary part** is not a list. |
 | La parte immaginaria: il valore N non è un numero ("Imaginary part: value N is not a number") | Element N of the imaginary part is not a number. |
 | La parte immaginaria deve avere tanti valori quanti i campioni ("The imaginary part must have as many values as the samples") | The two lists have different lengths. |

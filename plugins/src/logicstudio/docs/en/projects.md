@@ -254,7 +254,7 @@ And a note: «Buttons, switches and sliders send something only when someone use
 
 ## Limits
 
-The engine checks projects when you test or activate them. The default values (an administrator changes them in Logic Studio → Settings → Limits; see [Limits](logicstudio-engine/limits)):
+The engine checks projects when you test or activate them. The default values (an administrator changes them in the Control Panel → Logic Studio → Limits; see [Limits](logicstudio-engine/limits)):
 
 | What | At most |
 |---|---|

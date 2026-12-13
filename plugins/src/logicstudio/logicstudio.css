@@ -340,7 +340,4 @@
 .ls-set-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .ls-set-table td small { display: block; color: var(--faint); font-size: 11px; }
 .ls-set-table td small.err { color: var(--danger); }
-.ls-set-num { width: 72px; height: 26px; }
-.ls-set-num.own { border-color: var(--accent); }
-.ls-set-num::placeholder { color: var(--faint); }
 .ls-set-empty, .ls-set-hint { color: var(--faint); font-size: 12px; padding: 4px 0 10px; }

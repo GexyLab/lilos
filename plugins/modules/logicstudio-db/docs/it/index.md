@@ -132,7 +132,7 @@ Le cambia un amministratore, nelle impostazioni del modulo `logicstudio-db`, e v
 | Testo di una query | 100000 caratteri |
 | Parametri di una query | 2000 (SQL Server), 1000 (Oracle, ClickHouse), 999 (SQLite), 30000 (PostgreSQL, MySQL e MariaDB) |
 | Righe di un'unica [SQL · Inserisci (INSERT)](db.insert) | quante le righe massime di un risultato |
-| Tempo massimo di un blocco | 30 secondi di serie (Logic Studio → Impostazioni → **Limiti**): vale anche se il tempo massimo di un'operazione è più lungo |
+| Tempo massimo di un blocco | 30 secondi di serie (Pannello di controllo → Logic Studio → **Limiti**): vale anche se il tempo massimo di un'operazione è più lungo |
 
 Le operazioni sono quelle del database; non si confondono con le richieste di rete del pacchetto [Blocchi di rete](logicstudio-net). Vedi anche [Limiti](logicstudio-engine/limits).
 

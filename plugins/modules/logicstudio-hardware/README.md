@@ -15,7 +15,7 @@ I blocchi **Hardware** di Logic Studio: i dispositivi del computer dove gira il 
 
 Classi: `serial`, `usb`, `hid`, `camera`, `audio`, `midi`, `system` (anche le stampanti), `gpio` (GPIO e I²C). Di serie solo gli **amministratori** (`role === 'admin'`) le usano. Un amministratore le dà a tutti (`defaultAllow`) o a singoli utenti (`users[id]`, che vince sul predefinito in tutti e due i sensi). Ogni azione controlla la classe; un permesso tolto chiude i dispositivi aperti alla lettura successiva. La politica è in `<dataDir>/policy.json` (`modules-data/logicstudio-hardware`), che resta tra le versioni.
 
-Errore per chi non ha il permesso: «Non hai il permesso di usare <classe>: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware)».
+Errore per chi non ha il permesso: «Non hai il permesso di usare <classe>: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware)».
 
 ## API (`/api/modules/logicstudio-hardware…`, utenti con l'accesso)
 
@@ -25,7 +25,7 @@ Errore per chi non ha il permesso: «Non hai il permesso di usare <classe>: chie
 | `GET /admin/policy` | amministratori | `{ defaultAllow: { serial: false, … }, users: { <id>: { camera: true, … } }, classes: [...] }` |
 | `PUT /admin/policy` | amministratori | lo stesso oggetto (senza `classes`): sostituisce la politica; una chiave o un valore non validi → 400 `invalid` |
 
-Pensata per la scheda **Logic Studio → Impostazioni → Hardware**: una riga per classe con «tutti» e le eccezioni per utente, e lo stato dei programmi del sistema e delle librerie (da `/status`).
+Pensata per la scheda **Pannello di controllo → Logic Studio → Hardware**: una riga per classe con «tutti» e le eccezioni per utente, e lo stato dei programmi del sistema e delle librerie (da `/status`).
 
 ## Sicurezza
 

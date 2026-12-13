@@ -63,7 +63,7 @@ Ogni ora una foto nella cartella `~/serra` (che deve esistere), con la data e l'
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare la webcam: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per la webcam. |
+| Non hai il permesso di usare la webcam: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per la webcam. |
 | Manca ffmpeg: installalo sul computer dove gira lilOS (…), poi riavvia lilOS | ffmpeg non c'è. |
 | Non c'è nessuna webcam | **Webcam** è vuota e non ce n'è nessuna. |
 | La webcam «Logitech» non c'è (webcam presenti: Integrated Camera) | Il nome non è nell'elenco. |

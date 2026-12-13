@@ -70,7 +70,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare la webcam: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use the webcam: ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for the webcam (with audio the one for audio is needed too). |
+| Non hai il permesso di usare la webcam: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use the webcam: ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for the webcam (with audio the one for audio is needed too). |
 | Manca ffmpeg: installalo sul computer dove gira lilOS (…), poi riavvia lilOS ("ffmpeg is missing: install it on the computer where lilOS runs (…), then restart lilOS") | ffmpeg is not there. |
 | Sta già registrando: prima fermalo ("It is already recording: stop it first") | **start** during a recording. |
 | Il file della registrazione deve finire in .mp4, .mkv, .avi: «~/video.mov» no ("The recording file must end in .mp4, .mkv, .avi: «~/video.mov» does not") | Extension not allowed. |

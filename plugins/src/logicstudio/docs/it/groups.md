@@ -107,7 +107,7 @@ Tasto destro → **Esegui in un thread a parte**, oppure la casella nelle Propri
 Regole e limiti:
 
 - Il thread parte solo se a **Run** è collegato qualcosa.
-- Ogni utente ha al massimo **4** gruppi in un thread a parte (di serie; l'amministratore lo cambia in **Logic Studio → Impostazioni → Limiti**). Oltre, il gruppo gira nel thread del programma e la console principale scrive «Gruppo 1: nessun thread libero, il gruppo gira nel thread del programma».
+- Ogni utente ha al massimo **4** gruppi in un thread a parte (di serie; l'amministratore lo cambia nel **Pannello di controllo → Logic Studio → Limiti**). Oltre, il gruppo gira nel thread del programma e la console principale scrive «Gruppo 1: nessun thread libero, il gruppo gira nel thread del programma».
 - Ogni thread ha **metà** della memoria della tua quota (almeno 16 MB).
 - Un'**Exception** non collegata di un blocco del gruppo va ai [Catch globali](core.onError) come quelle degli altri blocchi: a quelli dentro il gruppo, se ce ne sono, altrimenti a quelli del programma.
 - Un gruppo in un thread a parte **non può contenere** Ingressi o Uscite di schema né oggetti delle componenti UI: la prova non parte e i Problemi lo dicono. Le Proprietà del gruppo lo avvisano prima.

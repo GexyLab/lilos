@@ -55,7 +55,7 @@ Ogni collegamento e scollegamento finisce come una riga JSON nel file `~/usb.log
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare i dispositivi USB: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non hai il permesso per i dispositivi USB. |
+| Non hai il permesso di usare i dispositivi USB: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non hai il permesso per i dispositivi USB. |
 | VID non valido: … (scrivi 4 cifre esadecimali, come 2341) | **Solo VID** non è un numero esadecimale di 4 cifre (lo stesso per il PID). |
 | La libreria usb non funziona su questo computer: … | La libreria non si carica. |
 | Hai già 16 dispositivi aperti: al massimo 16 (chiudine qualcuno) | Ogni blocco che sorveglia conta come un dispositivo aperto. |

@@ -7,7 +7,7 @@ The engine runs the programs of all users on the same computer. So that nobody c
 - the **quotas**: how much **each user** can use (active programs, tests, CPU, memory, network, log);
 - the **limits**: they hold **for everybody** and for each project (blocks per schema, length of a test, memory in all…).
 
-See your numbers in **Logic Studio → Settings → My use** and in the Home of the IDE, **What I use** section. An administrator changes them in the **Limits** and **Quotas** tabs of the same panel.
+See your numbers in **Logic Studio → Settings → My use** and in the Home of the IDE, **What I use** section. An administrator changes them in **Control Panel → Logic Studio**, **Limits** and **Quotas** tabs.
 
 ## The quotas of each user
 
@@ -103,7 +103,7 @@ In the messages, in place of «principale», «b7» and «main» there are the n
 
 ## Other fixed limits
 
-These cannot be changed in the Logic Studio settings.
+These cannot be changed, not even by an administrator.
 
 | What | Limit | Message |
 |---|---|---|
@@ -123,7 +123,7 @@ These cannot be changed in the Logic Studio settings.
 
 ## How an administrator changes them
 
-Only an administrator sees the **Limits** and **Quotas** tabs in **Logic Studio → Settings**.
+Only an administrator sees **Control Panel → Logic Studio**, with the **Limits** and **Quotas** tabs (Control Panel 1.27.0; from Logic Studio IDE 1.21.0 to 1.25.x they were in the Logic Studio settings).
 
 ### The limits for everybody
 
@@ -152,7 +152,7 @@ Only an administrator sees the **Limits** and **Quotas** tabs in **Logic Studio 
 
 ### 1. A user who needs more active programs
 
-Marta keeps six home-automation projects always on and wants ten more. The administrator opens **Logic Studio → Settings → Quotas**, in Marta's row types `20` in the **Active** column and leaves the others empty. From then on Marta can have 20 active programs (and keep 60 saved); the other users stay at 10.
+Marta keeps six home-automation projects always on and wants ten more. The administrator opens **Control Panel → Logic Studio → Quotas**, in Marta's row types `20` in the **Active** column and leaves the others empty. From then on Marta can have 20 active programs (and keep 60 saved); the other users stay at 10.
 
 ### 2. A block that calls a slow service
 

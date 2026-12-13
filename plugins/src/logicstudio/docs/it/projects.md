@@ -254,7 +254,7 @@ E una nota: «Pulsanti, interruttori e cursori mandano qualcosa solo quando qual
 
 ## Limiti
 
-Il motore controlla i progetti quando li provi o li attivi. I valori di serie (un amministratore li cambia in Logic Studio → Impostazioni → Limiti; vedi [Limiti](logicstudio-engine/limits)):
+Il motore controlla i progetti quando li provi o li attivi. I valori di serie (un amministratore li cambia nel Pannello di controllo → Logic Studio → Limiti; vedi [Limiti](logicstudio-engine/limits)):
 
 | Cosa | Al massimo |
 |---|---|

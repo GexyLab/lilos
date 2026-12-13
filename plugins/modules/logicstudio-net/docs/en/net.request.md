@@ -104,8 +104,8 @@ The request starts from the kernel, that is the computer lilOS runs on. To keep 
 |---|---|---|
 | Time limit of a request (redirects and reading included) | 20 seconds | Settings of the module: **Time limit of a request (seconds)**, 1 to 120 |
 | Size of a response, at most (after decompression) | 1024 KB | Settings of the module: **Size of a response, at most (KB)**, 1 to 10240 |
-| Network requests per minute, per user | 120 | Logic Studio → Settings → **Quotas** (**Requests/min**) |
-| Maximum time of a block | 30 seconds | Logic Studio → Settings → **Limits** |
+| Network requests per minute, per user | 120 | Control Panel → Logic Studio → **Quotas** (**Requests/min**) |
+| Maximum time of a block | 30 seconds | Control Panel → Logic Studio → **Limits** |
 
 - The settings of the module are changed by an administrator and apply at once, from the next request.
 - **Every** request counts in the network quota per minute, and every redirect counts as one more request. The quota belongs to the user: it applies to all their programs together, tests included.

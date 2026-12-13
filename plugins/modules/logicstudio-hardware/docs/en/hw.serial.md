@@ -110,7 +110,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use the serial ports: ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for the serial ports. |
+| Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use the serial ports: ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for the serial ports. |
 | Manca la porta: scrivi il percorso (COM3, /dev/ttyUSB0…) oppure VID e PID ("The port is missing: write the path (COM3, /dev/ttyUSB0…) or VID and PID") | **Port** is empty. |
 | La porta «COM7» non c'è (porte presenti: COM3, COM5) ("The port «COM7» is not there (ports present: COM3, COM5)") | The path is not among the ports of the computer. |
 | «COM3» è già in uso nel programma «Serra»: chiudilo prima di aprirlo di nuovo ("«COM3» is already in use in the program «Serra»: close it before opening it again") | The port is open in another program of yours (or in another block). |

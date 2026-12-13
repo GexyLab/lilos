@@ -65,7 +65,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare i dispositivi USB: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use the USB devices: ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for the USB devices. |
+| Non hai il permesso di usare i dispositivi USB: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use the USB devices: ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for the USB devices. |
 | La libreria usb non funziona su questo computer: … ("The usb library does not work on this computer: …") | The library does not load. |
 
 ## See also

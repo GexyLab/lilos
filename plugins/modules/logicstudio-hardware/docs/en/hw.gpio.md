@@ -84,7 +84,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare GPIO e I²C: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use GPIO and I²C: ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for GPIO and I²C. |
+| Non hai il permesso di usare GPIO e I²C: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use GPIO and I²C: ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for GPIO and I²C. |
 | GPIO e I²C ci sono solo su Linux (per esempio un Raspberry Pi) ("GPIO and I²C exist only on Linux (for example a Raspberry Pi)") | The lilOS computer is not Linux. |
 | Manca il comando gpioget: installa gpiod (sudo apt install gpiod) ("The gpioget command is missing: install gpiod (sudo apt install gpiod)") | libgpiod is not there (the same for gpioset and gpiomon). |
 | Chip GPIO non valido: … (scrivi gpiochip0 oppure 0) ("GPIO chip not valid: … (write gpiochip0 or 0)") | Wrong **Chip**. |

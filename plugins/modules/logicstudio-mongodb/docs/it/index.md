@@ -125,7 +125,7 @@ Le cambia un amministratore, nelle impostazioni del modulo `logicstudio-mongodb`
 | Connessioni verso il server, per blocco di connessione | 5 |
 | Ascolti ([MongoDB · Osserva modifiche (watch)](mongo.watch)) per connessione | 10 |
 | Modifiche in attesa di essere lette, per ascolto | 1000 (le più vecchie si perdono; l'uscita nascosta **perse** dice quante) |
-| Tempo massimo di un blocco | 30 secondi di serie (Logic Studio → Impostazioni → **Limiti**): vale anche se il tempo massimo di un'operazione è più lungo |
+| Tempo massimo di un blocco | 30 secondi di serie (Pannello di controllo → Logic Studio → **Limiti**): vale anche se il tempo massimo di un'operazione è più lungo |
 
 Le operazioni sono quelle del database; non si confondono con le richieste di rete del pacchetto [Blocchi di rete](logicstudio-net). Vedi anche [Limiti](logicstudio-engine/limits).
 

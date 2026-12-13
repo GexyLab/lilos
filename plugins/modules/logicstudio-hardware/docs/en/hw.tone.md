@@ -53,7 +53,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use audio (microphone, speakers, voice): ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for audio. |
+| Non hai il permesso di usare l'audio (microfono, altoparlanti, voce): chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use audio (microphone, speakers, voice): ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for audio. |
 | Frequenza (Hz) non valido: 5 (da 20 a 20000) ("Frequency (Hz) not valid: 5 (from 20 to 20000)") | The same for **Length (seconds)** (from 0.01 to 10) and **Volume** (from 0 to 1). |
 | Troppi suoni insieme: al massimo 2 alla volta ("Too many sounds together: at most 2 at a time") | 2 sounds or voices of your programs are already playing. |
 | Il suono non si sente: … ("The sound cannot be heard: …") | The program of the system gave an error (no audio output…). |

@@ -125,7 +125,7 @@ An administrator changes them, in the settings of the `logicstudio-redis` module
 | Wait of [Redis · List: take (LPOP · RPOP · BLPOP)](redis.pop) | 25 seconds |
 | Subscriptions ([Redis · Subscribe (SUBSCRIBE · PSUBSCRIBE)](redis.subscribe)) per connection | 10; at most 32 channels per subscription |
 | Messages waiting to be read, per subscription | 1000 (the oldest are lost; the hidden **lost** output says how many) |
-| Time limit of a block | 30 seconds by default (Logic Studio → Settings → **Limits**): it holds even if the time limit of a command is longer |
+| Time limit of a block | 30 seconds by default (Control Panel → Logic Studio → **Limits**): it holds even if the time limit of a command is longer |
 
 The operations are those of the database; they are not to be confused with the network requests of the [Network blocks](logicstudio-net) package. See also [Limits](logicstudio-engine/limits).
 

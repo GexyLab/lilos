@@ -77,7 +77,7 @@ Con **Andamento** logaritmico, **f₀** 20 e **f₁** 20000 e `fs` 48000, l'inte
 | La frequenza di campionamento deve essere più di 0 | **fs** è 0 o negativa. |
 | Serve almeno un campione | **Campioni N** è minore di 1. |
 | Con l'andamento logaritmico f₀ e f₁ devono essere più di 0 | **Logaritmico** con **f₀** o **f₁** uguale a 0 (o negativa). |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | **Campioni N** supera il limite del motore (65536 di serie). Vedi [Limiti](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | **Campioni N** supera il limite del motore (65536 di serie). Vedi [Limiti](logicstudio-engine/limits). |
 
 ## Vedi anche
 

@@ -57,7 +57,7 @@ I dispositivi sono quelli del **computer dove gira il kernel di lilOS**: con il 
 
 ### I permessi
 
-Di serie **solo gli amministratori** possono usare questi blocchi. Un amministratore può dare il permesso, per ogni classe di dispositivi, a tutti gli utenti o solo ad alcuni, in **Logic Studio → Impostazioni → Hardware**. Le classi sono:
+Di serie **solo gli amministratori** possono usare questi blocchi. Un amministratore può dare il permesso, per ogni classe di dispositivi, a tutti gli utenti o solo ad alcuni, nel **Pannello di controllo → Logic Studio → Hardware**. Le classi sono:
 
 | Classe | Blocchi |
 |---|---|
@@ -70,7 +70,7 @@ Di serie **solo gli amministratori** possono usare questi blocchi. Un amministra
 | Informazioni di sistema e stampanti | [os (info di sistema)](hw.systemInfo), [getBattery (batteria)](hw.battery), [fsSize (dischi)](hw.disks), [networkInterfaces (interfacce di rete)](hw.network), [Stampanti · Stampa (lp)](hw.printers) |
 | GPIO e I²C | [GPIO (gpioget · gpioset)](hw.gpio), [I²C (i2cget · i2cset)](hw.i2c) |
 
-Un permesso dato a un utente vale più di quello dato a tutti, in tutti e due i sensi: si può dare la webcam a tutti tranne a uno. Senza permesso il blocco manda su **Exception** «Non hai il permesso di usare la webcam: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware)» (con il nome della classe). Se il permesso viene tolto mentre un dispositivo è aperto, il dispositivo si chiude alla lettura successiva.
+Un permesso dato a un utente vale più di quello dato a tutti, in tutti e due i sensi: si può dare la webcam a tutti tranne a uno. Senza permesso il blocco manda su **Exception** «Non hai il permesso di usare la webcam: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware)» (con il nome della classe). Se il permesso viene tolto mentre un dispositivo è aperto, il dispositivo si chiude alla lettura successiva.
 
 Un'app fatta con **Crea app** che contiene blocchi Hardware, prima di partire, chiede a chi la apre il permesso di usare l'hardware del computer; e chi la apre deve comunque avere i permessi delle classi che usa. Vedi [Permessi](logicstudio-engine/permissions).
 
@@ -117,7 +117,7 @@ Valgono anche i limiti del motore di Logic Studio: vedi [Limiti](logicstudio-eng
 | GPIO | — | `sudo apt install gpiod` | — |
 | I²C | — | `sudo apt install i2c-tools` (e I²C attivo, `raspi-config` su un Raspberry Pi) | — |
 
-Un programma appena installato si vede dopo il riavvio di lilOS (il kernel cerca i programmi nel suo PATH). Chi amministra lilOS vede cosa c'è e cosa manca in **Logic Studio → Impostazioni → Hardware**.
+Un programma appena installato si vede dopo il riavvio di lilOS (il kernel cerca i programmi nel suo PATH). Chi amministra lilOS vede cosa c'è e cosa manca nel **Pannello di controllo → Logic Studio → Hardware**.
 
 Su Linux l'utente del sistema che fa girare lilOS deve avere i permessi dei dispositivi: i gruppi `dialout` (seriali), `plugdev` (USB e HID, con le regole di udev del dispositivo), `video` (webcam), `audio`, `gpio` e `i2c`. Su Windows i trasferimenti USB diretti richiedono il driver **WinUSB** sul dispositivo (si installa con Zadig).
 
@@ -136,7 +136,7 @@ Ogni blocco ha l'uscita **Exception**. I messaggi sono in italiano; ogni pagina 
 
 | Messaggio | Quando |
 |---|---|
-| Non hai il permesso di usare … : chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) | Non sei amministratore e nessuno ti ha dato il permesso per quella classe. |
+| Non hai il permesso di usare … : chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) | Non sei amministratore e nessuno ti ha dato il permesso per quella classe. |
 | La libreria serialport non funziona su questo computer: … | La libreria non si carica su questo computer (lo stesso per `usb`, `node-hid`, `@julusian/midi`, `systeminformation`). Gli altri blocchi funzionano. |
 | Manca ffmpeg: installalo sul computer dove gira lilOS (…), poi riavvia lilOS | Un blocco della webcam o del microfono, senza ffmpeg. |
 | Hai già 16 dispositivi aperti: al massimo 16 (chiudine qualcuno) | I tuoi programmi tengono aperti già 16 dispositivi. |

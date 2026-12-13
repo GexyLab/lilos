@@ -96,7 +96,7 @@ With the console visible the default value **shows only as a hint** in grey in t
 
 ### Watch out: the time a block may take
 
-The engine does not let a block work longer than a certain time: **30 seconds** by default (**Time a block may take (seconds)**, in Logic Studio → Settings → Limits; see [Limits](logicstudio-engine/limits)). The Input (readline) block counts as at work **while it waits for the answer**. So today, if nobody answers within that time:
+The engine does not let a block work longer than a certain time: **30 seconds** by default (**Time a block may take (seconds)**, in the Control Panel → Logic Studio → Limits; see [Limits](logicstudio-engine/limits)). The Input (readline) block counts as at work **while it waits for the answer**. So today, if nobody answers within that time:
 
 - the block sends on **Exception** the message «Input (readline) ha impiegato più di 30 s» ("Input (readline) took more than 30 s", with the number of seconds of the limit);
 - the question **stays in the console**, but the answer given afterwards **no longer comes out** on **value** (it is lost);

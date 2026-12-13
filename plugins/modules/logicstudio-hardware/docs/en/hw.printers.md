@@ -62,7 +62,7 @@ The messages are in Italian, as users see them; the English meaning is in parent
 
 | Message | When |
 |---|---|
-| Non hai il permesso di usare le informazioni di sistema e le stampanti: chiedi a un amministratore (Logic Studio → Impostazioni → Hardware) ("You do not have permission to use the system information and the printers: ask an administrator (Logic Studio → Settings → Hardware)") | You do not have the permission for the printers. |
+| Non hai il permesso di usare le informazioni di sistema e le stampanti: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware) ("You do not have permission to use the system information and the printers: ask an administrator (Control Panel → Logic Studio → Hardware)") | You do not have the permission for the printers. |
 | Si stampano solo file txt, csv, log, md, json, pdf, png, jpg, jpeg, gif, bmp: «~/x.docx» no ("Only txt, csv, log, md, json, pdf, png, jpg, jpeg, gif, bmp files are printed: «~/x.docx» is not") | The type of file is not printed. |
 | Su Windows i PDF non si stampano da Logic Studio: stampa un'immagine o un testo ("On Windows PDFs are not printed from Logic Studio: print an image or a text") | A PDF on Windows. |
 | La stampante «Ufficio» non c'è ("The printer «Ufficio» is not there") | The name is not in the list. |

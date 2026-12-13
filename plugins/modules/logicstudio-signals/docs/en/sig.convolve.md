@@ -101,7 +101,7 @@ With the mode **same length as a** the output has the length and the time of the
 | Il segnale a: il valore N non è un numero ("value N is not a number") | Sample number N of **a** (or of **b**: "Il segnale b: …") is not a number. |
 | I segnali hanno fs diverse (… e … Hz): usa prima Ricampiona ("The signals have different fs: use Resample first") | **a** and **b** are objects with different `fs`. |
 | I segnali non possono essere vuoti ("The signals cannot be empty") | One of the two lists has no samples. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) ("Signal too long: … samples, at most …") | **a** or **b**, or the full convolution `N + M − 1`, is over the engine's limit (see [Limits](logicstudio-engine/limits)). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long: … samples, at most …") | **a** or **b**, or the full convolution `N + M − 1`, is over the engine's limit (see [Limits](logicstudio-engine/limits)). |
 
 ## See also
 

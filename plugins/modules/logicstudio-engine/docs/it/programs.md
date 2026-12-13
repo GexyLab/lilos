@@ -104,7 +104,7 @@ Un errore dentro un blocco **non** ferma il programma: esce dall'uscita **Except
 - **Togli** lo toglie dall'elenco (e un programma attivo anche dai programmi salvati). Nella Home e nelle Impostazioni di Logic Studio **Togli** compare solo per i programmi che non sono in esecuzione.
 - Le prove e le app fermate spariscono da sole dall'elenco dopo un minuto.
 
-Un amministratore può fermare i programmi di tutti da **Logic Studio → Impostazioni → In esecuzione**. Il motivo che resta è «Fermato da un amministratore».
+Un amministratore può fermare i programmi di tutti dal **Pannello di controllo → Logic Studio → In esecuzione**. Il motivo che resta è «Fermato da un amministratore».
 
 ### Sostituire un programma attivo
 

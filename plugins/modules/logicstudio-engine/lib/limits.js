@@ -1,5 +1,5 @@
 /**
- * Global limits (the module's settings, Logic Studio → Settings → Limiti) and the quotas of
+ * Global limits (the module's settings, Control Panel → Logic Studio → Limits) and the quotas of
  * each user (defaults from the settings, an admin may give a user other ones: Quote).
  */
 

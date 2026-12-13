@@ -7,7 +7,7 @@ Il motore fa girare i programmi di tutti gli utenti sullo stesso computer. Perch
 - le **quote**: quanto può usare **ogni utente** (programmi attivi, prove, CPU, memoria, rete, registro);
 - i **limiti**: valgono **per tutti** e per ogni progetto (blocchi per schema, durata di una prova, memoria in tutto…).
 
-Vedi i tuoi numeri in **Logic Studio → Impostazioni → Il mio uso** e nella Home dell'IDE, sezione **Quello che uso**. Un amministratore li cambia nelle schede **Limiti** e **Quote** dello stesso pannello.
+Vedi i tuoi numeri in **Logic Studio → Impostazioni → Il mio uso** e nella Home dell'IDE, sezione **Quello che uso**. Un amministratore li cambia nel **Pannello di controllo → Logic Studio**, schede **Limiti** e **Quote**.
 
 ## Le quote di ogni utente
 
@@ -103,7 +103,7 @@ Nei messaggi, al posto di «principale», «b7» e «main» c'è il nome del tuo
 
 ## Altri limiti fissi
 
-Questi non si cambiano nelle Impostazioni di Logic Studio.
+Questi non si cambiano, neanche da un amministratore.
 
 | Cosa | Limite | Messaggio |
 |---|---|---|
@@ -123,7 +123,7 @@ Questi non si cambiano nelle Impostazioni di Logic Studio.
 
 ## Come li cambia un amministratore
 
-Solo un amministratore vede le schede **Limiti** e **Quote** in **Logic Studio → Impostazioni**.
+Solo un amministratore vede **Pannello di controllo → Logic Studio**, con le schede **Limiti** e **Quote** (Pannello di controllo 1.27.0; da Logic Studio IDE 1.21.0 alla 1.25.x erano nelle Impostazioni di Logic Studio).
 
 ### I limiti per tutti
 
@@ -152,7 +152,7 @@ Scheda **Quote**:
 
 ### 1. Un utente che ha bisogno di più programmi attivi
 
-Marta tiene sei progetti di domotica sempre accesi e ne vuole dieci in più. L'amministratore apre **Logic Studio → Impostazioni → Quote**, nella riga di Marta scrive `20` nella colonna **Attivi** e lascia vuote le altre. Da quel momento Marta può avere 20 programmi attivi (e tenerne 60 salvati); gli altri utenti restano a 10.
+Marta tiene sei progetti di domotica sempre accesi e ne vuole dieci in più. L'amministratore apre **Pannello di controllo → Logic Studio → Quote**, nella riga di Marta scrive `20` nella colonna **Attivi** e lascia vuote le altre. Da quel momento Marta può avere 20 programmi attivi (e tenerne 60 salvati); gli altri utenti restano a 10.
 
 ### 2. Un blocco che chiama un servizio lento
 

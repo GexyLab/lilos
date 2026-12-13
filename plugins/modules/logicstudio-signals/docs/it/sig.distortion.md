@@ -87,7 +87,7 @@ Un seno a fondo scala, quantizzato a 8 bit con [Quantizza (ADC)](sig.quantize): 
 | Il segnale ha una frequenza di campionamento (fs) non valida | `fs` manca o non è maggiore di 0. |
 | Il segnale: il valore N non è un numero | Il campione N (da 1) della lista non è un numero. |
 | Il segnale ha samples e im di lunghezze diverse | La parte immaginaria ha un numero di campioni diverso. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | Il segnale supera il limite `signalSamples` (65536 di serie). Vedi [i limiti](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | Il segnale supera il limite `signalSamples` (65536 di serie). Vedi [i limiti](logicstudio-engine/limits). |
 | Servono almeno 64 campioni | Il segnale ha meno di 64 campioni. |
 | La fondamentale deve stare sotto fs/2 (… Hz) | **Fondamentale** è uguale o maggiore di fs/2. |
 | La fondamentale è troppo vicina a 0 Hz per questa lunghezza: servono più campioni | Il tono sta entro circa 5 punti della FFT da 0 Hz (è il caso di un segnale che non ha un tono chiaro, o di un tono molto basso). |

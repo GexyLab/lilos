@@ -162,7 +162,7 @@ Se un programma attivo si ferma per un errore, ricevi una **notifica** con il mo
 | **Richieste di rete in questo minuto** | 120 |
 | **Registro** | 20 MB |
 
-E sotto: «Al massimo il 25% della CPU e 128 MB di memoria per tutti i miei programmi.» Le quote le può cambiare un amministratore, anche per un solo utente (Logic Studio → Impostazioni → Quote). Vedi [Limiti](logicstudio-engine/limits). Il pulsante **Impostazioni**, sotto, apre la finestra delle impostazioni sulla scheda **Il mio uso**.
+E sotto: «Al massimo il 25% della CPU e 128 MB di memoria per tutti i miei programmi.» Le quote le può cambiare un amministratore, anche per un solo utente (Pannello di controllo → Logic Studio → Quote). Vedi [Limiti](logicstudio-engine/limits). Il pulsante **Impostazioni**, sotto, apre la finestra delle impostazioni sulla scheda **Il mio uso**.
 
 ## Le impostazioni di Logic Studio
 
@@ -174,12 +174,16 @@ La finestra **Impostazioni di Logic Studio** si apre con **File → Impostazioni
 | **Pacchetti** | Tutti | I pacchetti di blocchi e componenti installati, con quanti blocchi e componenti danno |
 | **Blocchi e componenti** | Tutti | Dove sono i blocchi e le componenti: **In una finestra, come icone** (di serie, da Logic Studio IDE 1.25.0; prima era **Nel pannello a sinistra**) o **Nel pannello a sinistra**; per la finestra la **Dimensione delle icone**, **Nome sotto l'icona**, **Sempre in primo piano**, **Apri da sola** e il pulsante **Apri**. Vale per te, in tutti i progetti, e cambia subito: vedi [I blocchi in una finestra, come icone](ide/schemas) |
 | **Pannelli** | Tutti | **Apri i pannelli quando servono** (acceso di serie, da Logic Studio IDE 1.25.0): Proprietà e le console partono chiusi; Proprietà si apre quando selezioni qualcosa, le console quando arriva una riga. Spento, i pannelli restano come li lasci. Domande e problemi aprono sempre le console. |
-| **Limiti** | Amministratori | I limiti del motore per tutti: vedi [Limiti](logicstudio-engine/limits). Valgono per i programmi che partono dopo |
-| **Quote** | Amministratori | Le quote di ogni utente e, per un utente, quote sue; **Predefinita** toglie le sue |
-| **In esecuzione** | Amministratori | I programmi di tutti gli utenti, da fermare |
-| **Hardware** | Amministratori | Chi può usare quali dispositivi del computer con i blocchi Hardware |
+I numeri si rileggono ogni volta che cambi scheda.
 
-Le schede degli amministratori stanno nel gruppo **Amministrazione**. I numeri si rileggono ogni volta che cambi scheda.
+Quello che gli amministratori decidono per tutti sta nel **Pannello di controllo → Logic Studio** (Pannello di controllo 1.27.0; da Logic Studio IDE 1.21.0 alla 1.25.x era in questa finestra, gruppo **Amministrazione**). Un amministratore lo apre anche da qui: scheda **Il mio uso**, sezione **Amministrazione**, **Apri il Pannello di controllo**.
+
+| Scheda del Pannello di controllo | Cosa c'è |
+|---|---|
+| **Limiti** | I limiti del motore per tutti: vedi [Limiti](logicstudio-engine/limits). Valgono per i programmi che partono dopo |
+| **Quote** | Le quote di ogni utente e, per un utente, quote sue; **Predefinita** toglie le sue |
+| **In esecuzione** | I programmi di tutti gli utenti, da fermare |
+| **Hardware** | Chi può usare quali dispositivi del computer con i blocchi Hardware |
 
 ## Esempi
 

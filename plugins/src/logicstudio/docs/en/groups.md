@@ -107,7 +107,7 @@ Right click → **Run in a thread of its own**, or the box in the Properties. Th
 Rules and limits:
 
 - The thread starts only if something is linked to **Run**.
-- Every user has at most **4** groups in a thread of their own (default; the administrator changes it in **Logic Studio → Settings → Limits**). Beyond that, the group runs in the thread of the program and the main console writes «Gruppo 1: nessun thread libero, il gruppo gira nel thread del programma» ("Group 1: no free thread, the group runs in the thread of the program").
+- Every user has at most **4** groups in a thread of their own (default; the administrator changes it in the **Control Panel → Logic Studio → Limits**). Beyond that, the group runs in the thread of the program and the main console writes «Gruppo 1: nessun thread libero, il gruppo gira nel thread del programma» ("Group 1: no free thread, the group runs in the thread of the program").
 - Every thread has **half** of the memory of your quota (at least 16 MB).
 - An unlinked **Exception** of a block of the group goes to the [global Catch](core.onError) blocks like those of the other blocks: to the ones inside the group, if there are any, else to those of the program.
 - A group in a thread of its own **cannot contain** schema Inputs or Outputs nor objects of UI components: the test does not start and the Problems say so. The Properties of the group warn you before.

@@ -101,7 +101,7 @@ Con il modo **stessa lunghezza di a** l'uscita ha la lunghezza e il tempo del se
 | Il segnale a: il valore N non è un numero | Il campione numero N di **a** (o di **b**: «Il segnale b: …») non è un numero. |
 | I segnali hanno fs diverse (… e … Hz): usa prima Ricampiona | **a** e **b** sono oggetti con `fs` diverse. |
 | I segnali non possono essere vuoti | Una delle due liste non ha campioni. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | **a** o **b**, o la convoluzione completa `N + M − 1`, supera il limite del motore (vedi [Limiti](logicstudio-engine/limits)). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | **a** o **b**, o la convoluzione completa `N + M − 1`, supera il limite del motore (vedi [Limiti](logicstudio-engine/limits)). |
 
 ## Vedi anche
 

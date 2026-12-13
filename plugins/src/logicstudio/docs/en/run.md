@@ -162,7 +162,7 @@ If an active program stops because of an error, you receive a **notification** w
 | **Network requests this minute** | 120 |
 | **Log** | 20 MB |
 
-And below: «At most 25% of the CPU and 128 MB of memory for all my programs.» The quotas can be changed by an administrator, even for a single user (Logic Studio → Settings → Quotas). See [Limits](logicstudio-engine/limits). The **Settings** button below opens the settings window on the **My use** tab.
+And below: «At most 25% of the CPU and 128 MB of memory for all my programs.» The quotas can be changed by an administrator, even for a single user (Control Panel → Logic Studio → Quotas). See [Limits](logicstudio-engine/limits). The **Settings** button below opens the settings window on the **My use** tab.
 
 ## Logic Studio settings
 
@@ -174,12 +174,16 @@ The **Logic Studio settings** window opens with **File → Settings** or with **
 | **Packages** | Everybody | The packages of blocks and components installed, with how many blocks and components they give |
 | **Blocks and components** | Everybody | Where blocks and components are: **In a window, as icons** (default, from Logic Studio IDE 1.25.0; before it was **In the left panel**) or **In the left panel**; for the window the **Icon size**, **Name under the icon**, **Always on top**, **Open by itself** and the **Open** button. It is yours, for every project, and applies at once: see [Blocks in a window, as icons](ide/schemas) |
 | **Panels** | Everybody | **Open the panels when needed** (on by default, from Logic Studio IDE 1.25.0): Properties and the consoles start folded; Properties opens when you select something, the consoles when a line arrives. Off, the panels stay as you leave them. Questions and problems always open the consoles. |
-| **Limits** | Administrators | The limits of the engine for everybody: see [Limits](logicstudio-engine/limits). They apply to the programs that start afterwards |
-| **Quotas** | Administrators | The quotas of every user and, for one user, their own; **Default** removes their own |
-| **Running** | Administrators | The programs of every user, to stop them |
-| **Hardware** | Administrators | Who may use which devices of the computer with the Hardware blocks |
+The numbers are read again each time you change tab.
 
-The administrators' tabs are in the **Administration** group. The numbers are read again each time you change tab.
+What administrators decide for everybody is in the **Control Panel → Logic Studio** (Control Panel 1.27.0; from Logic Studio IDE 1.21.0 to 1.25.x it was in this window, **Administration** group). An administrator also opens it from here: **My use** tab, **Administration** section, **Open Control Panel**.
+
+| Control Panel tab | What is in it |
+|---|---|
+| **Limits** | The limits of the engine for everybody: see [Limits](logicstudio-engine/limits). They apply to the programs that start afterwards |
+| **Quotas** | The quotas of every user and, for one user, their own; **Default** removes their own |
+| **Running** | The programs of every user, to stop them |
+| **Hardware** | Who may use which devices of the computer with the Hardware blocks |
 
 ## Examples
 

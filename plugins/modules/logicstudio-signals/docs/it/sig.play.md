@@ -70,7 +70,7 @@ Con **Ricomincia alla fine** il segnale gira in loop: utile per simulare un sens
 | Il segnale ha una frequenza di campionamento (fs) non valida | Nell'oggetto, `fs` è 0, negativa o non è un numero. |
 | Il segnale: il valore N non è un numero | Un campione (il numero N) non è un numero. |
 | Il segnale ha samples e im di lunghezze diverse | Nell'oggetto, `samples` e `im` non hanno la stessa lunghezza. |
-| Segnale troppo lungo: … campioni, al massimo … (Logic Studio → Impostazioni → Limiti) | Il segnale ha più campioni del limite del motore (65536 di serie). Vedi [Limiti](logicstudio-engine/limits). |
+| Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | Il segnale ha più campioni del limite del motore (65536 di serie). Vedi [Limiti](logicstudio-engine/limits). |
 
 ## Vedi anche
 

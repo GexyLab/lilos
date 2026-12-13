@@ -40,12 +40,12 @@ An administrator changes them, in the settings of the module `logicstudio-net`, 
 
 | What | Limit |
 |---|---|
-| Requests per minute, per user | 120 by default (Logic Studio → Settings → **Quotas**, **Requests/min**); every redirect counts as a request |
+| Requests per minute, per user | 120 by default (Control Panel → Logic Studio → **Quotas**, **Requests/min**); every redirect counts as a request |
 | Redirects followed | 5 |
 | Address (URL) | 8192 characters |
 | Body of the request | 5 MB |
 | Headers | 50, names up to 64 characters, values up to 8192 |
-| Maximum time of a block | 30 seconds by default (Logic Studio → Settings → **Limits**): it applies even if the time limit of a request is longer |
+| Maximum time of a block | 30 seconds by default (Control Panel → Logic Studio → **Limits**): it applies even if the time limit of a request is longer |
 
 The network quota belongs to the user: it applies to all their programs together, tests included. **What I use**, in the IDE Home, and **My use**, in the Logic Studio settings, show how many requests you made in this minute. See also [Limits](logicstudio-engine/limits).
 
