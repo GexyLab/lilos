@@ -208,7 +208,8 @@ export const blocks = [
       { name: 'send', type: 'any', label: L('tx', 'tx') },
       { name: 'dtr', type: 'bool', label: L('DTR', 'DTR'), hidden: true },
       { name: 'rts', type: 'bool', label: L('RTS', 'RTS'), hidden: true },
-      { ...pathInput, label: L('port', 'porta'), hidden: true },
+      // It starts the block: run() keeps its value for «Open at start» (start(), case 'path')
+      { ...pathInput, label: L('port', 'porta'), hidden: true, trigger: true },
     ],
     outputs: [
       { name: 'data', type: 'any', label: L('rx', 'rx') },
@@ -244,14 +245,23 @@ export const blocks = [
       atStartField('Open at start', 'Apri all\'avvio'),
     ],
     async start(b) {
-      if (b.config.atStart) {
-        try { await openSerial({}, b); b.send('opened', PULSE); } catch (err) { b.send('error', exception(b, T.serial, err?.message ?? err)); }
-      }
+      if (!b.config.atStart) return;
+      const m = b.memory();
+      // «porta» linked: its value may come before or after start() (a block started earlier sends it at once);
+      // run() keeps it in m.path, and the port opens as soon as there is one
+      if (b.linked('path') && !m.path) { m.openOnPath = true; return; }
+      try { await openSerial({ path: m.path }, b); b.send('opened', PULSE); } catch (err) { b.send('error', exception(b, T.serial, err?.message ?? err)); }
     },
     async run(inputs, b) {
       const m = b.memory();
       switch (b.trigger) {
-        case 'open': await openSerial(inputs, b); return { opened: PULSE };
+        case 'open': m.openOnPath = false; await openSerial(inputs, b); return { opened: PULSE };
+        case 'path':
+          m.path = given(inputs.path) ? text(inputs.path).trim() : '';
+          if (!m.openOnPath || m.handle || !m.path) return undefined;
+          m.openOnPath = false;
+          await openSerial(inputs, b);
+          return { opened: PULSE };
         case 'close': return (await release(b)) ? { closed: PULSE } : undefined;
         case 'send': {
           if (!m.handle) throw new Error('La porta non è aperta: manda prima un impulso ad «apri»');

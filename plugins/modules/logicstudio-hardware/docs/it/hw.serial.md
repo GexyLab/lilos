@@ -13,7 +13,7 @@ Apre una porta seriale del computer dove gira lilOS e ci parla: riceve i messagg
 | **tx** (`send`) | qualsiasi | Manda un valore alla porta, secondo **Dati come** (vedi sotto). La porta deve essere aperta. |
 | **DTR** (`dtr`) | sì/no | Accende o spegne la linea DTR. Nascosto: mostralo nelle Proprietà. |
 | **RTS** (`rts`) | sì/no | Accende o spegne la linea RTS. Nascosto. |
-| **porta** (`path`) | testo | Il percorso della porta (`COM3`, `/dev/ttyUSB0`): prende il posto di **Porta** alla prossima apertura. Non avvia il blocco. Nascosto. |
+| **porta** (`path`) | testo | Il percorso della porta (`COM3`, `/dev/ttyUSB0`): prende il posto di **Porta** alla prossima apertura. Non apre la porta da solo, tranne con **Apri all'avvio**. Nascosto. |
 
 ## Uscite
 
@@ -40,7 +40,7 @@ Apre una porta seriale del computer dove gira lilOS e ci parla: riceve i messagg
 | **Separatore (espressione regolare)** (`regex`) | un'espressione regolare JavaScript | `\r?\n` | Con **Divisi da un'espressione regolare**. |
 | **Dati come** (`encoding`) | Testo (UTF-8), Testo esadecimale, Lista di byte | Testo (UTF-8) | Come arrivano i messaggi su **rx** e come si legge quello che arriva su **tx**. |
 | **Aggiunto a quello che si invia** (`newline`) | Niente, `\n`, `\r\n`, `\r` | Niente | Con **Testo**: aggiunto in fondo a ogni invio (molti dispositivi aspettano un a capo). |
-| **Apri all'avvio** (`atStart`) | sì/no | no | Apre la porta quando parte il programma (o il suo gruppo), senza aspettare **apri**. |
+| **Apri all'avvio** (`atStart`) | sì/no | no | Apre la porta quando parte il programma (o il suo gruppo), senza aspettare **apri**. Se **porta** è collegato, aspetta il suo valore (per esempio quello di una Costante) e apre appena arriva. |
 
 ## Come funziona
 

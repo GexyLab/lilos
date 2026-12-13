@@ -13,7 +13,7 @@ Opens a serial port of the computer where lilOS runs and talks to it: receives t
 | **tx** (`send`) | any | Sends a value to the port, according to **Data as** (see below). The port must be open. |
 | **DTR** (`dtr`) | yes/no | Turns the DTR line on or off. Hidden: show it in the Properties. |
 | **RTS** (`rts`) | yes/no | Turns the RTS line on or off. Hidden. |
-| **port** (`path`) | text | The path of the port (`COM3`, `/dev/ttyUSB0`): it takes the place of **Port** at the next opening. It does not start the block. Hidden. |
+| **port** (`path`) | text | The path of the port (`COM3`, `/dev/ttyUSB0`): it takes the place of **Port** at the next opening. It does not open the port by itself, except with **Open at start**. Hidden. |
 
 ## Outputs
 
@@ -40,7 +40,7 @@ Opens a serial port of the computer where lilOS runs and talks to it: receives t
 | **Separator (regular expression)** (`regex`) | a JavaScript regular expression | `\r?\n` | With **Split by a regular expression**. |
 | **Data as** (`encoding`) | Text (UTF-8), Hex text, List of bytes | Text (UTF-8) | How the messages arrive on **rx** and how what arrives on **tx** is read. |
 | **Added to what is sent** (`newline`) | Nothing, `\n`, `\r\n`, `\r` | Nothing | With **Text**: added at the end of every send (many devices wait for a new line). |
-| **Open at start** (`atStart`) | yes/no | no | Opens the port when the program (or its group) starts, without waiting for **open**. |
+| **Open at start** (`atStart`) | yes/no | no | Opens the port when the program (or its group) starts, without waiting for **open**. If **port** is linked, it waits for its value (for example a Constant's) and opens as soon as it comes. |
 
 ## How it works
 
