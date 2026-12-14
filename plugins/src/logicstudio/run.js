@@ -76,14 +76,23 @@ export class Runner {
     const { display } = studio.linkDisplay;
     if (!display.portValues && !display.linkValues) this.live.values(false);
     this.consoles = new LogicConsoles(this.live);
-    this.live.on('status', ({ status, error }) => {
-      if (status === 'running') return;
-      if (status === 'failed' && error) studio.bottom.setProblems([{ message: error }]);
-      this.#ended();
-    });
-    this.live.on('finished', ({ value }) => {
+    const closedWith = value => {
       const json = JSON.stringify(value) ?? 'null';
       this.result = t('run.closed', { value: json.length > 60 ? `${json.slice(0, 59)}…` : json });
+    };
+    const over = ({ status, error }) => {
+      if (status === 'running' || status === 'starting') return;
+      if (status === 'failed' && error) studio.bottom.setProblems([{ message: error }]);
+      this.#ended();
+    };
+    this.live.on('status', over);
+    this.live.on('finished', ({ value }) => closedWith(value));
+    // A program that ended before the live channel opened (an Exit at start: a program for the
+    // command line) sends no 'status' any more: the 'hello' says how it is
+    this.live.on('hello', ({ program }) => {
+      if (!program || program.status === 'running' || program.status === 'starting') return;
+      if (program.result) closedWith(program.result.value);
+      over(program);
     });
     this.live.on('gone', () => this.#ended());
     this.live.on('error', ({ message }) => studio.bottom.setProblems([{ message }]));
