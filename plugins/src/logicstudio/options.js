@@ -1,8 +1,9 @@
 import { Window, h, icon, textField, selectField, checkbox, radios, actionButton, messageBox } from '@lilos/sdk';
 import { t } from './i18n.js';
+import { PROJECT_TYPES, projectType } from './projectTypes.js';
 
 /**
- * Opzioni del progetto, in a window of its own: Generale, Finestre (the main one, the entry
+ * Opzioni del progetto, in a window of its own: Generale (also the type of project), Finestre (the main one, the entry
  * points), Console (the list, and what they do outside the IDE), App (what the open windows
  * share: decision 8, an option of the app). Every change goes into the .lsproj at once (with
  * undo); «Salva» in the IDE writes it.
@@ -47,6 +48,7 @@ function general(studio, project) {
     field(t('options.name'), textField({ value: d.name, maxLength: 80, onChange: v => v.trim() && project.setInfo({ name: v.trim() }) })),
     field(t('options.version'), textField({ value: d.version, maxLength: 20, onChange: v => /^\d+\.\d+\.\d+$/.test(v.trim()) && project.setInfo({ version: v.trim() }) }), t('options.versionHint')),
     field(t('options.description'), textField({ value: d.description ?? '', maxLength: 300, onChange: v => project.setInfo({ description: v }) })),
+    field(t('ptype.label'), selectField({ value: projectType(d), options: PROJECT_TYPES.map(k => ({ value: k, label: t(`ptype.${k}`) })), onChange: v => project.setApp({ runs: v }) }), t(`ptype.${projectType(d)}.hint`)),
   ];
 }
 

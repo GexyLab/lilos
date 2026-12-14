@@ -1,5 +1,6 @@
 import { fs, Emitter, notifications, LogicSchema, LogicProject, LOGIC_FORMATS, LOGIC_EXTENSIONS } from '@lilos/sdk';
 import { t } from './i18n.js';
+import { projectType } from './projectTypes.js';
 
 /**
  * Templates of Logic Studio: a schema, a part of a schema (blocks and groups), a window, a part of a
@@ -10,7 +11,7 @@ import { t } from './i18n.js';
  *   { format, kind, name, description, saved, uses: { package: version }, preview: 'data:image/svg+xml,…',
  *     content,              fragment / schema: a fragment (LogicSchema.extract); window: a .lsui;
  *                           windowPart: a component; project: { project, schemas: { path: lsch },
- *                           windows: { path: lsui } }
+ *                           windows: { path: lsui } } (project.app.runs: its type, projectTypes.js)
  *     consoles: [{ id, name, color }]   the consoles its blocks and components write to
  *     resources: { 'risorse/…': base64 }   the files of risorse/ it uses (window, windowPart, project)
  *     texts: { lang: { text: translation } } }   the translations of its windows' texts
@@ -90,7 +91,7 @@ export async function readTemplateFile(id) {
  * IDE windows of the page; 'change' when the list changed (a file saved, renamed, removed…).
  */
 class TemplateStore extends Emitter {
-  #items = [];          // [{ id, kind, name, description, category, saved, uses, preview }]
+  #items = [];          // [{ id, kind, name, description, category, saved, uses, preview, runs (projects: their type) }]
   #cache = new Map();   // node id → { stamp, meta }
   #loading = null;
   #timer = null;
@@ -136,9 +137,9 @@ class TemplateStore extends Emitter {
         try {
           if ((node.size ?? 0) > MAX_FILE) throw new Error('too big');
           const tpl = parseTemplate(await fs.read(node.id));
-          meta = { kind: tpl.kind, name: tpl.name, description: tpl.description, saved: tpl.saved, uses: tpl.uses, preview: tpl.preview };
+          meta = { kind: tpl.kind, name: tpl.name, description: tpl.description, saved: tpl.saved, uses: tpl.uses, preview: tpl.preview, runs: tpl.kind === 'project' ? projectType(tpl.content.project) : null };
         } catch {
-          meta = { broken: true, kind: null, name: node.name.replace(/\.lstpl$/i, ''), description: '', saved: null, uses: {}, preview: null };
+          meta = { broken: true, kind: null, name: node.name.replace(/\.lstpl$/i, ''), description: '', saved: null, uses: {}, preview: null, runs: null };
         }
         this.#cache.set(node.id, { stamp, meta });
       }
@@ -374,7 +375,7 @@ export async function windowTemplate(studio, data, { kind = 'windowPart', name =
 export async function projectTemplate(studio, { name = '', description = '' } = {}) {
   const ws = studio.ws;
   const project = ws.project.toJSON();
-  project.app = { id: null, glyph: null, color: null, runs: 'open' };
+  project.app = { id: null, glyph: null, color: null, runs: projectType(project) };
   const schemas = {}, windows = {};
   const types = [];
   let removed = 0;
@@ -622,7 +623,7 @@ export async function createProjectFrom(parentId, name, tpl) {
     data.schemas = keep.schemas;
     data.windows = keep.windows;
     if (!(data.main in data.windows)) data.main = Object.keys(data.windows)[0] ?? null;
-    data.app = { id: null, glyph: null, color: null, runs: 'open' };
+    data.app = { id: null, glyph: null, color: null, runs: projectType(data) };
   }, { record: false });
   const projFile = fs.create(folder.id, { type: 'file', name: `${folderName}.${LOGIC_EXTENSIONS.project}` });
   await fs.write(projFile.id, project.toText());

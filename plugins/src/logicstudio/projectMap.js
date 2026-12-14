@@ -1,5 +1,6 @@
 import { h, icon, LogicCanvas, LogicSchema, LOGIC_FORMATS, actionButton } from '@lilos/sdk';
 import { t, i18n } from './i18n.js';
+import { projectType } from './projectTypes.js';
 
 /**
  * The map of the project: each schema a box with its ports (its Ingressi and Uscite di schema),
@@ -156,6 +157,7 @@ export class ProjectMap {
     }
     out.push(h('h5', { class: 'ls-sec' }, t('map.project')));
     out.push(h('div', { class: 'ls-field ro' }, h('span', {}, t('inspector.name')), h('b', {}, data.name)));
+    out.push(h('div', { class: 'ls-field ro' }, h('span', {}, t('ptype.label')), h('b', {}, t(`ptype.${projectType(data)}`))));
     out.push(h('div', { class: 'ls-field ro' }, h('span', {}, t('map.main')), h('b', {}, data.main ?? '—')));
     out.push(h('h5', { class: 'ls-sec' }, t('map.links')));
     if (!data.links.length) out.push(h('p', { class: 'ls-hint' }, t('map.noLinks')));

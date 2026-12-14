@@ -4,6 +4,13 @@
 
 > Per ora l'app **non si installa**: gira dalla sua cartella, **solo per te**, e solo **finché le sue finestre sono aperte**. Non compare nel menu delle applicazioni né nell'AppStore.
 
+L'app serve ai progetti di tipo **App con finestre** (vedi [Progetti → Tipi di progetto](ide/projects)). Per un progetto di un altro tipo, **Crea app…** prima dice come gira:
+
+- **Servizio**: «Un servizio non ha un'app da aprire: «Attiva» lo fa girare nel kernel, anche con lilOS chiuso. Puoi fare l'app lo stesso, se il progetto ha delle finestre.» Pulsanti **Annulla**, **Crea l'app lo stesso**, **Attiva** (come **Esegui → Attiva**).
+- **Programma da riga di comando**: mostra il comando da usare in un terminale, `lilos logic run "~/Logic Studio/<progetto>/<progetto>.lsproj" ARGOMENTI…`. Pulsanti **Annulla** e **Crea l'app lo stesso**.
+
+Con **Crea l'app lo stesso** si va avanti come sotto.
+
 ## Passo passo
 
 1. Apri il progetto e premi **File → Crea app…** («Fa un'app di lilOS dal progetto, e la esegue»).

@@ -382,3 +382,17 @@
 .ls-tm-kv span:nth-child(odd) { color: var(--faint); }
 .ls-tm-kv span:nth-child(even) { overflow-wrap: anywhere; }
 .ls-tm-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Nuovo progetto: the types of project, then the project templates (newProject.js) */
+.ls-np { display: grid; gap: 4px; max-height: 340px; overflow: auto; padding: 2px; }
+.ls-np-h { margin: 6px 0 2px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--faint); }
+.ls-np-h:first-child { margin-top: 0; }
+.ls-np-item { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.ls-np-item:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.ls-np-item.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.ls-np-ico { display: grid; place-items: center; width: 44px; height: 34px; border-radius: 6px; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.ls-np-prev { width: 44px; height: 34px; object-fit: contain; border: 1px solid var(--border); border-radius: 6px; background: color-mix(in srgb, var(--text) 4%, var(--surface)); }
+.ls-np-txt { display: grid; gap: 2px; min-width: 0; }
+.ls-np-txt b { display: flex; align-items: center; gap: 6px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-np-txt small { font-size: 11.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ls-np-tag { flex: none; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }

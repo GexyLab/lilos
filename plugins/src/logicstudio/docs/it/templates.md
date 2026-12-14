@@ -61,7 +61,7 @@ Se nella stessa categoria c'è già un template con lo stesso nome, Logic Studio
 - **Collegamenti verso blocchi fuori dalla selezione**: si perdono, come con Ctrl+D.
 - **Oggetti delle componenti UI** in una parte di schema o in uno schema: dove la finestra o la componente non c'è, **Finestra** e **Componente** sono da scegliere di nuovo nelle Proprietà.
 - **Immagini** della cartella `risorse/`: entrano nel template quelle che usano le componenti (in un progetto, tutta la cartella), **fino a 10 MB in tutto**; quelle oltre restano fuori e l'avviso le elenca.
-- Nel template di un **progetto**, le opzioni dell'app (**Crea app**) tornano vuote.
+- Nel template di un **progetto**, le opzioni dell'app (**Crea app**) tornano vuote; resta il **tipo di progetto** (App con finestre, Servizio, Programma da riga di comando), che **I miei template** e **Nuovo progetto** mostrano accanto al nome. Un template salvato prima che ci fossero i tipi è un'App con finestre.
 
 ## Usare un template
 
@@ -69,7 +69,7 @@ Se nella stessa categoria c'è già un template con lo stesso nome, Logic Studio
 |---|---|
 | Parte di schema, Schema | Dalla palette dei **Blocchi**, categoria **Template**: trascinalo sul foglio o fai clic (va al centro della vista). Oppure **Nuovo schema** → **Parti da**. |
 | Parte di finestra, Finestra | Dalla palette delle **Componenti**, categoria **Template**, in Progetta: trascinalo dove va o fai clic (va nel contenitore selezionato, dopo la componente selezionata o in fondo). Oppure **Nuova finestra** → **Parti da** (solo finestre intere). |
-| Progetto | **Nuovo progetto** → **Parti da**. |
+| Progetto | **Nuovo progetto** → nell'elenco, sotto i tipi di progetto, **Template di progetto**. |
 
 Ogni template si può usare anche da **I miei template** → **Usa**, con l'editor giusto aperto.
 

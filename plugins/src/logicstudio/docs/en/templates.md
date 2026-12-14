@@ -61,7 +61,7 @@ If the same category already has a template with the same name, Logic Studio ask
 - **Links to blocks outside the selection**: they are lost, as with Ctrl+D.
 - **UI component objects** in a part of a schema or in a schema: where the window or the component is not there, **Window** and **Component** must be chosen again in Properties.
 - **Images** of the `risorse/` folder: the ones the components use go into the template (in a project, the whole folder), **up to 10 MB in all**; the ones beyond are left out and the warning lists them.
-- In the template of a **project**, the app options (**Make app…**) are emptied.
+- In the template of a **project**, the app options (**Make app…**) are emptied; the **project type** stays (App with windows, Service, Command-line program), and **My templates** and **New project** show it beside the name. A template saved before the types existed is an App with windows.
 
 ## Using a template
 
@@ -69,7 +69,7 @@ If the same category already has a template with the same name, Logic Studio ask
 |---|---|
 | Part of a schema, Schema | From the **Blocks** palette, category **Templates**: drag it onto the sheet or click it (it goes to the centre of the view). Or **New schema** → **Start from**. |
 | Part of a window, Window | From the **Components** palette, category **Templates**, in Design: drag it where it goes or click it (it goes into the selected container, after the selected component or at the end). Or **New window** → **Start from** (whole windows only). |
-| Project | **New project** → **Start from**. |
+| Project | **New project** → in the list, below the types of project, **Project templates**. |
 
 Every template can also be used from **My templates** → **Use**, with the right editor open.
 

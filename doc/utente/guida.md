@@ -1712,7 +1712,12 @@ Ogni blocco ha anche una porta **Exception**: esce un valore da lì quando il bl
 
 Apri **Logic Studio IDE** dal menu di avvio. Si apre sulla **Home**:
 
-- **Nuovo progetto** crea una cartella con il nome che scegli dentro la cartella **Logic Studio** della tua home, con uno schema e una finestra già pronti. Dentro ci sono le cartelle **schemi**, **ui** e **risorse** (per immagini e altri file da usare nelle finestre).
+- **Nuovo progetto** crea una cartella con il nome che scegli dentro la cartella **Logic Studio** della tua home. Dentro ci sono le cartelle **schemi**, **ui** e **risorse** (per immagini e altri file da usare nelle finestre). In un solo elenco scegli come parte: prima i **tipi di progetto**, poi i tuoi **template di progetto**, ognuno con accanto il tipo che è:
+  - **App con finestre**: uno schema e una finestra già pronti; le finestre si aprono dal menu e **Crea app…** ne fa un'app;
+  - **Servizio**: solo uno schema, senza finestre; si fa girare con **Attiva**, anche con lilOS chiuso;
+  - **Programma da riga di comando**: uno schema con **Argomenti** collegato a **Exit**, da eseguire nel terminale con `lilos logic run`.
+
+  Il tipo si cambia in **Opzioni del progetto → Generale**; non toglie niente (un servizio può avere finestre).
 - **Apri…** apre un progetto (`.lsproj`) o uno schema da solo (`.lsch`). Un doppio clic su questi file, dal [File Manager](#il-file-manager) o dalla scrivania, apre Logic Studio.
 - **Recenti** elenca gli ultimi progetti aperti.
 - **I miei programmi** elenca i tuoi programmi in esecuzione: prove, programmi attivi, app. Per ognuno puoi **Apri la finestra**, **Apri il progetto** e **Ferma**; un programma fermo si toglie dall'elenco con **Togli**.
@@ -1852,7 +1857,7 @@ Con il pulsante **Mappa** vedi il progetto intero: ogni schema è un riquadro co
 
 Blocchi e gruppi di uno schema si **copiano** (Ctrl+C), si **tagliano** (Ctrl+X) e si **incollano** (Ctrl+V) dove si trova il puntatore, anche in un altro schema o in un altro progetto aperto in Logic Studio; lo stesso vale per una componente di una finestra, con tutto quello che contiene. I collegamenti verso blocchi non copiati si perdono, e le password dei blocchi non finiscono mai negli appunti del sistema.
 
-Un pezzo di lavoro che ti serve di nuovo si salva come **template**: la selezione di uno schema (tasto destro → **Salva la selezione come template…**), uno schema o una finestra interi (tasto destro nell'elenco **Progetto** → **Salva come template…**), una componente con quello che contiene, o tutto il progetto (**File → Template → Salva il progetto come template…**). Dai un nome, una descrizione e, se vuoi, una categoria. I template compaiono nella categoria **Template** dei blocchi e delle componenti, e in **Parti da** quando crei un progetto, uno schema o una finestra; **File → Template → I miei template** li mostra tutti, per usarli, rinominarli, spostarli o eliminarli. Sono file `.lstpl` nella cartella `Logic Studio/Template` della tua home: si possono dare ad altri, e aprendone uno Logic Studio chiede se aggiungerlo ai tuoi. Le password dei blocchi non vengono salvate nei template (dalla 1.29.0 dell'IDE).
+Un pezzo di lavoro che ti serve di nuovo si salva come **template**: la selezione di uno schema (tasto destro → **Salva la selezione come template…**), uno schema o una finestra interi (tasto destro nell'elenco **Progetto** → **Salva come template…**), una componente con quello che contiene, o tutto il progetto (**File → Template → Salva il progetto come template…**). Dai un nome, una descrizione e, se vuoi, una categoria. I template compaiono nella categoria **Template** dei blocchi e delle componenti, in **Parti da** quando crei uno schema o una finestra e nell'elenco di **Nuovo progetto** (sotto i tipi di progetto, con il tipo accanto al nome); **File → Template → I miei template** li mostra tutti, per usarli, rinominarli, spostarli o eliminarli. Sono file `.lstpl` nella cartella `Logic Studio/Template` della tua home: si possono dare ad altri, e aprendone uno Logic Studio chiede se aggiungerlo ai tuoi. Le password dei blocchi non vengono salvate nei template (dalla 1.29.0 dell'IDE).
 
 ### Disegnare una finestra
 

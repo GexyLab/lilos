@@ -2905,3 +2905,20 @@ I tipi nuovi dell'SDK (`surface3d`, `bar3d`, `line3d`, `waterfall` in `ui/charts
 **Alternative scartate.** WebGL o una libreria 3D (three.js, Plotly): pesanti, fuori dallo stile dei grafici di lilOS, e il PNG e la tabella andrebbero rifatti. Tutto in `logicstudio-charts`: un pacchetto già grande. L'interpolazione nei grafici: i numeri servono anche ad altri blocchi, e i grafici disegnano quello che arriva (come D106). Il vicino naturale (Sibson) per griddata: molto più codice per poco guadagno rispetto a lineare e biarmonica.
 
 **Quando ripensarla.** Se servono superfici con decine di migliaia di nodi che girano fluide: un disegno WebGL dietro la stessa API. Se servono più assi y: la proposta a parte (decisione 12). Se griddata deve reggere molti più di 5000 punti: una triangolazione con indice spaziale.
+
+## D108. Logic Studio: i tipi di progetto, uniti ai template di progetto
+
+**Contesto.** In Logic Studio non si sceglieva che cosa fosse un progetto: «Crea app» faceva sempre un'app a finestre, mentre un progetto può anche girare come servizio (**Attiva**, programma attivo nel kernel) o come programma da riga di comando (`lilos logic run`, D95). Il campo `app.runs` del `.lsproj` c'era già, fisso a `open`. Il 14 dicembre 2026 l'utente ha chiesto di unire la scelta del tipo di progetto ai template di progetto (D104): prima i tipi, poi i template con accanto il loro tipo; costruito senza render («non farmi vedere la proposta, implementa»).
+
+**Decisione.** Logic Studio IDE 1.33.0, solo l'app (nessun cambio a SDK, motore o kernel).
+
+1. **Tre tipi, in `app.runs`**: `open` (App con finestre), `service` (Servizio), `cli` (Programma da riga di comando). Un valore che manca o non si conosce vale `open`, quindi i progetti e i template di prima sono app con finestre.
+2. **Nuovo progetto ha un solo elenco** (`newProject.js`): i tre tipi (un progetto vuoto di quel tipo), poi i template di progetto con anteprima, descrizione e il tipo accanto al nome. Scegliere un template mette il suo nome, finché l'utente non ne scrive uno.
+3. **Con che cosa parte un progetto nuovo**: App con finestre come prima (schema `main` e finestra `Principale`); Servizio con il solo schema `main`; Programma da riga di comando con lo schema `main` che ha **Argomenti** (uscita `positional`) collegato a **Exit** (ingresso `value`), così `lilos logic run` restituisce i suoi argomenti e il programma finisce.
+4. **Il tipo non toglie niente**: il motore fa girare ogni progetto allo stesso modo. Cambia cosa propone l'IDE: **Crea app…** su un servizio spiega che si attiva e offre **Attiva**, su un programma da riga di comando mostra il comando `lilos logic run "…"`; in tutti e due i casi si può fare l'app lo stesso.
+5. **Il tipo si vede e si cambia**: Mappa (pannello del progetto), **Opzioni del progetto → Generale**, **I miei template** (scheda e dettagli).
+6. **I template di progetto tengono il tipo**: «Salva il progetto come template» non riporta più `runs` a `open`, e un progetto fatto da un template ha il tipo del template.
+
+**Alternative scartate.** Un'app di tipo servizio installata (punto d'ingresso `service` del manifest): serve che il kernel faccia girare il progetto fuori da una finestra con le regole delle app, un lavoro sul motore e sul kernel che l'utente non ha chiesto; per ora un servizio è un programma attivo. Due campi separati (tipo e «Parti da»): l'utente ha chiesto un elenco solo.
+
+**Quando ripensarla.** Se le app di Logic Studio si installano (D88): un servizio potrà diventare un'app con il punto d'ingresso `service`, e un programma da riga di comando un comando del terminale.

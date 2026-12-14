@@ -89,7 +89,7 @@ Un esempio completo:
 | `entrypoints` | Per ogni finestra (non la main) che ha un punto d'ingresso: `kind` = `file` (con `ext`, le estensioni senza punto), `action`, `call` o `login`; `label` l'etichetta. |
 | `uses` | Riservato, vuoto. |
 | `texts` | Le traduzioni dei testi delle finestre: **lingua → { testo scritto → traduzione }**. |
-| `app` | Quello che **Crea app…** ricorda: `id`, `glyph` (l'icona), `color`; `runs` è sempre `open`. All'inizio sono `null`. |
+| `app` | Quello che **Crea app…** ricorda: `id`, `glyph` (l'icona), `color`, all'inizio `null`; `runs` è il **tipo di progetto**: `open` (App con finestre), `service` (Servizio), `cli` (Programma da riga di comando). Un valore che manca o non si conosce vale `open`. |
 | `map` | La posizione dei riquadri nella Mappa: `"schema:nome"` o `"window:nome"` → `[x, y]`. C'è solo dopo che hai spostato un riquadro. |
 
 Cosa succede con un file vecchio o incompleto: i campi che mancano prendono i valori di serie; gli elementi di `schemas` e `windows` senza nome o senza percorso spariscono; i collegamenti senza `from` o `to` di testo spariscono. All'apertura l'IDE allinea `schemas` e `windows` con i file che ci sono davvero nelle cartelle (vedi [Progetti](ide/projects)).

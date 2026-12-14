@@ -89,7 +89,7 @@ A complete example:
 | `entrypoints` | For each window (not the main one) that has an entry point: `kind` = `file` (with `ext`, the extensions without a dot), `action`, `call` or `login`; `label` is the label. |
 | `uses` | Reserved, empty. |
 | `texts` | The translations of the texts of the windows: **language → { written text → translation }**. |
-| `app` | What **Make app…** remembers: `id`, `glyph` (the icon), `color`; `runs` is always `open`. At the start they are `null`. |
+| `app` | What **Make app…** remembers: `id`, `glyph` (the icon), `color`, `null` at the start; `runs` is the **project type**: `open` (App with windows), `service` (Service), `cli` (Command-line program). A value missing or not known counts as `open`. |
 | `map` | The position of the boxes in the Map: `"schema:name"` or `"window:name"` → `[x, y]`. It is there only after you have moved a box. |
 
 What happens with an old or incomplete file: missing fields take the default values; the elements of `schemas` and `windows` without a name or without a path disappear; links without a text `from` or `to` disappear. On opening, the IDE lines up `schemas` and `windows` with the files that really are in the folders (see [Projects](ide/projects)).

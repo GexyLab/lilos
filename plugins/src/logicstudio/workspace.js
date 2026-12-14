@@ -1,5 +1,6 @@
-import { fs, Emitter, LogicProject, LogicSchema, LogicWindow, LOGIC_EXTENSIONS } from '@lilos/sdk';
+import { fs, Emitter, LogicProject, LogicSchema, LogicWindow, LOGIC_FORMATS, LOGIC_EXTENSIONS } from '@lilos/sdk';
 import { t } from './i18n.js';
+import { PROJECT_TYPES } from './projectTypes.js';
 
 /**
  * A Logic Studio project open in the IDE: a folder with Nome.lsproj and the folders of its
@@ -21,6 +22,17 @@ export const GROUPS = Object.freeze([
   { key: 'windows', folder: 'ui', ext: LOGIC_EXTENSIONS.window },
   { key: 'resources', folder: 'risorse', ext: null },
 ]);
+
+/** main.lsch of a new program for the command line: Argomenti (argv) → Exit, so `lilos logic run` prints the arguments back. */
+const CLI_SCHEMA = {
+  format: LOGIC_FORMATS.schema, name: 'main',
+  blocks: [
+    { id: 'args', type: 'core.args', v: 1, x: 80, y: 80, config: { flags: '', numbers: true }, ports: {} },
+    { id: 'exit', type: 'core.exit', v: 1, x: 400, y: 100, config: { kind: 'number', value: '0' }, ports: {} },
+  ],
+  links: [{ from: ['args', 'positional'], to: ['exit', 'value'] }],
+  notes: [], view: { x: 0, y: 0, zoom: 1 },
+};
 
 const extOf = name => (name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '');
 const baseOf = name => (name.includes('.') ? name.slice(0, name.lastIndexOf('.')) : name);
@@ -54,24 +66,31 @@ export class Workspace extends Emitter {
     return ws;
   }
 
-  /** A new project: <parent>/<name>/<name>.lsproj, schemi/main.lsch, ui/Principale.lsui (the main window). */
-  static async create(parentId, name) {
+  /**
+   * A new project: <parent>/<name>/<name>.lsproj and schemi/main.lsch, then by its type (projectTypes.js):
+   * 'open' ui/Principale.lsui (the main window); 'service' no window; 'cli' no window, and main.lsch
+   * starts with Argomenti linked to Exit (the program gives back its arguments).
+   */
+  static async create(parentId, name, type = 'open') {
     const clean = fs.cleanName(String(name ?? ''));
     if (!clean) throw new Error(t('ws.noName'));
+    const runs = PROJECT_TYPES.includes(type) ? type : 'open';
     const folderName = fs.uniqueName(parentId, clean);
     const folder = fs.create(parentId, { type: 'folder', name: folderName });
     for (const g of GROUPS) fs.create(folder.id, { type: 'folder', name: g.folder });
     const project = LogicProject.create(folderName);
-    const schema = LogicSchema.create('main');
-    const win = LogicWindow.create(folderName);
+    const schema = runs === 'cli' ? LogicSchema.parse(CLI_SCHEMA) : LogicSchema.create('main');
     const schemaFile = fs.create(childNamed(folder.id, 'schemi').id, { type: 'file', name: 'main.lsch' });
-    const winFile = fs.create(childNamed(folder.id, 'ui').id, { type: 'file', name: 'Principale.lsui' });
     await fs.write(schemaFile.id, schema.toText());
-    await fs.write(winFile.id, win.toText());
+    if (runs === 'open') {
+      const winFile = fs.create(childNamed(folder.id, 'ui').id, { type: 'file', name: 'Principale.lsui' });
+      await fs.write(winFile.id, LogicWindow.create(folderName).toText());
+    }
     project.edit('init', data => {
       data.schemas = { main: 'schemi/main.lsch' };
-      data.windows = { Principale: 'ui/Principale.lsui' };
-      data.main = 'Principale';
+      data.windows = runs === 'open' ? { Principale: 'ui/Principale.lsui' } : {};
+      data.main = runs === 'open' ? 'Principale' : null;
+      data.app = { ...data.app, runs };
     }, { record: false });
     const projFile = fs.create(folder.id, { type: 'file', name: `${folderName}.lsproj` });
     await fs.write(projFile.id, project.toText());

@@ -25,8 +25,12 @@ When no project is open, the only tab is the Home, which has no bar: its buttons
 ## Creating a project
 
 1. In the Home (or in **File → New project**) press **New project**.
-2. The **New project** window opens: «The project is a folder in «Logic Studio», with the folders schemi, ui and risorse.» Type the **Name** (at most 80 characters; **My project** is suggested) and press **Create**. If you saved project templates, **Start from** lets you choose which one to start from (**Empty project** by default): the new project has its schemas, windows and resources (see [Templates](ide/templates)).
-3. The IDE creates, in your home:
+2. The **New project** window opens: «The project is a folder in «Logic Studio», with the folders schemi, ui and risorse.» Below it there is one list to choose how the project starts:
+   - first the **Types of project**, which make an empty project of that type (see **Project types**, below): **App with windows** (chosen by default), **Service**, **Command-line program**;
+   - then, if you saved some, the **Project templates**: each with its preview, its description and, beside the name, the type of project it is. The new project has its schemas, windows and resources (see [Templates](ide/templates)).
+
+   You choose with a click or with the arrow keys. Type the **Name** (at most 80 characters; **My project** is suggested): choosing a template makes the name its own, until you type a name yourself. Then press **Create**.
+3. The IDE creates, in your home (here for an **App with windows**):
 
 ```
 ~/Logic Studio/
@@ -43,8 +47,22 @@ When no project is open, the only tab is the Home, which has no bar: its buttons
 - If a folder with that name already exists, the name is changed to a free one, and that becomes the name of the project too.
 - The characters that cannot be in a file name are removed. If nothing is left (for example you typed only `///`), the project is not created and no message appears: try again with another name.
 - The schema is called **main** and is empty. The window is called **Principale**, it is the **main window** and its title is the name of the project.
+- A **Service** has no window: there is only the schema **main**, empty.
+- A **Command-line program** has no window, and the schema **main** starts with two blocks: **Arguments (argv)**, with its **positional** output linked to the **value** input of **Exit**. So the program gives back its arguments: `lilos logic run "~/Logic Studio/Greetings/Greetings.lsproj" hello world` prints `["hello","world"]`.
 
 4. The project opens on the **Map**.
+
+### Project types
+
+The type says **how the project is meant to run**. It changes what a new project starts with, what **Make app…** does and what the IDE offers; the engine runs every project the same way, so a type takes nothing away: a service may have windows, an app may be activated.
+
+| Type | Meant to | Starts with | **Make app…** |
+|---|---|---|---|
+| **App with windows** | Its windows open from the applications menu. | The schema **main** and the window **Principale**. | Makes the app (see [Making an app](ide/create-app)). |
+| **Service** | Run in the kernel without windows with **Activate**, also with lilOS closed in the browser, and start again with lilOS (see [Running](ide/run)). | The schema **main**, empty. | Says that a service is activated, and offers **Activate**; the app can be made all the same. |
+| **Command-line program** | Get arguments and give back a value (blocks of the **Program** category), from a terminal with `lilos logic run`. | The schema **main** with **Arguments** linked to **Exit**. | Shows the command to use in a terminal; the app can be made all the same. |
+
+The type shows in the Map (panel on the right, **Project type**) and changes in **Project options → General**. A project made before the types existed is an **App with windows**. The type is in the `.lsproj`, in `app.runs` (see [File formats](ide/formats)).
 
 ## Opening
 
@@ -206,6 +224,7 @@ The Options are not there for a schema alone.
 | **Name** | At most 80 characters. An empty name is not accepted. It changes the name of the project, not the name of the folder or of the `.lsproj` file. |
 | **Version** | Three numbers separated by dots, like `1.0.0` («Three numbers: 1.0.0»). A value written differently is **not accepted** (the previous version stays). |
 | **Description** | At most 300 characters. |
+| **Project type** | **App with windows**, **Service** or **Command-line program** (see **Project types**, under **Creating a project**). A line below says how the chosen type is meant to run. Changing it does not touch schemas or windows. |
 
 The version and the description are used by **Make app…**.
 

@@ -2,6 +2,7 @@ import { Window, h, icon, fs, messageBox, actionButton, openMenu } from '@lilos/
 import { launch, pickFile } from '@lilos/system';
 import { templates, fragmentTemplate, windowTemplate, projectTemplate, tell, readTemplateFile, secretKeys, KINDS } from './templates.js';
 import { t, i18n } from './i18n.js';
+import { projectType } from './projectTypes.js';
 
 /**
  * What the user sees of the templates: «Salva come template…» (one dialog for every kind), the
@@ -150,7 +151,7 @@ export function summary(tpl) {
     if (tpl.kind === 'window' && c.root) (c.root.children ?? []).forEach(walk); else if (c.type) walk(c);
     parts.push(t('tpl.sum.components', { n }));
   } else if (tpl.kind === 'project') {
-    parts.push(t('tpl.sum.schemas', { n: Object.keys(c.schemas ?? {}).length }), t('tpl.sum.windows', { n: Object.keys(c.windows ?? {}).length }));
+    parts.push(t(`ptype.${projectType(c.project)}`), t('tpl.sum.schemas', { n: Object.keys(c.schemas ?? {}).length }), t('tpl.sum.windows', { n: Object.keys(c.windows ?? {}).length }));
   }
   const files = Object.keys(tpl.resources ?? {}).length;
   if (files) parts.push(t('tpl.sum.files', { n: files }));
@@ -261,7 +262,7 @@ class TemplateManager {
     },
     it.preview ? h('img', { class: 'ls-tpl-prev', src: it.preview, alt: '' }) : h('span', { class: 'ls-tpl-prev none' }, icon('template')),
     h('b', {}, it.name),
-    h('small', {}, it.broken ? t('tpl.broken') : [t(`tpl.kind.${it.kind}`), it.category].filter(Boolean).join(' · ')));
+    h('small', {}, it.broken ? t('tpl.broken') : [t(`tpl.kind.${it.kind}`), it.runs ? t(`ptype.${it.runs}`) : null, it.category].filter(Boolean).join(' · ')));
     card.addEventListener('contextmenu', e => {
       e.preventDefault();
       this.#selected = it.id;
@@ -297,6 +298,7 @@ class TemplateManager {
       it.description ? h('p', { class: 'ls-hint' }, it.description) : null,
       h('div', { class: 'ls-tm-kv' },
         ...row(t('tpl.kindLabel'), it.broken ? t('tpl.broken') : t(`tpl.kind.${it.kind}`)),
+        ...(it.runs ? row(t('ptype.label'), t(`ptype.${it.runs}`)) : []),
         ...row(t('tpl.category'), it.category ?? t('tpl.noCategory')),
         ...(uses ? row(t('tpl.uses'), uses) : []),
         ...(it.saved ? row(t('tpl.savedAt'), i18n.date(it.saved, { dateStyle: 'short', timeStyle: 'short' })) : []),

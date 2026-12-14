@@ -25,8 +25,12 @@ Quando non c'è un progetto aperto, l'unica scheda è la Home, che non ha barra:
 ## Creare un progetto
 
 1. Nella Home (o in **File → Nuovo progetto**) premi **Nuovo progetto**.
-2. Si apre la finestra **Nuovo progetto**: «Il progetto è una cartella in «Logic Studio», con le cartelle schemi, ui e risorse.» Scrivi il **Nome** (al massimo 80 caratteri; è proposto **Il mio progetto**) e premi **Crea**. Se hai salvato dei template di progetto, **Parti da** fa scegliere da quale partire (di serie **Progetto vuoto**): il progetto nuovo ha i suoi schemi, finestre e risorse (vedi [Template](ide/templates)).
-3. L'IDE crea, nella tua home:
+2. Si apre la finestra **Nuovo progetto**: «Il progetto è una cartella in «Logic Studio», con le cartelle schemi, ui e risorse.» Sotto c'è un solo elenco da cui scegliere come parte il progetto:
+   - prima i **Tipi di progetto**, che fanno un progetto vuoto di quel tipo (vedi **Tipi di progetto**, più sotto): **App con finestre** (scelto di serie), **Servizio**, **Programma da riga di comando**;
+   - poi, se ne hai salvati, i **Template di progetto**: ognuno con la sua anteprima, la descrizione e, accanto al nome, il tipo di progetto che è. Il progetto nuovo ha i suoi schemi, finestre e risorse (vedi [Template](ide/templates)).
+
+   Si sceglie con un clic o con le frecce. Scrivi il **Nome** (al massimo 80 caratteri; è proposto **Il mio progetto**): scegliendo un template il nome diventa il suo, finché non scrivi tu un nome. Poi premi **Crea**.
+3. L'IDE crea, nella tua home (qui per un'**App con finestre**):
 
 ```
 ~/Logic Studio/
@@ -43,8 +47,22 @@ Quando non c'è un progetto aperto, l'unica scheda è la Home, che non ha barra:
 - Se esiste già una cartella con quel nome, il nome viene cambiato in uno libero, e quello diventa anche il nome del progetto.
 - I caratteri che non possono stare nel nome di un file vengono tolti. Se non resta niente (per esempio hai scritto solo `///`), il progetto non viene creato e non compare nessun messaggio: riprova con un altro nome.
 - Lo schema si chiama **main** ed è vuoto. La finestra si chiama **Principale**, è la **finestra main** e ha come titolo il nome del progetto.
+- Un **Servizio** non ha la finestra: c'è solo lo schema **main**, vuoto.
+- Un **Programma da riga di comando** non ha la finestra, e lo schema **main** parte con due blocchi: **Argomenti (argv)**, con l'uscita **posizionali** collegata all'ingresso **valore** di **Exit**. Così il programma restituisce i suoi argomenti: `lilos logic run "~/Logic Studio/Saluti/Saluti.lsproj" ciao mondo` stampa `["ciao","mondo"]`.
 
 4. Il progetto si apre sulla **Mappa**.
+
+### Tipi di progetto
+
+Il tipo dice **come è pensato per girare** il progetto. Cambia con che cosa parte un progetto nuovo, cosa fa **Crea app…** e quello che l'IDE propone; il motore fa girare ogni progetto allo stesso modo, quindi un tipo non toglie niente: un servizio può avere delle finestre, un'app può essere attivata.
+
+| Tipo | Com'è pensato | Parte con | **Crea app…** |
+|---|---|---|---|
+| **App con finestre** | Le sue finestre si aprono dal menu applicazioni. | Lo schema **main** e la finestra **Principale**. | Fa l'app (vedi [Fare un'app](ide/create-app)). |
+| **Servizio** | Gira nel kernel senza finestre con **Attiva**, anche con lilOS chiuso nel browser, e riparte con lilOS (vedi [Eseguire](ide/run)). | Lo schema **main**, vuoto. | Dice che un servizio si attiva, e offre **Attiva**; l'app si può fare lo stesso. |
+| **Programma da riga di comando** | Riceve argomenti e restituisce un valore (blocchi della categoria **Programma**), da un terminale con `lilos logic run`. | Lo schema **main** con **Argomenti** collegato a **Exit**. | Mostra il comando da usare nel terminale; l'app si può fare lo stesso. |
+
+Il tipo si vede nella Mappa (pannello a destra, **Tipo di progetto**) e si cambia in **Opzioni del progetto → Generale**. Un progetto fatto prima che ci fossero i tipi è un'**App con finestre**. Il tipo sta nel `.lsproj`, in `app.runs` (vedi [Formati dei file](ide/formats)).
 
 ## Aprire
 
@@ -206,6 +224,7 @@ Le Opzioni non ci sono per uno schema da solo.
 | **Nome** | Al massimo 80 caratteri. Un nome vuoto non viene preso. Cambia il nome del progetto, non il nome della cartella né del file `.lsproj`. |
 | **Versione** | Tre numeri separati da punti, come `1.0.0` («Tre numeri: 1.0.0»). Un valore scritto diversamente **non viene preso** (resta la versione di prima). |
 | **Descrizione** | Al massimo 300 caratteri. |
+| **Tipo di progetto** | **App con finestre**, **Servizio** o **Programma da riga di comando** (vedi **Tipi di progetto**, in **Creare un progetto**). Sotto, una riga dice com'è pensato il tipo scelto. Cambiarlo non tocca schemi né finestre. |
 
 La versione e la descrizione servono a **Crea app…**.
 

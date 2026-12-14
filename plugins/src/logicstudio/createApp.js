@@ -1,6 +1,7 @@
 import { h, fs, kernel, messageBox, appIcon } from '@lilos/sdk';
 import * as system from '@lilos/system';   // logicHost: lilOS ≥ 1.37.0
 import { t } from './i18n.js';
+import { projectType } from './projectTypes.js';
 
 /**
  * «Crea app»: the project becomes a package of a lilOS app in ~/App create/<id>/:
@@ -11,7 +12,8 @@ import { t } from './i18n.js';
  *   project/         a copy of the project (.lsproj, schemi/, ui/, risorse/)
  *   <id>.lsapp       what «Esegui» opens: lilOS runs the app from this folder, without installing it
  * For now the apps made here are not installed (D88): they run from their folder, only for the
- * user who runs them, while their windows are open.
+ * user who runs them, while their windows are open. A project of type Servizio or Riga di comando
+ * (projectTypes.js) is told how it runs instead (Attiva, lilos logic run); the app can still be made.
  */
 const GLYPHS = ['blocks', 'window', 'chart', 'bolt', 'bell', 'calculator', 'clock', 'gauge', 'lamp', 'home', 'globe', 'terminal'];
 const COLORS = [['#2da44e', 'green'], ['#3b6ef5', 'blue'], ['#6e56cf', 'violet'], ['#0f7d74', 'teal'], ['#d9822b', 'orange'], ['#e5484d', 'red']];
@@ -22,6 +24,17 @@ export async function createApp(studio) {
   if (!ws?.project) return;
   if (ws.dirty) await studio.saveAll();
   const p = ws.project.data;
+  // A service or a program for the command line does not run as an app: how it runs, or the app anyway
+  const type = projectType(p);
+  if (type !== 'open') {
+    const answer = await messageBox(studio.win, {
+      icon: 'info', title: t(`ptype.${type}.appTitle`, { name: p.name }),
+      text: t(`ptype.${type}.appText`, { command: `lilos logic run "${fs.tildePath(ws.projectFile)}"` }), width: 480,
+      buttons: ['cancel', { value: 'app', label: t('ptype.appAnyway') }, ...(type === 'service' ? [{ value: 'activate', label: t('tb.activate'), icon: 'power', primary: true }] : [])],
+    });
+    if (answer === 'activate') { await studio.runner.activate(); return; }
+    if (answer !== 'app') return;
+  }
   const app = { id: p.app?.id || slug(p.name), glyph: p.app?.glyph || 'blocks', color: p.app?.color || '#2da44e' };
   const preview = h('span', { class: 'ls-app-preview' });
   const showIcon = (glyph, color) => preview.replaceChildren(appIcon({ glyph, color }));

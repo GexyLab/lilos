@@ -18,7 +18,8 @@ import { createBar, refreshBar as updateBar, rebuildBar } from './ribbon.js';
 import { attachStudio } from './commands.js';
 import { showDoc, blockDocAddress } from './docs.js';
 import { templates, createProjectFrom } from './templates.js';
-import { templateDef, startOptions, openTemplateFile } from './templateUi.js';
+import { templateDef, openTemplateFile } from './templateUi.js';
+import { askNewProject } from './newProject.js';
 import { clipboard } from './clipboard.js';
 import { t, i18n } from './i18n.js';
 import './logicstudio.css';
@@ -255,23 +256,18 @@ class Studio {
     this.renderTabs();
   }
 
-  /** Nuovo progetto: its name and, when there are templates of projects, «Parti da» (`template`: the one chosen already). */
+  /**
+   * Nuovo progetto: its name, and a type of project (an empty one of that type) or one of the
+   * project templates, in one list (newProject.js). `template`: the one chosen already.
+   */
   async newProject(template = null) {
-    await templates.refresh();
-    const starts = startOptions(['project'], t('tpl.startEmptyProject'));
-    const chosen = templates.get(template);
-    const fields = [{ name: 'name', label: t('new.name'), value: chosen?.name ?? t('new.default'), required: true, maxLength: 80 }];
-    if (starts.length > 1) fields.push({ name: 'from', type: 'select', label: t('tpl.startFrom'), value: chosen?.id ?? '', options: starts });
-    const res = await messageBox(this.win, {
-      icon: 'blocks', title: t('new.title'), text: t('new.text', { folder: t('new.folder') }), fields,
-      buttons: ['cancel', { value: 'ok', label: t('new.create'), primary: true }],
-    });
-    if (res?.button !== 'ok') return;
+    const res = await askNewProject(this, template);
+    if (!res) return;
     const base = ensureFolder(fs.root, t('new.folder'));
     try {
-      const file = res.values.from
-        ? await createProjectFrom(base, res.values.name, await templates.read(res.values.from))
-        : await Workspace.create(base, res.values.name);
+      const file = res.template
+        ? await createProjectFrom(base, res.name, await templates.read(res.template))
+        : await Workspace.create(base, res.name, res.type);
       await this.open(file);
     } catch (err) {
       await messageBox(this.win, { icon: 'error', title: t('explorer.failed'), text: err.message });

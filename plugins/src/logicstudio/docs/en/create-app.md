@@ -4,6 +4,13 @@
 
 > For now the app **is not installed**: it runs from its folder, **only for you**, and only **while its windows are open**. It does not appear in the apps menu or in the AppStore.
 
+The app is for projects of type **App with windows** (see [Projects → Project types](ide/projects)). For a project of another type, **Make app…** first says how it runs:
+
+- **Service**: «A service has no app to open: «Activate» runs it in the kernel, also with lilOS closed. You can make the app all the same, if the project has windows.» Buttons **Cancel**, **Make the app anyway**, **Activate** (as **Run → Activate**).
+- **Command-line program**: shows the command to use in a terminal, `lilos logic run "~/Logic Studio/<project>/<project>.lsproj" ARGUMENTS…`. Buttons **Cancel** and **Make the app anyway**.
+
+With **Make the app anyway** it goes on as below.
+
 ## Step by step
 
 1. Open the project and press **File → Make app…** («Make a lilOS app from the project, and run it»).
