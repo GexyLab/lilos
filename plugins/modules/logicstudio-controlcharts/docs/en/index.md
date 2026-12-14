@@ -26,6 +26,8 @@ Which block goes to which chart:
 
 The drawing is done by lilOS's chart library (lilOS 1.66.0 or later, SDK 0.50.0): it follows the light or dark theme and the viewer's language, and has the box on mouse over, the table view, the PNG and CSV buttons and zoom with the mouse, and it works from the keyboard too. On an older lilOS the chart says "Needs lilOS 1.66.0 or later".
 
+**Linking and measuring** (from Control charts 1.1.0, lilOS 1.68.0): Bode and Time response have **Link the x with** (charts with the same name in the window share zoom and cursor, also with Lines and the other charts over time), **Cursors A and B** (click on the chart: Δx, 1/Δx and the Δ of each system) and the hidden ports **x view**, **cursor** and **difference**.
+
 ## How to install
 
 The package does **not** come with Logic Studio IDE: an administrator installs it from **AppStore → Kernel** ("Control charts"). The AppStore installs the engine and the Standard UI components with it. To have data to draw you also need the [Automatic control](logicstudio-control) package ("Automatic control", also in AppStore → Kernel). After the installation the six charts appear in the **Components** tab of the window editor, in the **Charts** group.

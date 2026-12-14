@@ -1901,6 +1901,17 @@ Da lilOS 1.67.0 i grafici di Logic Studio mostrano anche le grandezze che dipend
 
 Come gli altri grafici: riquadro al passaggio del mouse, vista tabella, PNG e CSV, tema chiaro e scuro. Una superficie molto grande è disegnata con una riga e una colonna ogni tanto (una nota lo dice).
 
+### Grafici con più assi, collegati e con i cursori
+
+Da lilOS 1.68.0 un grafico di Logic Studio può mostrare grandezze con unità diverse, ognuna sulla sua scala, e più grafici possono essere letti insieme.
+
+- **Più assi dei valori.** In **Linee**, **Tempo reale**, **Dispersione**, **Aree** (non impilate) e **Steli** l'impostazione **Assi dei valori** arriva a 4: il primo a sinistra, il secondo a destra, il terzo e il quarto più fuori. Per ogni asse in più si scrivono nome, unità, minimo e massimo, scala e decimali. Una serie va su un asse con l'impostazione della sua porta (⚙ accanto alla porta, **Asse dei valori**) o con `axis` nei dati. Un asse con una serie sola ha il suo colore. Le tacche degli assi si allineano a quelle del primo, così la griglia vale per tutti (**Allinea le tacche degli assi** lo spegne).
+- **Pannelli impilati.** In Linee e Tempo reale **Disposizione degli assi → Pannelli impilati** mette un pannello per asse, uno sopra l'altro, con la stessa x.
+- **Zoom.** Rotella e trascinamento ingrandiscono e spostano il tempo (la x); Maiusc + trascina un rettangolo ingrandisce anche i valori; la rotella sopra un asse ingrandisce solo quell'asse; doppio clic o 0 per tornare a tutto il grafico.
+- **Grafici collegati.** Scrivi lo stesso nome in **Collega la x con** su più grafici della stessa finestra: si ingrandiscono e si spostano insieme, il cursore del mouse passa dall'uno all'altro e i riquadri si allineano. Vale anche per Gradini, Barre d'errore, Spettrogramma, Bode e Risposta nel tempo; un grafico con la x di tempo non si collega a uno con la x di numeri.
+- **Cursori A e B.** Con **Cursori A e B** un clic sul grafico mette il cursore A, il secondo il cursore B; un riquadro mostra la distanza Δx, la sua inversa 1/Δx (una frequenza, se la x è un tempo) e la differenza di ogni serie. Esc li toglie.
+- **Nello schema.** Le porte nascoste **vista x** (ingresso e uscita), **cursore** e **differenza** portano la parte di x mostrata, i cursori e le differenze in uno schema, per esempio per salvarle o per collegare grafici di finestre diverse.
+
 ### Le console
 
 Un programma scrive righe in una **console** e può fare domande a chi lo usa. Il blocco **Print (console.log)** scrive (con un livello: normale, informazione, avviso, errore); **Input (readline)** fa una domanda e aspetta la risposta, di un tipo che scegli: testo, numero, sì/no, un tasto. Puoi dargli un valore predefinito, un tempo massimo e la richiesta di nascondere quello che si scrive (per le password). Se la risposta non va bene, la domanda si ripete (si può spegnere); **Esc** annulla.

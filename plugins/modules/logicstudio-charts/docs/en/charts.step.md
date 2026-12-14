@@ -15,6 +15,9 @@
 | **Colours** | `standard`, `blue` | `standard` | The colours of the yes/no lanes. |
 | **Table view, PNG and CSV buttons** | yes/no | yes | The three buttons at the top right. |
 | **Time shown (seconds, 0: all)** | 0 to 604800 | 300 | How far back the chart shows (300 = 5 minutes, 604800 = one week). 0: from the first state received to now. |
+| **Zoom with the mouse** | yes/no | yes | Wheel, drag and double click (see "Zoom, linked charts and cursors"). |
+| **Link the x with (a name shared by the charts)** | text | empty | Charts in the same window with the same name share zoom, pan and cursor. Empty: not linked. |
+| **Cursors A and B (click on the chart)** | yes/no | no | A click places cursor A, the next one cursor B. See "Zoom, linked charts and cursors". |
 
 ## Ports of its object in the schema
 
@@ -26,6 +29,7 @@
 | **enabled** (`enabled`) | yes/no | `false` makes it lighter and turns it off. |
 | **visible** (`visible`) | yes/no | `false` hides it. |
 | *added states* | any | One per lane: every value that arrives is the new state of that lane, from now. |
+| **x view {min, max} (null: whole)** (`viewX`) | object | Sets the part of x shown: `{min, max}` with numbers or ISO dates; `null`: all of it. Hidden in the block until it is linked. |
 
 ### Outputs
 
@@ -33,6 +37,9 @@
 |---|---|---|
 | **picked point** (`picked`) | object | The states of all the lanes at the instant chosen with a click or **Enter**. |
 | **Exception** (`error`) | object | Like every block; nothing goes through it today. |
+| **x view {min, max}** (`viewX`) | object | When the viewer zooms or pans: `{min, max}` (dates as ISO text); `null`: whole view. Hidden in the block until it is linked. |
+| **cursor {cursor, x, values}** (`cursor`) | object | At every click with the cursors on: `{cursor: 'A' or 'B', x, values: {series: value}}`. Hidden in the block until it is linked. |
+| **difference A–B {dx, dy}** (`difference`) | object | When both cursors are placed: `{a, b, dx, dy: {series: Δ}}`, with `dx` = B − A (in seconds on a time axis) and `dy` the difference of each series. Hidden in the block until it is linked. |
 
 ## Added ports
 
@@ -58,6 +65,21 @@ You add them from the **Properties** with **Add input**: in the window editor wi
 | `time` | the instant as an ISO date |
 | `x` | the same instant in milliseconds |
 | `values` | the state of each visible lane at that instant: `true`/`false` for the yes/no lanes, the value for the others, for example `{"pump": true, "phase": "filling"}` |
+
+## Zoom, linked charts and cursors
+
+**Zoom with the mouse** (property **Zoom with the mouse**, on by default):
+
+- The **wheel** and **drag** change only the x: the wheel zooms around the pointer, drag moves the view.
+- **Double click** or the **0** key: the whole view. The **+** and **−** keys zoom in and out.
+
+**Link the x with.** Write the same name in several charts of the same window: they share the zoom and pan of x and the cursor under the mouse, and their plot boxes line up. Only charts whose x has the same kind link (time with time, numbers with numbers). It works between Lines, Areas, Scatter, Real time, Steps, Stems, Error bars, Spectrogram, [Bode diagram](ctlc.bode) and [Time response](ctlc.time).
+
+**Cursors A and B.** With **Cursors A and B** on, a click on the chart places cursor A, the next click cursor B; a third click starts again from A. **Esc** removes them. A box shows **Δx**, **1/Δx** and the **Δ** of each series. The cursor under the mouse shows the nearest sample.
+
+**Hidden ports.** They appear in the block only when you link them: the input **x view** (changes the part of x shown) and the outputs **x view** (when the viewer zooms or pans), **cursor** and **difference** (see the port tables).
+
+> It needs **lilOS 1.68.0** (SDK 0.52.0). An older lilOS ignores these settings.
 
 ## Examples
 

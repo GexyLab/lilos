@@ -13,4 +13,6 @@ Bode, Nyquist, Nichols, poli e zeri e risposta nel tempo mostrano **più sistemi
 
 Il disegno lo fa la libreria dei grafici dell'SDK (`sdk/ui/charts/control.js`, tipi `bode`, `nyquist`, `nichols`, `pzmap`, `rlocus`, `timeresp`), che arriva con **lilOS 1.66.0** (SDK 0.50.0); su un lilOS più vecchio la componente lo dice. I dati vengono dai blocchi di [`logicstudio-control`](../logicstudio-control) e, per Bode, Nyquist e Nichols, anche da `sig.response` di `logicstudio-signals`.
 
+**Collegamento e cursori** (Grafici dei controlli 1.1.0, **lilOS 1.68.0**, SDK 0.52.0): Bode e Risposta nel tempo si collegano per la x con gli altri grafici nel tempo (zoom e cursore condivisi), hanno i cursori A e B e le porte nascoste «vista x», «cursore» e «differenza». Su un lilOS più vecchio queste impostazioni sono ignorate.
+
 Richiede `logicstudio-engine` e `logicstudio-ui`.

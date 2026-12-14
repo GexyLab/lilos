@@ -92,5 +92,8 @@
   "level": "Level",
   "angle": "Sudut",
   "beamwidth": "Lebar −3 dB",
-  "sidelobe": "Lobus samping tertinggi"
+  "sidelobe": "Lobus samping tertinggi",
+  "difference": "Selisih",
+  "keysCursors": "Klik: kursor A, lalu B. Esc: tanpa kursor.",
+  "keysAxis": "Roda di atas sumbu: perbesar sumbu itu."
 }

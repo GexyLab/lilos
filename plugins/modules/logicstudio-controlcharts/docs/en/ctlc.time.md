@@ -16,6 +16,8 @@ The **output of one or more systems over time**: the step, impulse, initial-cond
 | **Zoom with the mouse** (`zoom`) | yes/no | yes | Wheel, drag and double click. It is off in the window editor. |
 | **Show rise, peak and settling** (`characteristics`) | yes/no | yes | Marks the characteristics of the response (see below). |
 | **Settling band (% of the final value)** (`settle`) | 0.1 to 50 | 2 | The width of the band around the final value. Active only with the characteristics. |
+| **Link the x with (a name shared by the charts)** (`link`) | text | empty | Charts in the same window with the same name share zoom, pan and cursor. Empty: not linked. |
+| **Cursors A and B (click on the chart)** (`cursors`) | yes/no | no | A click places cursor A, the next one cursor B. See "Zoom, linked charts and cursors". |
 
 ## Ports of its object in the schema
 
@@ -28,12 +30,16 @@ The **output of one or more systems over time**: the step, impulse, initial-cond
 | **clear** (`clear`) | pulse | Removes all the data. |
 | **whole view** (`whole`) | pulse | Takes the zoom away. Hidden by default. |
 | **enabled** (`enabled`), **visible** (`visible`) | yes/no | `false` turns it off or hides it. |
+| **x view {min, max} (null: whole)** (`viewX`) | object | Sets the part of x shown: `{min, max}` with numbers or ISO dates; `null`: all of it. Hidden in the block until it is linked. |
 
 ### Outputs
 
 | Port | Type | Description |
 |---|---|---|
 | **picked point** (`picked`) | object | The instant chosen with a click or with the arrows and **Enter**: `t` (seconds). |
+| **x view {min, max}** (`viewX`) | object | When the viewer zooms or pans: `{min, max}` (dates as ISO text); `null`: whole view. Hidden in the block until it is linked. |
+| **cursor {cursor, x, values}** (`cursor`) | object | At every click with the cursors on: `{cursor: 'A' or 'B', x, values: {series: value}}`. Hidden in the block until it is linked. |
+| **difference A–B {dx, dy}** (`difference`) | object | When both cursors are placed: `{a, b, dx, dy: {series: Δ}}`, with `dx` = B − A (in seconds on a time axis) and `dy` the difference of each series. Hidden in the block until it is linked. |
 
 ## What to send to the chart
 
@@ -57,6 +63,16 @@ With the impulse response or any other input the characteristics make no sense: 
 ## How to read it
 
 The step response shows how the system reacts to a sudden change of the reference. The **rise time** says how fast it is, the **overshoot** how far it goes beyond the final value (an under-damped loop rings and overshoots a lot), the **settling time** how long it takes to stay inside the band (usually 2%). A **final value** different from the step given is the steady-state error. A response that grows without stopping or oscillates more and more is an unstable system. The impulse response is the free response of the system (its modes); the initial-condition one shows how it returns to rest.
+
+## Zoom, linked charts and cursors
+
+**Link the x with.** Write the same name in several charts of the same window: they share the zoom and pan of x and the cursor under the mouse, and their plot boxes line up. Only charts whose x has the same kind link (time with time, numbers with numbers). It works between Lines, Areas, Scatter, Real time, Steps, Stems, Error bars, Spectrogram, [Bode diagram](ctlc.bode) and [Time response](ctlc.time).
+
+**Cursors A and B.** With **Cursors A and B** on, a click on the chart places cursor A, the next click cursor B; a third click starts again from A. **Esc** removes them. A box shows **Δx**, **1/Δx** and the **Δ** of each series. The cursor under the mouse shows the nearest sample.
+
+**Hidden ports.** They appear in the block only when you link them: the input **x view** (changes the part of x shown) and the outputs **x view** (when the viewer zooms or pans), **cursor** and **difference** (see the port tables).
+
+> It needs **lilOS 1.68.0** (SDK 0.52.0). An older lilOS ignores these settings.
 
 ## Examples
 

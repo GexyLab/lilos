@@ -20,6 +20,8 @@ Il **modulo** e la **fase** di uno o più sistemi in funzione della frequenza, i
 | **Mostra i margini di stabilità** (`margins`) | sì/no | sì | Segna margine di guadagno e di fase (vedi sotto). |
 | **Fase tra −180° e 180°** (`wrap`) | sì/no | no | No: la fase è continua, senza salti di 360° (può scendere sotto −360°). Sì: la fase è riportata tra −180° e 180° e la linea si interrompe a ogni salto. |
 | **Etichette delle frequenze** (`logLabels`) | Prefissi (1k, 10k), Potenze (10³) | Prefissi | Come si scrivono i valori sull'asse delle frequenze. |
+| **Collega la x con (un nome comune ai grafici)** (`link`) | testo | vuoto | I grafici della stessa finestra con lo stesso nome condividono zoom, spostamento e cursore. Vuoto: non collegato. |
+| **Cursori A e B (clic sul grafico)** (`cursors`) | sì/no | no | Un clic mette il cursore A, il successivo il B. Vedi «Zoom, grafici collegati e cursori». |
 
 ## Porte del suo oggetto nello schema
 
@@ -33,6 +35,7 @@ Il **modulo** e la **fase** di uno o più sistemi in funzione della frequenza, i
 | **vista intera** (`whole`) | impulso | Toglie lo zoom. Nascosta di serie. |
 | **abilitato** (`enabled`) | sì/no | `false` lo rende più chiaro e lo spegne. |
 | **visibile** (`visible`) | sì/no | `false` lo nasconde. |
+| **vista x {min, max} (null: intera)** (`viewX`) | oggetto | Imposta la parte della x mostrata: `{min, max}` con numeri o date ISO; `null`: tutta. Nascosta nel blocco finché non è collegata. |
 
 Le porte aggiunte non hanno impostazioni proprie (niente ⚙): il colore di ogni sistema è quello della tavolozza dei grafici, in ordine di porta.
 
@@ -41,6 +44,9 @@ Le porte aggiunte non hanno impostazioni proprie (niente ⚙): il colore di ogni
 | Porta | Tipo | Descrizione |
 |---|---|---|
 | **punto scelto** (`picked`) | oggetto | La frequenza scelta con un clic, o con le frecce e **Invio**: `w` (rad/s), `f` (Hz) e `index` (la posizione nel primo sistema). |
+| **vista x {min, max}** (`viewX`) | oggetto | Quando chi guarda ingrandisce o sposta: `{min, max}` (le date come testo ISO); `null`: vista intera. Nascosta nel blocco finché non è collegata. |
+| **cursore {cursor, x, values}** (`cursor`) | oggetto | A ogni clic con i cursori attivi: `{cursor: 'A' o 'B', x, values: {serie: valore}}`. Nascosta nel blocco finché non è collegata. |
+| **differenza A–B {dx, dy}** (`difference`) | oggetto | Quando i due cursori ci sono: `{a, b, dx, dy: {serie: Δ}}`, con `dx` = B − A (in secondi su un asse del tempo) e `dy` la differenza di ogni serie. Nascosta nel blocco finché non è collegata. |
 
 ## Cosa mandare al grafico
 
@@ -73,6 +79,16 @@ Con un solo sistema i segni sono rossi; con più sistemi hanno il colore del sis
 Il Bode mostra come un sistema tratta una sinusoide a ogni frequenza: il **modulo** dice di quanto la amplifica (20 dB = 10 volte, 0 dB = uguale, −20 dB = un decimo), la **fase** dice di quanto la ritarda. Dove il modulo scende di 20 dB per decade c'è un polo (o uno zero, se sale); la fase cala di 90° per ogni polo. La frequenza dove il modulo attraversa 0 dB è la **banda passante** dell'anello: più è alta, più il sistema è veloce.
 
 Per un anello aperto L(s) = C(s) G(s) i margini dicono quanto manca all'instabilità dell'anello chiuso: il **margine di fase** è quanta fase manca a −180° quando il modulo è 0 dB (di solito si cerca 45°–60°); il **margine di guadagno** è di quanti dB si può alzare il guadagno prima che la fase tocchi −180° (di solito più di 6 dB). Margini piccoli vogliono dire oscillazioni, margini negativi un anello chiuso instabile. Un ritardo non cambia il modulo ma fa calare la fase sempre più con la frequenza.
+
+## Zoom, grafici collegati e cursori
+
+**Collega la x con.** Scrivi lo stesso nome in più grafici della stessa finestra: condividono lo zoom e lo spostamento della x e il cursore al passaggio del mouse, e i loro riquadri di disegno sono allineati. Si collegano solo i grafici con la x dello stesso tipo (tempo con tempo, numeri con numeri). Lo si può fare tra Linee, Aree, Dispersione, Tempo reale, Gradini, Steli, Barre di errore, Spettrogramma, [Diagramma di Bode](ctlc.bode) e [Risposta nel tempo](ctlc.time).
+
+**Cursori A e B.** Con **Cursori A e B** acceso, un clic sul grafico mette il cursore A, il clic dopo il B; un terzo clic ricomincia da A. **Esc** li toglie. Un riquadro mostra **Δx**, **1/Δx** e il **Δ** di ogni serie. Il cursore al passaggio del mouse mostra il campione più vicino.
+
+**Porte nascoste.** Compaiono nel blocco solo quando le colleghi: l'ingresso **vista x** (cambia la parte di x mostrata) e le uscite **vista x** (quando chi guarda ingrandisce o sposta), **cursore** e **differenza** (vedi le tabelle delle porte).
+
+> Serve **lilOS 1.68.0** (SDK 0.52.0). Un lilOS più vecchio ignora queste impostazioni.
 
 ## Esempi
 

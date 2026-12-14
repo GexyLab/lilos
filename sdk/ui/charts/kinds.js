@@ -15,6 +15,7 @@ import { STATS_KINDS } from './stats.js';
 import { PLOT3D_KINDS } from './plot3d.js';
 import { FIELD_KINDS } from './fields.js';
 import { POLAR_KINDS } from './polar.js';
+import { drawAxes } from './axes.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 export function s(tag, attrs = {}, parent = null) {
@@ -44,7 +45,7 @@ function empty(ctx) {
 }
 
 /** Labels along a horizontal axis, those that would overlap left out. */
-function xLabels(ctx, items, y, minX = 0, maxX = ctx.w) {
+export function xLabels(ctx, items, y, minX = 0, maxX = ctx.w) {
   let lastRight = -Infinity;
   const g = s('g', { class: 'xl' }, ctx.g);
   for (const { x, text } of items) {
@@ -224,6 +225,11 @@ function xy(ctx, mode) {
   if (xLog) { const lt = logTicks(xMin, xMax); xMin = lt.min; xMax = lt.max; }
   const inside = p => { const x = xOf(p); return x >= xMin && x <= xMax; };
   const stacked = mode === 'area' && !!opts.stacked && opts.stacked !== 'none';
+  // numbers or times on x: several value axes, panels and the zoom (axes.js)
+  if (type !== 'cat' && !stacked) {
+    if (xMin === xMax) { const d = type === 'time' ? M : Math.abs(xMin) * 0.1 || 1; xMin -= d; xMax += d; }
+    return drawAxes(ctx, { mode, x: { type, min: xMin, max: xMax, log: xLog }, list: series.map(se => ({ se, points: se.points })), dropped });
+  }
   const percent = stacked && opts.stacked === 'percent';
   let yMin = Infinity, yMax = -Infinity, layers = null, xs;
   if (stacked) {
@@ -296,7 +302,7 @@ function xy(ctx, mode) {
     };
   };
   return {
-    size: xs.length, at,
+    size: xs.length, at, noZoom: true,
     hit(mx) {
       if (mx < ax.x0 - 12 || mx > ax.x1 + 12 || !xs.length) return -1;
       const v = type === 'cat' ? (mx - ax.x0) / ax.band - 0.5 : ax.fromX(mx);
@@ -517,45 +523,20 @@ function pie(ctx) {
 }
 
 function scatter(ctx) {
-  const { model, series, g, opts } = ctx;
+  const { model, series, opts } = ctx;
   const type = model.xType === 'time' ? 'time' : 'num';
   const xLog = type === 'num' && xLogOf(opts), yLog = yLogOf(opts);
   const both = series.flatMap(se => se.points.filter(p => finite(p.y) && finite(p.x)).map(p => ({ p, se })));
   const all = both.filter(({ p }) => (!xLog || p.x > 0) && (!yLog || p.y > 0));
   const dropped = both.length - all.length;
   if (!all.length) { nonPositiveNote(ctx, dropped); return empty(ctx); }
-  let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
-  for (const { p } of all) { xMin = Math.min(xMin, p.x); xMax = Math.max(xMax, p.x); yMin = Math.min(yMin, p.y); yMax = Math.max(yMax, p.y); }
-  // a little room around the points, so that none sits on an edge (a ratio on a log axis)
-  if (yLog) { yMin /= 1.15; yMax *= 1.15; } else { const py = (yMax - yMin) * 0.04 || 1; yMin -= py; yMax += py; }
+  let xMin = Infinity, xMax = -Infinity;
+  for (const { p } of all) { xMin = Math.min(xMin, p.x); xMax = Math.max(xMax, p.x); }
+  // a little room around the points, so that none sits on an edge (a ratio on a log axis; y: axes.js)
   if (xLog) { const lt = logTicks(xMin / 1.15, xMax * 1.15); xMin = lt.min; xMax = lt.max; }
   else if (type === 'num') { const px = (xMax - xMin) * 0.04 || 1; const nt = niceTicks(xMin - px, xMax + px, 6); xMin = nt.min; xMax = nt.max; }
   else if (xMin === xMax) { xMin -= M; xMax += M; }
-  const ax = axesXY(ctx, { yMin, yMax, x: { type, min: xMin, max: xMax, log: xLog } });
-  nonPositiveNote(ctx, dropped, ax.x1, Math.max(6, ax.y0 - 4));
-  const marks = s('g', { class: 'points' }, g);
-  all.sort((a, b) => a.p.x - b.p.x);
-  for (const it of all) {
-    it.cx = ax.sx(it.p.x); it.cy = ax.sy(it.p.y);
-    s('circle', { class: 'pt', cx: it.cx, cy: it.cy, r: 4, style: `fill:${it.se.color}`, 'data-series': it.se.name, 'data-value': String(it.p.y) }, marks);
-  }
-  return {
-    size: all.length,
-    at: i => {
-      const it = all[i];
-      const xs = type === 'time' ? formatTime(it.p.x, ctx.lang, S, true) : formatNumber(it.p.x, ctx.lang);
-      return {
-        x: it.cx, y: it.cy, dots: [{ x: it.cx, y: it.cy, color: it.se.color, r: 6 }], title: it.se.name || ctx.t('point'),
-        rows: [{ name: 'x', value: xs }, { name: 'y', value: ctx.fmt(it.p.y) }],
-        pick: { series: it.se.name, x: it.p.x, y: it.p.y, ...(it.p.label && { label: it.p.label }), index: i },
-      };
-    },
-    hit(mx, my) {
-      let best = -1, bd = 24 * 24;
-      all.forEach((it, i) => { const d = (it.cx - mx) ** 2 + (it.cy - my) ** 2; if (d < bd) { bd = d; best = i; } });
-      return best;
-    },
-  };
+  return drawAxes(ctx, { mode: 'scatter', x: { type, min: xMin, max: xMax, log: xLog }, list: series.map(se => ({ se, points: se.points.filter(p => finite(p.x) && finite(p.y) && (!xLog || p.x > 0)) })), dropped });
 }
 
 /** The classes of a histogram: { lo, step, n } from options.bins (number) / binWidth, or automatic. */
@@ -634,12 +615,15 @@ function step(ctx) {
   let xMin = Infinity, xMax = -Infinity;
   for (const se of series) for (const p of se.points) { if (p.x < xMin) xMin = p.x; if (p.x > xMax) xMax = p.x; }
   if (!finite(xMin)) return empty(ctx);
-  const end = opts.paused ? xMax : Math.max(xMax, Date.now());
+  const lastEnd = opts.paused ? xMax : Math.max(xMax, Date.now());
   const win = toNumber(opts.window) > 0 ? toNumber(opts.window) * 1000 : 0;
-  const start = win ? end - win : xMin;
+  const firstStart = win ? lastEnd - win : xMin;
+  // a zoomed view (or the one of a linked chart) instead of the whole time
+  const start = ctx.view ? ctx.view.x0 : firstStart, end = ctx.view ? ctx.view.x1 : lastEnd;
   const span = Math.max(1, end - start);
   const labelW = Math.min(w * 0.35, Math.max(0, ...series.map(se => textWidth(se.name, font))) + 14);
-  const x0 = Math.ceil(labelW), x1 = w - 14, y0 = 6, y1 = h - 24;
+  const natural = { l: Math.ceil(labelW), r: 14 };
+  const x0 = Math.max(natural.l, ctx.align?.l ?? 0), x1 = w - Math.max(natural.r, ctx.align?.r ?? 0), y0 = 6, y1 = h - 24;
   const sx = v => x0 + (v - start) / span * (x1 - x0);
   const lane = Math.min(34, (y1 - y0) / series.length);
   const tt = timeTicks(start, end, Math.max(3, Math.floor((x1 - x0) / 80)));
@@ -694,6 +678,8 @@ function step(ctx) {
     size: changes.length,
     at: i => targetAt(changes[i]),
     hit(mx) { if (mx < x0 || mx > x1) return -1; return targetAt(start + (mx - x0) / (x1 - x0) * span); },
+    range: { x0: start, x1: end, y0: 0, y1: 1 }, full: { x0: firstStart, x1: lastEnd, y0: 0, y1: 1 }, plot: { l: x0, t: y0, r: x1, b: ly }, zoomMode: 'x', natural,
+    valuesAt: time => targetAt(time).pick.values,
   };
 }
 
@@ -836,16 +822,18 @@ function spark(ctx) {
   };
 }
 
+// zoom 'xr': the wheel and a drag move x only, a rectangle (Shift) both; 'x': x only (charts.js)
+const zooms = (fn, zoom) => Object.assign(fn, { zoom });
 export const KINDS = {
-  line: ctx => xy(ctx, 'line'),
-  area: ctx => xy(ctx, 'area'),
+  line: zooms(ctx => xy(ctx, 'line'), 'xr'),
+  area: zooms(ctx => xy(ctx, 'area'), 'xr'),
   column,
   bar,
   pie,
-  scatter,
+  scatter: zooms(scatter, 'xr'),
   histogram,
-  live: ctx => xy(ctx, 'live'),
-  step,
+  live: zooms(ctx => xy(ctx, 'live'), 'xr'),
+  step: zooms(step, 'x'),
   heatmap,
   radar,
   spark,

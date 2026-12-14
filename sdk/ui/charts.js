@@ -31,12 +31,22 @@
  *   surface3d, bar3d, line3d, waterfall: see charts/plot3d.js (grids { x, y, z }, points { x, y, z });
  *     view { az, el, zoom } (the first view), rotate (true), onView(view) after a turn;
  *   contour, colormap, vector, streamlines: see charts/fields.js;  polar: see charts/polar.js;
+ *   value axes (line, area not stacked, scatter, live, stem; SDK 0.52.0): axis 1 is yName, unit,
+ *     min, max, yScale, decimals; axes [{ name, unit, min, max, scale, decimals }] adds axes 2-4
+ *     (2 inside right, 3 outer left, 4 outer right); a series goes on its own { axis: n } or on
+ *     seriesAxes { name | index: n }; alignTicks (true: the other axes take axis 1's divisions);
+ *     layout ('overlaid' | 'stacked': a panel per axis, line and live) — see charts/axes.js;
+ *   zoom (true), link (a name: the charts of the same page part with that name share the x view,
+ *     the hover cursor and their margins; time only with time), cursors (click: A, then B; Esc:
+ *     none), onViewX({ min, max } | null), onCursor({ cursor, x, values }), onDiff({ a, b, dx, dy });
  *   onPick(point): a click (or Enter) on a point, bar, slice, cell…
  * cartesian draws its points on a canvas over the SVG and zooms (wheel, drag, Shift+drag, double
  * click, two fingers, + − 0); ch.resetView() goes back to the whole view. The control kinds and the
  * fields zoom the same way (bode: the frequency only). The 3D kinds turn instead: drag, arrows,
  * wheel and + − for the zoom, double click or 0 for the first view; ch.view3d is { az, el, zoom }.
- * One value axis only, never two. The colours are the CSS variables --lui-chart-1…8 of .lui-chart
+ * line, area, scatter, live, stem and step zoom too: wheel and drag the x, Shift+drag x and y, the
+ * wheel over a value axis that axis only; ch.viewX / ch.setViewX({ min, max } | null) and
+ * ch.cursors / ch.setCursors([a, b]) read and set the x view and the cursors. The colours are the CSS variables --lui-chart-1…8 of .lui-chart
  * (sdk/styles/logic.css, light and dark), always in the same order: a series keeps its colour when
  * others are hidden.
  */
@@ -49,6 +59,7 @@ import { formatNumber, withUnit } from './charts/scale.js';
 import { tableOf, cellText, csvOf, pngOf } from './charts/export.js';
 import { cartesianStyle } from './charts/cartesian.js';
 import { view3dOf } from './charts/view3d.js';
+import { axisOfSeries, axisSpec } from './charts/axes.js';
 
 export const CHART_KINDS = Object.freeze(Object.keys(KINDS));
 
@@ -76,10 +87,16 @@ const { t: chartText } = locale.define('lilos:sdk.charts', {
     colormap: 'Colour map', vector: 'Vector field', streamlines: 'Field lines', polar: 'Polar chart',
     keysRotate: 'Drag or arrows: turn. + and −: zoom. 0: first view.', reduced: 'Many points: some rows and columns are left out',
     level: 'Level', angle: 'Angle', beamwidth: '−3 dB width', sidelobe: 'Highest side lobe',
+    difference: 'Difference', keysCursors: 'Click: cursor A, then B. Esc: no cursors.', keysAxis: 'Wheel over an axis: zoom that axis.',
   } },
 });
 
 const TIME_KINDS = new Set(['live', 'step']);
+// the kinds whose table has a column per series (the unit of each series's axis in its head)
+const AXIS_TABLE_KINDS = new Set(['line', 'area', 'live']);
+// linked charts (options.link): within a Logic Studio window (.lui), else the page; name → members
+const LINKS = new WeakMap();
+const linkScope = el => el.closest('.lui, [data-chart-links]') ?? el.ownerDocument.documentElement;
 const CAT_KINDS = new Set(['column', 'bar', 'radar', 'pie']);
 const BLUE = 6;
 let counter = 0;
@@ -118,7 +135,9 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   const canvas = KINDS[kind].canvas ? h('canvas', { class: 'lui-chart-canvas', 'aria-hidden': 'true' }) : null;
   const zoomBadge = KINDS[kind].zoom ? h('div', { class: 'lui-chart-zoom', hidden: true }) : null;
   const zoomRect = KINDS[kind].zoom ? h('div', { class: 'lui-chart-zrect', hidden: true }) : null;
-  plot.append(...[svg, canvas, zoomRect, zoomBadge, tip].filter(Boolean));
+  // the fixed cursors A and B (options.cursors): the difference between them
+  const diffBox = KINDS[kind].zoom ? h('div', { class: 'lui-chart-diff', hidden: true }) : null;
+  plot.append(...[svg, canvas, zoomRect, zoomBadge, diffBox, tip].filter(Boolean));
   root.append(head, legend, plot, tableWrap, live);
   el.append(root);
 
@@ -201,7 +220,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
       return input.map((r, i) => ({ ...makeSeries(String(r.name ?? ''), i, safeColor(r.color)), data: null }));
     }
     const list = KINDS[kind].parse(input);
-    return list.map((r, i) => ({ ...makeSeries(r.name, i, r.color), name: r.name || (list.length > 1 ? `${t('series')} ${i + 1}` : ''), data: r.data }));
+    return list.map((r, i) => ({ ...makeSeries(r.name, i, r.color), name: r.name || (list.length > 1 ? `${t('series')} ${i + 1}` : ''), data: r.data, ...(r.axis && { axis: r.axis }) }));
   }
 
   function build(input) {
@@ -212,6 +231,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     const now = Date.now();
     model.series = raw.map((r, i) => {
       const se = makeSeries(r.name, i, r.color);
+      if (r.axis) se.axis = r.axis;
       if (raw.length === 1 && !r.name) se.name = '';
       se.points = r.data.map(pointOf);
       return se;
@@ -268,7 +288,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     csvBtn.setAttribute('aria-label', csvBtn.title);
     drawLegend();
     root.setAttribute('aria-label', summary());
-    root.setAttribute('aria-description', turnable() ? t('keysRotate') : zoomable() ? `${t('keys')} ${t('keysZoom')}` : t('keys'));
+    root.setAttribute('aria-description', turnable() ? t('keysRotate') : zoomable() ? [t('keys'), t('keysZoom'), layout?.axisAt ? t('keysAxis') : '', opts.cursors ? t('keysCursors') : ''].filter(Boolean).join(' ') : t('keys'));
     if (tableOn) drawTable();
     const height = plotHeight();
     if (toNumber(opts.height) > 0) plot.style.height = `${height}px`;
@@ -290,7 +310,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
       g, w, h: height, kind, opts, lang: opts.lang, t, model, series: visibleSeries(), hidden, clipId: id, colorOf,
       font: `${cs.getPropertyValue('--lui-chart-font-size').trim() || '10.5px'} ${cs.fontFamily}`,
       fmt: v => withUnit(formatNumber(v, opts.lang, decimals()), opts.unit),
-      decimals: decimals(), svg: s, styleOf, view: zoomable() ? view : null,
+      decimals: decimals(), svg: s, styleOf, view: zoomable() ? view : null, align: linkedMargins(),
       rot: rot ? { ...rot, moving: turning } : null,
       /** A CSS colour as the browser computes it (for the canvas), cached for this drawing. */
       resolve: c => (colors.has(c) ? colors.get(c) : colors.set(c, resolveColor(c)).get(c)),
@@ -309,6 +329,11 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     };
     try { layout = KINDS[kind](ctx) ?? { size: 0 }; } catch (err) { layout = { size: 0 }; console.error('chart', err); }
     drawZoomBadge();
+    drawCursors();
+    joinLink();
+    // a box that needs other margins makes its linked charts draw again, lined up
+    const nat = layout.natural ?? null;
+    if (JSON.stringify(nat) !== JSON.stringify(member.natural)) { member.natural = nat; tellLinked(m => m.redraw()); }
     s('g', { class: 'overlay' }, svg);
     if (pointer) showAt(hitAt(pointer.x, pointer.y));
     else if (focus >= 0 && focus < layout.size) showAt(layout.at(focus));
@@ -368,7 +393,8 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   function drawTable() {
     const tb = tableNow();
     const LIMIT = 500;
-    const unitHead = (hd, i) => (i > 0 && opts.unit && tb.types[i] === 'num' && kind !== 'histogram' && !payload ? `${hd} (${opts.unit})` : hd);
+    const unitOfColumn = i => (AXIS_TABLE_KINDS.has(kind) && model.series[i - 1] && tb.head.length === model.series.length + 1 ? axisSpec(opts, axisOfSeries(model.series[i - 1], opts)).unit : opts.unit);
+    const unitHead = (hd, i) => (i > 0 && unitOfColumn(i) && tb.types[i] === 'num' && kind !== 'histogram' && !payload ? `${hd} (${unitOfColumn(i)})` : hd);
     const table = h('table', { class: 'lui-chart-table' },
       opts.title ? h('caption', {}, opts.title) : null,
       h('thead', {}, h('tr', {}, ...tb.head.map((hd, i) => h('th', { scope: 'col', class: i > 0 && (tb.types[i] === 'num' || tb.types[i] === 'pct') ? 'n' : null }, unitHead(hd, i))))),
@@ -447,48 +473,221 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   }
 
   const local = e => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  svg.addEventListener('pointermove', e => { pointer = local(e); if (!drag && !spin) showAt(hitAt(pointer.x, pointer.y)); });
-  svg.addEventListener('pointerleave', () => { pointer = null; if (focus < 0) hideTip(); });
+  svg.addEventListener('pointermove', e => {
+    pointer = local(e);
+    if (drag || spin) return;
+    showAt(hitAt(pointer.x, pointer.y));
+    remote = false;
+    tellLinked(m => m.cursor(xAtPx(pointer.x)));
+  });
+  svg.addEventListener('pointerleave', () => { pointer = null; if (focus < 0) hideTip(); tellLinked(m => m.cursor(null)); });
   svg.addEventListener('click', e => {
     if (dragged) { dragged = false; return; }   // the end of a drag, not a click
     const p = local(e);
+    if (opts.cursors && inPlot(p.x, p.y)) placeCursor(xAtPx(p.x));
     pick(hitAt(p.x, p.y), e.target.closest?.('[data-series]'));
   });
 
   // ---------------------------------------------------------------- zoom (cartesian)
   // wheel: around the pointer; drag: moves; Shift+drag: a rectangle; double click: whole view;
   // two fingers: pinch; keys + − 0. The view is in data units: new points do not move it.
-  function zoomable() { return !!KINDS[kind].zoom && opts.zoom !== false; }
-  // zoom 'x' (bode): only the x axis zooms and moves, y stays whole
-  const xOnly = KINDS[kind].zoom === 'x';
+  function zoomable() { return !!KINDS[kind].zoom && opts.zoom !== false && !layout?.noZoom; }
+  // zoom 'x' (bode, step, stacked panels): only the x axis zooms and moves, y stays whole;
+  // 'xr' (line, area, live, scatter): the wheel and a drag move x only, a rectangle both
+  const zoomMode = () => layout?.zoomMode ?? KINDS[kind].zoom;
+  const xOnly = () => zoomMode() === 'x';
+  const keepY = () => zoomMode() === 'xr';
+  // the axes zoomed apart (the wheel over one of them) stay when x moves
+  const withAxes = v => (v && view?.axes ? { ...v, axes: view.axes } : v);
   const span = r => ({ x: r.x1 - r.x0, y: r.y1 - r.y0 });
   const dataAt = (px, py) => {
     const { range: r, plot: pl } = layout;
     return { x: r.x0 + (px - pl.l) / ((pl.r - pl.l) || 1) * (r.x1 - r.x0), y: r.y1 - (py - pl.t) / ((pl.b - pl.t) || 1) * (r.y1 - r.y0) };
   };
-  function setView(v) {
-    if (v && xOnly && layout?.full) v = { ...v, y0: layout.full.y0, y1: layout.full.y1 };
+  /** origin: 'user' (tells onViewX and the linked charts), 'input' (only the linked), 'link' (nobody). */
+  function setView(v, origin = 'user') {
+    if (v && xOnly() && layout?.full) v = { ...v, y0: layout.full.y0, y1: layout.full.y1 };
     if (v && layout?.full) {
       const fr = layout.full, f = span(fr), s2 = span(v), e = 1e-9 * (f.x + f.y);
+      const apart = v.axes && Object.keys(v.axes).length;
       // a view holding all of the whole one is the whole view; not closer than a millionth of it,
       // not further than a thousand times
-      if (v.x0 <= fr.x0 + e && v.x1 >= fr.x1 - e && v.y0 <= fr.y0 + e && v.y1 >= fr.y1 - e) v = null;
+      if (!apart && v.x0 <= fr.x0 + e && v.x1 >= fr.x1 - e && v.y0 <= fr.y0 + e && v.y1 >= fr.y1 - e) v = null;
       else if (!(s2.x > f.x * 1e-6 && s2.y > f.y * 1e-6 && s2.x < f.x * 1e3 && s2.y < f.y * 1e3) || ![v.x0, v.x1, v.y0, v.y1].every(Number.isFinite)) return;
     }
+    const before = viewX();
     view = v;
     focus = -1;
     request();
+    const after = viewX();
+    if (origin === 'link' || sameX(before, after)) return;
+    if (origin === 'user' && typeof opts.onViewX === 'function') { try { opts.onViewX(after); } catch (err) { console.error('chart onViewX', err); } }
+    tellLinked(m => m.viewX(after));
   }
   function zoomAt(px, py, factor) {
     if (!layout?.range) return;
     const d = dataAt(px, py), r = layout.range;
-    setView({ x0: d.x - (d.x - r.x0) * factor, x1: d.x + (r.x1 - d.x) * factor, y0: d.y - (d.y - r.y0) * factor, y1: d.y + (r.y1 - d.y) * factor });
+    const y = keepY() ? { y0: r.y0, y1: r.y1 } : { y0: d.y - (d.y - r.y0) * factor, y1: d.y + (r.y1 - d.y) * factor };
+    setView(withAxes({ x0: d.x - (d.x - r.x0) * factor, x1: d.x + (r.x1 - d.x) * factor, ...y }));
   }
   function panBy(dx, dy) {
     if (!layout?.range) return;
     const r = layout.range, pl = layout.plot;
-    const ux = (r.x1 - r.x0) / ((pl.r - pl.l) || 1), uy = (r.y1 - r.y0) / ((pl.b - pl.t) || 1);
-    setView({ x0: r.x0 - dx * ux, x1: r.x1 - dx * ux, y0: r.y0 + dy * uy, y1: r.y1 + dy * uy });
+    const ux = (r.x1 - r.x0) / ((pl.r - pl.l) || 1), uy = keepY() ? 0 : (r.y1 - r.y0) / ((pl.b - pl.t) || 1);
+    setView(withAxes({ x0: r.x0 - dx * ux, x1: r.x1 - dx * ux, y0: r.y0 + dy * uy, y1: r.y1 + dy * uy }));
+  }
+  /** The wheel over a value axis: that axis alone zooms around the pointer (axes.js). */
+  function zoomAxis(n, py, factor) {
+    const part = layout?.axisPart?.(n, py);
+    if (!part || !layout.full) return;
+    let y0 = part.at - (part.at - part.y0) * factor, y1 = part.at + (part.y1 - part.at) * factor;
+    const axes = { ...(view?.axes ?? {}) };
+    if (y1 - y0 >= 1 - 1e-9) { y0 = 0; y1 = 1; }
+    if (y0 === 0 && y1 === 1) delete axes[n];
+    else if (y1 - y0 < 1e-6) return;
+    else axes[n] = { y0, y1 };
+    const base = view ?? { ...layout.full };
+    setView({ x0: base.x0, x1: base.x1, y0: base.y0, y1: base.y1, ...(Object.keys(axes).length && { axes }) });
+  }
+
+  // ---------------------------------------------------------------- x in values (links, inputs, cursors)
+  // layout.range and plot are in axis units (log10 on a log x); these give values and px
+  const xLog = () => !!layout?.logX;
+  function xAtPx(px) {
+    if (layout?.xOf) return layout.xOf(px);
+    const r = layout?.range, pl = layout?.plot;
+    if (!r || !pl) return null;
+    const u = r.x0 + (px - pl.l) / ((pl.r - pl.l) || 1) * (r.x1 - r.x0);
+    return xLog() ? 10 ** u : u;
+  }
+  function pxAtX(x) {
+    if (layout?.pxOf) return layout.pxOf(x);
+    const r = layout?.range, pl = layout?.plot;
+    if (!r || !pl || !finite(x) || (xLog() && !(x > 0))) return NaN;
+    const u = xLog() ? Math.log10(x) : x;
+    return pl.l + (u - r.x0) / ((r.x1 - r.x0) || 1) * (pl.r - pl.l);
+  }
+  const inPlot = (px, py) => !!layout?.plot && px >= layout.plot.l && px <= layout.plot.r && py >= layout.plot.t && py <= layout.plot.b;
+  const isTime = () => model.xType === 'time';
+  /** The x in view in values { min, max } (times as ISO texts), or null for the whole view. */
+  function viewX() {
+    if (!view || !layout?.range) return null;
+    const a = xLog() ? 10 ** view.x0 : view.x0, b = xLog() ? 10 ** view.x1 : view.x1;
+    return isTime() ? { min: new Date(a).toISOString(), max: new Date(b).toISOString() } : { min: a, max: b };
+  }
+  const sameX = (a, b) => (a === null || b === null ? a === b : a.min === b.min && a.max === b.max);
+  const valueOfX = v => (typeof v === 'string' && !Number.isFinite(Number(v)) ? Date.parse(v) : v instanceof Date ? v.getTime() : toNumber(v));
+  /** Shows an x range { min, max } of values (null: the whole view); y stays as it is. */
+  function showX(r, origin) {
+    if (!zoomable() || !layout?.full) return;
+    if (!r) { if (view) setView(view.axes ? { ...layout.full, axes: view.axes } : null, origin); return; }
+    let a = valueOfX(r.min), b = valueOfX(r.max);
+    if (!finite(a) || !finite(b) || a === b) return;
+    if (a > b) [a, b] = [b, a];
+    if (xLog()) { if (!(a > 0 && b > 0)) return; a = Math.log10(a); b = Math.log10(b); }
+    const base = view ?? layout.full;
+    setView({ x0: a, x1: b, y0: base.y0, y1: base.y1, ...(view?.axes && { axes: view.axes }) }, origin);
+  }
+
+  // ---------------------------------------------------------------- linked charts (options.link)
+  // charts with the same name in the same window (or page) and the same kind of x (numbers or
+  // times) share the view of x, the cursor and the fixed cursors A and B
+  let linked = null, remote = false;
+  const member = {
+    get xType() { return model.xType === 'time' ? 'time' : 'num'; },
+    viewX: r => showX(r, 'link'),
+    cursor(x) {
+      if (pointer) return;
+      if (x === null || !finite(x)) { if (remote) { remote = false; if (focus < 0) hideTip(); } return; }
+      const px = pxAtX(x), pl = layout?.plot;
+      if (!Number.isFinite(px) || !pl || px < pl.l - 1 || px > pl.r + 1) { if (remote) hideTip(); return; }
+      remote = true;
+      showAt(hitAt(px, (pl.t + pl.b) / 2) ?? nearestByX(px));
+    },
+    marks(list) { marks = [...list]; request(); },
+    alive: () => root.isConnected && !destroyed,
+    redraw: () => request(),
+    natural: null,
+  };
+  /** The widest margins { l, r } of the linked charts (this one too), or null when not linked. */
+  function linkedMargins() {
+    if (!linked) return null;
+    let l = 0, r = 0, any = false;
+    for (const m of LINKS.get(linked.scope)?.get(linked.name) ?? []) {
+      if (!m.natural || m.xType !== member.xType || !m.alive()) continue;
+      l = Math.max(l, m.natural.l); r = Math.max(r, m.natural.r); any = true;
+    }
+    return any ? { l, r } : null;
+  }
+  /** The target whose x is nearest to px (kinds whose hit looks for the nearest point in 2D). */
+  function nearestByX(px) {
+    let best = null, bd = 12;
+    for (let i = 0; i < (layout?.size ?? 0) && i < 20000; i++) { const tg = layout.at(i), d = Math.abs(tg.x - px); if (d < bd) { bd = d; best = tg; } }
+    return best;
+  }
+  function joinLink() {
+    const name = typeof opts.link === 'string' ? opts.link.trim() : '';
+    const want = name && root.isConnected && zoomable() ? { scope: linkScope(root), name } : null;
+    if (linked && (!want || linked.scope !== want.scope || linked.name !== want.name)) { LINKS.get(linked.scope)?.get(linked.name)?.delete(member); linked = null; }
+    if (!want || linked) return;
+    let names = LINKS.get(want.scope);
+    if (!names) LINKS.set(want.scope, names = new Map());
+    if (!names.has(name)) names.set(name, new Set());
+    names.get(name).add(member);
+    linked = want;
+  }
+  function tellLinked(fn) {
+    if (!linked) return;
+    const set = LINKS.get(linked.scope)?.get(linked.name);
+    for (const m of [...(set ?? [])]) {
+      if (m === member) continue;
+      if (!m.alive()) { set.delete(m); continue; }
+      if (m.xType === member.xType) { try { fn(m); } catch (err) { console.error('chart link', err); } }
+    }
+  }
+
+  // ---------------------------------------------------------------- fixed cursors A and B (options.cursors)
+  let marks = [];
+  const valuesAt = x => {
+    if (layout?.valuesAt) return layout.valuesAt(x);
+    const px = pxAtX(x), pl = layout?.plot, tg = Number.isFinite(px) && pl ? (hitAt(px, (pl.t + pl.b) / 2) ?? nearestByX(px)) : null;
+    return tg?.pick?.values ?? (tg?.pick && 'y' in tg.pick ? { [tg.pick.series ?? t('value')]: tg.pick.y } : {});
+  };
+  const xOut = x => (isTime() ? new Date(x).toISOString() : x);
+  function placeCursor(x) {
+    if (!finite(x)) return;
+    marks = marks.length >= 2 ? [x] : [...marks, x];
+    const name = marks.length === 1 ? 'A' : 'B';
+    if (typeof opts.onCursor === 'function') { try { opts.onCursor({ cursor: name, x: xOut(x), values: valuesAt(x) }); } catch (err) { console.error('chart onCursor', err); } }
+    if (marks.length === 2 && typeof opts.onDiff === 'function') { try { opts.onDiff(difference()); } catch (err) { console.error('chart onDiff', err); } }
+    tellLinked(m => m.marks(marks));
+    request();
+  }
+  function clearCursors() { if (!marks.length) return; marks = []; tellLinked(m => m.marks(marks)); request(); }
+  /** { a, b, dx, dy: { series: Δy } } between A and B (dx in seconds on a time axis). */
+  function difference() {
+    const [a, b] = marks, va = valuesAt(a), vb = valuesAt(b), dy = {};
+    for (const k of Object.keys(vb)) if (finite(va[k]) && finite(vb[k])) dy[k] = vb[k] - va[k];
+    return { a: xOut(a), b: xOut(b), dx: isTime() ? (b - a) / 1000 : b - a, dy };
+  }
+  function drawCursors() {
+    if (!diffBox) return;
+    const pl = layout?.plot;
+    const shown = marks.map((x, k) => ({ name: k ? 'B' : 'A', px: pxAtX(x) })).filter(m => pl && Number.isFinite(m.px) && m.px >= pl.l - 1 && m.px <= pl.r + 1);
+    if (shown.length) {
+      const gc = s('g', { class: 'cursors' }, svg);
+      for (const m of shown) {
+        s('line', { class: 'fixed', x1: Math.round(m.px) + 0.5, x2: Math.round(m.px) + 0.5, y1: pl.t, y2: pl.b }, gc);
+        s('text', { class: 'fixedname', x: m.px + 4, y: pl.t + 10, text: m.name }, gc);
+      }
+    }
+    diffBox.hidden = marks.length !== 2 || !opts.cursors;
+    if (diffBox.hidden) return;
+    const d = difference(), num = v => formatNumber(v, opts.lang, Math.abs(v) < 1 ? 4 : 3);
+    const rows = [h('b', {}, t('difference'))];
+    rows.push(h('div', {}, `Δx ${num(d.dx)}${isTime() ? ' s' : ''}${d.dx ? ` · 1/Δx ${num(1 / d.dx)}${isTime() ? ' Hz' : ''}` : ''}`));
+    for (const [k, v] of Object.entries(d.dy)) rows.push(h('div', {}, `Δ ${k} ${v >= 0 ? '+' : ''}${num(v)}`));
+    diffBox.replaceChildren(...rows);
   }
   function drawZoomBadge() {
     if (!zoomBadge) return;
@@ -504,8 +703,10 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   svg.addEventListener('wheel', e => {
     if (!zoomable() || tableOn || !layout?.range) return;
     e.preventDefault();
-    const p = local(e);
-    zoomAt(p.x, p.y, Math.exp(Math.max(-1, Math.min(1, e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)))));
+    const p = local(e), factor = Math.exp(Math.max(-1, Math.min(1, e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015))));
+    const axis = layout.axisAt?.(p.x, p.y);
+    if (axis) zoomAxis(axis, p.y, factor);
+    else zoomAt(p.x, p.y, factor);
   }, { passive: false });
   svg.addEventListener('pointerdown', e => {
     if (!zoomable() || tableOn || !layout?.range || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -522,7 +723,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     if (touches.size === 2) {
       const now = pinchOf(), before = drag.pinch ?? now;
       zoomAt(now.m.x, now.m.y, before.d / now.d);
-      panBy(now.m.x - before.m.x, now.m.y - before.m.y);
+      panBy(now.m.x - before.m.x, keepY() ? 0 : now.m.y - before.m.y);
       drag.pinch = now;
       drag.moved = true;
       return;
@@ -623,6 +824,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
       else zoomAt((pl.l + pl.r) / 2, (pl.t + pl.b) / 2, e.key === '+' || e.key === '=' ? 1 / 1.4 : 1.4);
       return;
     }
+    if (e.target === root && e.key === 'Escape' && marks.length && focus < 0) { e.preventDefault(); clearCursors(); return; }
     if (e.target !== root || tableOn || !layout?.size) return;
     const n = layout.size;
     let i = focus;
@@ -737,7 +939,9 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     setOptions(o) {
       const rebuild = ['rows', 'cols', 'time'].some(k => k in o);
       // another scale or unit makes the zoomed view (in axis units) meaningless
-      if (['xScale', 'yScale', 'freqScale', 'freqUnit', 'magnitude', 'phaseUnit', 'panels', 'quadrants'].some(k => k in o && o[k] !== opts[k])) view = null;
+      if (['xScale', 'yScale', 'freqScale', 'freqUnit', 'magnitude', 'phaseUnit', 'panels', 'quadrants', 'layout'].some(k => k in o && o[k] !== opts[k])) view = null;
+    if ('axes' in o && JSON.stringify(o.axes ?? null) !== JSON.stringify(opts.axes ?? null) && view?.axes) view = null;
+    if ('cursors' in o && !o.cursors) marks = [];
       Object.assign(opts, o);
       if (rotates && 'view' in o) rot = view3dOf(o.view);
       if (rebuild && kind === 'heatmap' && model.grid) model.grid = toGrid({ values: model.grid.values }, listOf(opts.rows), listOf(opts.cols));
@@ -746,8 +950,16 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     },
     /** Draws again for a new size (a ResizeObserver does it by itself). */
     resize() { if (frame) cancelAnimationFrame(frame); frame = 0; draw(); },
-    /** Back to the whole view after a zoom (cartesian). */
-    resetView() { setView(null); },
+    /** Back to the whole view after a zoom. */
+    resetView() { setView(null, 'input'); },
+    /** The x in view { min, max } (times as ISO texts; a log x in values), or null: the whole view. */
+    get viewX() { return viewX(); },
+    /** Shows the x range { min, max } (numbers, ISO times or Dates), or the whole x with null; the linked charts follow. */
+    setViewX(r) { showX(r && typeof r === 'object' ? r : null, 'input'); },
+    /** The fixed cursors A and B (x values; times as ISO texts). */
+    get cursors() { return marks.map(xOut); },
+    /** Places the fixed cursors: [] removes them, [a] or [a, b] (values). */
+    setCursors(list) { marks = (Array.isArray(list) ? list : []).slice(0, 2).map(valueOfX).filter(finite); tellLinked(m => m.marks(marks)); request(); },
     /** The zoomed part { x0, x1, y0, y1 } in values (cartesian, control kinds), or null for the whole view. */
     get view() {
       if (!view) return null;
@@ -774,6 +986,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      if (linked) LINKS.get(linked.scope)?.get(linked.name)?.delete(member);
       ro?.disconnect();
       clearInterval(timer);
       if (frame) cancelAnimationFrame(frame);

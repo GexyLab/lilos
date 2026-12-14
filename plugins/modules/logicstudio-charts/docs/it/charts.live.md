@@ -19,6 +19,18 @@ Linee che **scorrono**: mostrano gli ultimi secondi (o minuti) dei valori che ar
 | **Colori** | `standard`, `blue` | `standard` | 8 colori diversi, oppure 6 toni di blu. |
 | **Pulsanti vista tabella, PNG e CSV** | sì/no | sì | I tre pulsanti in alto a destra. |
 | **Tempo mostrato (secondi)** | da 1 a 86400 | 60 | Quanto tempo indietro mostra il grafico: 60 = l'ultimo minuto, 3600 = l'ultima ora. |
+| **Nome dell'asse dei valori** | testo (traducibile) | vuoto | Scritto sull'asse 1 (quello a sinistra, dentro). |
+| **Assi dei valori** | 1, 2, 3, 4 | 1 | Quanti assi dei valori. Vedi «Più assi dei valori»; con più di uno compaiono le proprietà degli assi 2–4. |
+| **Allinea le tacche degli assi** | sì/no | sì | Con 2 o più assi: le tacche degli altri assi seguono quelle dell'asse 1. |
+| **Disposizione degli assi** | Sovrapposti, Pannelli impilati (uno per asse) | Sovrapposti | Con 2 o più assi: tutti nello stesso riquadro, oppure un pannello per asse, tutti con la stessa x. |
+| **Asse 2 (destra)**: nome, unità, minimo, massimo, scala, decimali | come l'asse 1 | vuoto, scala lineare | L'asse 2 sta dentro, a destra. Solo con 2 o più assi. |
+| **Asse 3 (sinistra, esterno)**: nome, unità, minimo, massimo, scala, decimali | come l'asse 1 | vuoto, scala lineare | L'asse 3 sta fuori, a sinistra. Solo con 3 o più assi. |
+| **Asse 4 (destra, esterno)**: nome, unità, minimo, massimo, scala, decimali | come l'asse 1 | vuoto, scala lineare | L'asse 4 sta fuori, a destra. Solo con 4 assi. |
+| **Scala dei valori** | Lineare, Logaritmica | Lineare | Vedi «Scala logaritmica» in [Grafici](logicstudio-charts). |
+| **Etichette degli assi logaritmici** | Prefissi (1k, 10k), Potenze (10³) | Prefissi | Come sono scritti i numeri degli assi con la scala logaritmica. |
+| **Zoom con il mouse** | sì/no | sì | Rotella, trascinamento e doppio clic (vedi «Zoom, grafici collegati e cursori»). |
+| **Collega la x con (un nome comune ai grafici)** | testo | vuoto | I grafici della stessa finestra con lo stesso nome condividono zoom, spostamento e cursore. Vuoto: non collegato. |
+| **Cursori A e B (clic sul grafico)** | sì/no | no | Un clic mette il cursore A, il successivo il B. Vedi «Zoom, grafici collegati e cursori». |
 
 ## Porte del suo oggetto nello schema
 
@@ -30,6 +42,7 @@ Linee che **scorrono**: mostrano gli ultimi secondi (o minuti) dei valori che ar
 | **abilitato** (`enabled`) | sì/no | `false` lo rende più chiaro e lo spegne. |
 | **visibile** (`visible`) | sì/no | `false` lo nasconde. |
 | *serie aggiunte* | numero | Una per serie: ogni numero che arriva è un punto di quella serie, adesso. |
+| **vista x {min, max} (null: intera)** (`viewX`) | oggetto | Imposta la parte della x mostrata: `{min, max}` con numeri o date ISO; `null`: tutta. Nascosta nel blocco finché non è collegata. |
 
 ### Uscite
 
@@ -37,6 +50,9 @@ Linee che **scorrono**: mostrano gli ultimi secondi (o minuti) dei valori che ar
 |---|---|---|
 | **punto scelto** (`picked`) | oggetto | L'istante su cui chi guarda fa clic o preme **Invio**. |
 | **Exception** (`error`) | oggetto | Come ogni blocco; oggi non ci passa niente. |
+| **vista x {min, max}** (`viewX`) | oggetto | Quando chi guarda ingrandisce o sposta: `{min, max}` (le date come testo ISO); `null`: vista intera. Nascosta nel blocco finché non è collegata. |
+| **cursore {cursor, x, values}** (`cursor`) | oggetto | A ogni clic con i cursori attivi: `{cursor: 'A' o 'B', x, values: {serie: valore}}`. Nascosta nel blocco finché non è collegata. |
+| **differenza A–B {dx, dy}** (`difference`) | oggetto | Quando i due cursori ci sono: `{a, b, dx, dy: {serie: Δ}}`, con `dx` = B − A (in secondi su un asse del tempo) e `dy` la differenza di ogni serie. Nascosta nel blocco finché non è collegata. |
 
 ## Porte aggiuntive
 
@@ -45,6 +61,8 @@ Il grafico **non ha un ingresso dati**: ha un ingresso per ogni serie, fino a **
 Le aggiungi dalle **Proprietà** con **Aggiungi ingresso**: nell'editor della finestra con il grafico selezionato, oppure nello schema con il suo oggetto selezionato. Accanto a ogni porta aggiunta c'è il campo del nome e **Togli**. Vedi [L'oggetto di una componente](ide/components).
 
 > Senza porte aggiunte il grafico non ha serie e resta vuoto («Nessun dato»).
+
+Ogni porta aggiunta ha un'impostazione **Asse dei valori** (da 1 a 4, di serie 1): sceglie su quale asse sta la serie. Vedi «Più assi dei valori».
 
 ## Come funziona
 
@@ -66,6 +84,34 @@ Le aggiungi dalle **Proprietà** con **Aggiungi ingresso**: nell'editor della fi
 | `values` | il valore di ogni serie in quell'istante, se ce n'è uno vicino: `{"temperatura": 21.4, "umidità": 63}` |
 | `index` | la posizione dell'istante tra quelli con un valore visibili, da 0 |
 | `series`, `y` | solo con un clic del mouse e più serie: la serie più vicina al clic e il suo valore |
+
+## Più assi dei valori
+
+Con **Assi dei valori** da 2 a 4 il grafico ha più assi, per misure con unità o grandezze diverse (gradi e percentuali, tensione e corrente):
+
+- **Asse 1**: dentro, a sinistra. Sono le proprietà di sempre (nome, **Unità**, **Minimo**, **Massimo**, **Scala dei valori**, **Decimali**): un progetto salvato prima resta uguale.
+- **Asse 2**: dentro, a destra. **Asse 3**: fuori, a sinistra. **Asse 4**: fuori, a destra. Nome, unità, minimo, massimo, scala e decimali di ognuno stanno nelle proprietà dell'asse.
+- **Quale serie va su quale asse**: con le porte aggiunte, l'impostazione della porta **Asse dei valori** (il pulsante ⚙ accanto alla porta, nelle **Proprietà**); nei dati, il campo `axis` della serie, per esempio `[{ "name": "pressione", "axis": 2, "data": [...] }]`. Le serie senza indicazione vanno sull'asse 1.
+- Un asse con **una sola serie** prende il colore di quella serie.
+- La griglia è solo quella dell'asse 1. Le tacche degli altri assi sono allineate a quelle dell'asse 1 (stesso numero di divisioni, estremi tondi), salvo **Allinea le tacche degli assi** spento; un asse con un minimo o un massimo fissato a mano non viene allineato.
+- **Disposizione degli assi**: **Sovrapposti** (di serie) disegna tutto nello stesso riquadro; **Pannelli impilati, uno per asse** fa un pannello per asse, tutti della stessa altezza e con la stessa x.
+
+## Zoom, grafici collegati e cursori
+
+**Zoom con il mouse** (proprietà **Zoom con il mouse**, di serie acceso):
+
+- **Rotella** e **trascinamento** cambiano solo la x: la rotella ingrandisce attorno al puntatore, il trascinamento sposta la vista.
+- **Maiusc + trascina** un rettangolo: ingrandisce la x e tutti gli assi dei valori.
+- La **rotella sopra un asse** ingrandisce solo quell'asse.
+- **Doppio clic** o tasto **0**: la vista intera. I tasti **+** e **−** ingrandiscono e rimpiccioliscono.
+
+**Collega la x con.** Scrivi lo stesso nome in più grafici della stessa finestra: condividono lo zoom e lo spostamento della x e il cursore al passaggio del mouse, e i loro riquadri di disegno sono allineati. Si collegano solo i grafici con la x dello stesso tipo (tempo con tempo, numeri con numeri). Lo si può fare tra Linee, Aree, Dispersione, Tempo reale, Gradini, Steli, Barre di errore, Spettrogramma, [Diagramma di Bode](ctlc.bode) e [Risposta nel tempo](ctlc.time).
+
+**Cursori A e B.** Con **Cursori A e B** acceso, un clic sul grafico mette il cursore A, il clic dopo il B; un terzo clic ricomincia da A. **Esc** li toglie. Un riquadro mostra **Δx**, **1/Δx** e il **Δ** di ogni serie. Il cursore al passaggio del mouse mostra il campione più vicino.
+
+**Porte nascoste.** Compaiono nel blocco solo quando le colleghi: l'ingresso **vista x** (cambia la parte di x mostrata) e le uscite **vista x** (quando chi guarda ingrandisce o sposta), **cursore** e **differenza** (vedi le tabelle delle porte).
+
+> Serve **lilOS 1.68.0** (SDK 0.52.0). Un lilOS più vecchio ignora queste impostazioni.
 
 ## Esempi
 

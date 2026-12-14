@@ -21,6 +21,14 @@ Un **gambo** (una linea sottile) per ogni valore, dalla base fino al valore, con
 | **Etichette degli assi logaritmici** | Prefissi (1k, 10k), Potenze (10³) | Prefissi | Come sono scritti i numeri dell'asse con la scala logaritmica. |
 | **Base degli steli** | numero | 0 | Il valore da cui partono i gambi. |
 | **Nome dell'asse x** | testo (traducibile) | vuoto | Scritto sull'asse x e nella tabella. |
+| **Nome dell'asse dei valori** | testo (traducibile) | vuoto | Scritto sull'asse 1 (quello a sinistra, dentro). |
+| **Assi dei valori** | 1, 2, 3, 4 | 1 | Quanti assi dei valori. Vedi «Più assi dei valori»; con più di uno compaiono le proprietà degli assi 2–4. |
+| **Allinea le tacche degli assi** | sì/no | sì | Con 2 o più assi: le tacche degli altri assi seguono quelle dell'asse 1. |
+| **Asse 2 (destra)**: nome, unità, minimo, massimo, scala, decimali | come l'asse 1 | vuoto, scala lineare | L'asse 2 sta dentro, a destra. Solo con 2 o più assi. |
+| **Asse 3 (sinistra, esterno)**: nome, unità, minimo, massimo, scala, decimali | come l'asse 1 | vuoto, scala lineare | L'asse 3 sta fuori, a sinistra. Solo con 3 o più assi. |
+| **Asse 4 (destra, esterno)**: nome, unità, minimo, massimo, scala, decimali | come l'asse 1 | vuoto, scala lineare | L'asse 4 sta fuori, a destra. Solo con 4 assi. |
+| **Collega la x con (un nome comune ai grafici)** | testo | vuoto | I grafici della stessa finestra con lo stesso nome condividono zoom, spostamento e cursore. Vuoto: non collegato. |
+| **Cursori A e B (clic sul grafico)** | sì/no | no | Un clic mette il cursore A, il successivo il B. Vedi «Zoom, grafici collegati e cursori». |
 
 Gli Steli non hanno **Punti tenuti per serie**.
 
@@ -34,6 +42,7 @@ Gli Steli non hanno **Punti tenuti per serie**.
 | **pulisci** (`clear`) | impulso | Toglie tutti i dati. |
 | **abilitato** (`enabled`) | sì/no | `false` lo rende più chiaro e lo spegne. |
 | **visibile** (`visible`) | sì/no | `false` lo nasconde. |
+| **vista x {min, max} (null: intera)** (`viewX`) | oggetto | Imposta la parte della x mostrata: `{min, max}` con numeri o date ISO; `null`: tutta. Nascosta nel blocco finché non è collegata. |
 
 Non c'è **aggiungi punto**: per cambiare un valore manda la lista intera su **dati**.
 
@@ -43,6 +52,9 @@ Non c'è **aggiungi punto**: per cambiare un valore manda la lista intera su **d
 |---|---|---|
 | **punto scelto** (`picked`) | oggetto | Lo stelo su cui chi guarda fa clic o preme **Invio**: `series`, `x` e `y`. |
 | **Exception** (`error`) | oggetto | Come ogni blocco; oggi non ci passa niente. |
+| **vista x {min, max}** (`viewX`) | oggetto | Quando chi guarda ingrandisce o sposta: `{min, max}` (le date come testo ISO); `null`: vista intera. Nascosta nel blocco finché non è collegata. |
+| **cursore {cursor, x, values}** (`cursor`) | oggetto | A ogni clic con i cursori attivi: `{cursor: 'A' o 'B', x, values: {serie: valore}}`. Nascosta nel blocco finché non è collegata. |
+| **differenza A–B {dx, dy}** (`difference`) | oggetto | Quando i due cursori ci sono: `{a, b, dx, dy: {serie: Δ}}`, con `dx` = B − A (in secondi su un asse del tempo) e `dy` la differenza di ogni serie. Nascosta nel blocco finché non è collegata. |
 
 ## Come funziona
 
@@ -67,6 +79,33 @@ Non c'è **aggiungi punto**: per cambiare un valore manda la lista intera su **d
 **Scala logaritmica.** Con **Scala dei valori** su Logaritmica gli steli partono dal **fondo dell'asse** (non c'è una base: lo 0 non esiste su una scala logaritmica), l'asse copre le decadi intere attorno ai valori, e **Base** non conta (**Minimo** e **Massimo** sì, se maggiori di 0). I valori ≤ 0 non si disegnano e in alto a destra una nota dice quanti sono («3 valori ≤ 0 non mostrati»). Con **Etichette** su Prefissi i numeri sono 1, 10, 100, 1k, 10k, 1M…; su Potenze 10⁰, 10¹, 10³… Serve lilOS 1.66.0.
 
 **Zoom con il mouse.** Rotella, trascinamento, **Maiusc + trascina**, doppio clic per la vista intera, due dita sul touch, **+**, **−** e **0** da tastiera: come nel [Piano cartesiano](cart.plane).
+
+## Più assi dei valori
+
+Con **Assi dei valori** da 2 a 4 il grafico ha più assi, per misure con unità o grandezze diverse (gradi e percentuali, tensione e corrente):
+
+- **Asse 1**: dentro, a sinistra. Sono le proprietà di sempre (nome, **Unità**, **Minimo**, **Massimo**, **Scala dei valori**, **Decimali**): un progetto salvato prima resta uguale.
+- **Asse 2**: dentro, a destra. **Asse 3**: fuori, a sinistra. **Asse 4**: fuori, a destra. Nome, unità, minimo, massimo, scala e decimali di ognuno stanno nelle proprietà dell'asse.
+- **Quale serie va su quale asse**: nei dati, il campo `axis` della serie, per esempio `[{ "name": "pressione", "axis": 2, "data": [...] }]`. Le serie senza indicazione vanno sull'asse 1.
+- Un asse con **una sola serie** prende il colore di quella serie.
+- La griglia è solo quella dell'asse 1. Le tacche degli altri assi sono allineate a quelle dell'asse 1 (stesso numero di divisioni, estremi tondi), salvo **Allinea le tacche degli assi** spento; un asse con un minimo o un massimo fissato a mano non viene allineato.
+
+## Zoom, grafici collegati e cursori
+
+**Zoom con il mouse** (proprietà **Zoom con il mouse**, di serie acceso):
+
+- **Rotella** e **trascinamento** cambiano solo la x: la rotella ingrandisce attorno al puntatore, il trascinamento sposta la vista.
+- **Maiusc + trascina** un rettangolo: ingrandisce la x e tutti gli assi dei valori.
+- La **rotella sopra un asse** ingrandisce solo quell'asse.
+- **Doppio clic** o tasto **0**: la vista intera. I tasti **+** e **−** ingrandiscono e rimpiccioliscono.
+
+**Collega la x con.** Scrivi lo stesso nome in più grafici della stessa finestra: condividono lo zoom e lo spostamento della x e il cursore al passaggio del mouse, e i loro riquadri di disegno sono allineati. Si collegano solo i grafici con la x dello stesso tipo (tempo con tempo, numeri con numeri). Lo si può fare tra Linee, Aree, Dispersione, Tempo reale, Gradini, Steli, Barre di errore, Spettrogramma, [Diagramma di Bode](ctlc.bode) e [Risposta nel tempo](ctlc.time).
+
+**Cursori A e B.** Con **Cursori A e B** acceso, un clic sul grafico mette il cursore A, il clic dopo il B; un terzo clic ricomincia da A. **Esc** li toglie. Un riquadro mostra **Δx**, **1/Δx** e il **Δ** di ogni serie. Il cursore al passaggio del mouse mostra il campione più vicino.
+
+**Porte nascoste.** Compaiono nel blocco solo quando le colleghi: l'ingresso **vista x** (cambia la parte di x mostrata) e le uscite **vista x** (quando chi guarda ingrandisce o sposta), **cursore** e **differenza** (vedi le tabelle delle porte).
+
+> Serve **lilOS 1.68.0** (SDK 0.52.0). Un lilOS più vecchio ignora queste impostazioni.
 
 ## Esempi
 

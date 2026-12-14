@@ -2922,3 +2922,28 @@ I tipi nuovi dell'SDK (`surface3d`, `bar3d`, `line3d`, `waterfall` in `ui/charts
 **Alternative scartate.** Un'app di tipo servizio installata (punto d'ingresso `service` del manifest): serve che il kernel faccia girare il progetto fuori da una finestra con le regole delle app, un lavoro sul motore e sul kernel che l'utente non ha chiesto; per ora un servizio è un programma attivo. Due campi separati (tipo e «Parti da»): l'utente ha chiesto un elenco solo.
 
 **Quando ripensarla.** Se le app di Logic Studio si installano (D88): un servizio potrà diventare un'app con il punto d'ingresso `service`, e un programma da riga di comando un comando del terminale.
+
+## D109. Logic Studio: i grafici con più assi, collegati e con i cursori
+
+**Contesto.** I grafici dell'SDK avevano un solo asse dei valori: una temperatura e una pressione, o un regime e una coppia, sullo stesso grafico finivano schiacciate su una scala sola. Mancavano anche i pannelli impilati con la stessa x (come `stackedplot` e `tiledlayout` di MATLAB), i grafici che si ingrandiscono insieme (`linkaxes`) e i cursori fissi di un oscilloscopio (Δx, 1/Δx, Δy). D107 aveva lasciato i più assi a una proposta a parte (decisione 12).
+
+**Decisione.** Decisa il 14 dicembre 2026 (render `design/logic-studio-grafici-multiasse.html`, «vai con i consigli», tutte e 12 le decisioni come consigliato): SDK 0.52.0, lilOS 1.68.0, `logicstudio-charts` 1.4.0, `logicstudio-controlcharts` 1.1.0, pacchetti di lingua 1.10.0. L'IDE non cambia.
+
+1. **Dove**: Linee, Tempo reale, Dispersione, Aree (non impilate) e Steli. Non in Colonne e Barre (le barre di scale diverse fianco a fianco ingannano) né nel piano cartesiano (ha la sua scala bloccata).
+2. **Fino a 4 assi**: 1 a sinistra, 2 a destra, 3 a sinistra fuori, 4 a destra fuori.
+3. **Una serie sceglie l'asse** con l'impostazione della sua porta aggiunta (il meccanismo di D105) o con `axis: n` nei dati; nell'SDK anche `seriesAxes { nome | indice: n }`.
+4. **Le proprietà**: «Assi dei valori» (1–4) e un gruppo per ogni asse in più (nome, unità, minimo, massimo, scala, decimali), visibile solo quando serve. L'asse 1 sono le proprietà di prima, quindi i progetti salvati non cambiano.
+5. **Il colore**: un asse con una serie sola prende il suo colore (etichette, titolo, linea dell'asse).
+6. **La griglia** è solo dell'asse 1; le tacche degli altri assi si allineano alle sue (stesse divisioni, estremi tondi), con l'opzione per spegnerlo (`alignTicks`); un asse con minimo o massimo a mano non si allinea.
+7. **Lo zoom**: rotella e trascinamento solo sulla x; Maiusc + trascina un rettangolo: la x e tutti gli assi y; rotella sopra un asse: solo quell'asse; doppio clic o 0: la vista intera.
+8. **I pannelli impilati** sono un'opzione «Disposizione» di Linee e Tempo reale: un pannello per asse, alti uguali, stessa x.
+9. **«Collega la x con»** (un nome): i grafici con quel nome nella stessa finestra si ingrandiscono e si spostano insieme sulla x, mostrano lo stesso cursore e allineano i riquadri. Vale per tutti i grafici con la x numerica o di tempo, anche Spettrogramma, Bode e Risposta nel tempo; mai un tempo con dei numeri.
+10. **Il cursore** al passaggio del mouse mostra il campione più vicino di ogni serie.
+11. **Cursori fissi A e B** (opzione `cursors`): clic per A, poi B; un riquadro con Δx, 1/Δx e il Δ di ogni serie; Esc li toglie.
+12. **Porte nuove** (nascoste finché non collegate): ingresso «vista x»; uscite «vista x», «cursore», «differenza».
+
+Nell'SDK il disegno a più assi è `ui/charts/axes.js` (`drawAxes`): lo usano `line`, `area`, `live` e `stem` quando servono più assi, `scatter` sempre; il collegamento è un registro per parte di pagina (`.lui` o `[data-chart-links]`) in `ui/charts.js`, con i margini comuni passati come `ctx.align`. La maniglia ha `viewX`, `setViewX`, `cursors`, `setCursors`; le opzioni `onViewX`, `onCursor`, `onDiff`. Tre testi nuovi in `lilos:sdk.charts` (`difference`, `keysCursors`, `keysAxis`).
+
+**Alternative scartate.** Un grafico nuovo «a più assi»: avrebbe duplicato Linee e Tempo reale. Più di 4 assi: illeggibili. Assi indipendenti senza allineamento di serie: griglie che si incrociano. Collegare anche le y o grafici di finestre diverse: rari, e con le porte «vista x» si fa lo stesso da uno schema.
+
+**Quando ripensarla.** Se servono assi su grafici a colonne o sul piano cartesiano, pannelli di altezze diverse, o collegamenti tra finestre senza schema.

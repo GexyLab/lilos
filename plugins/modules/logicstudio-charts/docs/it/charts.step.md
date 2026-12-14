@@ -15,6 +15,9 @@
 | **Colori** | `standard`, `blue` | `standard` | I colori delle corsie sì/no. |
 | **Pulsanti vista tabella, PNG e CSV** | sì/no | sì | I tre pulsanti in alto a destra. |
 | **Tempo mostrato (secondi, 0: tutto)** | da 0 a 604800 | 300 | Quanto tempo indietro mostra il grafico (300 = 5 minuti, 604800 = una settimana). 0: dal primo stato ricevuto ad adesso. |
+| **Zoom con il mouse** | sì/no | sì | Rotella, trascinamento e doppio clic (vedi «Zoom, grafici collegati e cursori»). |
+| **Collega la x con (un nome comune ai grafici)** | testo | vuoto | I grafici della stessa finestra con lo stesso nome condividono zoom, spostamento e cursore. Vuoto: non collegato. |
+| **Cursori A e B (clic sul grafico)** | sì/no | no | Un clic mette il cursore A, il successivo il B. Vedi «Zoom, grafici collegati e cursori». |
 
 ## Porte del suo oggetto nello schema
 
@@ -26,6 +29,7 @@
 | **abilitato** (`enabled`) | sì/no | `false` lo rende più chiaro e lo spegne. |
 | **visibile** (`visible`) | sì/no | `false` lo nasconde. |
 | *stati aggiunti* | qualsiasi | Uno per corsia: ogni valore che arriva è il nuovo stato di quella corsia, da adesso. |
+| **vista x {min, max} (null: intera)** (`viewX`) | oggetto | Imposta la parte della x mostrata: `{min, max}` con numeri o date ISO; `null`: tutta. Nascosta nel blocco finché non è collegata. |
 
 ### Uscite
 
@@ -33,6 +37,9 @@
 |---|---|---|
 | **punto scelto** (`picked`) | oggetto | Gli stati di tutte le corsie nell'istante scelto con un clic o **Invio**. |
 | **Exception** (`error`) | oggetto | Come ogni blocco; oggi non ci passa niente. |
+| **vista x {min, max}** (`viewX`) | oggetto | Quando chi guarda ingrandisce o sposta: `{min, max}` (le date come testo ISO); `null`: vista intera. Nascosta nel blocco finché non è collegata. |
+| **cursore {cursor, x, values}** (`cursor`) | oggetto | A ogni clic con i cursori attivi: `{cursor: 'A' o 'B', x, values: {serie: valore}}`. Nascosta nel blocco finché non è collegata. |
+| **differenza A–B {dx, dy}** (`difference`) | oggetto | Quando i due cursori ci sono: `{a, b, dx, dy: {serie: Δ}}`, con `dx` = B − A (in secondi su un asse del tempo) e `dy` la differenza di ogni serie. Nascosta nel blocco finché non è collegata. |
 
 ## Porte aggiuntive
 
@@ -58,6 +65,21 @@ Le aggiungi dalle **Proprietà** con **Aggiungi ingresso**: nell'editor della fi
 | `time` | l'istante come data ISO |
 | `x` | lo stesso istante in millisecondi |
 | `values` | lo stato di ogni corsia visibile in quell'istante: `true`/`false` per le corsie sì/no, il valore per le altre, per esempio `{"pompa": true, "fase": "riempimento"}` |
+
+## Zoom, grafici collegati e cursori
+
+**Zoom con il mouse** (proprietà **Zoom con il mouse**, di serie acceso):
+
+- **Rotella** e **trascinamento** cambiano solo la x: la rotella ingrandisce attorno al puntatore, il trascinamento sposta la vista.
+- **Doppio clic** o tasto **0**: la vista intera. I tasti **+** e **−** ingrandiscono e rimpiccioliscono.
+
+**Collega la x con.** Scrivi lo stesso nome in più grafici della stessa finestra: condividono lo zoom e lo spostamento della x e il cursore al passaggio del mouse, e i loro riquadri di disegno sono allineati. Si collegano solo i grafici con la x dello stesso tipo (tempo con tempo, numeri con numeri). Lo si può fare tra Linee, Aree, Dispersione, Tempo reale, Gradini, Steli, Barre di errore, Spettrogramma, [Diagramma di Bode](ctlc.bode) e [Risposta nel tempo](ctlc.time).
+
+**Cursori A e B.** Con **Cursori A e B** acceso, un clic sul grafico mette il cursore A, il clic dopo il B; un terzo clic ricomincia da A. **Esc** li toglie. Un riquadro mostra **Δx**, **1/Δx** e il **Δ** di ogni serie. Il cursore al passaggio del mouse mostra il campione più vicino.
+
+**Porte nascoste.** Compaiono nel blocco solo quando le colleghi: l'ingresso **vista x** (cambia la parte di x mostrata) e le uscite **vista x** (quando chi guarda ingrandisce o sposta), **cursore** e **differenza** (vedi le tabelle delle porte).
+
+> Serve **lilOS 1.68.0** (SDK 0.52.0). Un lilOS più vecchio ignora queste impostazioni.
 
 ## Esempi
 

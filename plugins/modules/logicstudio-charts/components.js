@@ -7,6 +7,10 @@
  * Ports, seen from the schema: inputs are what a schema sets, outputs what the user does.
  * Every component also has the inputs enabled and visible. In the editor of windows (c.design)
  * each chart shows made-up data, so that one sees what it will look like.
+ *
+ * Lines, Areas, Scatter, Real time and Stems can have up to 4 value axes (D109, SDK 0.52.0); the
+ * charts with a numeric or time x link their x by a name, have the cursors A and B and the hidden
+ * ports «x view» (in and out), «cursor» and «difference». An older SDK ignores those options.
  */
 
 const L = (en, it) => ({ en, it });
@@ -44,6 +48,90 @@ const LOG_Y = [yScaleProp, logLabelsProp];
 // LogicUI names the wrapper of a component lui-<last part of the type>: for charts.box that is
 // lui-box, the class of the containers (display: flex, and in the editor the dashed outline and
 // the drop target of a container). The Box plot is not a container: it drops the class.
+// ---------------------------------------------------------------- several value axes, linked x, cursors (D109, SDK 0.52.0)
+// Axis 1 is the props above (name, unit, min, max, scale, decimals): projects saved before keep
+// their look. Axes 2-4 have props of their own, shown only when «Value axes» asks for them; a
+// series picks its axis with the setting of its port, or with { axis: n } in the data.
+const AXIS_COUNT = ['1', '2', '3', '4'];
+const axesProp = P('axes', 'select', 'Value axes', 'Assi dei valori', { default: '1', options: [O('1', '1', '1'), O('2', '2 (one on the right)', '2 (uno a destra)'), O('3', '3 (two on the left)', '3 (due a sinistra)'), O('4', '4 (two each side)', '4 (due per lato)')] });
+const yNameProp = P('yName', 'text', 'Name of the values axis', 'Nome dell\'asse dei valori', { default: '', translate: true });
+const SIDE = { 2: L('right', 'destra'), 3: L('outer left', 'sinistra esterno'), 4: L('outer right', 'destra esterno') };
+const axisProps = n => {
+  const when = { axes: AXIS_COUNT.slice(n - 1) };
+  const AP = (key, type, en, it, extra = {}) => P(`axis${n}${key}`, type, `Axis ${n} (${SIDE[n].en}) · ${en}`, `Asse ${n} (${SIDE[n].it}) · ${it}`, { ...extra, when });
+  return [
+    AP('Name', 'text', 'name', 'nome', { default: '', translate: true }),
+    AP('Unit', 'text', 'unit', 'unità', { default: '' }),
+    AP('Min', 'number', 'minimum (empty: automatic)', 'minimo (vuoto: automatico)'),
+    AP('Max', 'number', 'maximum (empty: automatic)', 'massimo (vuoto: automatico)'),
+    AP('Scale', 'select', 'scale', 'scala', { default: 'linear', options: SCALES }),
+    AP('Decimals', 'number', 'decimals', 'decimali', { min: 0, max: 10 }),
+  ];
+};
+const alignProp = P('alignTicks', 'checkbox', 'Line up the ticks of the axes', 'Allinea le tacche degli assi', { default: true, when: { axes: ['2', '3', '4'] } });
+const layoutProp = P('layout', 'select', 'Layout of the axes', 'Disposizione degli assi', { default: 'overlaid', options: [O('overlaid', 'Overlaid', 'Sovrapposti'), O('stacked', 'Stacked panels, one per axis', 'Pannelli impilati, uno per asse')], when: { axes: ['2', '3', '4'] } });
+const zoomProp = P('zoom', 'checkbox', 'Zoom with the mouse', 'Zoom con il mouse', { default: true });
+const linkProp = P('link', 'text', 'Link the x with (a name shared by the charts)', 'Collega la x con (un nome comune ai grafici)', { default: '' });
+const cursorsProp = P('cursors', 'checkbox', 'Cursors A and B (click on the chart)', 'Cursori A e B (clic sul grafico)', { default: false });
+/** The value axes: axis 1 is the base props, then the count, the extra axes and their options. */
+const AXES = (layout = false) => [yNameProp, axesProp, alignProp, ...(layout ? [layoutProp] : []), ...axisProps(2), ...axisProps(3), ...axisProps(4)];
+/** Zoom, linked x and cursors: every chart with a numeric or time x. */
+const XTOOLS = (zoom = true) => [...(zoom ? [zoomProp] : []), linkProp, cursorsProp];
+/** The setting of a series port: its value axis. */
+const AXIS_OF_PORT = [P('axis', 'select', 'Value axis', 'Asse dei valori', { default: '1', options: AXIS_COUNT })];
+
+// the ports of the linked x and the cursors (hidden in the block until linked)
+const VIEW_IN = { name: 'viewX', type: 'object', label: L('x view {min, max} (null: whole)', 'vista x {min, max} (null: intera)'), hidden: true };
+const XPORTS_OUT = [
+  { name: 'viewX', type: 'object', label: L('x view {min, max}', 'vista x {min, max}'), hidden: true },
+  { name: 'cursor', type: 'object', label: L('cursor {cursor, x, values}', 'cursore {cursor, x, values}'), hidden: true },
+  { name: 'difference', type: 'object', label: L('difference A–B {dx, dy}', 'differenza A–B {dx, dy}'), hidden: true },
+];
+
+/** The options of the extra axes, the linked x and the cursors from the props. */
+function axesOptions(c) {
+  const p = c.props, o = {};
+  const count = AXIS_COUNT.includes(String(p.axes)) ? Number(p.axes) : 1;
+  if (p.yName) o.yName = c.t(p.yName);
+  if (count > 1) {
+    o.axes = [];
+    for (let n = 2; n <= count; n++) {
+      const a = { name: p[`axis${n}Name`] ? c.t(p[`axis${n}Name`]) : '', unit: p[`axis${n}Unit`] ?? '' };
+      if (Number.isFinite(num(p[`axis${n}Min`]))) a.min = num(p[`axis${n}Min`]);
+      if (Number.isFinite(num(p[`axis${n}Max`]))) a.max = num(p[`axis${n}Max`]);
+      if (p[`axis${n}Scale`] === 'log') a.scale = 'log';
+      if (Number.isInteger(num(p[`axis${n}Decimals`]))) a.decimals = num(p[`axis${n}Decimals`]);
+      o.axes.push(a);
+    }
+    if (p.alignTicks === false) o.alignTicks = false;
+    if (p.layout === 'stacked') o.layout = 'stacked';
+  }
+  // the series of the added ports: the axis of each port's setting (one above the count: axis 1)
+  const ports = c.added?.inputs ?? [];
+  const map = {};
+  for (const port of ports) { const n = Number(port.props?.axis); if (Number.isInteger(n) && n > 1 && n <= count) map[port.name] = n; }
+  if (Object.keys(map).length) o.seriesAxes = map;
+  return o;
+}
+function xToolsOptions(c) {
+  const p = c.props, o = {};
+  if (p.zoom === false) o.zoom = false;
+  if (!c.design) {
+    if (typeof p.link === 'string' && p.link.trim()) o.link = p.link.trim();
+    if (p.cursors === true) o.cursors = true;
+    o.onViewX = v => c.send('viewX', v);
+    o.onCursor = v => c.send('cursor', v);
+    o.onDiff = v => c.send('difference', v);
+  }
+  return o;
+}
+/** The input «x view»: a range shows it (the linked charts follow), null the whole x. */
+function bindView(c, ch) {
+  if (!ch || c.design) return ch;
+  c.on('viewX', v => { if (typeof ch.setViewX === 'function') ch.setViewX(v && typeof v === 'object' ? v : null); });
+  return ch;
+}
+
 const boxWrap = el => { el.classList.remove('lui-box'); el.classList.add('lui-boxplot'); return el; };
 
 function def(type, icon, label, spec, render) {
@@ -191,19 +279,24 @@ const PREVIEW = {
 // ---------------------------------------------------------------- the charts
 export const components = [
   def('charts.line', 'chart', L('Lines', 'Linee'), {
-    inputs: [DATA, ADD, CLEAR], outputs: [PICKED], props: [...BASE, ...LOG_XY],
-    grow: { inputs: { type: 'any', name: 'user', max: 8, label: L('series', 'serie') } },
+    inputs: [DATA, ADD, CLEAR, VIEW_IN], outputs: [PICKED, ...XPORTS_OUT], props: [...BASE, ...LOG_XY, ...AXES(true), ...XTOOLS()],
+    grow: { inputs: { type: 'any', name: 'user', max: 8, label: L('series', 'serie'), props: AXIS_OF_PORT } },
   }, (el, c) => {
     // with series ports the x axis is the time: their numbers arrive «now»
-    const ch = mount(el, c, 'line', (c.added?.inputs ?? []).length ? { time: true } : {}, () => PREVIEW.line(c));
-    bindData(c, ch);
+    const ch = mount(el, c, 'line', { ...((c.added?.inputs ?? []).length && { time: true }), ...axesOptions(c), ...xToolsOptions(c) }, () => PREVIEW.line(c));
+    bindData(c, bindView(c, ch));
     bindSeries(c, ch);
   }),
 
   def('charts.area', 'chart', L('Areas', 'Aree'), {
-    inputs: [DATA, ADD, CLEAR], outputs: [PICKED],
-    props: [...BASE, P('stacked', 'select', 'Stacking', 'Impilate', { default: 'none', options: ['none', 'stacked', 'percent'] }), ...LOG_Y],
-  }, (el, c) => bindData(c, mount(el, c, 'area', { stacked: c.props.stacked === 'stacked' || c.props.stacked === 'percent' ? c.props.stacked : false }, () => PREVIEW.area(c)))),
+    inputs: [DATA, ADD, CLEAR, VIEW_IN], outputs: [PICKED, ...XPORTS_OUT],
+    props: [...BASE, P('stacked', 'select', 'Stacking', 'Impilate', { default: 'none', options: ['none', 'stacked', 'percent'] }), ...LOG_Y,
+      ...AXES().map(q => (q.key === 'axes' ? { ...q, enabledWhen: { stacked: 'none' } } : q)), ...XTOOLS()],
+  }, (el, c) => {
+    const stacked = c.props.stacked === 'stacked' || c.props.stacked === 'percent' ? c.props.stacked : false;
+    // stacked areas share one axis: the extra axes only when they are not stacked
+    bindData(c, bindView(c, mount(el, c, 'area', { stacked, ...(!stacked && axesOptions(c)), ...xToolsOptions(c) }, () => PREVIEW.area(c))));
+  }),
 
   def('charts.column', 'cols', L('Columns', 'Colonne'), {
     inputs: [DATA, ADD, CLEAR], outputs: [{ ...PICKED, label: L('picked column', 'colonna scelta') }],
@@ -224,8 +317,8 @@ export const components = [
   }),
 
   def('charts.scatter', 'grid', L('Scatter', 'Dispersione'), {
-    inputs: [{ name: 'data', type: 'any', label: L('points {x, y}', 'punti {x, y}') }, ADD, CLEAR], outputs: [PICKED], props: [...BASE, ...LOG_XY],
-  }, (el, c) => bindData(c, mount(el, c, 'scatter', {}, () => PREVIEW.scatter(c)))),
+    inputs: [{ name: 'data', type: 'any', label: L('points {x, y}', 'punti {x, y}') }, ADD, CLEAR, VIEW_IN], outputs: [PICKED, ...XPORTS_OUT], props: [...BASE, ...LOG_XY, ...AXES(), ...XTOOLS()],
+  }, (el, c) => bindData(c, bindView(c, mount(el, c, 'scatter', { ...axesOptions(c), ...xToolsOptions(c) }, () => PREVIEW.scatter(c))))),
 
   def('charts.histogram', 'cols', L('Histogram', 'Istogramma'), {
     inputs: [{ name: 'values', type: 'list', label: L('values', 'valori') }, { name: 'add', type: 'number', label: L('add value', 'aggiungi valore') }, CLEAR],
@@ -242,13 +335,13 @@ export const components = [
   }),
 
   def('charts.live', 'clock', L('Real time', 'Tempo reale'), {
-    inputs: [CLEAR], outputs: [PICKED],
-    grow: { inputs: { type: 'number', name: 'user', max: 8, label: L('series', 'serie') } },
+    inputs: [CLEAR, VIEW_IN], outputs: [PICKED, ...XPORTS_OUT],
+    grow: { inputs: { type: 'number', name: 'user', max: 8, label: L('series', 'serie'), props: AXIS_OF_PORT } },
     props: [titleProp, heightProp(), legendProp, unitProp, decimalsProp, minProp, maxProp, maxPointsProp, colorsProp, toolsProp,
-      P('window', 'number', 'Time shown (seconds)', 'Tempo mostrato (secondi)', { default: 60, min: 1, max: 86400 })],
+      P('window', 'number', 'Time shown (seconds)', 'Tempo mostrato (secondi)', { default: 60, min: 1, max: 86400 }), ...LOG_Y, ...AXES(true), ...XTOOLS()],
   }, (el, c) => {
     const ports = c.added?.inputs ?? [];
-    const ch = mount(el, c, 'live', { window: num(c.props.window) > 0 ? num(c.props.window) : 60 }, () => PREVIEW.live(c));
+    const ch = bindView(c, mount(el, c, 'live', { window: num(c.props.window) > 0 ? num(c.props.window) : 60, ...axesOptions(c), ...xToolsOptions(c) }, () => PREVIEW.live(c)));
     if (!ch || c.design) return;
     ch.update(ports.map(p => ({ name: p.name, data: [] })));
     ports.forEach((p, i) => c.on(p.id, v => { const n = num(v); if (Number.isFinite(n)) ch.append(i, { x: Date.now(), y: n }); }));
@@ -256,13 +349,13 @@ export const components = [
   }),
 
   def('charts.step', 'toggle', L('Steps', 'Gradini'), {
-    inputs: [CLEAR], outputs: [PICKED],
+    inputs: [CLEAR, VIEW_IN], outputs: [PICKED, ...XPORTS_OUT],
     grow: { inputs: { type: 'any', name: 'user', max: 8, label: L('state', 'stato') } },
     props: [titleProp, heightProp(), legendProp, maxPointsProp, colorsProp, toolsProp,
-      P('window', 'number', 'Time shown (seconds, 0: all)', 'Tempo mostrato (secondi, 0: tutto)', { default: 300, min: 0, max: 604800 })],
+      P('window', 'number', 'Time shown (seconds, 0: all)', 'Tempo mostrato (secondi, 0: tutto)', { default: 300, min: 0, max: 604800 }), ...XTOOLS()],
   }, (el, c) => {
     const ports = c.added?.inputs ?? [];
-    const ch = mount(el, c, 'step', { window: num(c.props.window) >= 0 ? num(c.props.window) : 300 }, () => PREVIEW.step(c));
+    const ch = bindView(c, mount(el, c, 'step', { window: num(c.props.window) >= 0 ? num(c.props.window) : 300, ...xToolsOptions(c) }, () => PREVIEW.step(c)));
     if (!ch || c.design) return;
     ch.update(ports.map(p => ({ name: p.name, data: [] })));
     ports.forEach((p, i) => c.on(p.id, v => {
@@ -288,9 +381,9 @@ export const components = [
     inputs: [
       { name: 'spectrogram', type: 'object', label: L('spectrogram (Spectrogram STFT)', 'spettrogramma (Spettrogramma STFT)') },
       { name: 'signal', type: 'any', label: L('signal (the waveform above)', 'segnale (la forma d\'onda sopra)') }, CLEAR,
-      { name: 'whole', type: 'pulse', label: L('whole view', 'vista intera'), hidden: true },
+      { name: 'whole', type: 'pulse', label: L('whole view', 'vista intera'), hidden: true }, VIEW_IN,
     ],
-    outputs: [{ ...PICKED, label: L('picked point (time, frequency, dB)', 'punto scelto (tempo, frequenza, dB)') }],
+    outputs: [{ ...PICKED, label: L('picked point (time, frequency, dB)', 'punto scelto (tempo, frequenza, dB)') }, ...XPORTS_OUT],
     props: [titleProp, heightProp(320), toolsProp,
       P('freqScale', 'select', 'Frequency scale', 'Scala delle frequenze', { default: 'linear', options: [O('linear', 'Linear', 'Lineare'), O('log', 'Logarithmic', 'Logaritmica'), O('mel', 'Mel (as we hear)', 'Mel (come sentiamo)')] }),
       P('range', 'number', 'Range shown (dB under the maximum)', 'Intervallo mostrato (dB sotto il massimo)', { default: 80, min: 10, max: 300 }),
@@ -302,7 +395,7 @@ export const components = [
       P('fmax', 'number', 'Highest frequency (Hz, empty: all)', 'Frequenza più alta (Hz, vuoto: tutte)', { min: 0 }),
       P('live', 'checkbox', 'Real time: new columns at the right, scrolling', 'Tempo reale: le colonne nuove a destra, a scorrimento', { default: false }),
       P('window', 'number', 'Time shown in real time (s)', 'Tempo mostrato in tempo reale (s)', { default: 10, min: 0.1, max: 3600, enabledWhen: { live: true } }),
-      P('zoom', 'checkbox', 'Zoom with the mouse', 'Zoom con il mouse', { default: true })],
+      P('zoom', 'checkbox', 'Zoom with the mouse', 'Zoom con il mouse', { default: true }), ...XTOOLS(false)],
   }, (el, c) => {
     const p = c.props;
     const extra = {
@@ -310,6 +403,7 @@ export const components = [
       colormap: p.colormap ?? 'magma', colorbar: p.colorbar !== false, waveform: p.waveform !== false, live: p.live === true && !c.design,
       window: num(p.window) > 0 ? num(p.window) : 10, zoom: p.zoom !== false && !c.design,
       ...(Number.isFinite(num(p.max)) && { max: num(p.max) }), ...(num(p.fmin) >= 0 && { fmin: num(p.fmin) }), ...(num(p.fmax) > 0 && { fmax: num(p.fmax) }),
+      ...xToolsOptions(c), zoom: p.zoom !== false && !c.design,
     };
     let ch;
     try { ch = mount(el, c, 'spectrogram', extra, () => PREVIEW.spectrogram(c)); } catch { ch = null; }
@@ -330,22 +424,23 @@ export const components = [
     });
     c.on('clear', () => { grid = null; signal = null; ch.update(null); });
     c.on('whole', () => ch.resetView());
+    bindView(c, ch);
   }),
 
   def('charts.stem', 'chart', L('Stems', 'Steli'), {
-    inputs: [{ name: 'data', type: 'any', label: L('values or points {x, y}', 'valori o punti {x, y}') }, CLEAR], outputs: [PICKED],
+    inputs: [{ name: 'data', type: 'any', label: L('values or points {x, y}', 'valori o punti {x, y}') }, CLEAR, VIEW_IN], outputs: [PICKED, ...XPORTS_OUT],
     props: [titleProp, heightProp(), legendProp, unitProp, decimalsProp, minProp, maxProp, colorsProp, toolsProp, ...LOG_Y,
       P('base', 'number', 'Base of the stems', 'Base degli steli', { default: 0 }),
-      P('xLabel', 'text', 'Name of the x axis', 'Nome dell\'asse x', { default: '', translate: true })],
-  }, (el, c) => bindNew(c, mountNew(el, c, 'stem', { base: num(c.props.base) || 0, xLabel: c.props.xLabel ? c.t(c.props.xLabel) : '' }, () => PREVIEW.stem(c)))),
+      P('xLabel', 'text', 'Name of the x axis', 'Nome dell\'asse x', { default: '', translate: true }), ...AXES(), ...XTOOLS()],
+  }, (el, c) => bindNew(c, bindView(c, mountNew(el, c, 'stem', { base: num(c.props.base) || 0, xLabel: c.props.xLabel ? c.t(c.props.xLabel) : '', ...axesOptions(c), ...xToolsOptions(c) }, () => PREVIEW.stem(c))))),
 
   def('charts.errorbar', 'chart', L('Error bars', 'Barre d\'errore'), {
-    inputs: [{ name: 'data', type: 'any', label: L('points {x, y, err}', 'punti {x, y, err}') }, CLEAR], outputs: [PICKED],
+    inputs: [{ name: 'data', type: 'any', label: L('points {x, y, err}', 'punti {x, y, err}') }, CLEAR, VIEW_IN], outputs: [PICKED, ...XPORTS_OUT],
     props: [titleProp, heightProp(), legendProp, unitProp, decimalsProp, minProp, maxProp, colorsProp, toolsProp, ...LOG_Y,
       P('line', 'checkbox', 'Join the points', 'Unisci i punti', { default: false }),
       P('caps', 'checkbox', 'Caps at the ends', 'Trattini alle estremità', { default: true }),
-      P('xLabel', 'text', 'Name of the x axis', 'Nome dell\'asse x', { default: '', translate: true })],
-  }, (el, c) => bindNew(c, mountNew(el, c, 'errorbar', { line: c.props.line === true, caps: c.props.caps !== false, xLabel: c.props.xLabel ? c.t(c.props.xLabel) : '' }, () => PREVIEW.errorbar(c)))),
+      P('xLabel', 'text', 'Name of the x axis', 'Nome dell\'asse x', { default: '', translate: true }), ...XTOOLS()],
+  }, (el, c) => bindNew(c, bindView(c, mountNew(el, c, 'errorbar', { line: c.props.line === true, caps: c.props.caps !== false, xLabel: c.props.xLabel ? c.t(c.props.xLabel) : '', ...xToolsOptions(c) }, () => PREVIEW.errorbar(c))))),
 
   def('charts.box', 'cols', L('Box plot', 'Scatola (box plot)'), {
     inputs: [{ name: 'data', type: 'any', label: L('groups of values (name → list)', 'gruppi di valori (nome → lista)') }, CLEAR], outputs: [{ ...PICKED, label: L('picked box', 'scatola scelta') }],

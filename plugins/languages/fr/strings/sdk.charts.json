@@ -92,5 +92,8 @@
   "level": "Niveau",
   "angle": "Angle",
   "beamwidth": "Largeur à −3 dB",
-  "sidelobe": "Lobe secondaire le plus haut"
+  "sidelobe": "Lobe secondaire le plus haut",
+  "difference": "Différence",
+  "keysCursors": "Clic : curseur A, puis B. Échap : aucun curseur.",
+  "keysAxis": "Molette sur un axe : zoom de cet axe."
 }

@@ -92,5 +92,8 @@
   "level": "Niveau",
   "angle": "Hoek",
   "beamwidth": "Breedte bij −3 dB",
-  "sidelobe": "Hoogste zijlob"
+  "sidelobe": "Hoogste zijlob",
+  "difference": "Verschil",
+  "keysCursors": "Klik: cursor A, dan B. Esc: geen cursors.",
+  "keysAxis": "Muiswiel boven een as: zoom die as."
 }

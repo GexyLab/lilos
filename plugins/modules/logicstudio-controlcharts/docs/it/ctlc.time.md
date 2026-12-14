@@ -16,6 +16,8 @@ L'**uscita di uno o più sistemi nel tempo**: la risposta al gradino, all'impuls
 | **Zoom con il mouse** (`zoom`) | sì/no | sì | Rotella, trascinamento e doppio clic. Nell'editor della finestra è spento. |
 | **Mostra salita, picco e assestamento** (`characteristics`) | sì/no | sì | Segna le caratteristiche della risposta (vedi sotto). |
 | **Fascia di assestamento (% del valore finale)** (`settle`) | da 0,1 a 50 | 2 | L'ampiezza della fascia attorno al valore finale. Attivo solo con le caratteristiche. |
+| **Collega la x con (un nome comune ai grafici)** (`link`) | testo | vuoto | I grafici della stessa finestra con lo stesso nome condividono zoom, spostamento e cursore. Vuoto: non collegato. |
+| **Cursori A e B (clic sul grafico)** (`cursors`) | sì/no | no | Un clic mette il cursore A, il successivo il B. Vedi «Zoom, grafici collegati e cursori». |
 
 ## Porte del suo oggetto nello schema
 
@@ -28,12 +30,16 @@ L'**uscita di uno o più sistemi nel tempo**: la risposta al gradino, all'impuls
 | **pulisci** (`clear`) | impulso | Toglie tutti i dati. |
 | **vista intera** (`whole`) | impulso | Toglie lo zoom. Nascosta di serie. |
 | **abilitato** (`enabled`), **visibile** (`visible`) | sì/no | `false` lo spegne o lo nasconde. |
+| **vista x {min, max} (null: intera)** (`viewX`) | oggetto | Imposta la parte della x mostrata: `{min, max}` con numeri o date ISO; `null`: tutta. Nascosta nel blocco finché non è collegata. |
 
 ### Uscite
 
 | Porta | Tipo | Descrizione |
 |---|---|---|
 | **punto scelto** (`picked`) | oggetto | L'istante scelto con un clic o con le frecce e **Invio**: `t` (secondi). |
+| **vista x {min, max}** (`viewX`) | oggetto | Quando chi guarda ingrandisce o sposta: `{min, max}` (le date come testo ISO); `null`: vista intera. Nascosta nel blocco finché non è collegata. |
+| **cursore {cursor, x, values}** (`cursor`) | oggetto | A ogni clic con i cursori attivi: `{cursor: 'A' o 'B', x, values: {serie: valore}}`. Nascosta nel blocco finché non è collegata. |
+| **differenza A–B {dx, dy}** (`difference`) | oggetto | Quando i due cursori ci sono: `{a, b, dx, dy: {serie: Δ}}`, con `dx` = B − A (in secondi su un asse del tempo) e `dy` la differenza di ogni serie. Nascosta nel blocco finché non è collegata. |
 
 ## Cosa mandare al grafico
 
@@ -57,6 +63,16 @@ Con la risposta all'impulso o a un ingresso qualsiasi le caratteristiche non han
 ## Come si legge
 
 La risposta al gradino mostra come reagisce il sistema a un cambio improvviso del riferimento. Il **tempo di salita** dice quanto è veloce, la **sovraelongazione** quanto supera il valore finale (un anello poco smorzato oscilla e supera molto), il **tempo di assestamento** quanto ci mette a stare entro la fascia (2 % di solito). Il **valore finale** diverso dal gradino dato è l'errore a regime. Una risposta che cresce senza fermarsi o oscilla sempre di più è un sistema instabile. La risposta all'impulso è la risposta libera del sistema (i suoi modi); quella alle condizioni iniziali mostra come torna a riposo.
+
+## Zoom, grafici collegati e cursori
+
+**Collega la x con.** Scrivi lo stesso nome in più grafici della stessa finestra: condividono lo zoom e lo spostamento della x e il cursore al passaggio del mouse, e i loro riquadri di disegno sono allineati. Si collegano solo i grafici con la x dello stesso tipo (tempo con tempo, numeri con numeri). Lo si può fare tra Linee, Aree, Dispersione, Tempo reale, Gradini, Steli, Barre di errore, Spettrogramma, [Diagramma di Bode](ctlc.bode) e [Risposta nel tempo](ctlc.time).
+
+**Cursori A e B.** Con **Cursori A e B** acceso, un clic sul grafico mette il cursore A, il clic dopo il B; un terzo clic ricomincia da A. **Esc** li toglie. Un riquadro mostra **Δx**, **1/Δx** e il **Δ** di ogni serie. Il cursore al passaggio del mouse mostra il campione più vicino.
+
+**Porte nascoste.** Compaiono nel blocco solo quando le colleghi: l'ingresso **vista x** (cambia la parte di x mostrata) e le uscite **vista x** (quando chi guarda ingrandisce o sposta), **cursore** e **differenza** (vedi le tabelle delle porte).
+
+> Serve **lilOS 1.68.0** (SDK 0.52.0). Un lilOS più vecchio ignora queste impostazioni.
 
 ## Esempi
 

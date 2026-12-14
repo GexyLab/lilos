@@ -92,5 +92,8 @@
   "level": "レベル",
   "angle": "角度",
   "beamwidth": "−3 dB 幅",
-  "sidelobe": "最大サイドローブ"
+  "sidelobe": "最大サイドローブ",
+  "difference": "差",
+  "keysCursors": "クリック: カーソル A、次に B。Esc: カーソルなし。",
+  "keysAxis": "軸の上でホイール: その軸をズーム。"
 }

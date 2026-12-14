@@ -92,5 +92,8 @@
   "level": "Nivel",
   "angle": "Unghi",
   "beamwidth": "Lățime la −3 dB",
-  "sidelobe": "Cel mai înalt lob lateral"
+  "sidelobe": "Cel mai înalt lob lateral",
+  "difference": "Diferență",
+  "keysCursors": "Clic: cursorul A, apoi B. Esc: fără cursoare.",
+  "keysAxis": "Rotița peste o axă: zoom pe acea axă."
 }

@@ -12,9 +12,10 @@
  * mean), points (false: every value beside its box). All take yScale 'log' (values ≤ 0 left out).
  */
 import { formatNumber, niceTicks } from './scale.js';
-import { finite, isPlain, toNumber, safeColor } from './data.js';
+import { finite, isPlain, toNumber, safeColor, axisField } from './data.js';
 import { s, positiveExtent, nonPositiveText } from './kinds.js';
 import { frame, pathThrough, nearestPoint } from './plane2d.js';
+import { drawAxes, needsAxes } from './axes.js';
 
 const json = v => { if (typeof v === 'string') { try { return JSON.parse(v); } catch { return null; } } return v; };
 
@@ -23,11 +24,11 @@ function seriesList(v) {
   v = json(v);
   if (v === null || v === undefined || v === '') return [];
   if (Array.isArray(v)) {
-    if (v.length && v.every(x => isPlain(x) && Array.isArray(x.data))) return v.map(x => ({ name: String(x.name ?? ''), color: safeColor(x.color), data: x.data }));
+    if (v.length && v.every(x => isPlain(x) && Array.isArray(x.data))) return v.map(x => ({ name: String(x.name ?? ''), color: safeColor(x.color), ...axisField(x), data: x.data }));
     return [{ name: '', color: null, data: v }];
   }
   if (isPlain(v)) {
-    if (Array.isArray(v.data)) return [{ name: String(v.name ?? ''), color: safeColor(v.color), data: v.data }];
+    if (Array.isArray(v.data)) return [{ name: String(v.name ?? ''), color: safeColor(v.color), ...axisField(v), data: v.data }];
     return Object.entries(v).filter(([, d]) => Array.isArray(d)).map(([name, data]) => ({ name, color: null, data }));
   }
   return [];
@@ -90,6 +91,14 @@ function stem(ctx) {
   if (!ctx.series.some(se => se.data?.length)) return empty(ctx);
   const ax = xAxisOf(ctx.series.filter(se => se.data?.length)), list = ax.list;
   const base = toNumber(ctx.opts.base) || 0;
+  // several value axes (numbers on x): the frame of axes.js, with its zoom
+  if (!ax.cat && needsAxes(ctx)) {
+    const pts = list.map(se => ({ se, points: se.data.filter(p => finite(p.x) && finite(p.y)).sort((a, b) => a.x - b.x) }));
+    const xs = pts.flatMap(it => it.points.map(p => p.x));
+    if (!xs.length) return empty(ctx);
+    const lo = Math.min(...xs), hi = Math.max(...xs), pad = (hi - lo) * 0.04 || 0.5;
+    return drawAxes(ctx, { mode: 'stem', x: { type: 'num', min: lo - pad, max: hi + pad, log: false }, list: pts, base });
+  }
   const ys = list.flatMap(se => se.data.map(p => p.y));
   const yAx = valueAxis(ctx, ys, ctx.opts.yScale === 'log' ? null : base);
   const f = frame(ctx, { x: xAxis(ctx, ax, list.flatMap(se => se.data.map(p => p.x))), y: yAx });

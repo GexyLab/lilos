@@ -26,6 +26,8 @@ Quale blocco va a quale grafico:
 
 Il disegno lo fa la libreria dei grafici di lilOS (lilOS 1.66.0 o successivo, SDK 0.50.0): segue il tema chiaro o scuro e la lingua di chi guarda, ha il riquadro al passaggio del mouse, la vista tabella, i pulsanti PNG e CSV, lo zoom con il mouse e si usa anche da tastiera. Su un lilOS più vecchio il grafico dice «Serve lilOS 1.66.0 o successivo».
 
+**Collegare e misurare** (da Grafici dei controlli 1.1.0, lilOS 1.68.0): Bode e Risposta nel tempo hanno **Collega la x con** (grafici con lo stesso nome nella finestra condividono zoom e cursore, anche con Linee e gli altri grafici nel tempo), **Cursori A e B** (clic sul grafico: Δx, 1/Δx e Δ di ogni sistema) e le porte nascoste **vista x**, **cursore** e **differenza**.
+
 ## Come si installa
 
 Il pacchetto **non** arriva con Logic Studio IDE: un amministratore lo installa dall'**AppStore → Kernel** («Grafici dei controlli»). L'AppStore installa con lui anche il motore e le Componenti UI standard. Per avere i dati da disegnare serve anche il pacchetto [Controlli automatici](logicstudio-control) («Controlli automatici», sempre nell'AppStore → Kernel). Dopo l'installazione i sei grafici compaiono nella scheda **Componenti** dell'editor delle finestre, nel gruppo **Grafici**.

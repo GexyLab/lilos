@@ -33,6 +33,8 @@ The chart **does not compute** the spectrum: it receives it already computed, fo
 | **Real time: new columns at the right, scrolling** | yes/no | no | See "Real time". |
 | **Time shown in real time (s)** | 0.1 to 3600 | 10 | How many seconds you see. Only active with real time. |
 | **Zoom with the mouse** | yes/no | yes | Wheel, drag and double click (see below). |
+| **Link the x with (a name shared by the charts)** | text | empty | Charts in the same window with the same name share zoom, pan and cursor. Empty: not linked. |
+| **Cursors A and B (click on the chart)** | yes/no | no | A click places cursor A, the next one cursor B. See "Zoom, linked charts and cursors". |
 
 The Spectrogram has no **Legend**, **Unit**, **Decimals** or **Points kept**.
 
@@ -48,6 +50,7 @@ The Spectrogram has no **Legend**, **Unit**, **Decimals** or **Points kept**.
 | **whole view** (`whole`) | pulse | Removes the zoom. Hidden by default: show it with the eye in Properties. |
 | **enabled** (`enabled`) | yes/no | `false` makes it lighter and turns it off. |
 | **visible** (`visible`) | yes/no | `false` hides it. |
+| **x view {min, max} (null: whole)** (`viewX`) | object | Sets the part of x shown: `{min, max}` with numbers or ISO dates; `null`: all of it. Hidden in the block until it is linked. |
 
 ### Outputs
 
@@ -55,6 +58,9 @@ The Spectrogram has no **Legend**, **Unit**, **Decimals** or **Points kept**.
 |---|---|---|
 | **picked point (time, frequency, dB)** (`picked`) | object | The cell the viewer clicks: `t` (seconds), `f` (Hz) and `db`. |
 | **Exception** (`error`) | object | Like every block; nothing goes through it today. |
+| **x view {min, max}** (`viewX`) | object | When the viewer zooms or pans: `{min, max}` (dates as ISO text); `null`: whole view. Hidden in the block until it is linked. |
+| **cursor {cursor, x, values}** (`cursor`) | object | At every click with the cursors on: `{cursor: 'A' or 'B', x, values: {series: value}}`. Hidden in the block until it is linked. |
+| **difference A–B {dx, dy}** (`difference`) | object | When both cursors are placed: `{a, b, dx, dy: {series: Δ}}`, with `dx` = B − A (in seconds on a time axis) and `dy` the difference of each series. Hidden in the block until it is linked. |
 
 ## How it works
 
@@ -96,6 +102,16 @@ In the window editor real time is off and the chart shows made-up data (a fake v
 **Picked point** sends an object with `t`, `f` and `db`: the time, the frequency and the value of the cell you click. Moving the mouse over it, a box shows the same three values (time in s, frequency in Hz, value in dB) and a line marks the time.
 
 **Old lilOS.** A lilOS older than 1.66.0 does not know this chart: in its place you see "Needs lilOS 1.66.0 or later".
+
+## Zoom, linked charts and cursors
+
+**Link the x with.** Write the same name in several charts of the same window: they share the zoom and pan of x and the cursor under the mouse, and their plot boxes line up. Only charts whose x has the same kind link (time with time, numbers with numbers). It works between Lines, Areas, Scatter, Real time, Steps, Stems, Error bars, Spectrogram, [Bode diagram](ctlc.bode) and [Time response](ctlc.time).
+
+**Cursors A and B.** With **Cursors A and B** on, a click on the chart places cursor A, the next click cursor B; a third click starts again from A. **Esc** removes them. A box shows **Δx**, **1/Δx** and the **Δ** of each series. The cursor under the mouse shows the nearest sample.
+
+**Hidden ports.** They appear in the block only when you link them: the input **x view** (changes the part of x shown) and the outputs **x view** (when the viewer zooms or pans), **cursor** and **difference** (see the port tables).
+
+> It needs **lilOS 1.68.0** (SDK 0.52.0). An older lilOS ignores these settings.
 
 ## Examples
 

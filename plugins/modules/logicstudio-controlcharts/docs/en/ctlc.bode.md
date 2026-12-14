@@ -20,6 +20,8 @@ The **magnitude** and the **phase** of one or more systems against frequency, in
 | **Show the stability margins** (`margins`) | yes/no | yes | Marks the gain margin and the phase margin (see below). |
 | **Phase between −180° and 180°** (`wrap`) | yes/no | no | No: the phase is continuous, with no jumps of 360° (it can go below −360°). Yes: the phase is brought between −180° and 180° and the line breaks at each jump. |
 | **Labels of the frequencies** (`logLabels`) | Prefixes (1k, 10k), Powers (10³) | Prefixes | How the values on the frequency axis are written. |
+| **Link the x with (a name shared by the charts)** (`link`) | text | empty | Charts in the same window with the same name share zoom, pan and cursor. Empty: not linked. |
+| **Cursors A and B (click on the chart)** (`cursors`) | yes/no | no | A click places cursor A, the next one cursor B. See "Zoom, linked charts and cursors". |
 
 ## Ports of its object in the schema
 
@@ -33,6 +35,7 @@ The **magnitude** and the **phase** of one or more systems against frequency, in
 | **whole view** (`whole`) | pulse | Takes the zoom away. Hidden by default. |
 | **enabled** (`enabled`) | yes/no | `false` makes it lighter and turns it off. |
 | **visible** (`visible`) | yes/no | `false` hides it. |
+| **x view {min, max} (null: whole)** (`viewX`) | object | Sets the part of x shown: `{min, max}` with numbers or ISO dates; `null`: all of it. Hidden in the block until it is linked. |
 
 The added ports have no settings of their own (no ⚙): the colour of each system is the one of the charts' palette, in port order.
 
@@ -41,6 +44,9 @@ The added ports have no settings of their own (no ⚙): the colour of each syste
 | Port | Type | Description |
 |---|---|---|
 | **picked point** (`picked`) | object | The frequency chosen with a click, or with the arrows and **Enter**: `w` (rad/s), `f` (Hz) and `index` (the position in the first system). |
+| **x view {min, max}** (`viewX`) | object | When the viewer zooms or pans: `{min, max}` (dates as ISO text); `null`: whole view. Hidden in the block until it is linked. |
+| **cursor {cursor, x, values}** (`cursor`) | object | At every click with the cursors on: `{cursor: 'A' or 'B', x, values: {series: value}}`. Hidden in the block until it is linked. |
+| **difference A–B {dx, dy}** (`difference`) | object | When both cursors are placed: `{a, b, dx, dy: {series: Δ}}`, with `dx` = B − A (in seconds on a time axis) and `dy` the difference of each series. Hidden in the block until it is linked. |
 
 ## What to send to the chart
 
@@ -73,6 +79,16 @@ With one system the marks are red; with several they take the system's colour. A
 The Bode diagram shows how a system treats a sine wave at each frequency: the **magnitude** tells by how much it amplifies it (20 dB = 10 times, 0 dB = the same, −20 dB = a tenth), the **phase** tells by how much it delays it. Where the magnitude drops by 20 dB per decade there is a pole (or a zero, if it rises); the phase falls by 90° for each pole. The frequency where the magnitude crosses 0 dB is the **bandwidth** of the loop: the higher it is, the faster the system.
 
 For an open loop L(s) = C(s) G(s) the margins say how far the closed loop is from instability: the **phase margin** is how much phase is left to −180° when the magnitude is 0 dB (usually 45°–60° is wanted); the **gain margin** is by how many dB the gain can be raised before the phase touches −180° (usually more than 6 dB). Small margins mean oscillations, negative margins an unstable closed loop. A delay does not change the magnitude but makes the phase fall more and more with frequency.
+
+## Zoom, linked charts and cursors
+
+**Link the x with.** Write the same name in several charts of the same window: they share the zoom and pan of x and the cursor under the mouse, and their plot boxes line up. Only charts whose x has the same kind link (time with time, numbers with numbers). It works between Lines, Areas, Scatter, Real time, Steps, Stems, Error bars, Spectrogram, [Bode diagram](ctlc.bode) and [Time response](ctlc.time).
+
+**Cursors A and B.** With **Cursors A and B** on, a click on the chart places cursor A, the next click cursor B; a third click starts again from A. **Esc** removes them. A box shows **Δx**, **1/Δx** and the **Δ** of each series. The cursor under the mouse shows the nearest sample.
+
+**Hidden ports.** They appear in the block only when you link them: the input **x view** (changes the part of x shown) and the outputs **x view** (when the viewer zooms or pans), **cursor** and **difference** (see the port tables).
+
+> It needs **lilOS 1.68.0** (SDK 0.52.0). An older lilOS ignores these settings.
 
 ## Examples
 

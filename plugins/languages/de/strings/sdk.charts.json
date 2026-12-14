@@ -92,5 +92,8 @@
   "level": "Niveau",
   "angle": "Winkel",
   "beamwidth": "Breite bei −3 dB",
-  "sidelobe": "Höchste Nebenkeule"
+  "sidelobe": "Höchste Nebenkeule",
+  "difference": "Differenz",
+  "keysCursors": "Klick: Cursor A, dann B. Esc: keine Cursor.",
+  "keysAxis": "Mausrad über einer Achse: diese Achse zoomen."
 }

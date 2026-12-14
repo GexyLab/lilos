@@ -92,5 +92,8 @@
   "level": "Poziom",
   "angle": "Kąt",
   "beamwidth": "Szerokość przy −3 dB",
-  "sidelobe": "Najwyższy listek boczny"
+  "sidelobe": "Najwyższy listek boczny",
+  "difference": "Różnica",
+  "keysCursors": "Kliknięcie: kursor A, potem B. Esc: bez kursorów.",
+  "keysAxis": "Kółko nad osią: powiększenie tej osi."
 }

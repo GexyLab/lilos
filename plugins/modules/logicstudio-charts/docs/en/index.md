@@ -115,7 +115,7 @@ If the chart must show the history also to those who open the window later, keep
 
 - **Legend**: it appears from two series up (property **Legend**). A click on an entry turns that series off or on; a series that is off keeps its colour and its place.
 - **Colours**: `standard` (8 colours, always in the same order; from the ninth series the lines are dashed) or `blue` (6 shades of blue). In the IDE the two choices are shown with these names.
-- **A single value axis**, on the left (for Bars: at the bottom). **Minimum** and **Maximum** fix it; when empty, it adapts to the data with round numbers.
+- **One value axis**, on the left (for Bars: at the bottom); Lines, Real time, Scatter, Areas and Stems can have up to 4 (see "Several axes, linked charts and cursors"). **Minimum** and **Maximum** fix it; when empty, it adapts to the data with round numbers.
 - **Unit**: written above the axis, after every value in the values box and in the header of the table view. **Decimals**: the digits after the decimal point in the values box and in the table (0 to 10; empty: up to 3, as many as needed). The axis labels use the decimals of the axis step.
 - **Values box**: when you move the mouse over the chart, a box with the values of the nearest point appears; a guide line marks the x.
 - **Tools** (property **Table view, PNG and CSV buttons**): three buttons at the top right: **Show as a table** (the same data in a table, at most 500 rows on screen: "Only the first 500 rows are shown."), **Save as PNG** (the image with title and legend, at double resolution) and **Save as CSV** (all rows; comma as separator, dot in decimals, ISO dates, UTF-8). The file is named like the chart title (or like the type, for example "Line chart.csv"). The table and the CSV also contain the series that are off.
@@ -184,10 +184,22 @@ The Columns show three months with two columns each (North and South) and the le
 
 A click on the February column sends `{"category": "Feb", "values": {"North": 15, "South": 11}, "index": 1, "series": "North", "y": 15}`; [Get property](core.get) takes `category` from it and the [Label](ui.label) shows "Feb".
 
+## Several axes, linked charts and cursors
+
+From **Charts 1.4.0** (lilOS 1.68.0, SDK 0.52.0):
+
+- **Several value axes**: Lines, Real time, Scatter, Areas (not stacked) and Stems have up to **4 value axes** (property **Value axes**): axis 1 inside on the left, 2 inside on the right, 3 outside on the left, 4 outside on the right. Each series picks its axis with the **Value axis** setting of its port (Lines and Real time) or with the `axis: n` field in the data, for example `[{ "name": "pressure", "axis": 2, "data": [...] }]`. In Lines and Real time **Layout of the axes** can give one panel per axis, one above the other, with the same x.
+- **Zoom**: wheel and drag change the x; **Shift + drag** a rectangle zooms the x and all the axes; the wheel over an axis zooms only that one; double click or the **0** key for the whole view; **+** and **−** keys. Turn it off with **Zoom with the mouse**.
+- **Link the x with**: charts in the same window with the same name share zoom, pan and cursor, if their x has the same kind (time with time, numbers with numbers). It works for Lines, Areas, Scatter, Real time, Steps, Stems, Error bars, Spectrogram and for [Bode](ctlc.bode) and [Time response](ctlc.time).
+- **Cursors A and B**: a click places A, the next one B; **Esc** removes them; a box shows Δx, 1/Δx and the Δ of each series.
+- **Hidden ports** (they show when you link them): input **x view** and outputs **x view**, **cursor** and **difference**.
+
+Every chart page lists its settings. An older lilOS ignores these settings.
+
 ## Known limits
 
-- Charts over time show the last seconds you choose: you **cannot zoom** them or move them with the mouse.
-- A single value axis: two measures with very different scales (degrees and percentages) are better in two charts.
+- Charts over time show the last seconds you choose; with **Zoom with the mouse** you can zoom and move them (from Charts 1.4.0, lilOS 1.68.0).
+- Columns, Bars, Histogram, Box plot, Pie, Radar and Heat map have a single value axis: two measures with very different scales (degrees and percentages) are better in two charts, or in Lines with several axes.
 - The history built with **add point** lives in the open window: see "The points are in the window, not in the program" above.
 - Pie: at most 6 slices (the smallest ones become "Other"). Radar: 3 to 12 axes.
 

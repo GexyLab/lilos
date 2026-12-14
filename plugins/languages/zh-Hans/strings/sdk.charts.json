@@ -92,5 +92,8 @@
   "level": "等级",
   "angle": "角度",
   "beamwidth": "−3 dB 宽度",
-  "sidelobe": "最高旁瓣"
+  "sidelobe": "最高旁瓣",
+  "difference": "差值",
+  "keysCursors": "单击：光标 A，然后 B。Esc：无光标。",
+  "keysAxis": "在坐标轴上滚动滚轮：缩放该轴。"
 }

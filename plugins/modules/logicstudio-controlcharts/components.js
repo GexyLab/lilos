@@ -34,6 +34,29 @@ const DATA = label => ({ name: 'data', type: 'any', label });
 const CLEAR = { name: 'clear', type: 'pulse', label: L('clear', 'pulisci') };
 const WHOLE = { name: 'whole', type: 'pulse', label: L('whole view', 'vista intera'), hidden: true };
 const PICKED = { name: 'picked', type: 'object', label: L('picked point', 'punto scelto') };
+// the linked x, the cursors A and B and their hidden ports (D109, SDK 0.52.0): Bode and Time response
+const XTOOLS = [
+  P('link', 'text', 'Link the x with (a name shared by the charts)', 'Collega la x con (un nome comune ai grafici)', { default: '' }),
+  P('cursors', 'checkbox', 'Cursors A and B (click on the chart)', 'Cursori A e B (clic sul grafico)', { default: false }),
+];
+const VIEW_IN = { name: 'viewX', type: 'object', label: L('x view {min, max} (null: whole)', 'vista x {min, max} (null: intera)'), hidden: true };
+const XPORTS_OUT = [
+  { name: 'viewX', type: 'object', label: L('x view {min, max}', 'vista x {min, max}'), hidden: true },
+  { name: 'cursor', type: 'object', label: L('cursor {cursor, x, values}', 'cursore {cursor, x, values}'), hidden: true },
+  { name: 'difference', type: 'object', label: L('difference A–B {dx, dy}', 'differenza A–B {dx, dy}'), hidden: true },
+];
+/** The options of the linked x and the cursors; the input «x view» is bound by bindView. */
+function xToolsOptions(c) {
+  const p = c.props;
+  if (c.design) return {};
+  return {
+    ...(typeof p.link === 'string' && p.link.trim() && { link: p.link.trim() }), ...(p.cursors === true && { cursors: true }),
+    onViewX: v => c.send('viewX', v), onCursor: v => c.send('cursor', v), onDiff: v => c.send('difference', v),
+  };
+}
+function bindView(c, ch) {
+  if (ch && !c.design) c.on('viewX', v => { if (typeof ch.setViewX === 'function') ch.setViewX(v && typeof v === 'object' ? v : null); });
+}
 const GROW = label => ({ inputs: { type: 'object', name: 'user', max: 8, label } });
 
 /** The options of the SDK chart from the props. */
@@ -126,8 +149,8 @@ const SYSTEM_PORT = GROW(L('system', 'sistema'));
 
 export const components = [
   def('ctlc.bode', 'chart', L('Bode diagram', 'Diagramma di Bode'), {
-    inputs: [RESPONSE_IN], grow: SYSTEM_PORT,
-    props: [FREQ,
+    inputs: [RESPONSE_IN, VIEW_IN], outputs: XPORTS_OUT, grow: SYSTEM_PORT,
+    props: [FREQ, ...XTOOLS,
       P('magnitude', 'select', 'Magnitude in', 'Modulo in', { default: 'db', options: [O('db', 'dB', 'dB'), O('abs', 'Absolute value (log axis)', 'Valore assoluto (asse logaritmico)')] }),
       P('panels', 'select', 'Panels', 'Pannelli', { default: 'both', options: [O('both', 'Magnitude and phase', 'Modulo e fase'), O('mag', 'Magnitude only', 'Solo modulo')] }),
       P('margins', 'checkbox', 'Show the stability margins', 'Mostra i margini di stabilità', { default: true }),
@@ -135,7 +158,7 @@ export const components = [
       P('logLabels', 'select', 'Labels of the frequencies', 'Etichette delle frequenze', { default: 'si', options: [O('si', 'Prefixes (1k, 10k)', 'Prefissi (1k, 10k)'), O('pow', 'Powers (10³)', 'Potenze (10³)')] })],
   }, (el, c) => {
     const p = c.props;
-    mount(el, c, 'bode', { freqUnit: p.freqUnit === 'Hz' ? 'Hz' : 'rad/s', magnitude: p.magnitude === 'abs' ? 'abs' : 'db', panels: p.panels === 'mag' ? 'mag' : 'both', margins: p.margins !== false, wrap: p.wrap === true, logLabels: p.logLabels === 'pow' ? 'pow' : 'si' }, PREVIEW.bode);
+    bindView(c, mount(el, c, 'bode', { freqUnit: p.freqUnit === 'Hz' ? 'Hz' : 'rad/s', magnitude: p.magnitude === 'abs' ? 'abs' : 'db', panels: p.panels === 'mag' ? 'mag' : 'both', margins: p.margins !== false, wrap: p.wrap === true, logLabels: p.logLabels === 'pow' ? 'pow' : 'si', ...xToolsOptions(c) }, PREVIEW.bode));
   }),
 
   def('ctlc.nyquist', 'globe', L('Nyquist diagram', 'Diagramma di Nyquist'), {
@@ -189,12 +212,12 @@ export const components = [
   }),
 
   def('ctlc.time', 'chart', L('Time response', 'Risposta nel tempo'), {
-    inputs: [DATA(L('responses (Step response…)', 'risposte (Risposta al gradino…)'))], grow: SYSTEM_PORT,
-    props: [
+    inputs: [DATA(L('responses (Step response…)', 'risposte (Risposta al gradino…)')), VIEW_IN], outputs: XPORTS_OUT, grow: SYSTEM_PORT,
+    props: [...XTOOLS,
       P('characteristics', 'checkbox', 'Show rise, peak and settling', 'Mostra salita, picco e assestamento', { default: true }),
       P('settle', 'number', 'Settling band (% of the final value)', 'Fascia di assestamento (% del valore finale)', { default: 2, min: 0.1, max: 50, enabledWhen: { characteristics: true } })],
   }, (el, c) => {
     const p = c.props;
-    mount(el, c, 'timeresp', { characteristics: p.characteristics !== false, settle: num(p.settle) > 0 ? num(p.settle) : 2 }, PREVIEW.timeresp);
+    bindView(c, mount(el, c, 'timeresp', { characteristics: p.characteristics !== false, settle: num(p.settle) > 0 ? num(p.settle) : 2, ...xToolsOptions(c) }, PREVIEW.timeresp));
   }),
 ];

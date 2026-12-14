@@ -1,7 +1,7 @@
 {
   "name": "logicstudio-controlcharts",
-  "version": "1.0.0",
-  "description": "Logic Studio: i grafici dei controlli automatici per le finestre dei progetti (diagramma di Bode, di Nyquist, carta di Nichols, mappa di poli e zeri, luogo delle radici, risposta nel tempo)",
+  "version": "1.1.0",
+  "description": "Logic Studio: i grafici dei controlli automatici per le finestre dei progetti (diagramma di Bode, di Nyquist, carta di Nichols, mappa di poli e zeri, luogo delle radici, risposta nel tempo; x collegata e cursori A e B)",
   "icon": { "glyph": "chart", "color": "#0f9d8a" },
   "kernel": "1",
   "provides": [

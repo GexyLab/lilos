@@ -33,6 +33,8 @@ Il grafico **non calcola** lo spettro: lo riceve già calcolato, per esempio dal
 | **Tempo reale: le colonne nuove a destra, a scorrimento** | sì/no | no | Vedi «Tempo reale». |
 | **Tempo mostrato in tempo reale (s)** | da 0,1 a 3600 | 10 | Quanti secondi si vedono. Attivo solo con il tempo reale. |
 | **Zoom con il mouse** | sì/no | sì | Rotella, trascinamento e doppio clic (vedi sotto). |
+| **Collega la x con (un nome comune ai grafici)** | testo | vuoto | I grafici della stessa finestra con lo stesso nome condividono zoom, spostamento e cursore. Vuoto: non collegato. |
+| **Cursori A e B (clic sul grafico)** | sì/no | no | Un clic mette il cursore A, il successivo il B. Vedi «Zoom, grafici collegati e cursori». |
 
 Lo Spettrogramma non ha **Legenda**, **Unità**, **Decimali** né **Punti tenuti**.
 
@@ -48,6 +50,7 @@ Lo Spettrogramma non ha **Legenda**, **Unità**, **Decimali** né **Punti tenuti
 | **vista intera** (`whole`) | impulso | Toglie lo zoom. Nascosta di serie: si mostra con l'occhio nelle Proprietà. |
 | **abilitato** (`enabled`) | sì/no | `false` lo rende più chiaro e lo spegne. |
 | **visibile** (`visible`) | sì/no | `false` lo nasconde. |
+| **vista x {min, max} (null: intera)** (`viewX`) | oggetto | Imposta la parte della x mostrata: `{min, max}` con numeri o date ISO; `null`: tutta. Nascosta nel blocco finché non è collegata. |
 
 ### Uscite
 
@@ -55,6 +58,9 @@ Lo Spettrogramma non ha **Legenda**, **Unità**, **Decimali** né **Punti tenuti
 |---|---|---|
 | **punto scelto (tempo, frequenza, dB)** (`picked`) | oggetto | La casella su cui chi guarda fa clic: `t` (secondi), `f` (Hz) e `db`. |
 | **Exception** (`error`) | oggetto | Come ogni blocco; oggi non ci passa niente. |
+| **vista x {min, max}** (`viewX`) | oggetto | Quando chi guarda ingrandisce o sposta: `{min, max}` (le date come testo ISO); `null`: vista intera. Nascosta nel blocco finché non è collegata. |
+| **cursore {cursor, x, values}** (`cursor`) | oggetto | A ogni clic con i cursori attivi: `{cursor: 'A' o 'B', x, values: {serie: valore}}`. Nascosta nel blocco finché non è collegata. |
+| **differenza A–B {dx, dy}** (`difference`) | oggetto | Quando i due cursori ci sono: `{a, b, dx, dy: {serie: Δ}}`, con `dx` = B − A (in secondi su un asse del tempo) e `dy` la differenza di ogni serie. Nascosta nel blocco finché non è collegata. |
 
 ## Come funziona
 
@@ -96,6 +102,16 @@ Nell'editor della finestra il tempo reale è spento e il grafico mostra dati inv
 **Punto scelto** manda un oggetto con `t`, `f` e `db`: il tempo, la frequenza e il valore della casella su cui fai clic. Passando con il mouse, un riquadro mostra gli stessi tre valori (tempo in s, frequenza in Hz, valore in dB) e una linea segna il tempo.
 
 **Vecchi lilOS.** Un lilOS più vecchio di 1.66.0 non conosce questo grafico: al suo posto compare «Serve lilOS 1.66.0 o successivo».
+
+## Zoom, grafici collegati e cursori
+
+**Collega la x con.** Scrivi lo stesso nome in più grafici della stessa finestra: condividono lo zoom e lo spostamento della x e il cursore al passaggio del mouse, e i loro riquadri di disegno sono allineati. Si collegano solo i grafici con la x dello stesso tipo (tempo con tempo, numeri con numeri). Lo si può fare tra Linee, Aree, Dispersione, Tempo reale, Gradini, Steli, Barre di errore, Spettrogramma, [Diagramma di Bode](ctlc.bode) e [Risposta nel tempo](ctlc.time).
+
+**Cursori A e B.** Con **Cursori A e B** acceso, un clic sul grafico mette il cursore A, il clic dopo il B; un terzo clic ricomincia da A. **Esc** li toglie. Un riquadro mostra **Δx**, **1/Δx** e il **Δ** di ogni serie. Il cursore al passaggio del mouse mostra il campione più vicino.
+
+**Porte nascoste.** Compaiono nel blocco solo quando le colleghi: l'ingresso **vista x** (cambia la parte di x mostrata) e le uscite **vista x** (quando chi guarda ingrandisce o sposta), **cursore** e **differenza** (vedi le tabelle delle porte).
+
+> Serve **lilOS 1.68.0** (SDK 0.52.0). Un lilOS più vecchio ignora queste impostazioni.
 
 ## Esempi
 

@@ -22,6 +22,8 @@ Un pallino per ogni misura, con una **barra verticale** che dice quanto è incer
 | **Unisci i punti** | sì/no | no | Una linea che passa per i pallini, in ordine di x. |
 | **Trattini alle estremità** | sì/no | sì | Un piccolo trattino orizzontale in cima e in fondo a ogni barra. |
 | **Nome dell'asse x** | testo (traducibile) | vuoto | Scritto sull'asse x e nella tabella. |
+| **Collega la x con (un nome comune ai grafici)** | testo | vuoto | I grafici della stessa finestra con lo stesso nome condividono zoom, spostamento e cursore. Vuoto: non collegato. |
+| **Cursori A e B (clic sul grafico)** | sì/no | no | Un clic mette il cursore A, il successivo il B. Vedi «Zoom, grafici collegati e cursori». |
 
 ## Porte del suo oggetto nello schema
 
@@ -33,6 +35,7 @@ Un pallino per ogni misura, con una **barra verticale** che dice quanto è incer
 | **pulisci** (`clear`) | impulso | Toglie tutti i dati. |
 | **abilitato** (`enabled`) | sì/no | `false` lo rende più chiaro e lo spegne. |
 | **visibile** (`visible`) | sì/no | `false` lo nasconde. |
+| **vista x {min, max} (null: intera)** (`viewX`) | oggetto | Imposta la parte della x mostrata: `{min, max}` con numeri o date ISO; `null`: tutta. Nascosta nel blocco finché non è collegata. |
 
 ### Uscite
 
@@ -40,6 +43,9 @@ Un pallino per ogni misura, con una **barra verticale** che dice quanto è incer
 |---|---|---|
 | **punto scelto** (`picked`) | oggetto | Il punto su cui chi guarda fa clic o preme **Invio**: `series`, `x`, `y`, `lo` e `hi`. |
 | **Exception** (`error`) | oggetto | Come ogni blocco; oggi non ci passa niente. |
+| **vista x {min, max}** (`viewX`) | oggetto | Quando chi guarda ingrandisce o sposta: `{min, max}` (le date come testo ISO); `null`: vista intera. Nascosta nel blocco finché non è collegata. |
+| **cursore {cursor, x, values}** (`cursor`) | oggetto | A ogni clic con i cursori attivi: `{cursor: 'A' o 'B', x, values: {serie: valore}}`. Nascosta nel blocco finché non è collegata. |
+| **differenza A–B {dx, dy}** (`difference`) | oggetto | Quando i due cursori ci sono: `{a, b, dx, dy: {serie: Δ}}`, con `dx` = B − A (in secondi su un asse del tempo) e `dy` la differenza di ogni serie. Nascosta nel blocco finché non è collegata. |
 
 ## Come funziona
 
@@ -74,6 +80,21 @@ Un pallino per ogni misura, con una **barra verticale** che dice quanto è incer
 **Scala logaritmica.** Con **Scala dei valori** su Logaritmica l'asse copre le decadi intere attorno ai valori, e **Minimo** e **Massimo** contano solo se maggiori di 0. I punti con y ≤ 0 non si disegnano e in alto a destra una nota dice quanti sono («2 valori ≤ 0 non mostrati»). Una barra che scende a 0 o sotto parte dal **fondo dell'asse**. Serve lilOS 1.66.0.
 
 **Zoom con il mouse.** Rotella, trascinamento, **Maiusc + trascina**, doppio clic per la vista intera, due dita sul touch, **+**, **−** e **0** da tastiera: come nel [Piano cartesiano](cart.plane).
+
+## Zoom, grafici collegati e cursori
+
+**Zoom con il mouse** (proprietà **Zoom con il mouse**, di serie acceso):
+
+- **Rotella** e **trascinamento** cambiano solo la x: la rotella ingrandisce attorno al puntatore, il trascinamento sposta la vista.
+- **Doppio clic** o tasto **0**: la vista intera. I tasti **+** e **−** ingrandiscono e rimpiccioliscono.
+
+**Collega la x con.** Scrivi lo stesso nome in più grafici della stessa finestra: condividono lo zoom e lo spostamento della x e il cursore al passaggio del mouse, e i loro riquadri di disegno sono allineati. Si collegano solo i grafici con la x dello stesso tipo (tempo con tempo, numeri con numeri). Lo si può fare tra Linee, Aree, Dispersione, Tempo reale, Gradini, Steli, Barre di errore, Spettrogramma, [Diagramma di Bode](ctlc.bode) e [Risposta nel tempo](ctlc.time).
+
+**Cursori A e B.** Con **Cursori A e B** acceso, un clic sul grafico mette il cursore A, il clic dopo il B; un terzo clic ricomincia da A. **Esc** li toglie. Un riquadro mostra **Δx**, **1/Δx** e il **Δ** di ogni serie. Il cursore al passaggio del mouse mostra il campione più vicino.
+
+**Porte nascoste.** Compaiono nel blocco solo quando le colleghi: l'ingresso **vista x** (cambia la parte di x mostrata) e le uscite **vista x** (quando chi guarda ingrandisce o sposta), **cursore** e **differenza** (vedi le tabelle delle porte).
+
+> Serve **lilOS 1.68.0** (SDK 0.52.0). Un lilOS più vecchio ignora queste impostazioni.
 
 ## Esempi
 

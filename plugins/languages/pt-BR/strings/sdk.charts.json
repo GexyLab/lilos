@@ -92,5 +92,8 @@
   "level": "Nível",
   "angle": "Ângulo",
   "beamwidth": "Largura em −3 dB",
-  "sidelobe": "Maior lóbulo lateral"
+  "sidelobe": "Maior lóbulo lateral",
+  "difference": "Diferença",
+  "keysCursors": "Clique: cursor A, depois B. Esc: sem cursores.",
+  "keysAxis": "Roda sobre um eixo: zoom desse eixo."
 }

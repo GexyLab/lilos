@@ -92,5 +92,8 @@
   "level": "Seviye",
   "angle": "Açı",
   "beamwidth": "−3 dB genişliği",
-  "sidelobe": "En yüksek yan lob"
+  "sidelobe": "En yüksek yan lob",
+  "difference": "Fark",
+  "keysCursors": "Tıklama: imleç A, sonra B. Esc: imleç yok.",
+  "keysAxis": "Bir eksen üzerinde tekerlek: o ekseni yakınlaştır."
 }

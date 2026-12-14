@@ -115,7 +115,7 @@ Se il grafico deve mostrare la storia anche a chi apre la finestra più tardi, t
 
 - **Legenda**: compare da due serie in su (proprietà **Legenda**). Un clic su una voce spegne o riaccende quella serie; una serie spenta tiene il suo colore e il suo posto.
 - **Colori**: `standard` (8 colori, sempre nello stesso ordine; dalla nona serie le linee sono tratteggiate) o `blue` (6 toni di blu). Nell'IDE le due scelte si vedono con questi nomi.
-- **Un solo asse dei valori**, a sinistra (per Barre: in basso). **Minimo** e **Massimo** lo fissano; vuoti, si adattano ai dati con numeri tondi.
+- **Un asse dei valori**, a sinistra (per Barre: in basso); Linee, Tempo reale, Dispersione, Aree e Steli possono averne fino a 4 (vedi «Più assi, grafici collegati e cursori»). **Minimo** e **Massimo** lo fissano; vuoti, si adattano ai dati con numeri tondi.
 - **Unità**: scritta sopra l'asse, dopo ogni valore nel riquadro e nell'intestazione della vista tabella. **Decimali**: le cifre dopo la virgola nel riquadro e nella tabella (da 0 a 10; vuoto: fino a 3, quante servono). Le etichette dell'asse usano i decimali del passo dell'asse.
 - **Riquadro dei valori**: passando con il mouse compare un riquadro con i valori del punto più vicino; una linea guida segna la x.
 - **Strumenti** (proprietà **Pulsanti vista tabella, PNG e CSV**): in alto a destra tre pulsanti: **Mostra come tabella** (gli stessi dati in una tabella, al massimo 500 righe a schermo: «Sono mostrate solo le prime 500 righe.»), **Salva come PNG** (l'immagine con titolo e legenda, a doppia risoluzione) e **Salva come CSV** (tutte le righe; virgola come separatore, punto nei decimali, date ISO, UTF-8). Il file si chiama come il titolo del grafico (o come il tipo, per esempio «Grafico a linee.csv»). La tabella e il CSV contengono anche le serie spente.
@@ -184,10 +184,22 @@ Le Colonne mostrano tre mesi con due colonne ciascuno (Nord e Sud) e la legenda;
 
 Un clic sulla colonna di febbraio manda `{"category": "Feb", "values": {"Nord": 15, "Sud": 11}, "index": 1, "series": "Nord", "y": 15}`; [Get proprietà (obj.campo)](core.get) ne prende `category` e l'[Etichetta](ui.label) mostra «Feb».
 
+## Più assi, grafici collegati e cursori
+
+Da **Grafici 1.4.0** (lilOS 1.68.0, SDK 0.52.0):
+
+- **Più assi dei valori**: Linee, Tempo reale, Dispersione, Aree (non impilate) e Steli hanno fino a **4 assi dei valori** (proprietà **Assi dei valori**): l'asse 1 dentro a sinistra, il 2 dentro a destra, il 3 fuori a sinistra, il 4 fuori a destra. Ogni serie sceglie il suo asse con l'impostazione **Asse dei valori** della sua porta (Linee e Tempo reale) o con il campo `axis: n` nei dati, per esempio `[{ "name": "pressione", "axis": 2, "data": [...] }]`. In Linee e Tempo reale **Disposizione degli assi** può dare un pannello per asse, uno sopra l'altro, con la stessa x.
+- **Zoom**: rotella e trascinamento cambiano la x; **Maiusc + trascina** un rettangolo ingrandisce la x e tutti gli assi; la rotella sopra un asse ingrandisce solo quello; doppio clic o tasto **0** per la vista intera; tasti **+** e **−**. Si spegne con **Zoom con il mouse**.
+- **Collega la x con**: i grafici della stessa finestra con lo stesso nome condividono zoom, spostamento e cursore, se la loro x è dello stesso tipo (tempo con tempo, numeri con numeri). Vale per Linee, Aree, Dispersione, Tempo reale, Gradini, Steli, Barre di errore, Spettrogramma e per [Bode](ctlc.bode) e [Risposta nel tempo](ctlc.time).
+- **Cursori A e B**: un clic mette A, il successivo B; **Esc** li toglie; un riquadro mostra Δx, 1/Δx e il Δ di ogni serie.
+- **Porte nascoste** (si mostrano quando le colleghi): ingresso **vista x** e uscite **vista x**, **cursore** e **differenza**.
+
+Ogni pagina dei grafici elenca le sue impostazioni. Su un lilOS più vecchio queste impostazioni sono ignorate.
+
 ## Limiti noti
 
-- I grafici nel tempo mostrano gli ultimi secondi che scegli: **non si possono ingrandire** né spostare con il mouse.
-- Un solo asse dei valori: due misure con scale molto diverse (gradi e percentuali) stanno meglio in due grafici.
+- I grafici nel tempo mostrano gli ultimi secondi che scegli; con **Zoom con il mouse** si possono ingrandire e spostare (da Grafici 1.4.0, lilOS 1.68.0).
+- Colonne, Barre, Istogramma, Box plot, Torta, Radar e Mappa di calore hanno un solo asse dei valori: due misure con scale molto diverse (gradi e percentuali) stanno meglio in due grafici, o in Linee con più assi.
 - La storia costruita con **aggiungi punto** vive nella finestra aperta: vedi sopra «I punti stanno nella finestra, non nel programma».
 - Torta: al massimo 6 fette (le più piccole diventano «Altro»). Radar: da 3 a 12 assi.
 

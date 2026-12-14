@@ -3,7 +3,7 @@
  *
  *   [1, 2, 3]                                   one series, x = position
  *   [{ x, y }, …] or [[x, y], …]                one series (x: number, Date, ISO text or category)
- *   [{ name, data: […] }, …]                     several series
+ *   [{ name, data: […], axis? }, …]              several series (axis: the value axis 1…4, see axes.js)
  *   { Nord: […], Sud: […] }                      several series by name
  *   { Nord: 3, Sud: 5 }                          one series of categories (a pie: name → value)
  *   { gen: { Nord: 3, Sud: 5 }, feb: {…} }       categories × series
@@ -29,14 +29,14 @@ export function toSeries(v) {
     const dataOf = s => s.data ?? s.points ?? s.values;
     if (v.every(s => isPlain(s) && (Array.isArray(dataOf(s)) || isPlain(dataOf(s))))) {
       // a series' data may also be an object name → value
-      return v.map(s => ({ name: String(s.name ?? s.label ?? ''), color: safeColor(s.color), data: isPlain(dataOf(s)) ? Object.entries(dataOf(s)).map(([x, y]) => ({ x, y })) : dataOf(s) }));
+      return v.map(s => ({ name: String(s.name ?? s.label ?? ''), color: safeColor(s.color), ...axisField(s), data: isPlain(dataOf(s)) ? Object.entries(dataOf(s)).map(([x, y]) => ({ x, y })) : dataOf(s) }));
     }
     if (v.every(isPlain) && !v.some(r => Y_KEYS.some(k => r[k] !== undefined))) return fromRows(v);
     return [{ name: '', data: v }];
   }
   if (isPlain(v)) {
     if (Array.isArray(v.series)) return toSeries(v.series);
-    if (Array.isArray(v.data)) return [{ name: String(v.name ?? ''), color: safeColor(v.color), data: v.data }];
+    if (Array.isArray(v.data)) return [{ name: String(v.name ?? ''), color: safeColor(v.color), ...axisField(v), data: v.data }];
     const entries = Object.entries(v);
     if (!entries.length) return [];
     if (entries.every(([, x]) => Array.isArray(x))) return entries.map(([name, data]) => ({ name, data }));
@@ -47,6 +47,12 @@ export function toSeries(v) {
     return [{ name: '', data: entries.map(([x, y]) => ({ x, y })) }];
   }
   return [];
+}
+
+/** { axis } when a series names its value axis (1…4), else nothing. */
+export function axisField(s) {
+  const n = toNumber(s?.axis);
+  return Number.isInteger(n) && n >= 1 && n <= 4 ? { axis: n } : {};
 }
 
 /** Rows of a table: the first text field (or x, name, label…) is x, every numeric field a series. */

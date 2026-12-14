@@ -93,6 +93,9 @@ export function frame(ctx, { x, y, square = false, zoom = 'xy', top = null, bott
     yt = ticksOf(ctx, y, range.y0, range.y1, Math.max(2, Math.min(10, Math.floor(ph / 34))));
     if (left === null) L = Math.ceil(Math.max(0, ...yt.ticks.map(v => textWidth(yt.text(v), font)))) + 12;
   }
+  // linked charts line up their boxes (ctx.align: the widest margins of the group, charts.js)
+  const natural = { l: L, r: right };
+  if (ctx.align) { L = Math.max(L, ctx.align.l); R = w - Math.max(right, ctx.align.r); pw = Math.max(20, R - L); }
   const B = T + ph;
   const sx = u => L + (u - range.x0) / ((range.x1 - range.x0) || 1) * pw;
   const sy = u => B - (u - range.y0) / ((range.y1 - range.y0) || 1) * ph;
@@ -137,7 +140,7 @@ export function frame(ctx, { x, y, square = false, zoom = 'xy', top = null, bott
     /** Whether a px point is inside the box. */
     inside: (px, py) => px >= L - 1 && px <= R + 1 && py >= T - 1 && py <= B + 1,
     /** The fields charts.js needs to zoom (merged into the layout of the kind). */
-    zoomLayout: () => ({ range: { ...range }, full: { ...full }, plot: { l: L, t: T, r: R, b: B }, logX: !!x.log, logY: !!y.log }),
+    zoomLayout: () => ({ range: { ...range }, full: { ...full }, plot: { l: L, t: T, r: R, b: B }, logX: !!x.log, logY: !!y.log, natural }),
   };
 }
 
