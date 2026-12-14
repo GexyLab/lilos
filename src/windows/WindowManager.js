@@ -233,6 +233,12 @@ export class WindowManager extends Emitter {
         this.canvas.changed();
       }
       dialog.flash?.();
+      // The keys go to the dialog: the focus goes back into it when it was elsewhere
+      if (!dialog.el.contains(document.activeElement)) {
+        const field = [...dialog.body.querySelectorAll('input, textarea, select, button, [tabindex]:not([tabindex="-1"])')]
+          .find(el => !el.disabled && !el.closest('[inert], [hidden]') && el.getClientRects().length);
+        field?.focus();
+      }
       win = dialog;
     }
     if (win) {

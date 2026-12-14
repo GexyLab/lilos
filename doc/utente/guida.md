@@ -2388,6 +2388,8 @@ Fai clic su una finestra per portarla davanti alle altre. Mentre una finestra è
 
 Ogni app ha di solito una sola finestra: avviandola di nuovo torna in primo piano quella già aperta. Un'app installata può avere anche altre finestre (per esempio una per le impostazioni); ognuna è unica allo stesso modo.
 
+Alcune finestre restano **sempre in primo piano**, sopra le altre (per esempio la finestra dei blocchi di Logic Studio o la tastiera a schermo). I messaggi e le finestre di dialogo di un'app, come la finestra per scegliere un file, vanno comunque sopra le finestre sempre in primo piano della stessa app. Finché la finestra per scegliere un file è aperta, le altre finestre dell'app non si usano: un clic su di loro la fa lampeggiare.
+
 La rotella sopra il contenuto di una finestra lo fa scorrere; Ctrl + rotella fa sempre zoom.
 
 ### Barre dei menu, degli strumenti e multifunzione

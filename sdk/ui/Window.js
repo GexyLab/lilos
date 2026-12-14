@@ -211,7 +211,8 @@ export class Window extends Emitter {
     if (this.el.classList.contains('blocked') === blocked) return;
     this.el.classList.toggle('blocked', blocked);
     for (const part of [this.titlebar, this.body, this.edgeLayer]) part.inert = blocked;
-    if (blocked) this.el.append(h('div', { class: 'win-blocker', 'aria-hidden': 'true' }));
+    // A press on it must not take the focus away from the dialog (the browser would give it to the page)
+    if (blocked) this.el.append(h('div', { class: 'win-blocker', 'aria-hidden': 'true', onmousedown: e => e.preventDefault() }));
     else this.el.querySelector(':scope > .win-blocker')?.remove();
   }
 

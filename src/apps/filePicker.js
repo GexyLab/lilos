@@ -12,6 +12,8 @@ const { t } = locale.define('lilos:apps.filePicker', {
  * Window to choose a file of lilOS (optionally only some extensions) or, with kind: 'folder', a
  * folder; `within` limits the choice to a folder and what it contains, `exclude` hides a subtree
  * (e.g. the folder being moved). Resolves with the node, or null if the user closes it.
+ * It is a dialog (modal): until it closes, the windows its app opened before it cannot be used, and
+ * it stays above the app's on-top windows (Logic Studio's blocks).
  *
  *   const node = await pickFile(openWindow, { title: 'Scegli lo schema', exts: ['json'] });
  *   const dir = await pickFile(openWindow, { kind: 'folder', within: rootId, exclude: movingId });
@@ -33,6 +35,8 @@ export function pickFile(openWindow, { title = t('title'), exts = null, text = '
     const win = new Window({
       title, icon: folders ? 'folder' : 'file', width: 460, height: 380, minWidth: 340, minHeight: 240,
       controls: { minimize: false, maximize: false },
+      // A dialog: the app waits for the choice, and it stays above the app's on-top windows (lilOS 1.68.2)
+      modal: true,
     });
     win.el.classList.add('picker-window');
     let chosen = all[0]?.id ?? null;
