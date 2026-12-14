@@ -41,6 +41,10 @@ const yScaleProp = P('yScale', 'select', 'Scale of the values', 'Scala dei valor
 const logLabelsProp = P('logLabels', 'select', 'Labels of the log axes', 'Etichette degli assi logaritmici', { default: 'si', options: [O('si', 'Prefixes (1k, 10k)', 'Prefissi (1k, 10k)'), O('pow', 'Powers (10³)', 'Potenze (10³)')] });
 const LOG_XY = [xScaleProp, yScaleProp, logLabelsProp];
 const LOG_Y = [yScaleProp, logLabelsProp];
+// LogicUI names the wrapper of a component lui-<last part of the type>: for charts.box that is
+// lui-box, the class of the containers (display: flex, and in the editor the dashed outline and
+// the drop target of a container). The Box plot is not a container: it drops the class.
+const boxWrap = el => { el.classList.remove('lui-box'); el.classList.add('lui-boxplot'); return el; };
 
 function def(type, icon, label, spec, render) {
   return {
@@ -349,7 +353,7 @@ export const components = [
       P('whisker', 'number', 'Whiskers (IQR, 0: min and max)', 'Baffi (IQR, 0: minimo e massimo)', { default: 1.5, min: 0, max: 10 }),
       P('mean', 'checkbox', 'Mark the mean', 'Segna la media', { default: false }),
       P('points', 'checkbox', 'Show every value', 'Mostra ogni valore', { default: false })],
-  }, (el, c) => bindNew(c, mountNew(el, c, 'box', { whisker: num(c.props.whisker) >= 0 ? num(c.props.whisker) : 1.5, mean: c.props.mean === true, points: c.props.points === true }, () => PREVIEW.box(c)))),
+  }, (el, c) => bindNew(c, mountNew(boxWrap(el), c, 'box', { whisker: num(c.props.whisker) >= 0 ? num(c.props.whisker) : 1.5, mean: c.props.mean === true, points: c.props.points === true }, () => PREVIEW.box(c)))),
 
   def('charts.radar', 'globe', L('Radar', 'Radar'), {
     inputs: [{ name: 'data', type: 'any', label: L('data (name → value)', 'dati (nome → valore)') }], outputs: [{ ...PICKED, label: L('picked axis', 'asse scelto') }],
