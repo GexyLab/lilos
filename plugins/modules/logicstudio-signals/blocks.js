@@ -866,6 +866,8 @@ export const blocks = [
     config: [
       { key: 'segment', type: 'number', default: 256, min: 2, label: L('Segment (samples)', 'Segmento (campioni)') },
       { key: 'overlap', type: 'number', default: 50, min: 0, max: 99, label: L('Overlap (%)', 'Sovrapposizione (%)') },
+      // version 1.4.0: each segment padded with zeros up to N points (0 = as long as the segment)
+      { key: 'nfft', type: 'number', default: 0, min: 0, label: L('FFT points (0 = same as the segment)', 'Punti FFT (0 = uguale al segmento)') },
       F_WINDOW('hann'), F_BETA, F_ALPHA,
       { key: 'range', type: 'number', default: 100, min: 10, max: 300, label: L('Range shown (dB under the maximum)', 'Intervallo mostrato (dB sotto il massimo)') },
       F_LISTFS,
@@ -877,20 +879,25 @@ export const blocks = [
       nper = Math.min(nper, n);
       if (nper < 2) throw new Error('Servono almeno 2 campioni');
       const step = Math.max(1, Math.round(nper * (1 - Math.min(99, Math.max(0, cnum(b, 'overlap', 50))) / 100)));
-      const frames = Math.floor((n - nper) / step) + 1, bins = Math.floor(nper / 2) + 1;
+      const nfftSet = Math.round(cnum(b, 'nfft', 0));
+      if (!(nfftSet >= 0)) throw new Error('Punti FFT non validi');
+      if (nfftSet && nfftSet < nper) throw new Error(`Punti FFT deve essere almeno uguale al segmento (${nper})`);
+      const nfft = nfftSet || nper;
+      const frames = Math.floor((n - nper) / step) + 1, bins = Math.floor(nfft / 2) + 1;
       if (frames * bins > 4 * maxN(b)) throw new Error(`Spettrogramma troppo grande: ${frames} × ${bins} celle, al massimo ${4 * maxN(b)} (allunga il segmento o riduci la sovrapposizione)`);
       const w = winOf(b, nper), s2 = w.reduce((a, v) => a + v * v, 0);
       const cols = [];
       let top = DB_FLOOR;
       for (let k = 0; k < frames; k++) {
-        const seg = Array.from(s.x.subarray(k * step, k * step + nper), (v, i) => v * w[i]);
+        const seg = new Array(nfft).fill(0);
+        for (let i = 0; i < nper; i++) seg[i] = s.x[k * step + i] * w[i];
         const X = D.fft(seg);
         const col = [];
-        for (let j = 0; j < bins; j++) { const p = (X.re[j] ** 2 + X.im[j] ** 2) / (s.fs * s2) * (j && !(nper % 2 === 0 && j === nper / 2) ? 2 : 1); const d = db10(p); col.push(d); if (d > top) top = d; }
+        for (let j = 0; j < bins; j++) { const p = (X.re[j] ** 2 + X.im[j] ** 2) / (s.fs * s2) * (j && !(nfft % 2 === 0 && j === nfft / 2) ? 2 : 1); const d = db10(p); col.push(d); if (d > top) top = d; }
         cols.push(col);
       }
       const floor = top - cnum(b, 'range', 100);
-      const df = s.fs / nper;
+      const df = s.fs / nfft;
       const freqs = Array.from({ length: bins }, (_, j) => round12(j * df));
       const times = Array.from({ length: frames }, (_, k) => round12(s.t0 + (k * step + nper / 2) / s.fs));
       // rows: highest frequency first, so that low frequencies sit at the bottom of the map

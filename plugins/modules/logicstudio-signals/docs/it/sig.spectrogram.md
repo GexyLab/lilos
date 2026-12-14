@@ -26,6 +26,7 @@ Mostra **come cambia lo spettro nel tempo**. Il segnale è tagliato in finestre 
 |---|---|---|---|
 | **Segmento (campioni)** (`segment`) | 2 o più | 256 | La lunghezza di ogni finestra, in campioni. Se il segnale è più corto, diventa lungo quanto il segnale. |
 | **Sovrapposizione (%)** (`overlap`) | da 0 a 99 | 50 | Di quanto una finestra si sovrappone alla precedente. |
+| **Punti FFT (0 = uguale al segmento)** (`nfft`) | 0, oppure almeno quanto il **Segmento** | 0 | Dal pacchetto 1.4.0. I punti di ogni FFT: ogni segmento è allungato con zeri fino a questo numero (in MATLAB è `nfft`). Le righe diventano `Punti FFT/2 + 1`, più fitte in frequenza. Qualsiasi numero, non solo potenze di 2. Con 0 i punti sono quanti il segmento, come prima della 1.4.0. |
 | **Finestra** (`window`) | Rettangolare, Hann, Hamming, Blackman, Blackman-Harris, Flat-top, Bartlett, Kaiser, Tukey | Hann | La finestra applicata a ogni segmento. |
 | **β di Kaiser** (`beta`) | da 0 a 50 | 8,6 | Si vede solo con la finestra **Kaiser**. |
 | **α di Tukey (parte che scende)** (`alpha`) | da 0 a 1 | 0,5 | Si vede solo con la finestra **Tukey**. |
@@ -35,10 +36,10 @@ Mostra **come cambia lo spettro nel tempo**. Il segnale è tagliato in finestre 
 ## Come funziona
 
 - Le finestre sono `Segmento` campioni; la prossima parte `Segmento · (1 − Sovrapposizione/100)` campioni dopo (almeno 1). Le finestre intere sono `⌊(N − Segmento)/passo⌋ + 1`; i campioni finali che non bastano per una finestra sono lasciati fuori.
-- Ogni finestra è moltiplicata per la finestra scelta e passa nella FFT. Il valore di ogni cella è la **densità di potenza** della finestra, in dB (10·log10), come nella [densità spettrale](sig.psd) ma senza media.
+- Ogni finestra è moltiplicata per la finestra scelta, allungata con zeri fino ai **Punti FFT** (se sono più del segmento) e passa nella FFT. Il valore di ogni cella è la **densità di potenza** della finestra, in dB (10·log10), come nella [densità spettrale](sig.psd) ma senza media.
 - Le righe vanno **dalla frequenza più alta a 0**: nella mappa di calore le basse frequenze stanno quindi in basso, come in ogni spettrogramma.
 - Il massimo di tutta la griglia fissa il livello più alto; i valori sono arrotondati a 0,01 dB.
-- La griglia ha `finestre × (Segmento/2 + 1)` celle e non può superare **4 volte il limite** `signalSamples` (262144 di serie). Se è troppo grande, allunga il segmento o riduci la sovrapposizione.
+- La griglia ha `finestre × (Punti FFT/2 + 1)` celle (con Punti FFT a 0: `Segmento/2 + 1`) e non può superare **4 volte il limite** `signalSamples` (262144 di serie). Se è troppo grande, allunga il segmento, riduci la sovrapposizione o i Punti FFT.
 
 ## Un po' di teoria
 
@@ -50,6 +51,8 @@ C'è un compromesso inevitabile tra tempo e frequenza:
 - una finestra **corta** localizza bene un evento nel tempo ma ha frequenze poco nette.
 
 Non esiste una scelta migliore in assoluto: dipende dal segnale. Un tono stabile vuole finestre lunghe; un colpo secco, finestre corte. La **sovrapposizione** non migliora la risoluzione: rende solo la mappa più liscia nel tempo e fa pesare di più i campioni ai bordi, che la finestra attenua. Il solito 50% con Hann è un buon punto di partenza.
+
+Anche i **Punti FFT** non migliorano la risoluzione: due frequenze vicine si separano solo con un segmento più lungo. Gli zeri aggiunti calcolano lo stesso spettro in più punti (`Δf = fs/Punti FFT`), così righe e picchi escono più lisci e la frequenza di un picco si legge meglio. Per esempio Segmento 1024, Sovrapposizione 90% e Punti FFT 4096 sulla voce registrata a 16 kHz danno righe ogni 3,9 Hz invece che ogni 15,6 Hz.
 
 ## Esempi
 
@@ -89,6 +92,8 @@ Un [Chirp](sig.chirp) che va da 50 a 400 Hz in pochi secondi disegna nella mappa
 | Il segnale ha samples e im di lunghezze diverse | La parte immaginaria ha un numero di campioni diverso. |
 | Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) | Il segnale supera il limite `signalSamples` (65536 di serie). Vedi [i limiti](logicstudio-engine/limits). |
 | Il segmento deve avere almeno 2 campioni | **Segmento** è minore di 2. |
+| Punti FFT non validi | **Punti FFT** è minore di 0 o non è un numero. |
+| Punti FFT deve essere almeno uguale al segmento (…) | **Punti FFT** non è 0 ed è minore del segmento (tra parentesi, il segmento usato). |
 | Servono almeno 2 campioni | Il segnale ha meno di 2 campioni. |
 | Spettrogramma troppo grande: … × … celle, al massimo … (allunga il segmento o riduci la sovrapposizione) | Le celle (finestre × righe) superano 4 volte il limite `signalSamples`. |
 | Finestra sconosciuta: … | La finestra scelta nelle Proprietà non esiste (configurazione scritta a mano). |

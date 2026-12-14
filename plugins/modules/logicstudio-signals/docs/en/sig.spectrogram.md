@@ -26,6 +26,7 @@ Shows **how the spectrum changes over time**. The signal is cut into short overl
 |---|---|---|---|
 | **Segment (samples)** (`segment`) | 2 or more | 256 | The length of each window, in samples. If the signal is shorter, it becomes as long as the signal. |
 | **Overlap (%)** (`overlap`) | 0 to 99 | 50 | How much a window overlaps the previous one. |
+| **FFT points (0 = same as the segment)** (`nfft`) | 0, or at least the **Segment** | 0 | Since package 1.4.0. The points of each FFT: each segment is padded with zeros up to this number (MATLAB's `nfft`). The rows become `FFT points/2 + 1`, closer together in frequency. Any number, not only powers of 2. With 0 the points are as many as the segment, as before 1.4.0. |
 | **Window** (`window`) | Rectangular, Hann, Hamming, Blackman, Blackman-Harris, Flat-top, Bartlett, Kaiser, Tukey | Hann | The window applied to each segment. |
 | **Kaiser β** (`beta`) | 0 to 50 | 8.6 | Only visible with the **Kaiser** window. |
 | **Tukey α (tapered part)** (`alpha`) | 0 to 1 | 0.5 | Only visible with the **Tukey** window. |
@@ -35,10 +36,10 @@ Shows **how the spectrum changes over time**. The signal is cut into short overl
 ## How it works
 
 - The windows are `Segment` samples long; the next one starts `Segment · (1 − Overlap/100)` samples later (at least 1). The number of whole windows is `⌊(N − Segment)/step⌋ + 1`; the final samples that are not enough for a window are left out.
-- Each window is multiplied by the chosen window function and goes through the FFT. The value of each cell is the **power density** of the window, in dB (10·log10), as in the [power spectral density](sig.psd) but without averaging.
+- Each window is multiplied by the chosen window function, padded with zeros up to the **FFT points** (when they are more than the segment) and goes through the FFT. The value of each cell is the **power density** of the window, in dB (10·log10), as in the [power spectral density](sig.psd) but without averaging.
 - The rows go **from the highest frequency down to 0**: in the heat map the low frequencies are therefore at the bottom, as in every spectrogram.
 - The maximum of the whole grid sets the top level; the values are rounded to 0.01 dB.
-- The grid has `windows × (Segment/2 + 1)` cells and cannot exceed **4 times the limit** `signalSamples` (262144 by default). If it is too big, make the segment longer or reduce the overlap.
+- The grid has `windows × (FFT points/2 + 1)` cells (with FFT points at 0: `Segment/2 + 1`) and cannot exceed **4 times the limit** `signalSamples` (262144 by default). If it is too big, make the segment longer, or reduce the overlap or the FFT points.
 
 ## A bit of theory
 
@@ -50,6 +51,8 @@ There is an unavoidable trade-off between time and frequency:
 - a **short** window locates an event well in time but has fuzzy frequencies.
 
 There is no best choice in absolute terms: it depends on the signal. A steady tone wants long windows; a sharp click, short ones. The **overlap** does not improve the resolution: it only makes the map smoother in time and gives more weight to the samples at the edges, which the window attenuates. The usual 50% with Hann is a good starting point.
+
+The **FFT points** do not improve the resolution either: two close frequencies separate only with a longer segment. The added zeros compute the same spectrum at more points (`Δf = fs/FFT points`), so rows and peaks come out smoother and the frequency of a peak reads better. For example Segment 1024, Overlap 90% and FFT points 4096 on a voice recorded at 16 kHz give a row every 3.9 Hz instead of every 15.6 Hz.
 
 ## Examples
 
@@ -89,6 +92,8 @@ A [Chirp](sig.chirp) going from 50 to 400 Hz in a few seconds draws a rising dia
 | Il segnale ha samples e im di lunghezze diverse ("samples and im have different lengths") | The imaginary part has a different number of samples. |
 | Segnale troppo lungo: … campioni, al massimo … (Pannello di controllo → Logic Studio → Limiti) ("Signal too long") | The signal exceeds the `signalSamples` limit (65536 by default). See [the limits](logicstudio-engine/limits). |
 | Il segmento deve avere almeno 2 campioni ("The segment must have at least 2 samples") | **Segment** is below 2. |
+| Punti FFT non validi ("Invalid FFT points") | **FFT points** is below 0 or not a number. |
+| Punti FFT deve essere almeno uguale al segmento (…) ("FFT points must be at least the segment") | **FFT points** is not 0 and is below the segment (in brackets, the segment used). |
 | Servono almeno 2 campioni ("At least 2 samples are needed") | The signal has fewer than 2 samples. |
 | Spettrogramma troppo grande: … × … celle, al massimo … (allunga il segmento o riduci la sovrapposizione) ("Spectrogram too big: … cells, at most …") | The cells (windows × rows) exceed 4 times the `signalSamples` limit. |
 | Finestra sconosciuta: … ("Unknown window") | The window chosen in Properties does not exist (hand-written configuration). |
