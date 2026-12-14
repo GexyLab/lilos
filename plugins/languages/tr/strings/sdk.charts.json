@@ -36,5 +36,9 @@
   "step": "Zaman içinde durumlar",
   "heatmap": "Isı haritası",
   "radar": "Radar grafik",
-  "spark": "Sparkline"
+  "spark": "Sparkline",
+  "cartesian": "Kartezyen grafik",
+  "whole": "Tüm görünüm",
+  "zoomed": "Yakınlaştırma ×{n}",
+  "keysZoom": "+ ve −: yakınlaştırma. 0: tüm görünüm."
 }

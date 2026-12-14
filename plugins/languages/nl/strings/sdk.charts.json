@@ -36,5 +36,9 @@
   "step": "Toestanden in de tijd",
   "heatmap": "Heatmap",
   "radar": "Radardiagram",
-  "spark": "Sparkline"
+  "spark": "Sparkline",
+  "cartesian": "Cartesisch diagram",
+  "whole": "Volledige weergave",
+  "zoomed": "Zoom ×{n}",
+  "keysZoom": "+ en −: zoomen. 0: volledige weergave."
 }

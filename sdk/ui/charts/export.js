@@ -26,6 +26,15 @@ export function tableOf(kind, model, opts, t) {
   if (kind === 'scatter') {
     return { head: [t('series'), 'x', 'y'], rows: series.flatMap((se, i) => se.points.filter(p => finite(p.y)).map(p => [name(se, i), p.x, p.y])), types: ['text', model.xType === 'time' ? 'time' : 'num', 'num'] };
   }
+  if (kind === 'cartesian') {
+    // one row per point, in the order they came; z only when some point has it
+    const hasZ = series.some(se => se.points.some(p => finite(p.z)));
+    return {
+      head: [t('series'), opts.xLabel || 'x', opts.yLabel || 'y', ...(hasZ ? ['z'] : [])],
+      rows: series.flatMap((se, i) => se.points.filter(p => finite(p.x) && finite(p.y)).map(p => [name(se, i), p.x, p.y, ...(hasZ ? [finite(p.z) ? p.z : null] : [])])),
+      types: ['text', 'num', 'num', ...(hasZ ? ['num'] : [])],
+    };
+  }
   if (kind === 'histogram') {
     const per = series.map(se => se.points.map(p => p.y).filter(finite));
     const all = per.flat();
@@ -74,9 +83,10 @@ const PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity
 
 /**
  * The chart as a PNG Blob: title, legend and the drawing, on the chart's background. The styles
- * (theme variables) are written into a copy of the SVG, which then needs nothing else.
+ * (theme variables) are written into a copy of the SVG, which then needs nothing else; `layers`
+ * (canvases of the same size) go over it.
  */
-export async function pngOf(svg, { background = '#fff', ink = '#000', dim = '#666', font = 'sans-serif', title = '', legend = [], scale = 2 } = {}) {
+export async function pngOf(svg, { background = '#fff', ink = '#000', dim = '#666', font = 'sans-serif', title = '', legend = [], scale = 2, layers = [] } = {}) {
   const w = Number(svg.getAttribute('width')) || 300, h = Number(svg.getAttribute('height')) || 150;
   const clone = svg.cloneNode(true);
   const src = svg.querySelectorAll('*'), dst = clone.querySelectorAll('*');
@@ -112,6 +122,8 @@ export async function pngOf(svg, { background = '#fff', ink = '#000', dim = '#66
       y += 22;
     }
     c.drawImage(img, pad, y, w, h);
+    // canvases over the drawing (the points of a cartesian chart)
+    for (const layer of layers) if (layer?.width) c.drawImage(layer, pad, y, w, h);
     return await new Promise((res, rej) => canvas.toBlob(b => (b ? res(b) : rej(new Error('PNG: no image'))), 'image/png'));
   } finally {
     URL.revokeObjectURL(url);

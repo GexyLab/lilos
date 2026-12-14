@@ -36,5 +36,9 @@
   "step": "随时间变化的状态",
   "heatmap": "热力图",
   "radar": "雷达图",
-  "spark": "迷你图"
+  "spark": "迷你图",
+  "cartesian": "笛卡尔坐标图",
+  "whole": "完整视图",
+  "zoomed": "缩放 ×{n}",
+  "keysZoom": "+ 和 −：缩放。0：完整视图。"
 }

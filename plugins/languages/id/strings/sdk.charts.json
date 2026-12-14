@@ -36,5 +36,9 @@
   "step": "Status dari waktu ke waktu",
   "heatmap": "Peta panas",
   "radar": "Grafik radar",
-  "spark": "Sparkline"
+  "spark": "Sparkline",
+  "cartesian": "Grafik kartesius",
+  "whole": "Tampilan penuh",
+  "zoomed": "Zoom ×{n}",
+  "keysZoom": "+ dan −: zoom. 0: tampilan penuh."
 }

@@ -257,7 +257,7 @@ A complete example, with containers, a button that opens another window and a Fr
 | `…props` | The properties, with the internal keys. When the window opens, every value is cleaned up: a number outside the limits goes to the limit, a choice that does not exist goes back to the default one, a text is cut at 4000 characters. |
 | `…children` | Only in containers: the components inside, in order. |
 | `…layout` | Only inside a **Free area**: `x`, `y` (and, optional, `w`, `h`) in pixels, from 0 to 10000. |
-| `…added` | The added ports of a component that provides them: `{ "inputs": [{ "id": "x1", "name": "serra" }], "outputs": [] }`. |
+| `…added` | The added ports of a component that provides them: `{ "inputs": [{ "id": "x1", "name": "serra" }], "outputs": [] }`. A port may have its settings in `props` (those the component provides for its added ports, for example the style of a stream of the Cartesian plane: `{ "id": "x1", "name": "arm", "props": { "line": "smooth", "paint": "value" } }`); missing ones take the default. |
 
 What happens with an old or damaged file: a component without a valid id or with a repeated id gets a new one (careful: an object in a schema that looked for it with the old id no longer finds it); a component beyond 32 levels of containers disappears; a missing `root` becomes an empty Column; a component of a package that is not installed shows as a box with its type. The engine counts **all** the components, containers and `root` included, for the limit of 200.
 

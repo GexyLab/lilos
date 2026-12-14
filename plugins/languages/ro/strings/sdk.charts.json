@@ -36,5 +36,9 @@
   "step": "Stări în timp",
   "heatmap": "Hartă termică",
   "radar": "Grafic radar",
-  "spark": "Sparkline"
+  "spark": "Sparkline",
+  "cartesian": "Grafic cartezian",
+  "whole": "Vedere completă",
+  "zoomed": "Zoom ×{n}",
+  "keysZoom": "+ și −: zoom. 0: vedere completă."
 }

@@ -189,6 +189,14 @@
 .ls-ports td.vis.two { width: 48px; }
 .ls-ports .ls-expose { color: var(--faint); }
 .ls-ports .ls-expose.on { color: #ef7d57; background: color-mix(in srgb, #ef7d57 14%, transparent); }
+.ls-port-gear { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 4px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--dim); cursor: pointer; padding: 0; vertical-align: middle; }
+.ls-port-gear .ico { width: 13px; height: 13px; }
+.ls-port-gear:hover, .ls-port-gear.on { background: var(--hover); color: var(--accent); }
+.ls-port-gear:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ls-ports tr.ls-port-settings > td { padding: 2px 0 6px; }
+.ls-port-panel { padding: 8px 8px 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+/* a setting off because of another (enabledWhen) */
+.ls-off { opacity: .45; }
 .ls-insp-h.cat-group .ico { color: #ef7d57; }
 .ls-ports .ls-eye[aria-disabled="true"] { opacity: .35; cursor: default; }
 .ls-ports .ls-eye[aria-disabled="true"]:hover { background: none; color: var(--dim); }

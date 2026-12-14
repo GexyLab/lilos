@@ -3,10 +3,10 @@
  *
  *   const ch = chart(el, { kind: 'line', series: [{ name: 'Nord', data: [3, 5, 4] }], options: { title: 'Pioggia', unit: 'mm' } });
  *   ch.append(0, { x: 3, y: 6 });        // or ch.append('Nord', 6): a point at the end (live: now)
- *   ch.update(newSeries); ch.clear(); ch.destroy();
+ *   ch.update(newSeries); ch.setSeries('Nord', points); ch.clear(); ch.destroy();
  *   const png = await ch.toPNG(); const csv = ch.toCSV();   // Blobs
  *
- * kind: line, area, column, bar, pie, scatter, histogram, live, step, heatmap, radar, spark (CHART_KINDS).
+ * kind: line, area, column, bar, pie, scatter, histogram, live, step, heatmap, radar, spark, cartesian (CHART_KINDS).
  * series: see charts/data.js for the shapes accepted (a list of numbers, of {x, y}, of series
  *   { name, data, color }, an object name → values, rows of a table, a JSON text). heatmap takes a
  *   matrix (array of arrays) or { rows, cols, values }.
@@ -17,7 +17,11 @@
  *   area: stacked (false | 'stacked' | 'percent');  column, bar: stacked;  bar: sort ('none'|'asc'|'desc');
  *   pie: donut;  histogram: bins ('auto' | number), binWidth;  live, step: window (seconds), paused;
  *   heatmap: rows, cols (labels);  texts: { key: text } to replace lilOS's texts (lilos:sdk.charts);
+ *   cartesian: quadrants, locked, maxX, maxY, square, xLabel, yLabel, xUnit, grid, outMarks, zoom,
+ *     styles (a style per series) — see charts/cartesian.js;
  *   onPick(point): a click (or Enter) on a point, bar, slice, cell…
+ * cartesian draws its points on a canvas over the SVG and zooms (wheel, drag, Shift+drag, double
+ * click, two fingers, + − 0); ch.resetView() goes back to the whole view.
  * One value axis only, never two. The colours are the CSS variables --lui-chart-1…8 of .lui-chart
  * (sdk/styles/logic.css, light and dark), always in the same order: a series keeps its colour when
  * others are hidden.
@@ -29,6 +33,7 @@ import { KINDS, slicesOf, s } from './charts/kinds.js';
 import { toSeries, toGrid, pointOf, ISO_DATE, finite, toNumber, safeColor } from './charts/data.js';
 import { formatNumber, withUnit } from './charts/scale.js';
 import { tableOf, cellText, csvOf, pngOf } from './charts/export.js';
+import { cartesianStyle } from './charts/cartesian.js';
 
 export const CHART_KINDS = Object.freeze(Object.keys(KINDS));
 
@@ -42,6 +47,7 @@ const { t: chartText } = locale.define('lilos:sdk.charts', {
     keys: 'Arrows: move between the values. Enter: choose.',
     line: 'Line chart', area: 'Area chart', column: 'Column chart', bar: 'Bar chart', pie: 'Pie chart', scatter: 'Scatter chart',
     histogram: 'Histogram', live: 'Real-time chart', step: 'States over time', heatmap: 'Heat map', radar: 'Radar chart', spark: 'Sparkline',
+    cartesian: 'Cartesian chart', whole: 'Whole view', zoomed: 'Zoom ×{n}', keysZoom: '+ and −: zoom. 0: whole view.',
   } },
 });
 
@@ -80,7 +86,11 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   const tip = h('div', { class: 'lui-chart-tip', hidden: true });
   const live = h('div', { class: 'lui-chart-sr', 'aria-live': 'polite' });
   const tableWrap = h('div', { class: 'lui-chart-tablewrap', hidden: true });
-  plot.append(svg, tip);
+  // kinds with many marks draw them on a canvas over the SVG (the SVG keeps axes, labels, events)
+  const canvas = KINDS[kind].canvas ? h('canvas', { class: 'lui-chart-canvas', 'aria-hidden': 'true' }) : null;
+  const zoomBadge = KINDS[kind].zoom ? h('div', { class: 'lui-chart-zoom', hidden: true }) : null;
+  const zoomRect = KINDS[kind].zoom ? h('div', { class: 'lui-chart-zrect', hidden: true }) : null;
+  plot.append(...[svg, canvas, zoomRect, zoomBadge, tip].filter(Boolean));
   root.append(head, legend, plot, tableWrap, live);
   el.append(root);
 
@@ -107,6 +117,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   const model = { series: [], xType: 'num', categories: [], catIndex: new Map(), grid: null };
   const hidden = new Set();
   let tableOn = false, layout = null, frame = 0, destroyed = false, focus = -1, pointer = null, wasConnected = false;
+  let view = null;   // the zoomed part (cartesian): { x0, x1, y0, y1 } in data units, null = the whole view
 
   const colorOf = i => {
     const c = opts.colors;
@@ -116,6 +127,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   };
 
   function xTypeOf(list) {
+    if (kind === 'cartesian') return 'num';
     if (TIME_KINDS.has(kind) || opts.time) return 'time';
     if (CAT_KINDS.has(kind)) return 'cat';
     if (kind === 'histogram') return 'num';
@@ -133,13 +145,15 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     } else if (model.xType === 'cat') {
       p.x = p.x instanceof Date ? p.x.toISOString() : String(p.x);
       if (!model.catIndex.has(p.x)) { model.catIndex.set(p.x, model.categories.length); model.categories.push(p.x); }
-    } else p.x = Number(p.x);
+    } else p.x = kind === 'cartesian' ? toNumber(p.x) : Number(p.x);
     if (kind !== 'step' && typeof p.y !== 'number' && p.y !== null) { const n = toNumber(p.y); p.y = Number.isFinite(n) ? n : null; }
     return p;
   }
 
   const decimals = () => { const d = opts.decimals === null || opts.decimals === '' || opts.decimals === undefined ? NaN : toNumber(opts.decimals); return Number.isInteger(d) && d >= 0 ? Math.min(10, d) : null; };
-  const sorted = () => model.xType !== 'cat' && kind !== 'scatter' && kind !== 'histogram';
+  const sorted = () => model.xType !== 'cat' && kind !== 'scatter' && kind !== 'histogram' && kind !== 'cartesian';
+  /** The style of a series (cartesian): options.styles by index or by name. */
+  const styleOf = se => (Array.isArray(opts.styles) ? opts.styles[se.index] : opts.styles && typeof opts.styles === 'object' ? opts.styles[se.name] : null) ?? {};
   const maxPoints = () => Math.max(1, Math.round(toNumber(opts.maxPoints)) || 1000);
 
   function makeSeries(name, i, color = null) {
@@ -209,7 +223,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     csvBtn.setAttribute('aria-label', csvBtn.title);
     drawLegend();
     root.setAttribute('aria-label', summary());
-    root.setAttribute('aria-description', t('keys'));
+    root.setAttribute('aria-description', zoomable() ? `${t('keys')} ${t('keysZoom')}` : t('keys'));
     if (tableOn) drawTable();
     const height = plotHeight();
     if (toNumber(opts.height) > 0) plot.style.height = `${height}px`;
@@ -220,14 +234,34 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     svg.setAttribute('height', height);
     svg.setAttribute('viewBox', `0 0 ${w} ${height}`);
     svg.replaceChildren();
+    // the wheel and one-finger drags belong to the chart only when it zooms
+    svg.style.touchAction = zoomable() ? 'none' : '';
+    svg.classList.toggle('lui-chart-zoomable', zoomable());
     const g = s('g', {}, svg);
     const cs = getComputedStyle(root);
+    const colors = new Map();
     const ctx = {
       g, w, h: height, kind, opts, lang: opts.lang, t, model, series: visibleSeries(), hidden, clipId: id, colorOf,
       font: `${cs.getPropertyValue('--lui-chart-font-size').trim() || '10.5px'} ${cs.fontFamily}`,
       fmt: v => withUnit(formatNumber(v, opts.lang, decimals()), opts.unit),
+      decimals: decimals(), svg: s, styleOf, view: zoomable() ? view : null,
+      /** A CSS colour as the browser computes it (for the canvas), cached for this drawing. */
+      resolve: c => (colors.has(c) ? colors.get(c) : colors.set(c, resolveColor(c)).get(c)),
+      /** The canvas over the drawing, as big as it, cleared: its 2D context. */
+      layer() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(height * dpr);
+        canvas.style.width = `${w}px`;
+        canvas.style.height = `${height}px`;
+        const c2 = canvas.getContext('2d');
+        c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c2.clearRect(0, 0, w, height);
+        return c2;
+      },
     };
     try { layout = KINDS[kind](ctx) ?? { size: 0 }; } catch (err) { layout = { size: 0 }; console.error('chart', err); }
+    drawZoomBadge();
     s('g', { class: 'overlay' }, svg);
     if (pointer) showAt(hitAt(pointer.x, pointer.y));
     else if (focus >= 0 && focus < layout.size) showAt(layout.at(focus));
@@ -237,6 +271,14 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   function legendItems() {
     if (!opts.legend || kind === 'heatmap' || kind === 'spark') return [];
     if (kind === 'pie') return slicesOf(model, t).map(sl => ({ key: sl.key, name: sl.name, color: sl.other ? 'var(--lui-chart-other)' : colorOf(sl.index) }));
+    if (kind === 'cartesian') {
+      // a series with a gradient shows it as a bar; its colour (PNG) is the gradient's end
+      return model.series.map(se => {
+        const st = cartesianStyle(styleOf(se));
+        const color = st.color ?? se.color ?? colorOf(se.index);
+        return st.paint === 'uniform' ? { key: se.key, name: se.name, color } : { key: se.key, name: se.name, color: st.to, swatch: `linear-gradient(90deg, ${st.from}, ${st.to})` };
+      });
+    }
     return model.series.map(se => ({ key: se.key, name: se.name, color: se.color || colorOf(se.index) }));
   }
 
@@ -246,7 +288,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     legend.setAttribute('aria-label', t('series'));
     legend.replaceChildren(...(items.length < 2 ? [] : items.map(it => {
       const off = hidden.has(it.key);
-      const b = h('button', { type: 'button', class: `lui-chart-key${off ? ' off' : ''}`, 'aria-pressed': String(!off) }, h('i', { style: `background:${it.color}` }), it.name || '—');
+      const b = h('button', { type: 'button', class: `lui-chart-key${off ? ' off' : ''}`, 'aria-pressed': String(!off) }, h('i', { class: it.swatch ? 'grad' : null, style: `background:${it.swatch ?? it.color}` }), it.name || '—');
       b.addEventListener('click', e => {
         e.stopPropagation();
         if (hidden.has(it.key)) hidden.delete(it.key); else hidden.add(it.key);
@@ -353,10 +395,120 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   }
 
   const local = e => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  svg.addEventListener('pointermove', e => { pointer = local(e); showAt(hitAt(pointer.x, pointer.y)); });
+  svg.addEventListener('pointermove', e => { pointer = local(e); if (!drag) showAt(hitAt(pointer.x, pointer.y)); });
   svg.addEventListener('pointerleave', () => { pointer = null; if (focus < 0) hideTip(); });
-  svg.addEventListener('click', e => { const p = local(e); pick(hitAt(p.x, p.y), e.target.closest?.('[data-series]')); });
+  svg.addEventListener('click', e => {
+    if (dragged) { dragged = false; return; }   // the end of a drag, not a click
+    const p = local(e);
+    pick(hitAt(p.x, p.y), e.target.closest?.('[data-series]'));
+  });
+
+  // ---------------------------------------------------------------- zoom (cartesian)
+  // wheel: around the pointer; drag: moves; Shift+drag: a rectangle; double click: whole view;
+  // two fingers: pinch; keys + − 0. The view is in data units: new points do not move it.
+  function zoomable() { return !!KINDS[kind].zoom && opts.zoom !== false; }
+  const span = r => ({ x: r.x1 - r.x0, y: r.y1 - r.y0 });
+  const dataAt = (px, py) => {
+    const { range: r, plot: pl } = layout;
+    return { x: r.x0 + (px - pl.l) / ((pl.r - pl.l) || 1) * (r.x1 - r.x0), y: r.y1 - (py - pl.t) / ((pl.b - pl.t) || 1) * (r.y1 - r.y0) };
+  };
+  function setView(v) {
+    if (v && layout?.full) {
+      const fr = layout.full, f = span(fr), s2 = span(v), e = 1e-9 * (f.x + f.y);
+      // a view holding all of the whole one is the whole view; not closer than a millionth of it,
+      // not further than a thousand times
+      if (v.x0 <= fr.x0 + e && v.x1 >= fr.x1 - e && v.y0 <= fr.y0 + e && v.y1 >= fr.y1 - e) v = null;
+      else if (!(s2.x > f.x * 1e-6 && s2.y > f.y * 1e-6 && s2.x < f.x * 1e3 && s2.y < f.y * 1e3) || ![v.x0, v.x1, v.y0, v.y1].every(Number.isFinite)) return;
+    }
+    view = v;
+    focus = -1;
+    request();
+  }
+  function zoomAt(px, py, factor) {
+    if (!layout?.range) return;
+    const d = dataAt(px, py), r = layout.range;
+    setView({ x0: d.x - (d.x - r.x0) * factor, x1: d.x + (r.x1 - d.x) * factor, y0: d.y - (d.y - r.y0) * factor, y1: d.y + (r.y1 - d.y) * factor });
+  }
+  function panBy(dx, dy) {
+    if (!layout?.range) return;
+    const r = layout.range, pl = layout.plot;
+    const ux = (r.x1 - r.x0) / ((pl.r - pl.l) || 1), uy = (r.y1 - r.y0) / ((pl.b - pl.t) || 1);
+    setView({ x0: r.x0 - dx * ux, x1: r.x1 - dx * ux, y0: r.y0 + dy * uy, y1: r.y1 + dy * uy });
+  }
+  function drawZoomBadge() {
+    if (!zoomBadge) return;
+    zoomBadge.hidden = !(zoomable() && view && layout?.full);
+    if (zoomBadge.hidden) return;
+    const n = span(layout.full).x / (span(layout.range).x || 1);
+    const back = h('button', { type: 'button', class: 'lui-chart-zoomback' }, icon('fit'), t('whole'));
+    back.addEventListener('click', e => { e.stopPropagation(); setView(null); });
+    zoomBadge.replaceChildren(h('span', {}, t('zoomed', { n: formatNumber(n, opts.lang, n < 10 ? 1 : 0) })), back);
+  }
+  let drag = null, dragged = false;
+  const touches = new Map();
+  svg.addEventListener('wheel', e => {
+    if (!zoomable() || tableOn || !layout?.range) return;
+    e.preventDefault();
+    const p = local(e);
+    zoomAt(p.x, p.y, Math.exp(Math.max(-1, Math.min(1, e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)))));
+  }, { passive: false });
+  svg.addEventListener('pointerdown', e => {
+    if (!zoomable() || tableOn || !layout?.range || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const p = local(e);
+    touches.set(e.pointerId, p);
+    svg.setPointerCapture?.(e.pointerId);
+    drag = { start: p, last: p, rect: e.shiftKey && e.pointerType === 'mouse', moved: false, pinch: touches.size === 2 ? pinchOf() : null };
+  });
+  const pinchOf = () => { const [a, b] = [...touches.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }; };
+  svg.addEventListener('pointermove', e => {
+    if (!drag || !touches.has(e.pointerId)) return;
+    const p = local(e);
+    touches.set(e.pointerId, p);
+    if (touches.size === 2) {
+      const now = pinchOf(), before = drag.pinch ?? now;
+      zoomAt(now.m.x, now.m.y, before.d / now.d);
+      panBy(now.m.x - before.m.x, now.m.y - before.m.y);
+      drag.pinch = now;
+      drag.moved = true;
+      return;
+    }
+    if (!drag.moved && Math.hypot(p.x - drag.start.x, p.y - drag.start.y) < 4) return;
+    drag.moved = true;
+    hideTip();
+    if (drag.rect) {
+      const x = Math.min(p.x, drag.start.x), y = Math.min(p.y, drag.start.y);
+      zoomRect.hidden = false;
+      zoomRect.style.cssText = `left:${x}px;top:${y}px;width:${Math.abs(p.x - drag.start.x)}px;height:${Math.abs(p.y - drag.start.y)}px`;
+    } else {
+      panBy(p.x - drag.last.x, p.y - drag.last.y);
+      svg.classList.add('lui-chart-panning');
+    }
+    drag.last = p;
+  });
+  const endDrag = e => {
+    touches.delete(e.pointerId);
+    if (!drag) return;
+    if (drag.rect && drag.moved) {
+      const p = local(e), a = dataAt(drag.start.x, drag.start.y), b = dataAt(p.x, p.y);
+      if (Math.abs(p.x - drag.start.x) > 5 && Math.abs(p.y - drag.start.y) > 5) setView({ x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), y0: Math.min(a.y, b.y), y1: Math.max(a.y, b.y) });
+    }
+    zoomRect.hidden = true;
+    svg.classList.remove('lui-chart-panning');
+    dragged = drag.moved;
+    drag = touches.size ? { ...drag, pinch: null, last: [...touches.values()][0] } : null;
+  };
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+  svg.addEventListener('dblclick', e => { if (zoomable() && view) { e.preventDefault(); setView(null); } });
+
   root.addEventListener('keydown', e => {
+    if (e.target === root && !tableOn && zoomable() && layout?.range && ['+', '=', '-', '_', '0'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      const pl = layout.plot;
+      if (e.key === '0') setView(null);
+      else zoomAt((pl.l + pl.r) / 2, (pl.t + pl.b) / 2, e.key === '+' || e.key === '=' ? 1 / 1.4 : 1.4);
+      return;
+    }
     if (e.target !== root || tableOn || !layout?.size) return;
     const n = layout.size;
     let i = focus;
@@ -432,6 +584,21 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
       prune(se);
       request();
     },
+    /** The points of one series (index, or name: a new series if there is none) replaced by `points`. */
+    setSeries(key, points = []) {
+      if (kind === 'heatmap') return;
+      const se = seriesFor(key ?? 0);
+      se.points = [];
+      for (const raw of Array.isArray(points) ? points : []) {
+        const p = pointOf(raw, se.points.length);
+        if (p.auto) p.x = model.xType === 'time' ? Date.now() : se.points.length;
+        se.points.push(fixX(p, se));
+      }
+      if (sorted()) se.points.sort((a, b) => a.x - b.x);
+      prune(se);
+      focus = -1;
+      request();
+    },
     /** Empties the chart (the series stay, without points). */
     clear() {
       for (const se of model.series) se.points = [];
@@ -450,6 +617,10 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     },
     /** Draws again for a new size (a ResizeObserver does it by itself). */
     resize() { if (frame) cancelAnimationFrame(frame); frame = 0; draw(); },
+    /** Back to the whole view after a zoom (cartesian). */
+    resetView() { setView(null); },
+    /** The zoomed part { x0, x1, y0, y1 } (cartesian), or null for the whole view. */
+    get view() { return view ? { ...view } : null; },
     /** Shows the data as an HTML table instead of the chart (or back). */
     tableView(on = !tableOn) { setTableView(on); },
     /** The data as a table: { head, rows, types }. */
@@ -461,7 +632,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
       const cs = getComputedStyle(root);
       const bg = cs.getPropertyValue('--lui-chart-bg').trim() || '#fff';
       const legendList = legendItems().length >= 2 ? legendItems().map(it => ({ ...it, color: resolveColor(it.color), off: hidden.has(it.key) })) : [];
-      return pngOf(svg, { background: resolveColor(bg), ink: cs.color, dim: resolveColor('var(--lui-chart-axis)'), font: cs.fontFamily, title: opts.title, legend: legendList, scale });
+      return pngOf(svg, { background: resolveColor(bg), ink: cs.color, dim: resolveColor('var(--lui-chart-axis)'), font: cs.fontFamily, title: opts.title, legend: legendList, scale, layers: canvas ? [canvas] : [] });
     },
     destroy() {
       if (destroyed) return;

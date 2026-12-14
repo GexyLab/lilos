@@ -88,7 +88,7 @@ Un **Pulsante** con **Azione al clic** (Apri una finestra, Chiudi questa finestr
 
 ## Componenti con porte aggiuntive
 
-Alcuni grafici prevedono porte aggiuntive: **Tempo reale** e **Linee** (una serie per porta), **Gradini** (uno stato per porta). Le aggiungi dalle **Proprietà**, in due posti:
+Alcuni grafici prevedono porte aggiuntive: **Tempo reale** e **Linee** (una serie per porta), **Gradini** (uno stato per porta), **Piano cartesiano** (uno stream per porta). Le aggiungi dalle **Proprietà**, in due posti:
 
 - nell'editor della finestra, con la componente selezionata;
 - nello schema, con il suo oggetto selezionato.
@@ -99,6 +99,7 @@ Sotto la tabella delle **Porte** c'è **Aggiungi ingresso**, con quante ce ne so
 - Togliere una porta toglie anche i suoi collegamenti in **tutti gli schemi** (prima chiede). Ogni file ha la sua cronologia: **Ctrl+Z** nella finestra rimette la porta, nello schema i collegamenti.
 - Il numero massimo dipende dalla componente (8 per i grafici) e dal limite **Porte aggiunte per blocco** (vedi [Progetti](ide/projects)).
 - Le porte aggiunte non si spostano su e giù: l'ordine è quello in cui le hai aggiunte.
+- Alcune componenti danno a ogni porta aggiunta le sue **impostazioni** (il **Piano cartesiano**: punti, linea, colore di ogni stream). Nell'editor della finestra, accanto alla porta, c'è il pulsante ⚙: apre le impostazioni in un riquadro sotto la porta, un altro clic lo chiude. Sono salvate sulla porta, nel file della finestra; si cambiano solo dall'editor della finestra (non dall'oggetto nello schema).
 
 ## Esempi
 

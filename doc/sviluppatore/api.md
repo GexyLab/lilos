@@ -1658,6 +1658,7 @@ I tre documenti che l'IDE modifica. Hanno in comune una base (`LogicDocument`, u
 | `remove(ids)`, `move(id, padre, posizione)` | Toglie; sposta (non dentro sé stesso). |
 | `setProp(id, chiave, valore)` (`undefined` toglie), `setLayout(id, { x, y, w, h })` | Proprietà; posizione e misura in un'Area libera. |
 | `addPort`, `removePort`, `renamePort` | Come per lo schema, sulle porte aggiunte di una componente. |
+| `setPortProp(id, lato, portaId, chiave, valore)` | Un'impostazione di una porta aggiunta (le `grow.<lato>.props` della definizione), salvata nella porta come `props.<chiave>`; `undefined` la toglie. Un passo di storia (SDK 0.49.0). |
 | `setTitle(t)`, `setSize({ w, h, resizable })` | |
 | `setOptions({ state?, modal?, onTop? })` | Come si apre la finestra; uno `state` che non è in `LOGIC_WINDOW_STATES` è ignorato. Un passo di storia. |
 | `components(defDi)` | I nodi che hanno porte (non `root`, non i contenitori). |
@@ -1798,7 +1799,7 @@ Un valore breve da mettere in un'etichetta di collegamento o accanto a una porta
 
 ### `chart(el, { kind, series, options })` e `CHART_KINDS` (`ui/charts.js`)
 
-Grafici per ogni app, disegnati in SVG, **senza dipendenze**. Ritorna una maniglia. `CHART_KINDS`: `line`, `area`, `column`, `bar`, `pie`, `scatter`, `histogram`, `live`, `step`, `heatmap`, `radar`, `spark`.
+Grafici per ogni app, disegnati in SVG, **senza dipendenze**. Ritorna una maniglia. `CHART_KINDS`: `line`, `area`, `column`, `bar`, `pie`, `scatter`, `histogram`, `live`, `step`, `heatmap`, `radar`, `spark` e (dalla 0.49.0) `cartesian`.
 
 ```js
 import { chart } from '@lilos/sdk';
@@ -1822,10 +1823,13 @@ const png = await ch.toPNG();         // Blob
 | `sort`, `donut`, `bins`, `binWidth` | `bar`: `'none'`, `'asc'` o `'desc'`; `pie`: ciambella; `histogram`: classi (`'auto'` o un numero) o larghezza. |
 | `window`, `paused` | `live` e `step`: i secondi da mostrare (60 per `live`); fermo. |
 | `rows`, `cols` | `heatmap`: le etichette. |
+| `quadrants`, `locked`, `maxX`, `maxY`, `square` | `cartesian` (dalla 0.49.0): i quadranti (`'4'` tutti, di serie; `'1'`; `'12'` I e II; `'14'` I e IV; `'auto'` i più piccoli che contengono i punti); la scala bloccata a `maxX` × `maxY` (10, da −max a +max) o, `false`, automatica (ogni asse al punto più lontano dei quadranti mostrati, arrotondato a 1, 2, 5 × 10ⁿ; senza punti `maxX` e `maxY`); `square`: stessa scala sui due assi. |
+| `xLabel`, `yLabel`, `xUnit`, `grid`, `outMarks`, `zoom` | `cartesian`: nomi e unità degli assi (l'unità di y è `unit`); la griglia (vera); un triangolo sul bordo verso i punti fuori; lo zoom (vero: rotella attorno al puntatore, trascinamento, Maiusc + trascina un rettangolo, doppio clic per la vista intera, due dita, tasti + − 0; la vista è in unità dei dati, quindi la scala automatica si ferma finché è attiva). |
+| `styles` | `cartesian`: uno stile per serie, `[stile, …]` per indice o `{ nome: stile }`. Stile: `points` (vero), `size` (3), `line` (`'none'`, `'straight'` di serie, `'smooth'`: Catmull-Rom centripeta), `width` (2), `order` (`'arrival'` o `'x'`), `color`, `paint` (`'uniform'`, `'value'`, `'position'`), `from`, `to` (i colori del gradiente), `on` (`'points'`, `'line'`, `'both'`); con `'value'`: `by` (`'dist'`, `'x'`, `'y'`, `'z'`, `'age'`) e `gradMax` (vuoto: il più grande della serie); con `'position'`: `shape` (`'circle'`, `'hAxes'`, `'vAxes'`, `'hEdges'`, `'vEdges'`, legata agli assi interi e non alla vista) e `background` (il campo tenue dietro i punti, della prima serie che lo chiede). |
 | `texts` | `{ chiave: testo }` per sostituire i testi dell'SDK (`lilos:sdk.charts`). |
 | `onPick(punto)` | Un clic (o Invio) su un punto, una barra, una fetta, una cella. |
 
-La maniglia ha `el`, `kind`, `update(serie)`, `append(serie, punto)` (`serie`: indice o nome, una nuova se non c'è), `clear()`, `setOptions(opzioni)`, `resize()` (di solito lo fa da solo un `ResizeObserver`), `tableView(on?)`, `table()` → `{ head, rows, types }`, `toCSV()` → `Blob`, `toPNG(scala = 2)` → `Promise<Blob>`, `destroy()`. È accessibile da tastiera (frecce tra i valori, Invio sceglie) e ha una vista tabella con gli stessi dati.
+La maniglia ha `el`, `kind`, `update(serie)`, `append(serie, punto)` (`serie`: indice o nome, una nuova se non c'è), `setSeries(serie, punti)` (dalla 0.49.0: sostituisce i punti di una serie sola), `clear()`, `setOptions(opzioni)`, `resetView()` e `view` (`cartesian`: torna alla vista intera; la parte ingrandita `{ x0, x1, y0, y1 }` o `null`), `resize()` (di solito lo fa da solo un `ResizeObserver`), `tableView(on?)`, `table()` → `{ head, rows, types }`, `toCSV()` → `Blob`, `toPNG(scala = 2)` → `Promise<Blob>`, `destroy()`. È accessibile da tastiera (frecce tra i valori, Invio sceglie) e ha una vista tabella con gli stessi dati.
 
 `icon()` ha dalla 0.22.0 i simboli usati da Logic Studio: `hash`, `copy`, `sync`, `logic`, `not`, `compare`, `branch`, `split`, `merge`, `chart`, `slider`, `text`, `braces`, `wait`, `portIn`, `portOut`, `matrix`, `lamp`, `gauge`, `press`, `progress`, `type`, `rows`, `cols`, `group`, `tabs`, `free`, `toggle`, `eye`; dalla 0.31.0 anche `wave` e `filter` (pacchetto Segnali); dalla 0.32.0 anche `cube`, `sphere`, `triangle`, `function`, `integral` (i pacchetti di matematica); dalla 0.35.0 anche `database` (il cilindro dei database).
 
@@ -6061,6 +6065,7 @@ Da lilOS 1.37.0 ([D88](../interna/decisioni.md#d88-logic-studio-motore-pacchetti
 | `logicstudio-elasticsearch` | (1.0.0) `es.connect`, `es.index`, `es.get`, `es.search`, `es.update`, `es.delete`, `es.deleteByQuery`, `es.count`, `es.indices`, `es.bulk`, per Elasticsearch 7/8 e OpenSearch 1/2; client HTTP proprio. Etichette «Elasticsearch · …» |
 | `logicstudio-ui` | 27 Componenti UI standard (`ui.*`). Dalla 1.2.0 la sorgente di `ui.image` accetta anche un indirizzo `data:image/(png\|jpeg\|webp\|gif);base64,…` fino a 2 MB (un fotogramma di `hw.photo` o `hw.webcamStream`); un'immagine più recente non viene più sovrascritta da una più lenta |
 | `logicstudio-charts` | 12 grafici come Componenti UI (`charts.*`) |
+| `logicstudio-cartesian` | Il piano cartesiano come Componente UI (`cart.plane`, lilOS 1.65.0): quadranti, scala bloccata o automatica, zoom, fino a 8 stream con le loro impostazioni (porte aggiunte con `props`) |
 
 **Disegni** ([D94](../interna/decisioni.md#d94-logic-studio-i-disegni-sul-foglio-sono-blocchi-senza-porte-che-il-motore-non-esegue), `logicstudio-core` 1.4.0). I blocchi `core.drawText` («Testo · Commento (// nota)»: `text`, `size`, `color`, `background`, `bold`, `italic`, `underline`, `align`, `w`) e `core.drawShape` («Forma»: `shape` tra `rect`, `rounded`, `ellipse`, `diamond`, `triangle`, `line`; `w`, `h`, `direction`, `arrows`, `radius`, `stroke`, `strokeWidth`, `dash`, `fill`, `text`, `textSize`) hanno `role: 'drawing'`, `inputs: []` e `outputs: []`: **nessuna porta, nemmeno Exception**. Non hanno `run` né `start`, quindi il motore non li esegue mai; contano però per `maxBlocks` come ogni blocco. I colori sono vuoti di serie (= quelli del tema). Le componenti `core.uiText` («Testo formattato»: ingressi `text` e `color`) e `core.uiShape` («Forma»: ingressi `fill`, `stroke` e `text`), categoria `draw`, stanno in `logicstudio-core` e non in `logicstudio-ui` perché è stato chiesto così; il pacchetto registra per la prima volta anche `components`. Un colore che arriva da un dato (un ingresso, un `.lsui` condiviso, uno schema) entra in uno stile solo se è `#hex`, `rgb()`/`rgba()`/`hsl()`/`hsla()` con soli numeri o un nome semplice di colore; altrimenti vale il colore del tema.
 
@@ -6092,7 +6097,7 @@ Il motore tiene **un `worker_thread` per ogni utente** con programmi in esecuzio
 | `maxConsoles` | 10 | 1-50 | Console per progetto |
 | `consoleLinesPerSecond` | 50 | 1-10000 | Righe al secondo per console; le altre sono contate e si dice una volta al secondo «… N righe non mostrate» |
 | `signalSamples` | 65536 | 1024-1048576 | I campioni al massimo di un segnale dei blocchi di `logicstudio-signals` (e la base del limite delle celle dello spettrogramma, 4 volte tanto). Il motore lo dà ai blocchi come `b.limits.signalSamples` (dal motore 1.5.0) |
-| `chartPoints` | 1000 | 10-100000 | Il massimo di punti di un grafico nel tempo: le finestre lo danno alle componenti come `c.host.chartPoints` e i grafici di `logicstudio-charts` tengono il minore tra questo e la loro proprietà `maxPoints` (1000 di serie) |
+| `chartPoints` | 1000 | 10-100000 | Il massimo di punti di un grafico nel tempo: le finestre lo danno alle componenti come `c.host.chartPoints` e i grafici di `logicstudio-charts` e il Piano cartesiano di `logicstudio-cartesian` tengono il minore tra questo e la loro proprietà `maxPoints` (1000 di serie) |
 | `quotaMaxActive` | 10 | 0-1000 | Programmi attivi per utente |
 | `quotaMaxTests` | 2 | 0-100 | Prove in corso per utente |
 | `quotaCpuPercent` | 25 | 1-100 | La parte di CPU che i blocchi di un utente possono usare in un secondo: oltre, il worker aspetta la fine del secondo |
@@ -6239,7 +6244,8 @@ export default {
 | `container` | `true`: ha figli (`c.children()`) |
 | `inputs`, `outputs` | Le porte **viste dallo schema**: gli `inputs` sono quello che lo schema imposta (un testo, un valore), gli `outputs` quello che fa l'utente. Una porta in entrambi è «↔». Hanno in più `enabled` e `visible`, che gestisce `LogicUI` |
 | `props` | Le proprietà, che l'utente scrive nell'editor: `[{ key, type, default, label, options?, min?, max?, translate? }]`. `type`: `text`, `textarea`, `number`, `select` (`options`: testi, o `{ value, label: { en, it } }`, dalla IDE 1.13.0), `checkbox`, `color`, `icon`, `action` (l'azione al clic di un pulsante), `console`, `resource` (un file del progetto). `translate: true`: il testo è una frase da tradurre (`c.t()`) |
-| `grow` | Come per i blocchi: porte aggiunte dall'utente alla componente |
+| `grow` | Come per i blocchi: porte aggiunte dall'utente alla componente. Dalla IDE 1.30.0 `grow.<lato>.props` dà a ogni porta aggiunta le sue impostazioni (stesse forme di `props`): l'editor delle finestre le mostra sotto la porta (⚙), il file le tiene nella porta (`{ id, name, props }`) e la componente le legge in `c.added.inputs[i].props` (quelle mancanti valgono `default`) |
+| `when`, `enabledWhen` (in una voce di `props` o di `grow.<lato>.props`) | `{ chiave: valore \| [valori] }`: con `when` l'impostazione si vede solo quando le altre hanno quei valori; con `enabledWhen` si vede ma è grigia (dalla IDE 1.30.0) |
 | `actionPort` | La porta che fa partire l'«Azione al clic» (`pressed` del pulsante) |
 | `render(el, c)` | Disegna la componente dentro `el` |
 

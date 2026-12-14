@@ -1,5 +1,6 @@
-import { h, icon, textField, actionButton, messageBox } from '@lilos/sdk';
+import { h, icon, textField, selectField, checkbox, actionButton, messageBox } from '@lilos/sdk';
 import { t, i18n } from './i18n.js';
+import { colorField } from './fields.js';
 
 /**
  * The ports a Componente UI lets one add (its definition's `grow`: the series of the charts
@@ -8,6 +9,12 @@ import { t, i18n } from './i18n.js';
  * removed from Proprietà, in the window editor and on the object in a schema alike: both use these
  * functions. Removing one takes away its links (and its exposure by a group) in every schema of
  * the project, asked first. The window and the schemas each keep their own history (Ctrl+Z).
+ * A definition may give its added ports settings of their own (grow.<side>.props, the style of a
+ * chart's stream): the window editor shows them under the port (⚙), kept on the port (props).
+ *
+ * Settings (props of a component, of an added port) may depend on others:
+ *   when: { <key>: value | [values] }          shown only when it holds
+ *   enabledWhen: { <key>: value | [values] }   shown, but off (greyed) when it does not hold
  */
 
 /** How many ports of a side the component can have added: grow.max, within the administrator's limit. */
@@ -92,4 +99,51 @@ async function removePort(studio, win, windowName, node, side, p) {
   }
   win.removePort(node.id, side, p.name);
   refresh(studio);
+}
+
+/** Whether a condition { <key>: value | [values] } holds, valueOf(key) giving the current values. */
+export function conditionMet(cond, valueOf) {
+  if (!cond || typeof cond !== 'object') return true;
+  return Object.entries(cond).every(([k, want]) => { const v = valueOf(k); return Array.isArray(want) ? want.includes(v) : v === want; });
+}
+
+/** A setting shown but turned off (its enabledWhen does not hold). */
+export function setOff(el) {
+  el.classList.add('ls-off');
+  el.inert = true;
+  return el;
+}
+
+/** A field for a simple setting (checkbox, number, select, color, text). */
+function simpleField(studio, p, value, set) {
+  const label = studio.label(p);
+  const row = control => h('label', { class: 'ls-field' }, h('span', {}, label), control);
+  switch (p.type) {
+    case 'checkbox': return h('div', { class: 'ls-field' }, checkbox({ value: !!value, label, onChange: set }));
+    case 'number': return row(textField({ type: 'number', value: value ?? '', min: p.min, max: p.max, step: p.step ?? 'any', onChange: v => set(v === '' ? undefined : Number(v)) }));
+    case 'select': return row(selectField({ value, options: (p.options ?? []).map(o => (o && typeof o === 'object' ? { value: o.value, label: studio.label(o) } : { value: o, label: String(o) })), onChange: set }));
+    case 'color': return row(colorField({ value: value ?? '', onChange: v => set(v === '' ? undefined : v) }));
+    default: return row(textField({ value: value ?? '', maxLength: 2000, onChange: set }));
+  }
+}
+
+/** Whether the added ports of a side have settings of their own. */
+export const hasPortSettings = (def, side) => (def?.grow?.[side]?.props ?? []).length > 0;
+
+/** The settings of an added port (grow.<side>.props), for under its row: [fields]. */
+export function portSettingsFields(studio, win, node, def, side, portId) {
+  const list = def?.grow?.[side]?.props ?? [];
+  const port = node.added?.[side]?.find(x => x.id === portId);
+  if (!list.length || !port) return [];
+  const valueOf = k => port.props?.[k] ?? list.find(q => q.key === k)?.default;
+  return list.filter(q => conditionMet(q.when, valueOf)).map(q => {
+    const field = simpleField(studio, q, valueOf(q.key), v => win.setPortProp(node.id, side, portId, q.key, v));
+    return conditionMet(q.enabledWhen, valueOf) ? field : setOff(field);
+  });
+}
+
+/** ⚙ beside an added port with settings: opens or closes them under it. */
+export function portSettingsButton(open, onToggle) {
+  const label = t(open ? 'inspector.portSettingsClose' : 'inspector.portSettings');
+  return h('button', { type: 'button', class: `ls-port-gear${open ? ' on' : ''}`, title: label, 'aria-label': label, 'aria-expanded': String(open), onclick: onToggle }, icon('gear'));
 }

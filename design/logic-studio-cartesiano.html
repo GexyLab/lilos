@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logic Studio — Grafici cartesiani</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #3b6ef5; --accent-soft: #e8eefe; --danger: #e5484d; --ok: #2da44e;
+    --text: #1f2328; --dim: #6b7280; --faint: #9aa1ad;
+    --surface: #ffffff; --chrome: #f4f5f7; --hover: #eceef1; --border: #e2e4e8; --side: #fafafb;
+    --radius-sm: 4px; --radius: 7px;
+    --font: Manrope, system-ui, "Segoe UI", sans-serif; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 12.5px/1.45 var(--font); color: var(--text); background: #0f1114; -webkit-font-smoothing: antialiased; padding: 28px 16px 60px; }
+  code { font-family: var(--mono); color: #ffd84d; font-size: 11.5px; }
+  .window code, .panel code { color: #8a4fe0; }
+
+  .intro, .scene, .notes, .decisions { max-width: 1180px; margin: 0 auto 40px; }
+  .intro { color: #c9ced6; }
+  .intro h1 { color: #fff; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .intro p { max-width: 960px; font-size: 13px; color: #a3a9b4; margin-bottom: 8px; }
+  .intro p b, .scene > p b, .scene li b, .decisions b, .notes b { color: #e4e7ec; font-weight: 600; }
+  .scene > h2, .decisions > h2 { color: #fff; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .scene > p { color: #a3a9b4; font-size: 12.5px; max-width: 960px; margin-bottom: 12px; }
+  .scene > ul { color: #a3a9b4; font-size: 12.5px; max-width: 960px; margin: 0 0 14px 18px; }
+  .scene > ul li { margin-bottom: 4px; }
+  .stage { position: relative; border-radius: 10px; background: #1f2227; background-image: radial-gradient(circle, rgba(255,255,255,.08) 1px, transparent 1.3px); background-size: 24px 24px; box-shadow: 0 0 0 1px #2a2d34; padding: 22px; }
+  .row { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+  .lbl { color: #8a909b; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 6px 2px; }
+  .cap { color: #a3a9b4; font-size: 11.5px; margin-top: 6px; max-width: 260px; }
+  .cap b { color: #e4e7ec; }
+  .callout { position: absolute; z-index: 30; background: #ffd84d; color: #2a2300; font-size: 11.5px; font-weight: 600; padding: 4px 8px; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.4); max-width: 240px; }
+  .callout::before { content: attr(data-n); display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #2a2300; color: #ffd84d; font-size: 10px; margin-right: 6px; }
+
+  /* ---------- Finestra ---------- */
+  .window { position: relative; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); box-shadow: 0 0 0 1px rgba(0,0,0,.25), 0 10px 28px -8px rgba(0,0,0,.5); }
+  .titlebar { height: 30px; flex: none; display: flex; align-items: center; padding: 0 10px; gap: 8px; background: var(--chrome); border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; font-size: 12px; font-weight: 600; }
+  .titlebar em { font-style: normal; color: var(--faint); font-weight: 400; }
+  .appico { width: 16px; height: 16px; border-radius: 2px; background: #2f81f7; }
+  .content { position: relative; background: #fff; border-radius: 0 0 var(--radius) var(--radius); padding: 12px 14px; }
+
+  /* ---------- Grafico ---------- */
+  .chart { position: relative; }
+  .chart .ch-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .chart .ch-title { font-weight: 700; font-size: 13px; flex: 1; }
+  .chart .ch-tools { display: flex; gap: 2px; }
+  .chart .ch-tools span { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 4px; color: var(--dim); font-size: 11px; }
+  .chart .ch-tools span:hover { background: var(--hover); }
+  .chart svg { display: block; background: #fff; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--dim); margin-top: 4px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+  .legend i.bar { width: 34px; height: 8px; border-radius: 4px; }
+  .zbadge { position: absolute; right: 8px; top: 34px; background: rgba(31,35,40,.82); color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 12px; display: flex; gap: 8px; align-items: center; }
+  .zbadge b { font-weight: 600; color: #9cc0ff; }
+  .tip { position: absolute; background: #fff; border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0,0,0,.18); border-radius: 6px; padding: 6px 8px; font-size: 11px; line-height: 1.4; pointer-events: none; }
+  .tip b { display: block; font-size: 11.5px; }
+  .tip span { color: var(--dim); }
+
+  /* ---------- Proprietà ---------- */
+  .panel { width: 300px; background: var(--side); border-left: 1px solid var(--border); font-size: 12px; border-radius: 0 0 var(--radius) 0; }
+  .panel h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); padding: 10px 12px 4px; display: flex; align-items: center; gap: 6px; }
+  .panel h4 .new-tag { text-transform: none; letter-spacing: 0; background: #ffd84d; color: #2a2300; border-radius: 3px; padding: 0 5px; font-size: 10px; }
+  .fld { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 6px; padding: 3px 12px; }
+  .fld > span { color: var(--dim); }
+  .fld.off { opacity: .42; }
+  .inp { height: 24px; border: 1px solid var(--border); border-radius: 4px; background: #fff; padding: 0 7px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+  .inp.sel::after { content: "▾"; color: var(--faint); font-size: 10px; }
+  .chk { display: flex; align-items: center; gap: 7px; padding: 4px 12px; }
+  .chk i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #b6bcc6; display: grid; place-items: center; font-style: normal; font-size: 10px; color: #fff; }
+  .chk i.on { background: var(--accent); border-color: var(--accent); }
+  .chk.off { opacity: .42; }
+  .hint { color: var(--faint); font-size: 11px; padding: 0 12px 4px; }
+  .quads { display: flex; gap: 4px; }
+  .quads span { width: 30px; height: 26px; border: 1px solid var(--border); border-radius: 4px; background: #fff; display: grid; place-items: center; font-size: 9.5px; font-weight: 700; color: var(--dim); }
+  .quads span.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .swatch { display: inline-block; width: 16px; height: 16px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); vertical-align: middle; }
+  .gradbar { display: inline-block; width: 70px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,.1); vertical-align: middle; }
+  .seg { display: flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; height: 24px; background: #fff; }
+  .seg span { flex: 1; display: grid; place-items: center; font-size: 11px; color: var(--dim); border-right: 1px solid var(--border); padding: 0 4px; white-space: nowrap; }
+  .seg span:last-child { border-right: 0; }
+  .seg span.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  table.ports { width: calc(100% - 24px); margin: 2px 12px 6px; border-collapse: collapse; font-size: 11.5px; }
+  table.ports td { padding: 3px 4px; border-bottom: 1px solid var(--border); }
+  table.ports td.nm { width: 100%; }
+  table.ports .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  table.ports .gear { color: var(--accent); font-weight: 700; }
+  table.ports .x { color: var(--faint); }
+  .stream { margin: 0 12px 8px; border: 1px solid var(--border); border-radius: 6px; background: #fff; padding: 4px 0 6px; box-shadow: 0 0 0 2px #ffd84d; }
+  .stream .fld { padding: 3px 8px; grid-template-columns: 100px 1fr; }
+  .stream .hd { font-weight: 700; padding: 3px 8px 4px; display: flex; align-items: center; gap: 6px; }
+  .addp { color: var(--accent); padding: 2px 12px 10px; font-size: 11.5px; }
+
+  /* ---------- Schema ---------- */
+  .block { display: inline-block; background: #fff; border-radius: 7px; box-shadow: 0 0 0 1px #c8ccd3, 0 4px 14px rgba(0,0,0,.3); min-width: 280px; font-size: 11.5px; }
+  .block .bh { background: #2f81f7; color: #fff; font-weight: 700; padding: 6px 10px; border-radius: 7px 7px 0 0; display: flex; justify-content: space-between; }
+  .block .bh em { font-style: normal; font-weight: 400; opacity: .85; }
+  .block .bb { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; padding: 6px 0; }
+  .block .p { display: flex; align-items: center; gap: 6px; padding: 2px 10px; white-space: nowrap; }
+  .block .p.out { justify-content: flex-end; }
+  .block .p i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid; display: inline-block; }
+  .block .p.add { background: #fff8d6; }
+  .t-any { border-color: #8a909b !important; } .t-pulse { border-color: #e5484d !important; } .t-bool { border-color: #2da44e !important; } .t-num { border-color: #3b6ef5 !important; } .t-obj { border-color: #8a4fe0 !important; }
+  .new { box-shadow: 0 0 0 2px #ffd84d; border-radius: 5px; }
+
+  /* Note e decisioni */
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; color: #a3a9b4; font-size: 12.5px; }
+  .notes h3 { color: #e4e7ec; font-size: 13px; margin-bottom: 4px; }
+  .notes ul { margin-left: 18px; }
+  .notes li { margin-bottom: 3px; }
+  table.dec { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; color: #c9ced6; }
+  table.dec th { text-align: left; color: #8a909b; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 6px 10px; border-bottom: 1px solid #2c3038; }
+  table.dec td { vertical-align: top; padding: 9px 10px; border-bottom: 1px solid #23262c; }
+  table.dec td:first-child { color: #ffd84d; font-weight: 700; width: 34px; }
+  table.dec td.q { color: #fff; font-weight: 600; width: 230px; }
+  table.dec td.opts div { margin-bottom: 3px; }
+  table.dec td.rec { width: 340px; color: #a3a9b4; }
+  table.dec td.rec b { color: #9fd99f; }
+  .card { background: #fff; border-radius: 7px; padding: 8px 10px 6px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+  .card .ct { font-weight: 700; font-size: 12px; margin-bottom: 2px; }
+  .card .cs { color: var(--dim); font-size: 11px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ================================================================== Intro -->
+<section class="intro">
+  <h1>Logic Studio — Grafici cartesiani</h1>
+  <p>Un modulo nuovo, <code>logicstudio-cartesian</code> («Grafici cartesiani»), con una Componente UI per le finestre dei progetti: il <b>Piano cartesiano</b> (<code>cart.plane</code>). Mostra punti (x, y) su uno, due o quattro quadranti, con l'origine 0 al centro, un <b>massimo per asse</b>, la <b>scala bloccata</b> o automatica, lo <b>zoom con il mouse</b> e <b>più stream</b>: una porta per stream, ognuna con il suo modo (solo punti, punti e linea, linea interpolata) e il suo colore: uniforme, gradiente <b>sul valore</b> dei punti (da zero a un massimo) o gradiente <b>sulla posizione</b> (un campo di colore fisso sul piano: a cerchio dallo 0, orizzontale o verticale dagli assi, orizzontale o verticale da bordo a bordo).</p>
+  <p><b>Riusa</b>: la libreria dei grafici dell'SDK (<code>sdk/ui/charts.js</code>: legenda, riquadro al passaggio del mouse, vista tabella, PNG e CSV, tema chiaro e scuro, tastiera), le porte aggiunte di Linee e Tempo reale (<code>grow</code>: «+ Aggiungi stream», rinomina, togli) e i contenitori di <code>logicstudio-ui</code>. <b>Estende</b>: la libreria dei grafici con un tipo nuovo <code>cartesian</code>, e le porte aggiunte con <b>impostazioni proprie per ogni porta</b> (servono per gli stream; dopo le potranno usare anche Linee e Tempo reale). Non serve un modulo del kernel nuovo: il disegno sta tutto nel browser.</p>
+</section>
+
+<!-- ================================================================== 1 -->
+<section class="scene">
+  <h2>1 · Il Piano cartesiano in una finestra, e le sue Proprietà</h2>
+  <p>A sinistra la finestra del progetto mentre gira: tre stream, quattro quadranti, scala bloccata a 10 × 8. A destra le Proprietà nell'editor delle finestre: la parte nuova è <b>Assi e scala</b> e il pannello di uno stream, che si apre con ⚙ accanto alla sua porta.</p>
+  <div class="stage">
+    <div class="row">
+      <div class="window" style="width:600px">
+        <div class="titlebar"><span class="appico"></span>Banco prova <em>— Logic Studio</em></div>
+        <div class="content">
+          <div class="chart">
+            <div class="ch-head"><span class="ch-title">Traiettoria del braccio</span><span class="ch-tools"><span title="Vista intera">⤢</span><span title="Tabella">▦</span><span title="PNG">▣</span><span title="CSV">⇩</span></span></div>
+            <svg id="main" width="570" height="350"></svg>
+            <div class="tip" style="left:398px;top:92px"><b>braccio</b>x 6,82 mm<br>y 4,71 mm<br><span>distanza 8,29 mm</span></div>
+            <div class="legend" id="main-legend"></div>
+          </div>
+          <div class="callout" data-n="1" style="left:180px;top:46px">origine 0 al centro, assi con le frecce</div>
+          <div class="callout" data-n="2" style="left:376px;top:316px">gradiente: blu a 0, rosso al massimo</div>
+        </div>
+      </div>
+
+      <div class="window" style="width:330px">
+        <div class="titlebar"><span class="appico" style="background:#8a4fe0"></span>Proprietà <em>— Piano cartesiano</em></div>
+        <div class="panel" style="width:100%">
+          <h4>Componente</h4>
+          <div class="fld"><span>Titolo</span><div class="inp">Traiettoria del braccio</div></div>
+          <div class="fld"><span>Altezza (px)</span><div class="inp">350</div></div>
+          <div class="chk"><i class="on">✓</i>Legenda</div>
+          <div class="chk"><i class="on">✓</i>Pulsanti vista tabella, PNG e CSV</div>
+          <h4>Assi e scala <span class="new-tag">nuovo</span></h4>
+          <div class="fld"><span>Quadranti</span><div class="quads"><span class="on">I–IV</span><span>I</span><span>I·II</span><span>I·IV</span><span>auto</span></div></div>
+          <div class="chk"><i class="on">✓</i>Scala bloccata</div>
+          <div class="fld"><span>Massimo x</span><div class="inp">10</div></div>
+          <div class="fld"><span>Massimo y</span><div class="inp">8</div></div>
+          <div class="chk"><i></i>Stessa scala sui due assi (1:1)</div>
+          <div class="fld"><span>Asse x: nome, unità</span><div style="display:flex;gap:4px"><div class="inp" style="flex:1">x</div><div class="inp" style="width:44px">mm</div></div></div>
+          <div class="fld"><span>Asse y: nome, unità</span><div style="display:flex;gap:4px"><div class="inp" style="flex:1">y</div><div class="inp" style="width:44px">mm</div></div></div>
+          <div class="fld"><span>Decimali</span><div class="inp">2</div></div>
+          <div class="chk"><i class="on">✓</i>Griglia</div>
+          <div class="chk"><i class="on">✓</i>Zoom con il mouse</div>
+          <div class="fld"><span>Punti tenuti per stream</span><div class="inp">1000</div></div>
+          <h4>Porte · stream</h4>
+          <table class="ports">
+            <tr><td class="nm"><span class="dot" style="background:linear-gradient(90deg,#3b6ef5,#e5484d)"></span>braccio</td><td class="gear">⚙</td><td class="x">✕</td></tr>
+          </table>
+          <div class="stream">
+            <div class="hd"><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d"></span>braccio</div>
+            <div class="fld"><span>Punti</span><div style="display:flex;gap:6px;align-items:center"><span class="chk" style="padding:0"><i class="on">✓</i></span><span style="color:var(--dim)">dimensione</span><div class="inp" style="width:40px">3</div></div></div>
+            <div class="fld"><span>Linea</span><div class="seg"><span>nessuna</span><span>dritta</span><span class="on">interpolata</span></div></div>
+            <div class="fld"><span>Spessore</span><div class="inp">2</div></div>
+            <div class="fld"><span>Ordine</span><div class="inp sel">come arrivano</div></div>
+            <div class="fld"><span>Colore</span><div class="seg"><span>uniforme</span><span class="on">sul valore</span><span>sulla posizione</span></div></div>
+            <div class="fld"><span>Da → a</span><div><span class="swatch" style="background:#3b6ef5"></span> <span class="gradbar" style="background:linear-gradient(90deg,#3b6ef5,#e5484d)"></span> <span class="swatch" style="background:#e5484d"></span></div></div>
+            <div class="fld"><span>Valore</span><div class="inp sel">distanza dall'origine</div></div>
+            <div class="fld"><span>Massimo</span><div style="display:flex;gap:6px;align-items:center"><span class="chk" style="padding:0"><i></i></span><span style="color:var(--dim)">auto</span><div class="inp" style="flex:1">10</div></div></div>
+            <div class="fld"><span>Su</span><div class="seg"><span>punti</span><span>linea</span><span class="on">entrambi</span></div></div>
+          </div>
+          <table class="ports">
+            <tr><td class="nm"><span class="dot" style="background:#2da44e"></span>bersaglio</td><td class="gear">⚙</td><td class="x">✕</td></tr>
+            <tr><td class="nm"><span class="dot" style="background:#e08a00"></span>limite</td><td class="gear">⚙</td><td class="x">✕</td></tr>
+          </table>
+          <div class="addp">+ Aggiungi stream</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 2 -->
+<section class="scene">
+  <h2>2 · Quadranti</h2>
+  <p>La proprietà <b>Quadranti</b> sceglie quali parti del piano si vedono. Lo 0 è sempre l'origine. Con <b>auto</b> il grafico usa i quadranti più piccoli che contengono tutti i punti (si allarga quando arriva un punto negativo).</p>
+  <div class="stage">
+    <div class="row" id="quads"></div>
+  </div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section class="scene">
+  <h2>3 · Scala bloccata e scala automatica</h2>
+  <p>Stessi punti, due scelte. <b>Bloccata</b>: gli assi vanno da −massimo a +massimo; i punti oltre escono dal grafico (la linea si taglia al bordo). <b>Sbloccata</b>: Massimo x e Massimo y sono spenti nelle Proprietà e il grafico si adatta a tutti i punti, a passi tondi (1, 2, 5 × 10ⁿ) per non ballare a ogni punto. I valori infiniti o non numerici non contano per la scala e non si vedono: la linea si interrompe lì.</p>
+  <div class="stage">
+    <div class="row">
+      <div>
+        <div class="lbl">Scala bloccata · massimo x 6, y 4</div>
+        <div class="card"><svg id="locked" width="340" height="250"></svg></div>
+        <div class="cap">La curva va oltre ±6 e ±4: quella parte non si vede. Con <b>Segna i punti fuori</b> (spento di base) un piccolo triangolo sul bordo dice da che parte sono.</div>
+      </div>
+      <div>
+        <div class="lbl">Scala sbloccata · si adatta (10 × 5)</div>
+        <div class="card"><svg id="unlocked" width="340" height="250"></svg></div>
+        <div class="cap">Tutta la curva dentro. Se i punti più lontani vanno via (Punti tenuti per stream, pulisci), la scala torna a stringersi.</div>
+      </div>
+      <div class="window" style="width:250px">
+        <div class="titlebar"><span class="appico" style="background:#8a4fe0"></span>Proprietà</div>
+        <div class="panel" style="width:100%">
+          <h4>Assi e scala</h4>
+          <div class="chk"><i></i>Scala bloccata</div>
+          <div class="fld off" style="grid-template-columns:90px 1fr"><span>Massimo x</span><div class="inp">6</div></div>
+          <div class="fld off" style="grid-template-columns:90px 1fr"><span>Massimo y</span><div class="inp">4</div></div>
+          <div class="hint">Spenti: la scala segue i punti. I valori restano per quando la blocchi di nuovo.</div>
+          <div class="chk off"><i></i>Segna i punti fuori</div>
+          <div class="hint" style="padding-bottom:10px">Vale solo con la scala bloccata.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 4 -->
+<section class="scene">
+  <h2>4 · Come si disegna uno stream</h2>
+  <p>Ogni stream ha due scelte indipendenti: <b>Punti</b> sì/no e <b>Linea</b> nessuna, dritta o interpolata (una curva morbida che passa per tutti i punti). Così si ha solo punti, punti e linea, solo linea, curva con o senza punti. La linea unisce i punti <b>come arrivano</b> (una traiettoria) o <b>ordinati per x</b> (una funzione).</p>
+  <div class="stage">
+    <div class="row" id="modes"></div>
+  </div>
+</section>
+
+<section class="scene">
+  <h2>5 · Colore uniforme o gradiente sul valore</h2>
+  <p><b>Uniforme</b>: un colore per punti e linea (di base il colore dello stream nella tavolozza dei grafici). <b>Gradiente sul valore</b>: un colore a zero e uno al massimo, sui punti, sulla linea o su entrambi. Il valore che decide il colore è, a scelta: la <b>distanza dall'origine</b>, <b>|x|</b>, <b>|y|</b>, un <b>terzo valore z</b> del punto (<code>{x, y, z}</code>, per esempio una temperatura) o l'<b>età</b> del punto (i più vecchi sfumano: una scia). Il massimo del gradiente è un numero o automatico (il più grande tra i punti). In legenda lo stream mostra la barra del gradiente.</p>
+  <div class="stage">
+    <div class="row" id="colors"></div>
+  </div>
+</section>
+
+<section class="scene">
+  <h2>5b · Gradiente sulla posizione <span style="background:#ffd84d;color:#2a2300;border-radius:3px;padding:0 6px;font-size:11px;vertical-align:middle">aggiunto</span></h2>
+  <p>Il colore non viene dal valore del punto ma da <b>dove sta il punto sul piano</b>: è come se sotto il grafico ci fosse un campo di colore fisso, e ogni punto (e ogni tratto di linea) prende il colore che c'è lì. Il campo è legato agli <b>assi</b>: va da zero al massimo degli assi, non al massimo dei dati. Cinque forme:</p>
+  <ul>
+    <li><b>Cerchio dallo 0</b>: «da» nell'origine, «a» dove finiscono gli assi (massimo x e massimo y). Con la stessa scala sui due assi è un cerchio vero; altrimenti un'ellisse che tocca i due massimi.</li>
+    <li><b>Orizzontale dagli assi</b>: «da» sull'asse y (x = 0), «a» verso ±massimo x. Uguale nei due versi.</li>
+    <li><b>Verticale dagli assi</b>: «da» sull'asse x (y = 0), «a» verso ±massimo y.</li>
+    <li><b>Orizzontale da bordo a bordo</b>: «da» a −massimo x (o a 0 se i quadranti partono da 0), «a» a +massimo x.</li>
+    <li><b>Verticale da bordo a bordo</b>: «da» a −massimo y (o a 0), «a» a +massimo y.</li>
+  </ul>
+  <p>Sulla linea il gradiente è continuo (cambia colore lungo il tratto, non a pezzi). Con la scala sbloccata il campo segue i massimi del momento: se la scala si allarga, i colori dei punti si spostano con lei. Con lo zoom il campo resta attaccato agli assi: un punto ingrandito tiene il suo colore. Con <b>Mostra sullo sfondo</b> il campo si vede tenue dietro i punti (qui sotto è acceso per far vedere le forme; di base è spento). I punti fuori scala prendono il colore del bordo.</p>
+  <div class="stage">
+    <div class="row" id="poscolors"></div>
+    <div class="row" style="margin-top:18px">
+      <div class="window" style="width:330px">
+        <div class="titlebar"><span class="appico" style="background:#8a4fe0"></span>Proprietà <em>— stream «posizione»</em></div>
+        <div class="panel" style="width:100%;padding-bottom:8px">
+          <div class="fld"><span>Colore</span><div class="seg"><span>uniforme</span><span>sul valore</span><span class="on">sulla posizione</span></div></div>
+          <div class="fld"><span>Forma</span><div class="inp sel">cerchio dallo 0</div></div>
+          <div class="hint" style="padding-left:138px">cerchio dallo 0 · orizzontale dagli assi · verticale dagli assi · orizzontale da bordo a bordo · verticale da bordo a bordo</div>
+          <div class="fld"><span>Da → a</span><div><span class="swatch" style="background:#2da44e"></span> <span class="gradbar" style="background:linear-gradient(90deg,#2da44e,#e5484d)"></span> <span class="swatch" style="background:#e5484d"></span></div></div>
+          <div class="fld"><span>Su</span><div class="seg"><span>punti</span><span>linea</span><span class="on">entrambi</span></div></div>
+          <div class="chk"><i></i>Mostra sullo sfondo</div>
+          <div class="hint">Niente «Valore» né «Massimo»: li danno gli assi.</div>
+        </div>
+      </div>
+      <div class="cap" style="max-width:520px;align-self:center;font-size:12px">Esempio d'uso: un <b>bersaglio</b>. Cerchio dallo 0 da verde a rosso, Mostra sullo sfondo acceso: i colpi vicini al centro sono verdi, quelli lontani rossi, e lo sfondo fa vedere le zone. Oppure <b>verticale da bordo a bordo</b> da blu a rosso per una temperatura sull'asse y: freddo in basso, caldo in alto, qualunque stream ci passi.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 6 -->
+<section class="scene">
+  <h2>6 · Zoom con il mouse</h2>
+  <p>Con <b>Zoom con il mouse</b> acceso: la <b>rotella</b> ingrandisce attorno al puntatore, il <b>trascinamento</b> sposta la vista, <b>Maiusc + trascina</b> ingrandisce un rettangolo, il <b>doppio clic</b> o il pulsante ⤢ tornano alla vista intera. Su touch: due dita. Da tastiera: <b>+</b>, <b>−</b>, <b>0</b>. Lo zoom è solo una vista: non cambia le Proprietà. Mentre è attivo, la scala automatica si ferma (la vista non salta quando arriva un punto) e un'etichetta lo ricorda. Spento: la rotella scorre la finestra come sempre.</p>
+  <div class="stage">
+    <div class="row">
+      <div>
+        <div class="lbl">Vista intera</div>
+        <div class="card" style="position:relative"><svg id="z1" width="340" height="250"></svg>
+          <svg width="340" height="250" style="position:absolute;left:10px;top:8px;pointer-events:none"><rect x="186" y="58" width="76" height="56" fill="rgba(59,110,245,.10)" stroke="#3b6ef5" stroke-dasharray="4 3"/></svg>
+        </div>
+        <div class="cap"><b>Maiusc + trascina</b> sul rettangolo blu…</div>
+      </div>
+      <div>
+        <div class="lbl">Ingrandito</div>
+        <div class="card" style="position:relative"><svg id="z2" width="340" height="250"></svg>
+          <div class="zbadge" style="top:12px">Zoom <b>×4</b> · ⤢ Vista intera</div>
+        </div>
+        <div class="cap">…e si vede solo quella parte. La scala automatica è ferma finché non torni alla vista intera.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 7 -->
+<section class="scene">
+  <h2>7 · L'oggetto nello schema</h2>
+  <p>Come tutte le Componenti UI, il Piano cartesiano ha il suo oggetto in uno schema. Ogni stream è una porta aggiunta (fino a 8): un punto <code>{x, y}</code>, <code>[x, y]</code> o <code>{x, y, z}</code> lo aggiunge; una lista di punti sostituisce lo stream; <code>null</code> lo svuota. Gli ingressi della scala permettono a uno schema di bloccarla o cambiarne i massimi mentre il progetto gira.</p>
+  <div class="stage">
+    <div class="block">
+      <div class="bh">Piano cartesiano <em>Traiettoria del braccio</em></div>
+      <div class="bb">
+        <div>
+          <div class="p"><i class="t-any"></i>dati (tutti gli stream)</div>
+          <div class="p"><i class="t-pulse"></i>pulisci</div>
+          <div class="p new"><i class="t-bool"></i>scala bloccata</div>
+          <div class="p new"><i class="t-num"></i>massimo x</div>
+          <div class="p new"><i class="t-num"></i>massimo y</div>
+          <div class="p new"><i class="t-pulse"></i>vista intera</div>
+          <div class="p add"><i class="t-any"></i>braccio</div>
+          <div class="p add"><i class="t-any"></i>bersaglio</div>
+          <div class="p add"><i class="t-any"></i>limite</div>
+          <div class="p"><i class="t-bool"></i>abilitato</div>
+          <div class="p"><i class="t-bool"></i>visibile</div>
+        </div>
+        <div>
+          <div class="p out">punto scelto<i class="t-obj"></i></div>
+          <div class="p out">Exception<i class="t-obj"></i></div>
+        </div>
+      </div>
+    </div>
+    <div style="color:#a3a9b4;font-size:12px;margin-top:12px">In giallo chiaro le porte aggiunte (gli stream), bordate in giallo gli ingressi nuovi rispetto agli altri grafici. <b>dati</b> accetta le stesse forme della Dispersione: <code>{"braccio": [[1,2],[3,4]], "bersaglio": [[5,5]]}</code>.</div>
+  </div>
+</section>
+
+<!-- ================================================================== Note -->
+<section class="notes">
+  <div>
+    <h3>Cosa si tocca</h3>
+    <ul>
+      <li><b>Modulo nuovo</b> <code>logicstudio-cartesian</code> 1.0.0: <code>index.js</code>, <code>components.js</code>, <code>module.json</code>, <code>README.md</code>, documentazione it+en (<code>docs/{it,en}/cart.plane.md</code> e indice), testi in inglese e italiano. Dipende da <code>logicstudio-engine</code> e <code>logicstudio-ui</code>. Nel catalogo ufficiale.</li>
+      <li><b>SDK</b> (minore +1): tipo <code>cartesian</code> nella libreria dei grafici (<code>sdk/ui/charts/kinds.js</code>, <code>scale.js</code> per la scala simmetrica e i passi tondi), zoom, gradiente. README dell'SDK.</li>
+      <li><b>Porte aggiunte con impostazioni</b>: <code>grow.inputs.props</code> nella definizione, salvate su ogni porta (<code>added.inputs[i].props</code>), il pannello ⚙ nelle Proprietà dell'IDE, passate alla componente. Modello (<code>sdk/core/logicModel.js</code>), IDE, motore: minore +1 ciascuno. Guida dell'IDE aggiornata.</li>
+      <li>Nessuna libreria esterna: niente da aggiungere ai Riconoscimenti.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Cosa resta uguale</h3>
+    <ul>
+      <li>I grafici di <code>logicstudio-charts</code> non cambiano (Dispersione resta per i grafici semplici).</li>
+      <li>Legenda (un clic spegne uno stream), riquadro al passaggio del mouse, vista tabella (una riga per punto: stream, x, y, z), PNG e CSV, tema chiaro e scuro, tastiera (frecce tra i punti, <b>Invio</b> su «punto scelto»): come gli altri grafici.</li>
+      <li>Nell'editor delle finestre il grafico mostra dati di prova con i nomi delle porte, come Linee.</li>
+      <li>Limite dell'amministratore sui punti per serie: vale anche qui.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================== Decisioni -->
+<section class="decisions">
+  <h2>Decisioni aperte</h2>
+  <table class="dec">
+    <tr><th>#</th><th>Domanda</th><th>Scelte</th><th>Consiglio</th></tr>
+    <tr><td>1</td><td class="q">Dove sta il Piano cartesiano</td>
+      <td class="opts"><div>a) Modulo nuovo <code>logicstudio-cartesian</code> («Grafici cartesiani»), categoria Grafici, sottocategoria «Cartesiani»</div><div>b) Una componente in più in <code>logicstudio-charts</code></div></td>
+      <td class="rec"><b>a.</b> L'hai chiesto come modulo; si installa e si aggiorna da solo, e lascia posto ad altri grafici dello stesso tipo (polare, vettori).</td></tr>
+    <tr><td>2</td><td class="q">Come si disegna</td>
+      <td class="opts"><div>a) Tipo nuovo <code>cartesian</code> nella libreria grafici dell'SDK: assi e griglia in SVG, punti e linee su canvas</div><div>b) Tutto SVG come gli altri grafici</div><div>c) Disegno proprio nel modulo, fuori dall'SDK</div></td>
+      <td class="rec"><b>a.</b> Con 8 stream × 1000 punti e lo zoom fluido il canvas regge, l'SVG no. Nell'SDK lo possono usare anche le altre app (NetTest, Automata), e riusa legenda, tabella, PNG, CSV e tema.</td></tr>
+    <tr><td>3</td><td class="q">Impostazioni per stream</td>
+      <td class="opts"><div>a) Le porte aggiunte hanno impostazioni proprie (<code>grow.inputs.props</code>), nel pannello ⚙ della porta</div><div>b) Una proprietà «Stream» con un testo JSON</div></td>
+      <td class="rec"><b>a.</b> È il modo chiaro; poi Linee e Tempo reale potranno avere colore e spessore per serie senza altro lavoro.</td></tr>
+    <tr><td>4</td><td class="q">Massimo degli assi</td>
+      <td class="opts"><div>a) Uno per asse, uguale nei due versi (−max … +max)</div><div>b) Anche diverso per verso (+x 10, −x 2)</div></td>
+      <td class="rec"><b>a.</b> È come l'hai descritto (0 al centro, massimo per asse). Per vedere solo una parte ci sono i quadranti e lo zoom.</td></tr>
+    <tr><td>5</td><td class="q">Quadranti possibili</td>
+      <td class="opts"><div>a) Tutti e quattro (predefinito), I, I+II, I+IV, auto</div><div>b) Anche II, III, IV da soli e le altre coppie</div></td>
+      <td class="rec"><b>a.</b> Coprono i casi veri (solo positivi, y sempre positiva, x sempre positiva). Gli altri si ottengono con un segno meno nello schema.</td></tr>
+    <tr><td>6</td><td class="q">Punti fuori con la scala bloccata</td>
+      <td class="opts"><div>a) Escono e basta; proprietà «Segna i punti fuori» (triangolo sul bordo), spenta di base</div><div>b) Escono e basta, senza segno</div><div>c) Segno sempre acceso</div></td>
+      <td class="rec"><b>a.</b> Di base fa quello che hai chiesto; il segno serve quando un punto sparito va notato (un allarme).</td></tr>
+    <tr><td>7</td><td class="q">Scala automatica</td>
+      <td class="opts"><div>a) A passi tondi (1, 2, 5 × 10ⁿ), cresce e si stringe con i punti tenuti</div><div>b) Esatta al punto più lontano</div><div>c) Solo cresce, fino a «pulisci»</div></td>
+      <td class="rec"><b>a.</b> Numeri leggibili sugli assi e niente salti a ogni punto nuovo.</td></tr>
+    <tr><td>8</td><td class="q">Stessa scala sui due assi (1:1)</td>
+      <td class="opts"><div>a) Proprietà, spenta di base (un cerchio resta un cerchio)</div><div>b) Niente</div></td>
+      <td class="rec"><b>a.</b> Serve per traiettorie e geometria (pacchetto Piano). Costa poco.</td></tr>
+    <tr><td>9</td><td class="q">Interpolazione</td>
+      <td class="opts"><div>a) Catmull-Rom centripeta: passa per tutti i punti, non fa riccioli, va bene anche per traiettorie</div><div>b) Spline monotona: solo con i punti ordinati per x</div></td>
+      <td class="rec"><b>a.</b> Funziona in tutti e due gli ordini (come arrivano, per x).</td></tr>
+    <tr><td>10</td><td class="q">Valore del gradiente</td>
+      <td class="opts"><div>a) A scelta: distanza dall'origine (predefinito), |x|, |y|, z del punto, età del punto</div><div>b) Solo distanza dall'origine</div></td>
+      <td class="rec"><b>a.</b> «Da zero verso un massimo» ha senso su tutti questi; z ed età sono i casi più usati (temperatura sulla posizione, scia).</td></tr>
+    <tr><td>11</td><td class="q">Colori del gradiente</td>
+      <td class="opts"><div>a) Due colori scelti (da, a)</div><div>b) Anche scale pronte (viridis, caldo-freddo…)</div></td>
+      <td class="rec"><b>a</b> per ora. Le scale pronte si aggiungono dopo senza cambiare i progetti salvati.</td></tr>
+    <tr><td>12</td><td class="q">Zoom e scala automatica</td>
+      <td class="opts"><div>a) Lo zoom ferma la scala automatica fino a «Vista intera» (doppio clic, ⤢, ingresso «vista intera»)</div><div>b) La scala automatica continua e lo zoom si perde al punto nuovo</div></td>
+      <td class="rec"><b>a.</b> Altrimenti con dati che arrivano di continuo lo zoom non si può usare.</td></tr>
+    <tr><td>13</td><td class="q">Ingressi della scala nello schema</td>
+      <td class="opts"><div>a) Sì: scala bloccata, massimo x, massimo y, vista intera</div><div>b) No: solo Proprietà</div></td>
+      <td class="rec"><b>a.</b> Così un pulsante o un selettore nella finestra cambia la scala mentre il progetto gira.</td></tr>
+    <tr><td>14</td><td class="q">Quanti stream</td>
+      <td class="opts"><div>a) Fino a 8, come Linee (i colori della tavolozza)</div><div>b) Fino a 16</div></td>
+      <td class="rec"><b>a.</b> Oltre 8 la legenda e i colori non si distinguono più; con <b>dati</b> si possono comunque mandare più serie.</td></tr>
+    <tr><td>15</td><td class="q">Cerchio dallo 0 con assi di scala diversa</td>
+      <td class="opts"><div>a) Ellisse che tocca massimo x e massimo y (cerchio vero con la scala 1:1)</div><div>b) Cerchio vero nei valori, raggio = il più piccolo dei due massimi</div></td>
+      <td class="rec"><b>a.</b> Il campo riempie sempre tutto il grafico e «a» arriva esattamente in fondo a ogni asse.</td></tr>
+    <tr><td>16</td><td class="q">Mostra sullo sfondo</td>
+      <td class="opts"><div>a) Proprietà dello stream, spenta di base (se più stream la accendono, vale quella del primo)</div><div>b) Mai: il campo colora solo punti e linee</div></td>
+      <td class="rec"><b>a.</b> Per bersagli e zone (buono/cattivo) lo sfondo è la parte che serve; spento non cambia niente.</td></tr>
+    <tr><td>17</td><td class="q">Campo di colore e zoom</td>
+      <td class="opts"><div>a) Attaccato agli assi: con lo zoom un punto tiene il suo colore</div><div>b) Attaccato alla vista: con lo zoom il campo si ridistende sulla parte ingrandita</div></td>
+      <td class="rec"><b>a.</b> È «rispetto agli assi», come l'hai chiesto; con b lo stesso punto cambierebbe colore a ogni zoom.</td></tr>
+  </table>
+</section>
+
+<script>
+/* ---------- Disegno dei grafici del render (SVG) ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent?.appendChild(e); return e; };
+const nice = v => { if (!(v > 0)) return 1; const e = 10 ** Math.floor(Math.log10(v)); const f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; };
+const step = m => { const s = nice(m / 3); return s; };
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+let clipN = 0;
+
+function plot(id, o) {
+  const svg = document.getElementById(id); svg.innerHTML = '';
+  const W = +svg.getAttribute('width'), H = +svg.getAttribute('height');
+  const P = { l: 30, r: 16, t: 12, b: 22 };
+  const q = o.quad || '4';
+  let mx = o.maxX, my = o.maxY;
+  if (!o.locked) {
+    let ax = 0, ay = 0;
+    for (const s of o.streams) for (const p of s.pts) if (isFinite(p[0]) && isFinite(p[1])) { ax = Math.max(ax, Math.abs(p[0])); ay = Math.max(ay, Math.abs(p[1])); }
+    mx = nice(ax * 1.02); my = nice(ay * 1.02);
+    if (o.same) mx = my = Math.max(mx, my);
+  }
+  let x0 = (q === '1' || q === '14') ? 0 : -mx, x1 = mx, y0 = (q === '1' || q === '12') ? 0 : -my, y1 = my;
+  const xa0 = x0, ya0 = y0;   // the axes' own range (the position gradient stays on it, also when zoomed)
+  if (o.view) [x0, x1, y0, y1] = o.view;
+  const pw = W - P.l - P.r, ph = H - P.t - P.b;
+  const X = x => P.l + (x - x0) / (x1 - x0) * pw, Y = y => P.t + (1 - (y - y0) / (y1 - y0)) * ph;
+  const defs = el('defs', {}, svg);
+  // position gradients: one SVG gradient per stream, in plot coordinates
+  const posFill = {};
+  o.streams.forEach((s, k) => {
+    if (!s.grad || s.grad.mode !== 'pos') return;
+    const gid = `pg${++clipN}`, f = s.grad.from, t = s.grad.to, sh = s.grad.shape;
+    let gr;
+    const U = { gradientUnits: 'userSpaceOnUse', id: gid };
+    if (sh === 'circle') gr = el('radialGradient', { ...U, cx: 0, cy: 0, r: 1, gradientTransform: `translate(${X(0)} ${Y(0)}) scale(${X(mx) - X(0)} ${Y(0) - Y(my)})` }, defs);
+    else if (sh === 'hAxes') gr = el('linearGradient', { ...U, x1: X(-mx), x2: X(mx), y1: 0, y2: 0 }, defs);
+    else if (sh === 'vAxes') gr = el('linearGradient', { ...U, x1: 0, x2: 0, y1: Y(-my), y2: Y(my) }, defs);
+    else if (sh === 'hEdges') gr = el('linearGradient', { ...U, x1: X(xa0), x2: X(mx), y1: 0, y2: 0 }, defs);
+    else gr = el('linearGradient', { ...U, x1: 0, x2: 0, y1: Y(ya0), y2: Y(my) }, defs);
+    const stops = (sh === 'hAxes' || sh === 'vAxes') ? [[0, t], [.5, f], [1, t]] : [[0, f], [1, t]];
+    stops.forEach(([o2, c]) => el('stop', { offset: o2, 'stop-color': c }, gr));
+    posFill[k] = `url(#${gid})`;
+  });
+  const g = el('g', {}, svg);
+  o.streams.forEach((s, k) => { if (posFill[k] && s.grad.bg) el('rect', { x: P.l, y: P.t, width: pw, height: ph, fill: posFill[k], opacity: .2 }, g); });
+  // griglia
+  const sx = o.view ? step((x1 - x0) / 2) : step(mx), sy = o.view ? step((y1 - y0) / 2) : step(my);
+  const tx = [], ty = [];
+  for (let v = Math.ceil(x0 / sx) * sx; v <= x1 + 1e-9; v += sx) tx.push(+v.toFixed(6));
+  for (let v = Math.ceil(y0 / sy) * sy; v <= y1 + 1e-9; v += sy) ty.push(+v.toFixed(6));
+  if (o.grid !== false) {
+    tx.forEach(v => el('line', { x1: X(v), x2: X(v), y1: P.t, y2: P.t + ph, stroke: '#eef0f3' }, g));
+    ty.forEach(v => el('line', { y1: Y(v), y2: Y(v), x1: P.l, x2: P.l + pw, stroke: '#eef0f3' }, g));
+  }
+  el('rect', { x: P.l, y: P.t, width: pw, height: ph, fill: 'none', stroke: '#e2e4e8' }, g);
+  // assi attraverso l'origine (o sul bordo)
+  const ax0 = Math.min(Math.max(0, x0), x1), ay0 = Math.min(Math.max(0, y0), y1);
+  const axc = '#6b7280';
+  el('line', { x1: P.l, x2: P.l + pw + 8, y1: Y(ay0), y2: Y(ay0), stroke: axc, 'stroke-width': 1.2 }, g);
+  el('line', { x1: X(ax0), x2: X(ax0), y1: P.t + ph, y2: P.t - 8, stroke: axc, 'stroke-width': 1.2 }, g);
+  el('path', { d: `M${P.l + pw + 10},${Y(ay0)} l-6,-3.5 v7 z`, fill: axc }, g);
+  el('path', { d: `M${X(ax0)},${P.t - 10} l-3.5,6 h7 z`, fill: axc }, g);
+  const fs = { 'font-size': 9.5, fill: '#8a909b', 'font-family': 'Manrope, sans-serif' };
+  const fmt = v => String(+v.toFixed(2)).replace('.', ',');
+  tx.forEach(v => { if (v === 0 && ay0 === 0 && ax0 === 0) return; el('line', { x1: X(v), x2: X(v), y1: Y(ay0) - 3, y2: Y(ay0) + 3, stroke: axc }, g); el('text', { x: X(v), y: Math.min(Y(ay0) + 13, P.t + ph + 14), 'text-anchor': 'middle', ...fs }, g).textContent = fmt(v); });
+  ty.forEach(v => { if (v === 0 && ax0 === 0 && ay0 === 0) return; el('line', { x1: X(ax0) - 3, x2: X(ax0) + 3, y1: Y(v), y2: Y(v), stroke: axc }, g); el('text', { x: Math.max(X(ax0) - 5, P.l - 4), y: Y(v) + 3, 'text-anchor': 'end', ...fs }, g).textContent = fmt(v); });
+  if (x0 <= 0 && y0 <= 0) el('text', { x: X(0) - 4, y: Y(0) + 12, 'text-anchor': 'end', ...fs }, g).textContent = '0';
+  if (o.axisNames) {
+    el('text', { x: P.l + pw + 4, y: Y(ay0) - 7, 'text-anchor': 'end', ...fs, 'font-weight': 700, fill: '#4b5260' }, g).textContent = o.axisNames[0];
+    el('text', { x: X(ax0) + 7, y: P.t - 1, ...fs, 'font-weight': 700, fill: '#4b5260' }, g).textContent = o.axisNames[1];
+  }
+  // area dei segni, tagliata al bordo
+  const cid = 'clip' + (++clipN);
+  el('rect', { x: P.l, y: P.t, width: pw, height: ph }, el('clipPath', { id: cid }, defs));
+  const m = el('g', { 'clip-path': `url(#${cid})` }, svg);
+  for (const [sk, s] of o.streams.entries()) {
+    const pf = posFill[sk];
+    const on = part => s.grad && (s.grad.on === 'both' || s.grad.on === part);
+    let pts = s.pts.slice();
+    if (s.sortX) pts.sort((a, b) => a[0] - b[0]);
+    const n = pts.length;
+    const tval = (p, i) => {
+      if (!s.grad) return 0;
+      const by = s.grad.by || 'dist';
+      const v = by === 'dist' ? Math.hypot(p[0], p[1]) : by === 'x' ? Math.abs(p[0]) : by === 'y' ? Math.abs(p[1]) : by === 'z' ? p[2] : (n - 1 - i);
+      const max = s.grad.max ?? (by === 'age' ? n - 1 : Math.max(...pts.map((pp, ii) => by === 'dist' ? Math.hypot(pp[0], pp[1]) : by === 'x' ? Math.abs(pp[0]) : by === 'y' ? Math.abs(pp[1]) : pp[2])));
+      const t = Math.max(0, Math.min(1, v / max));
+      return by === 'age' ? 1 - t : t;
+    };
+    const col = (p, i, part) => (s.grad && (s.grad.on === 'both' || s.grad.on === part)) ? mix(s.grad.from, s.grad.to, tval(p, i)) : s.color;
+    // linea: segmenti interrotti dai valori non finiti
+    if (s.line && s.line !== 'none') {
+      const runs = []; let cur = [];
+      pts.forEach((p, i) => { if (isFinite(p[0]) && isFinite(p[1])) cur.push([p, i]); else { if (cur.length) runs.push(cur); cur = []; } });
+      if (cur.length) runs.push(cur);
+      for (const run of runs) {
+        for (let k = 0; k < run.length - 1; k++) {
+          const [a, ia] = run[k], [b, ib] = run[k + 1];
+          let d;
+          if (s.line === 'smooth') {
+            const p0 = (run[k - 1] || run[k])[0], p3 = (run[k + 2] || run[k + 1])[0];
+            const c1 = [a[0] + (b[0] - p0[0]) / 6, a[1] + (b[1] - p0[1]) / 6], c2 = [b[0] - (p3[0] - a[0]) / 6, b[1] - (p3[1] - a[1]) / 6];
+            d = `M${X(a[0])},${Y(a[1])} C${X(c1[0])},${Y(c1[1])} ${X(c2[0])},${Y(c2[1])} ${X(b[0])},${Y(b[1])}`;
+          } else d = `M${X(a[0])},${Y(a[1])} L${X(b[0])},${Y(b[1])}`;
+          const c = pf ? (on('line') ? pf : s.color) : on('line') ? mix(s.grad.from, s.grad.to, (tval(a, ia) + tval(b, ib)) / 2) : s.color;
+          el('path', { d, fill: 'none', stroke: c, 'stroke-width': s.width || 2, 'stroke-linecap': 'round', 'stroke-dasharray': s.dash || '' }, m);
+        }
+      }
+    }
+    if (s.points !== false) pts.forEach((p, i) => { if (isFinite(p[0]) && isFinite(p[1])) el('circle', { cx: X(p[0]), cy: Y(p[1]), r: s.r || 3, fill: pf ? (on('points') ? pf : s.color) : col(p, i, 'points'), stroke: '#fff', 'stroke-width': .8 }, m); });
+    // segni dei punti fuori
+    if (o.marks) {
+      const seen = new Set();
+      pts.forEach(p => {
+        if (!(isFinite(p[0]) && isFinite(p[1]))) return;
+        const out = p[0] < x0 || p[0] > x1 || p[1] < y0 || p[1] > y1; if (!out) return;
+        const cx = Math.min(Math.max(X(p[0]), P.l + 4), P.l + pw - 4), cy = Math.min(Math.max(Y(p[1]), P.t + 4), P.t + ph - 4);
+        const key = Math.round(cx / 12) + ':' + Math.round(cy / 12); if (seen.has(key)) return; seen.add(key);
+        const ang = Math.atan2(Y(p[1]) - cy, X(p[0]) - cx) * 180 / Math.PI;
+        el('path', { d: 'M5,0 L-3,-4 L-3,4 z', fill: s.color, transform: `translate(${cx},${cy}) rotate(${ang})` }, svg);
+      });
+    }
+  }
+  if (o.hl) el('circle', { cx: X(o.hl[0]), cy: Y(o.hl[1]), r: 6, fill: 'none', stroke: '#1f2328', 'stroke-width': 1.5 }, svg);
+}
+
+/* ---------- dati ---------- */
+const range = (n, f) => Array.from({ length: n }, (_, i) => f(i, n));
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const liss = (A, B, n = 140) => range(n, (i, n) => { const t = i / (n - 1) * 2 * Math.PI; return [A * Math.sin(3 * t + Math.PI / 4), B * Math.sin(2 * t)]; });
+const spiral = range(70, i => { const t = i * 0.2; const r = 0.4 + t * 0.85; return [r * Math.cos(t), r * Math.sin(t) * 0.75]; });
+const cluster = (cx, cy, n, sp) => range(n, () => [cx + (rnd() - .5) * sp, cy + (rnd() - .5) * sp]);
+const parab = range(21, i => { const x = -8 + i * .8; return [x, x * x / 8 - 4]; });
+const C = { blue: '#3b6ef5', red: '#e5484d', green: '#2da44e', orange: '#e08a00', violet: '#8a4fe0', teal: '#0f9aa8' };
+
+/* 1 · principale */
+plot('main', { locked: true, maxX: 10, maxY: 8, axisNames: ['x mm', 'y mm'], hl: [6.82, 4.71], streams: [
+  { pts: spiral, points: true, line: 'smooth', r: 2.6, color: C.red, grad: { from: C.blue, to: C.red, by: 'dist', max: 10, on: 'both' } },
+  { pts: cluster(-5, -4, 14, 3), points: true, line: 'none', r: 3.5, color: C.green },
+  { pts: [[-10, 6], [10, 6]], points: false, line: 'straight', color: C.orange, dash: '6 4', width: 1.5 },
+] });
+document.getElementById('main-legend').innerHTML =
+  `<span><i class="bar" style="background:linear-gradient(90deg,${C.blue},${C.red})"></i>braccio (0 → 10 mm)</span><span><i style="background:${C.green}"></i>bersaglio</span><span><i style="background:${C.orange};border-radius:2px;height:3px;width:14px"></i>limite</span>`;
+
+/* 2 · quadranti */
+const qd = document.getElementById('quads');
+const qdata = [
+  ['4', 'Tutti e quattro', 'Origine al centro: x e y da −max a +max. Predefinito.', [{ pts: liss(7, 5), line: 'smooth', points: false, color: C.blue }]],
+  ['1', 'I', 'Solo valori positivi: origine in basso a sinistra.', [{ pts: range(20, i => [i * .45, Math.sqrt(i) * 1.6]), line: 'straight', points: true, color: C.blue, r: 2.5 }]],
+  ['12', 'I · II', 'y sempre positiva (una parabola, una gittata).', [{ pts: range(25, i => { const x = -8 + i * 16 / 24; return [x, 6 - x * x / 11]; }), line: 'smooth', points: true, color: C.blue, r: 2.5 }]],
+  ['14', 'I · IV', 'x sempre positiva (il tempo, una distanza).', [{ pts: range(40, i => [i * .25, 4 * Math.sin(i * .35) * Math.exp(-i * .03)]), line: 'smooth', points: false, color: C.blue }]],
+  ['auto', 'auto', 'Arriva un punto con x negativa: da I passa a I · II.', [{ pts: [...range(12, i => [i * .6 + .5, 1 + i * .35]), [-3, 2.5]], line: 'none', points: true, color: C.blue, r: 3 }]],
+];
+qdata.forEach(([q, t, cap, streams], k) => {
+  const d = document.createElement('div');
+  d.innerHTML = `<div class="card"><div class="ct">${t}</div><div class="cs">${cap}</div><svg id="q${k}" width="190" height="150"></svg></div>`;
+  qd.appendChild(d);
+  plot('q' + k, { quad: q === 'auto' ? '12' : q, locked: false, streams, grid: true });
+});
+
+/* 3 · bloccata / sbloccata */
+const lissA = liss(9, 4.5);
+plot('locked', { locked: true, maxX: 6, maxY: 4, marks: true, streams: [{ pts: lissA, line: 'smooth', points: false, color: C.blue, width: 2 }, { pts: cluster(3, -3.2, 10, 3), line: 'none', color: C.green, r: 3 }] });
+plot('unlocked', { locked: false, streams: [{ pts: lissA, line: 'smooth', points: false, color: C.blue, width: 2 }, { pts: cluster(3, -3.2, 10, 3), line: 'none', color: C.green, r: 3 }] });
+
+/* 4 · modi */
+seed = 11;
+const wav = range(14, i => { const x = -6 + i * 12 / 13; return [x, 3 * Math.sin(x * .7) + (rnd() - .5) * 1.4]; });
+const modes = [
+  ['Solo punti', 'Punti ✓ · Linea nessuna', { points: true, line: 'none' }],
+  ['Punti e linea', 'Punti ✓ · Linea dritta', { points: true, line: 'straight' }],
+  ['Solo linea', 'Punti ✗ · Linea dritta', { points: false, line: 'straight' }],
+  ['Interpolata', 'Punti ✓ · Linea interpolata', { points: true, line: 'smooth' }],
+  ['Interpolata, senza punti', 'Punti ✗ · Linea interpolata', { points: false, line: 'smooth' }],
+];
+const md = document.getElementById('modes');
+modes.forEach(([t, cap, s], k) => {
+  const d = document.createElement('div');
+  d.innerHTML = `<div class="card"><div class="ct">${t}</div><div class="cs">${cap}</div><svg id="m${k}" width="190" height="140"></svg></div>`;
+  md.appendChild(d);
+  plot('m' + k, { locked: true, maxX: 7, maxY: 5, streams: [{ pts: wav, color: C.violet, r: 3, ...s }] });
+});
+
+/* 5 · colori */
+seed = 3;
+const heat = range(60, () => { const x = (rnd() - .5) * 14, y = (rnd() - .5) * 9; return [x, y, Math.max(0, 40 - Math.hypot(x - 3, y - 1) * 5)]; });
+const colors = [
+  ['Uniforme', 'Un colore per punti e linea', { pts: spiral, line: 'smooth', points: true, color: C.teal, r: 2.5 }, null],
+  ['Gradiente sui punti', 'Distanza dall\'origine · 0 → 10', { pts: spiral, line: 'smooth', points: true, color: '#c4c9d1', r: 3, grad: { from: C.blue, to: C.red, by: 'dist', max: 10, on: 'points' } }, [C.blue, C.red]],
+  ['Gradiente sulla linea', 'Distanza dall\'origine · 0 → 10', { pts: spiral, line: 'smooth', points: false, color: C.red, width: 3, grad: { from: C.blue, to: C.red, by: 'dist', max: 10, on: 'line' } }, [C.blue, C.red]],
+  ['Gradiente su z', 'Temperatura del punto · 0 → 40 °C', { pts: heat, line: 'none', points: true, color: C.red, r: 3.5, grad: { from: '#2f6fdf', to: '#f0a020', by: 'z', max: 40, on: 'points' } }, ['#2f6fdf', '#f0a020']],
+  ['Gradiente sull\'età', 'Scia: i punti vecchi sfumano', { pts: liss(8, 5, 70).slice(0, 55), line: 'straight', points: true, color: C.violet, r: 2.5, grad: { from: '#eef0f3', to: C.violet, by: 'age', on: 'both' } }, ['#eef0f3', C.violet]],
+];
+const cd = document.getElementById('colors');
+colors.forEach(([t, cap, s, gb], k) => {
+  const d = document.createElement('div');
+  d.innerHTML = `<div class="card"><div class="ct">${t}</div><div class="cs">${cap}</div><svg id="c${k}" width="190" height="150"></svg>${gb ? `<div class="legend"><span><i class="bar" style="background:linear-gradient(90deg,${gb[0]},${gb[1]})"></i>0 → max</span></div>` : `<div class="legend"><span><i style="background:${C.teal}"></i>stream</span></div>`}</div>`;
+  cd.appendChild(d);
+  plot('c' + k, { locked: true, maxX: 8, maxY: 6, streams: [s] });
+});
+
+/* 5b · gradiente sulla posizione */
+seed = 21;
+const shots = range(45, () => { const a = rnd() * 2 * Math.PI, r = Math.sqrt(rnd()) * 7.5; return [r * Math.cos(a), r * Math.sin(a) * .8]; });
+const poscards = [
+  ['Cerchio dallo 0', 'verde nell\'origine → rosso al massimo', 'circle', '#2da44e', '#e5484d', [{ pts: shots, line: 'none', r: 3.2 }]],
+  ['Orizzontale dagli assi', '|x|: blu sull\'asse y → arancio ai bordi', 'hAxes', '#3b6ef5', '#e08a00', [{ pts: liss(7, 5), line: 'smooth', points: false, width: 3 }]],
+  ['Verticale dagli assi', '|y|: blu sull\'asse x → arancio in alto e in basso', 'vAxes', '#3b6ef5', '#e08a00', [{ pts: liss(7, 5), line: 'smooth', points: false, width: 3 }]],
+  ['Orizzontale da bordo a bordo', '−max x viola → +max x verde acqua', 'hEdges', '#8a4fe0', '#0f9aa8', [{ pts: spiral, line: 'smooth', points: true, r: 2.4, width: 2 }]],
+  ['Verticale da bordo a bordo', '−max y blu (freddo) → +max y rosso (caldo)', 'vEdges', '#2f6fdf', '#e5484d', [{ pts: range(30, i => { const x = -7.5 + i * .52; return [x, 5 * Math.sin(x * .6)]; }), line: 'smooth', points: true, r: 2.6, width: 2.5 }]],
+];
+const pd = document.getElementById('poscolors');
+poscards.forEach(([t, cap, shape, from, to, streams], k) => {
+  const d = document.createElement('div');
+  d.innerHTML = `<div class="card"><div class="ct">${t}</div><div class="cs">${cap}</div><svg id="p${k}" width="190" height="150"></svg><div class="legend"><span><i class="bar" style="background:linear-gradient(90deg,${from},${to})"></i>${shape.endsWith('Axes') ? 'asse → bordo' : shape === 'circle' ? '0 → assi' : 'bordo → bordo'}</span></div></div>`;
+  pd.appendChild(d);
+  plot('p' + k, { locked: true, maxX: 8, maxY: 6, streams: streams.map(s => ({ ...s, color: to, grad: { mode: 'pos', shape, from, to, on: 'both', bg: true } })) });
+});
+
+/* 6 · zoom */
+seed = 5;
+const dense = [...cluster(4.2, 3.2, 40, 2.2), ...cluster(-4, -2, 30, 4), ...cluster(-3, 4, 20, 3)];
+plot('z1', { locked: true, maxX: 8, maxY: 6, streams: [{ pts: dense, line: 'none', color: C.blue, r: 2.5 }, { pts: liss(7, 5), line: 'smooth', points: false, color: C.orange, width: 1.5 }] });
+plot('z2', { locked: true, maxX: 8, maxY: 6, view: [2.4, 6.2, 1.8, 4.8], streams: [{ pts: dense, line: 'none', color: C.blue, r: 3.5 }, { pts: liss(7, 5), line: 'smooth', points: false, color: C.orange, width: 2 }] });
+</script>
+</body>
+</html>

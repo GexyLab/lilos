@@ -36,5 +36,9 @@
   "step": "Stany w czasie",
   "heatmap": "Mapa cieplna",
   "radar": "Wykres radarowy",
-  "spark": "Sparkline"
+  "spark": "Sparkline",
+  "cartesian": "Wykres kartezjański",
+  "whole": "Cały widok",
+  "zoomed": "Powiększenie ×{n}",
+  "keysZoom": "+ i −: powiększenie. 0: cały widok."
 }

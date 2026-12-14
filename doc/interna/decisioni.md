@@ -2823,3 +2823,33 @@ Il modello (`LogicSchema.extract` / `insert`, `LogicWindow.extractNode` / `inser
 **Alternative scartate.** Template nel motore (`logicstudio-engine`), condivisi tra utenti: un'API e permessi nuovi per una cosa che i file della home fanno già. Leggere gli appunti del sistema per incollare tra lilOS diversi: permesso del browser e dati da fidarsi meno; per passare un lavoro tra lilOS c'è il file `.lstpl`. Template di serie: da tenere aggiornati con i pacchetti, e gli esempi della documentazione fanno già da punto di partenza.
 
 **Quando ripensarla.** Se servono template per tutti gli utenti (amministratori): una cartella di sistema letta in sola lettura, decisione 11. Se i template crescono oltre i 10 MB di immagini: file accanto al `.lstpl` invece del base64. Se gli utenti vogliono incollare tra lilOS diversi senza file: leggere `lilos-lsclip/1` dagli appunti del sistema, con conferma.
+
+## D105. Logic Studio: il piano cartesiano e le impostazioni delle porte aggiunte
+
+**Contesto.** I grafici di Logic Studio (`logicstudio-charts`) hanno un solo asse dei valori e la x che si adatta sempre ai dati: non c'era un piano cartesiano con l'origine al centro, assi simmetrici, una scala da fissare e un modo di disegnare diverso per ogni serie. Le porte aggiunte delle componenti avevano solo un nome.
+
+**Decisione.** Decisa il 14 dicembre 2026 (render `design/logic-studio-cartesiano.html`, i consigli accettati, compreso il gradiente sulla posizione chiesto dopo): modulo `logicstudio-cartesian` 1.0.0, SDK 0.49.0, lilOS 1.65.0, Logic Studio IDE 1.30.0.
+
+1. **Un modulo nuovo**, `logicstudio-cartesian`, con la componente `cart.plane` nella categoria Grafici (senza sottocategoria, per non spostare gli altri grafici in «Altro»).
+2. **Il disegno nell'SDK**: tipo `cartesian` della libreria dei grafici (`sdk/ui/charts/cartesian.js`), assi e testi in SVG, punti e linee su un canvas sopra (migliaia di punti e zoom fluido); il PNG unisce i due. Riusa legenda, riquadro, tabella, CSV, tema e tastiera.
+3. **Impostazioni per porta aggiunta**: `grow.<lato>.props` nella definizione, salvate nella porta (`{ id, name, props }`, `LogicWindow.setPortProp`), mostrate dall'editor delle finestre sotto la porta (⚙). Le componenti le leggono in `c.added`. Le stesse voci, come le `props`, possono avere `when` (nascosta) e `enabledWhen` (grigia).
+4. **Un massimo per asse, uguale nei due versi** (−max … +max).
+5. **Quadranti**: tutti e quattro (di serie), I, I e II, I e IV, automatici dai punti.
+6. **Scala bloccata**: i punti oltre escono; il segno sul bordo è un'opzione, spenta di base.
+7. **Scala automatica a passi tondi** 1, 2, 5 × 10ⁿ, che cresce e si stringe con i punti tenuti; contano solo i punti dei quadranti mostrati.
+8. **Stessa scala sui due assi** come opzione.
+9. **Interpolazione Catmull-Rom centripeta** (passa per tutti i punti, niente riccioli, va bene per traiettorie e funzioni).
+10. **Gradiente sul valore**: distanza dall'origine (di serie), |x|, |y|, z del punto, età; massimo scritto o il più grande della serie.
+11. **Due colori** per il gradiente.
+12. **Lo zoom è una vista in unità dei dati**: ferma la scala automatica finché si torna alla vista intera.
+13. **Ingressi della scala** nell'oggetto: scala bloccata, massimo x, massimo y, vista intera.
+14. **Fino a 8 stream** come Linee.
+15. **Gradiente sulla posizione**: un campo di colore legato agli assi interi (non ai dati, non alla vista): cerchio dallo 0 (un'ellisse che tocca i due massimi), orizzontale o verticale dagli assi (simmetrico), orizzontale o verticale da bordo a bordo.
+16. **Lo sfondo** del gradiente sulla posizione è un'impostazione dello stream, spenta; vale quella del primo stream che la accende.
+17. **Con lo zoom il campo resta attaccato agli assi**: un punto tiene il suo colore.
+
+Un modulo non può chiedere una versione di lilOS (`lilos` c'è solo nei manifesti delle app): su un lilOS senza il tipo `cartesian` la componente lo dice nella finestra («Serve lilOS 1.65.0 o successivo»). L'IDE 1.30.0 chiede lilOS 1.65.0.
+
+**Alternative scartate.** Una componente in più in `logicstudio-charts`: si chiedeva un modulo, e un modulo a parte si installa e si aggiorna da solo. Tutto in SVG: con molti punti e lo zoom l'SVG rallenta. Le impostazioni di tutti gli stream in una proprietà di testo JSON: scomoda e senza controlli. Un massimo diverso per ogni verso: per vedere una parte ci sono i quadranti e lo zoom.
+
+**Quando ripensarla.** Se Linee e Tempo reale vogliono colore e spessore per serie: le loro porte aggiunte possono usare `grow.inputs.props` senza altro lavoro. Se servono scale di colori pronte (viridis…) o più di due colori: nuovi valori di `paint` e `from`/`to`, i progetti salvati restano validi. Se serve un grafico polare o di vettori: stesso modulo, componenti nuove.

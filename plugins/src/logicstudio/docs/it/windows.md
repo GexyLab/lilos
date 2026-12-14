@@ -98,7 +98,7 @@ Poi **Si apre da**: **Menu applicazioni (finestra main)**, **Si apre solo da alt
 ### Una componente
 
 - In alto: il nome della componente e, a destra, il suo **id** (quello che usano gli schemi).
-- **Impostazioni**: le proprietà della componente. I tipi di controllo:
+- **Impostazioni**: le proprietà della componente. Alcune dipendono da altre: compaiono solo quando servono (per esempio **Forma** del Piano cartesiano solo con il gradiente sulla posizione) o restano grigie finché l'altra non è scelta (**Massimo x** solo con **Scala bloccata**). I tipi di controllo:
 
 | Controllo | Come si usa |
 |---|---|
@@ -111,7 +111,7 @@ Poi **Si apre da**: **Menu applicazioni (finestra main)**, **Si apre solo da alt
 | Risorsa | Un file della cartella `risorse/` (— vuol dire nessuno), per esempio per **Immagine**. |
 | Azione al clic | Vedi sotto. |
 
-- **Porte**: le porte della componente, che userai attraverso il suo oggetto: **←** è quello che imposta uno schema (per esempio **testo**, **abilitato**, **visibile**), **→** è quello che fa l'utente (per esempio **premuto**, **valore**). «← quello che imposta uno schema, → quello che fa l'utente. Gli schemi raggiungono la componente con il suo oggetto.» Per le componenti con porte aggiuntive (**Tempo reale**, **Linee**, **Gradini**) qui ci sono anche **Aggiungi ingresso**, il nome di ogni porta aggiunta e **Togli**: vedi [L'oggetto di una componente](ide/components).
+- **Porte**: le porte della componente, che userai attraverso il suo oggetto: **←** è quello che imposta uno schema (per esempio **testo**, **abilitato**, **visibile**), **→** è quello che fa l'utente (per esempio **premuto**, **valore**). «← quello che imposta uno schema, → quello che fa l'utente. Gli schemi raggiungono la componente con il suo oggetto.» Per le componenti con porte aggiuntive (**Tempo reale**, **Linee**, **Gradini**, **Piano cartesiano**) qui ci sono anche **Aggiungi ingresso**, il nome di ogni porta aggiunta e **Togli**, e, se la porta ha impostazioni sue, il pulsante ⚙ che le apre sotto di lei: vedi [L'oggetto di una componente](ide/components).
 - **Oggetti negli schemi**: l'elenco dei suoi oggetti, ognuno come «schema › blocco» con un pulsante per aprirlo (**Aprilo nello schema**). Se nessuno schema ne ha uno: «Nessuno schema ha ancora il suo oggetto: senza, la componente si vede ma non fa niente.» con **Nello schema** e **Crea il suo oggetto**. Se ne ha già: **Anche nello schema** (solo gli schemi che non lo hanno ancora) e **Mettilo anche in questo schema**. Se tutti gli schemi lo hanno, campo e pulsante non ci sono. Vedi [L'oggetto di una componente](ide/components).
 - **Elimina la componente**.
 

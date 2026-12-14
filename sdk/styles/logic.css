@@ -365,6 +365,19 @@
 .lui-chart-svg .band { fill: var(--text); fill-opacity: .06; }
 .lui-chart-svg .cellmark { fill: none; stroke: var(--text); stroke-width: 2; }
 .lui-chart-svg .hdot { stroke: var(--lui-chart-gap); stroke-width: 2; }
+/* cartesian: the points on a canvas over the SVG, the arrows of the axes, zoom */
+.lui-chart-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+.lui-chart-svg .arrow { fill: var(--lui-chart-axis); stroke: none; }
+.lui-chart-svg.lui-chart-zoomable { cursor: grab; }
+.lui-chart-svg.lui-chart-panning { cursor: grabbing; }
+.lui-chart-key i.grad { width: 22px; }
+.lui-chart-zrect { position: absolute; z-index: 2; pointer-events: none; border: 1px dashed var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.lui-chart-zrect[hidden], .lui-chart-zoom[hidden] { display: none; }
+.lui-chart-zoom { position: absolute; z-index: 2; right: 6px; top: 4px; display: flex; align-items: center; gap: 6px; padding: 2px 4px 2px 9px; border-radius: 12px; background: color-mix(in srgb, var(--text) 78%, transparent); color: var(--surface); font-size: 11px; font-variant-numeric: tabular-nums; }
+.lui-chart-zoomback { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--surface) 22%, transparent); color: inherit; font: inherit; cursor: pointer; }
+.lui-chart-zoomback:hover { background: color-mix(in srgb, var(--surface) 35%, transparent); }
+.lui-chart-zoomback:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lui-chart-zoomback .ico { width: 12px; height: 12px; }
 .lui-chart-tip {
   position: absolute; z-index: 3; pointer-events: none; min-width: 90px; max-width: 260px; padding: 6px 9px; border-radius: var(--radius-sm);
   background: var(--field-bg); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow-pop); font-size: 11.5px; line-height: 1.45;

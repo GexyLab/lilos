@@ -4,7 +4,7 @@ import { DRAG_TYPE } from './paletteItems.js';
 import { docButton } from './docs.js';
 import { textareaField, colorField } from './fields.js';
 import { t, i18n } from './i18n.js';
-import { addPortActions, portNameField, removePortButton } from './componentPorts.js';
+import { addPortActions, portNameField, removePortButton, conditionMet, setOff, hasPortSettings, portSettingsFields, portSettingsButton } from './componentPorts.js';
 import { clipboard } from './clipboard.js';
 import { templates, windowTemplate, adaptComponent, tell } from './templates.js';
 import { saveAsTemplate } from './templateUi.js';
@@ -37,6 +37,7 @@ export class WindowEditor {
   #drop = null;           // { parent, index, line }
   #urls = [];             // blob URLs of the resources shown, freed when drawn again
   #lastSchema = null;     // the schema chosen last time a component was added
+  #openPorts = new Set(); // added ports whose settings are open in Proprietà (⚙): '<component>/<side>/<port>'
 
   constructor(studio, doc, name) {
     this.#studio = studio;
@@ -650,18 +651,33 @@ export class WindowEditor {
     if (!def) return [h('p', { class: 'ls-insp-note warn' }, t('window.missing', { type: node.type }))];
     const out = [h('div', { class: 'ls-insp-h cat-ui' }, icon(def.icon ?? 'window'), h('b', {}, studio.label(def)), h('span', { class: 'ls-hint mono', style: 'margin-left:auto' }, node.id), docButton(studio, def.type))];
     if ((def.props ?? []).length) out.push(sec(t('inspector.settings')));
-    for (const p of def.props ?? []) out.push(this.#prop(node, p));
+    // a setting may depend on others: hidden (when) or greyed (enabledWhen) when they do not match
+    const valueOf = k => node.props?.[k] ?? def.props.find(q => q.key === k)?.default;
+    for (const p of def.props ?? []) {
+      if (!conditionMet(p.when, valueOf)) continue;
+      const field = this.#prop(node, p);
+      out.push(conditionMet(p.enabledWhen, valueOf) ? field : setOff(field));
+    }
     if (!def.container) {
       const ports = portsOf(node, def, { lang: i18n.lang, component: { def, added: node.added ?? { inputs: [], outputs: [] } } });
       out.push(sec(t('inspector.ports')));
       // the added ports (the series of a chart…): a name to change and «Togli»; base ports have neither
-      const portRow = (side, p) => h('tr', {},
-        h('td', { class: 'nm' }, h('i', { class: `ls-dotc t-${p.type}` }), p.added ? portNameField(studio, this.doc, node, def, side, p) : p.label),
-        h('td', { class: 'ty' }, `${side === 'inputs' ? '←' : '→'} ${t(`type.${p.type}`)}`),
-        h('td', { class: 'acts' }, p.added ? removePortButton(studio, this.doc, this.name, node, side, p) : null));
+      // an added port with settings of its own (a chart's stream): ⚙ opens them in a row under it
+      const portRow = (side, p) => {
+        const key = `${node.id}/${side}/${p.name}`;
+        const settings = p.added && hasPortSettings(def, side);
+        const open = settings && this.#openPorts.has(key);
+        const toggle = () => { if (open) this.#openPorts.delete(key); else this.#openPorts.add(key); studio.inspector.render(); };
+        const row = h('tr', {},
+          h('td', { class: 'nm' }, h('i', { class: `ls-dotc t-${p.type}` }), p.added ? portNameField(studio, this.doc, node, def, side, p) : p.label),
+          h('td', { class: 'ty' }, `${side === 'inputs' ? '←' : '→'} ${t(`type.${p.type}`)}`),
+          h('td', { class: 'acts' }, settings ? portSettingsButton(open, toggle) : null, p.added ? removePortButton(studio, this.doc, this.name, node, side, p) : null));
+        if (!open) return [row];
+        return [row, h('tr', { class: 'ls-port-settings' }, h('td', { colspan: '3' }, h('div', { class: 'ls-port-panel' }, ...portSettingsFields(studio, this.doc, node, def, side, p.name))))];
+      };
       out.push(h('table', { class: 'ls-ports' },
-        ...ports.inputs.map(p => portRow('inputs', p)),
-        ...ports.outputs.filter(p => !p.error).map(p => portRow('outputs', p))));
+        ...ports.inputs.flatMap(p => portRow('inputs', p)),
+        ...ports.outputs.filter(p => !p.error).flatMap(p => portRow('outputs', p))));
       out.push(...addPortActions(studio, this.doc, node, def));
       out.push(h('p', { class: 'ls-hint' }, t('window.portsHint')));
       // Its object in a schema

@@ -36,5 +36,9 @@
   "step": "Zustände über die Zeit",
   "heatmap": "Heatmap",
   "radar": "Netzdiagramm",
-  "spark": "Sparkline"
+  "spark": "Sparkline",
+  "cartesian": "Kartesisches Diagramm",
+  "whole": "Gesamtansicht",
+  "zoomed": "Zoom ×{n}",
+  "keysZoom": "+ und −: Zoom. 0: Gesamtansicht."
 }

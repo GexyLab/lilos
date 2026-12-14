@@ -98,7 +98,7 @@ Then **Opens from**: **Apps menu (main window)**, **Opens only from other window
 ### A component
 
 - At the top: the name of the component and, on the right, its **id** (the one the schemas use).
-- **Settings**: the properties of the component. The kinds of control:
+- **Settings**: the properties of the component. Some depend on others: they appear only when they matter (for example **Shape** of the Cartesian plane only with the gradient on the position) or stay grey until the other is chosen (**Maximum x** only with **Locked scale**). The kinds of control:
 
 | Control | How to use it |
 |---|---|
@@ -111,7 +111,7 @@ Then **Opens from**: **Apps menu (main window)**, **Opens only from other window
 | Resource | A file of the `risorse/` folder (— means none), for example for **Image**. |
 | Action on click | See below. |
 
-- **Ports**: the ports of the component, which you will use through its object: **←** is what a schema sets (for example **text**, **enabled**, **visible**), **→** is what the user does (for example **pressed**, **value**). «← what a schema sets, → what the user does. The schemas reach the component through its object.» For the components with additional ports (**Real time**, **Lines**, **Steps**) here there are also **Add input**, the name of each added port and **Remove**: see [The object of a component](ide/components).
+- **Ports**: the ports of the component, which you will use through its object: **←** is what a schema sets (for example **text**, **enabled**, **visible**), **→** is what the user does (for example **pressed**, **value**). «← what a schema sets, → what the user does. The schemas reach the component through its object.» For the components with additional ports (**Real time**, **Lines**, **Steps**, **Cartesian plane**) here there are also **Add input**, the name of each added port and **Remove**, and, when the port has settings of its own, the ⚙ button that opens them under it: see [The object of a component](ide/components).
 - **Objects in the schemas**: the list of its objects, each as «schema › block» with a button to open it (**Open it in the schema**). If no schema has one: «No schema has its object yet: without it the component shows and does nothing.» with **In the schema** and **Make its object**. If it already has some: **Also in the schema** (only the schemas that do not have it yet) and **Put it in this schema too**. When every schema has it, the field and the button are not there. See [The object of a component](ide/components).
 - **Remove the component**.
 

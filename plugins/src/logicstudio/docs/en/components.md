@@ -88,7 +88,7 @@ A **Button** with **Action on click** (Open a window, Close this window) does it
 
 ## Components with additional ports
 
-Some charts provide additional ports: **Real time** and **Lines** (one series per port), **Steps** (one state per port). You add them from the **Properties**, in two places:
+Some charts provide additional ports: **Real time** and **Lines** (one series per port), **Steps** (one state per port), **Cartesian plane** (one stream per port). You add them from the **Properties**, in two places:
 
 - in the window editor, with the component selected;
 - in the schema, with its object selected.
@@ -99,6 +99,7 @@ Under the **Ports** table there is **Add input**, with how many there are («Add
 - Removing a port also removes its links in **all the schemas** (it asks first). Each file has its own history: **Ctrl+Z** in the window puts the port back, in the schema the links.
 - The maximum depends on the component (8 for the charts) and on the limit **Added ports per block** (see [Projects](ide/projects)).
 - Added ports cannot be moved up and down: the order is the one in which you added them.
+- Some components give each added port **settings** of its own (the **Cartesian plane**: points, line, colour of each stream). In the window editor, beside the port, there is the ⚙ button: it opens the settings in a box under the port, another click closes it. They are saved on the port, in the window file; they are changed only from the window editor (not from the object in the schema).
 
 ## Examples
 

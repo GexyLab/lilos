@@ -8,6 +8,7 @@
  */
 import { niceTicks, decimalsOf, timeTicks, formatNumber, formatTime, textWidth, fitText, nearest, lastAtOrBefore } from './scale.js';
 import { finite, boolState, toNumber } from './data.js';
+import { cartesian } from './cartesian.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 export function s(tag, attrs = {}, parent = null) {
@@ -750,4 +751,5 @@ export const KINDS = {
   heatmap,
   radar,
   spark,
+  cartesian,
 };

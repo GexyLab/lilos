@@ -928,6 +928,26 @@ export class LogicWindow extends LogicDocument {
     });
   }
 
+  /**
+   * A setting of an added port (the definition's grow.<side>.props: the style of a chart's series),
+   * kept on the port as props.<key>; undefined takes it away (back to the default).
+   */
+  setPortProp(id, side, portId, key, value) {
+    if (typeof key !== 'string' || !key || ['__proto__', 'constructor', 'prototype'].includes(key)) return;
+    this.edit('portProp', data => {
+      const walk = n => {
+        const p = n.id === id ? n.added?.[side]?.find(x => x.id === portId) : null;
+        if (p) {
+          const props = plain(p.props) ? p.props : {};
+          if (value === undefined) delete props[key]; else props[key] = clone(value);
+          if (Object.keys(props).length) p.props = props; else delete p.props;
+        }
+        (n.children ?? []).forEach(walk);
+      };
+      walk(data.root);
+    });
+  }
+
   setTitle(title) { this.edit('title', data => { data.title = String(title).slice(0, 120); }); }
   setSize(size) { this.edit('size', data => { data.size = { ...data.size, ...size }; }); }
 

@@ -257,7 +257,7 @@ Un esempio completo, con contenitori, un pulsante che apre un'altra finestra e u
 | `…props` | Le proprietà, con le chiavi interne. Quando la finestra si apre, ogni valore viene ripulito: un numero fuori dai limiti va al limite, una scelta che non c'è torna a quella di serie, un testo è tagliato a 4000 caratteri. |
 | `…children` | Solo nei contenitori: le componenti dentro, in ordine. |
 | `…layout` | Solo dentro un'**Area libera**: `x`, `y` (e, facoltativi, `w`, `h`) in pixel, da 0 a 10000. |
-| `…added` | Le porte aggiunte di una componente che le prevede: `{ "inputs": [{ "id": "x1", "name": "serra" }], "outputs": [] }`. |
+| `…added` | Le porte aggiunte di una componente che le prevede: `{ "inputs": [{ "id": "x1", "name": "serra" }], "outputs": [] }`. Una porta può avere le sue impostazioni in `props` (quelle che la componente prevede per le porte aggiunte, per esempio lo stile di uno stream del Piano cartesiano: `{ "id": "x1", "name": "braccio", "props": { "line": "smooth", "paint": "value" } }`); quelle mancanti valgono il valore di serie. |
 
 Cosa succede con un file vecchio o rovinato: una componente senza id valido o con un id ripetuto ne riceve uno nuovo (attenzione: un oggetto in uno schema che la cercava con il vecchio id non la trova più); una componente oltre 32 livelli di contenitori sparisce; un `root` mancante diventa una Colonna vuota; una componente di un pacchetto non installato si vede come un riquadro con il suo tipo. Il motore conta **tutte** le componenti, contenitori e `root` compresi, per il limite di 200.
 

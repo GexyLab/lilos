@@ -1,0 +1,14 @@
+# logicstudio-cartesian
+
+Il **piano cartesiano** di Logic Studio, come Componente UI per le finestre (`.lsui`) dei progetti (`cart.plane`):
+
+- punti (x, y) su **uno, due o quattro quadranti** (I, I e II, I e IV, tutti, oppure scelti dai punti), con l'origine 0 e un **massimo per asse** (da −massimo a +massimo);
+- **scala bloccata** (i punti oltre escono dal grafico, con un segno sul bordo se lo vuoi) o **automatica** (gli assi seguono i punti a passi tondi 1, 2, 5 × 10ⁿ); stessa scala sui due assi (1:1) a scelta;
+- **zoom con il mouse** (rotella, trascinamento, Maiusc + trascina, doppio clic, due dita, + − 0), che si può spegnere;
+- fino a **8 stream**, uno per porta aggiunta, ognuno con le sue impostazioni (⚙ accanto alla porta): punti, linea dritta o interpolata, ordine, colore uniforme, **gradiente sul valore** (distanza dall'origine, |x|, |y|, z, età) o **gradiente sulla posizione** (cerchio dallo 0, orizzontale o verticale dagli assi o da bordo a bordo, anche sullo sfondo).
+
+Come gli altri grafici: legenda, riquadro al passaggio del mouse, vista tabella, PNG e CSV, tema chiaro e scuro, tastiera, uscita «punto scelto».
+
+Il disegno lo fa la libreria dei grafici dell'SDK (`sdk/ui/charts.js`, tipo `cartesian`: assi in SVG, punti e linee su canvas), che arriva con **lilOS 1.65.0** (SDK 0.49.0); su un lilOS più vecchio la componente lo dice. Le impostazioni per stream si scelgono nelle Proprietà di **Logic Studio IDE 1.30.0** o successivo.
+
+Richiede `logicstudio-engine` e `logicstudio-ui`.

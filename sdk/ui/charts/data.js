@@ -57,18 +57,25 @@ function fromRows(rows) {
   return names.map(k => ({ name: k, data: rows.map((r, i) => ({ x: xKey ? r[xKey] : i, y: r[k] ?? null })) }));
 }
 
-/** A raw point → { x, y, auto } (auto: x was not given). Text numbers become numbers. */
+/** A raw point → { x, y, auto, z? } (auto: x was not given; z: a third number, [x, y, z] or { z }). Text numbers become numbers. */
 export function pointOf(p, i) {
   if (p === null || p === undefined) return { x: i, y: null, auto: true };
   if (typeof p === 'number' || typeof p === 'boolean') return { x: i, y: p, auto: true };
   if (typeof p === 'string') return { x: i, y: numberOrText(p), auto: true };
-  if (Array.isArray(p)) return { x: p[0] ?? i, y: numberOrText(p[1] ?? null), auto: p.length < 2 };
+  if (Array.isArray(p)) return withZ({ x: p[0] ?? i, y: numberOrText(p[1] ?? null), auto: p.length < 2 }, p[2]);
   if (isPlain(p)) {
     const xk = X_KEYS.find(k => p[k] !== undefined && p[k] !== null);
     const yk = Y_KEYS.find(k => p[k] !== undefined);
-    return { x: xk ? p[xk] : i, y: yk ? numberOrText(p[yk]) : null, auto: !xk };
+    return withZ({ x: xk ? p[xk] : i, y: yk ? numberOrText(p[yk]) : null, auto: !xk }, p.z);
   }
   return { x: i, y: null, auto: true };
+}
+
+/** A third value z (the cartesian chart colours points by it): kept when it is a number. */
+function withZ(point, z) {
+  const n = toNumber(z);
+  if (Number.isFinite(n)) point.z = n;
+  return point;
 }
 
 function numberOrText(v) {

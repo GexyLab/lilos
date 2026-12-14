@@ -36,5 +36,9 @@
   "step": "Stati nel tempo",
   "heatmap": "Mappa di calore",
   "radar": "Grafico radar",
-  "spark": "Sparkline"
+  "spark": "Sparkline",
+  "cartesian": "Grafico cartesiano",
+  "whole": "Vista intera",
+  "zoomed": "Zoom ×{n}",
+  "keysZoom": "+ e −: zoom. 0: vista intera."
 }
