@@ -59,7 +59,7 @@ export class Inspector {
       return [h('p', { class: 'ls-insp-note' }, groups.length ? t('group.manySel', { blocks: blocks.length, groups: groups.length }) : t('inspector.many', { n: blocks.length })),
         h('div', { class: 'ls-insp-acts col' },
           free && !view.canvas.readOnly ? actionButton({ label: t('group.make'), icon: icon('group'), primary: true, onClick: () => view.canvas.groupSelection() }) : null,
-          actionButton({ label: t('menu.removeBlocks', { n: blocks.length + groups.length }), danger: true, icon: 'trash', onClick: () => view.canvas.removeSelection() }))];
+          actionButton({ label: t('menu.removeBlocks', { n: blocks.length + groups.length }), danger: true, icon: icon('trash'), onClick: () => view.canvas.removeSelection() }))];
     }
     if (links.length) {
       return [h('p', { class: 'ls-insp-note' }, t('inspector.links', { n: links.length })),

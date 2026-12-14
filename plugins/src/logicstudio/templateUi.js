@@ -241,12 +241,12 @@ class TemplateManager {
       type: 'button', role: 'option', class: this.#filter === key ? 'on' : '', 'aria-selected': String(this.#filter === key),
       onclick: () => { this.#filter = key; this.render(); },
     }, h('span', {}, label), h('small', {}, String(n)));
-    this.#side.replaceChildren(
+    this.#side.replaceChildren(...[
       entry('all', t('tpl.all'), items.length),
       ...KINDS.filter(k => counts(k)).map(k => entry(k, t(`tpl.kinds.${k}`), counts(k))),
       cats.length ? h('div', { class: 'ls-tm-h' }, t('tpl.categories')) : null,
       ...cats.map(c => entry(`cat:${c}`, c, items.filter(it => it.category === c).length)),
-    );
+    ].filter(Boolean));
     const shown = items.filter(it => this.#filter === 'all' || it.kind === this.#filter || this.#filter === `cat:${it.category}`);
     if (!shown.some(it => it.id === this.#selected)) this.#selected = shown[0]?.id ?? null;
     this.#list.replaceChildren(...(shown.length ? shown.map(it => this.#card(it)) : [h('p', { class: 'ls-empty' }, items.length ? t('tpl.noneHere') : t('tpl.none'))]));
@@ -290,7 +290,8 @@ class TemplateManager {
     const labelOf = name => { const p = (studio.catalog?.packages ?? []).find(x => x.name === name); return p ? studio.label(p) || name : name; };
     const uses = Object.entries(it.uses ?? {}).map(([name, v]) => `${labelOf(name)}${v ? ` ${v}` : ''}`).join(', ');
     const row = (k, v) => [h('span', {}, k), h('span', {}, v)];
-    this.#detail.replaceChildren(
+    // replaceChildren writes null as the text «null»: the parts left out are filtered
+    this.#detail.replaceChildren(...[
       it.preview ? h('img', { class: 'ls-tpl-prev big', src: it.preview, alt: '' }) : null,
       h('h4', {}, it.name),
       it.description ? h('p', { class: 'ls-hint' }, it.description) : null,
@@ -307,7 +308,7 @@ class TemplateManager {
         actionButton({ label: t('tpl.moveTo'), icon: icon('folder'), onClick: () => this.#move(it) }),
         actionButton({ label: t('explorer.remove'), icon: icon('trash'), danger: true, onClick: () => this.#remove(it) })),
       !this.#canUse(it) && !it.broken ? h('p', { class: 'ls-hint' }, t(`tpl.useHint.${it.kind}`)) : null,
-    );
+    ].filter(Boolean));
   }
 
   /** Where a template goes when used from here: the editor in front (a schema or a window), a new project. */
