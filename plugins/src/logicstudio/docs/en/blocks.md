@@ -51,11 +51,11 @@ The start value is handy for parameters: the threshold of the **Compare** block,
 
 When a program starts (test, active program or app), the engine:
 
-1. calls the start of every block that has one, in the order of the blocks in the file: for example **Constant · Variable** with nothing linked to **send** sends its value, **On start** sends a pulse, **Interval** with **Starts on its own** turns its clock on, **Counter** sets itself to the **Start from** value;
+1. calls the start of every block that has one, in the order of the blocks in the file: for example **Constant · Variable** with nothing linked to **send** sends its value, **On start** sends a pulse, **Interval** with **Starts on its own** turns its clock on, **Increment** and **Decrement** set themselves to the **Start from** value;
 2. gives every input its **start value**;
 3. starts the blocks that run continuously (if a package has any).
 
-The values sent in this phase travel like all the others: a block that receives two values at start works twice.
+The values sent in this phase reach the blocks only once every block has done its start: a block never works before its own start (for example an **Increment** does not count before setting itself to **Start from**). Then they travel like all the others: a block that receives two values at start works twice.
 
 The blocks that are in a **group** do none of this when the program starts: they do it when the **Run** port of the group receives a pulse, and again at every pulse. See [Groups](ide/groups).
 
@@ -74,7 +74,7 @@ Consequences:
 - a block never works twice at the same time;
 - when a block sends values from several outputs, the blocks that receive them begin after it has finished sending them all.
 
-A block knows **which input** started it and can behave differently: the **Counter** goes up with **up**, goes down with **down** and returns to the start with **reset**; **Print** writes with **value** and clears with **clear**.
+A block knows **which input** started it and can behave differently: **Increment** goes up with **up**, returns to the start with **reset** and takes any number with **set**; **Print** writes with **value** and clears with **clear**.
 
 ## The outputs
 

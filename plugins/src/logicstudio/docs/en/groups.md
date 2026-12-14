@@ -55,7 +55,7 @@ Run is a port of type **pulse**. The rules:
 | **Another pulse** arrives | The group **starts again from scratch**: its blocks are stopped (clocks and waits cancelled), their memory is reset, and they start as the first time. The values already arrived at the inputs stay. |
 | `false` arrives on Run | Nothing: a pulse counts only when it is `true`. |
 
-The **blocks that start by themselves** are those that at start do something without receiving anything: **Constant · Variable** with nothing linked to **send** sends its value, **On start** sends a pulse, **Interval** with **Starts on its own** turns its clock on, **Counter** sets itself to the **Start from** value. See [How a block works](ide/blocks).
+The **blocks that start by themselves** are those that at start do something without receiving anything: **Constant · Variable** with nothing linked to **send** sends its value, **On start** sends a pulse, **Interval** with **Starts on its own** turns its clock on, **Increment** and **Decrement** set themselves to the **Start from** value. See [How a block works](ide/blocks).
 
 Inside the group, link the inner dot of Run to the inputs that must start first: usually pulse inputs such as **send**, **up**, **read**, **ask**. The inner Run goes **only** to blocks of the group; the outer Run is linked **only** from blocks outside the group.
 

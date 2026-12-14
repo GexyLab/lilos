@@ -263,8 +263,19 @@ export class Program {
   }
 
   async #startNodes(nodes) {
-    for (const node of nodes) {
-      if (typeof node.def.start === 'function') await this.#guarded(node, () => node.def.start(node.ctx));
+    // What a start() sends (All'avvio, a Costante) waits until every block has started: a block
+    // must not run before its own start() (a counter without its Parte da)
+    const held = nodes.filter(n => !n.pumping);
+    for (const node of held) node.pumping = true;
+    try {
+      for (const node of nodes) {
+        if (typeof node.def.start === 'function') await this.#guarded(node, () => node.def.start(node.ctx));
+      }
+    } finally {
+      for (const node of held) {
+        node.pumping = false;
+        if (node.inbox.length) this.#pump(node);
+      }
     }
     for (const node of nodes) {
       for (const [port, p] of Object.entries(node.ports)) {

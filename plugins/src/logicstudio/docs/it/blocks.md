@@ -51,11 +51,11 @@ Il valore iniziale è comodo per i parametri: la soglia del blocco **Confronto**
 
 Quando un programma parte (prova, programma attivo o app), il motore:
 
-1. chiama la partenza di ogni blocco che ne ha una, nell'ordine dei blocchi nel file: per esempio **Costante · Variabile** con niente collegato a **invia** manda il suo valore, **All'avvio** manda un impulso, **Intervallo** con **Parte da solo** accende il suo orologio, **Contatore** si mette al valore **Parte da**;
+1. chiama la partenza di ogni blocco che ne ha una, nell'ordine dei blocchi nel file: per esempio **Costante · Variabile** con niente collegato a **invia** manda il suo valore, **All'avvio** manda un impulso, **Intervallo** con **Parte da solo** accende il suo orologio, **Incrementa** e **Decrementa** si mettono al valore **Parte da**;
 2. dà a ogni ingresso il suo **valore iniziale**;
 3. avvia i blocchi che girano in continuazione (se un pacchetto ne ha).
 
-I valori mandati in questa fase viaggiano come tutti gli altri: un blocco che riceve due valori all'avvio lavora due volte.
+I valori mandati in questa fase arrivano ai blocchi solo quando tutti hanno fatto la loro partenza: un blocco non lavora mai prima della sua partenza (per esempio un **Incrementa** non conta prima di essersi messo a **Parte da**). Poi viaggiano come tutti gli altri: un blocco che riceve due valori all'avvio lavora due volte.
 
 I blocchi che stanno in un **gruppo** non fanno niente di tutto questo all'avvio del programma: lo fanno quando la porta **Run** del gruppo riceve un impulso, e di nuovo a ogni impulso. Vedi [Gruppi](ide/groups).
 
@@ -74,7 +74,7 @@ Conseguenze:
 - un blocco non lavora mai due volte insieme;
 - quando un blocco manda valori da più uscite, i blocchi che li ricevono cominciano dopo che lui ha finito di mandarli tutti.
 
-Un blocco sa **quale ingresso** l'ha avviato e può comportarsi in modo diverso: il **Contatore** sale con **più**, scende con **meno** e torna all'inizio con **azzera**; **Print** scrive con **valore** e pulisce con **pulisci**.
+Un blocco sa **quale ingresso** l'ha avviato e può comportarsi in modo diverso: **Incrementa** sale con **più**, torna all'inizio con **azzera** e prende un numero qualsiasi con **imposta**; **Print** scrive con **valore** e pulisce con **pulisci**.
 
 ## Le uscite
 

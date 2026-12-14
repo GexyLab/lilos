@@ -55,7 +55,7 @@ Run è una porta di tipo **impulso**. Le regole:
 | Arriva **un altro impulso** | Il gruppo **riparte da capo**: i suoi blocchi vengono fermati (orologi e attese cancellati), la loro memoria azzerata, e ripartono come la prima volta. I valori già arrivati agli ingressi restano. |
 | Arriva `false` su Run | Niente: un impulso conta solo quando è `true`. |
 
-I **blocchi che partono da soli** sono quelli che all'avvio fanno qualcosa senza ricevere niente: **Costante · Variabile** senza niente collegato a **invia** manda il suo valore, **All'avvio** manda un impulso, **Intervallo** con **Parte da solo** accende il suo orologio, **Contatore** si mette al valore **Parte da**. Vedi [Come funziona un blocco](ide/blocks).
+I **blocchi che partono da soli** sono quelli che all'avvio fanno qualcosa senza ricevere niente: **Costante · Variabile** senza niente collegato a **invia** manda il suo valore, **All'avvio** manda un impulso, **Intervallo** con **Parte da solo** accende il suo orologio, **Incrementa** e **Decrementa** si mettono al valore **Parte da**. Vedi [Come funziona un blocco](ide/blocks).
 
 Dentro il gruppo, collega il pallino interno di Run agli ingressi che devono partire per primi: di solito ingressi impulso come **invia**, **più**, **leggi**, **chiedi**. Run interna va **solo** ai blocchi del gruppo; Run esterna si collega **solo** da blocchi fuori dal gruppo.
 

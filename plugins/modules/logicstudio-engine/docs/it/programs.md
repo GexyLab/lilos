@@ -56,6 +56,7 @@ Il motore fa questi passi, in ordine. Se uno non va, il programma non parte e l'
 4. **Il worker.** Se non hai ancora un worker (il thread dove girano i tuoi programmi), il motore lo apre. Qui conta la memoria di tutti: se non basta, il programma si ferma subito con il messaggio «Logic Studio usa già … MB: al massimo … MB per tutti».
 5. **L'avvio dei blocchi.** Nel worker il programma parte così:
    - per ogni blocco che ha qualcosa da fare all'avvio, lo fa (per esempio il blocco [Costante · Variabile](core.value), se a **invia** non è collegato niente, manda il suo valore);
+   - quello che i blocchi mandano in questa fase arriva solo quando tutti hanno fatto la loro partenza: un blocco non lavora mai prima della sua (un [Incrementa (++)](core.increment) collegato ad [All'avvio (main)](core.onStart) parte comunque da **Parte da**, dalla versione 1.13.1 del motore);
    - poi ogni ingresso che ha un **valore iniziale** lo riceve;
    - poi partono i blocchi che girano da soli in un ciclo.
 

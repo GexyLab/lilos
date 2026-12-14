@@ -123,7 +123,7 @@ Costruisci un contatore: ogni 2 secondi un numero cresce di 1 e viene scritto in
 
 1. A sinistra passa alla scheda **Blocchi**. Nella ricerca scrivi `interv` e fai clic su **Intervallo**: il blocco compare in mezzo al foglio, già selezionato.
 2. A destra, nelle **Proprietà**, sezione **Impostazioni**, metti **Ogni (secondi)** a `2`. Lascia spuntato **Parte da solo**.
-3. Allo stesso modo aggiungi **Contatore**, **Confronto**, **NOT**, **Costante · Variabile** e due volte **Print**. Ogni clic mette il blocco un po' più in basso del precedente: trascinali dove vuoi, per esempio come nel disegno qui sotto.
+3. Allo stesso modo aggiungi **Incrementa (++)**, **Confronto**, **NOT**, **Costante · Variabile** e due volte **Print**. Ogni clic mette il blocco un po' più in basso del precedente: trascinali dove vuoi, per esempio come nel disegno qui sotto.
 4. Seleziona **Confronto**. Nelle Impostazioni scegli **Operazione** = **a ≥ b**. Nella sezione **Porte**, alla riga dell'ingresso **b**, scrivi `5` nel campo **iniziale** e togli la spunta da **lo avvia** (il 5 resta lì come soglia, senza far girare il blocco da solo).
 5. Seleziona **Costante · Variabile**. Nelle Impostazioni scegli **Tipo** = **testo** e scrivi `Fatto!` in **Valore**. Poi, nelle **Proprietà**, accendi l'**occhio** accanto alla porta **invia**: di serie è nascosta, e serve per collegarla nel passo 6.
 
@@ -131,9 +131,9 @@ Costruisci un contatore: ogni 2 secondi un numero cresce di 1 e viene scritto in
 
 Per collegare, trascina dal pallino di un'uscita (a destra del blocco) al pallino di un ingresso (a sinistra). Fai questi sei collegamenti:
 
-1. **Intervallo** · **impulso** → **Contatore** · **più**
-2. **Contatore** · **conteggio** → primo **Print** · **valore**
-3. **Contatore** · **conteggio** → **Confronto** · **a**
+1. **Intervallo** · **impulso** → **Incrementa** · **più**
+2. **Incrementa** · **conteggio** → primo **Print** · **valore**
+3. **Incrementa** · **conteggio** → **Confronto** · **a**
 4. **Confronto** · **risultato** → **NOT** · **valore**
 5. **NOT** · **risultato** → **Intervallo** · **acceso**
 6. **Confronto** · **se vero** → **Costante · Variabile** · **invia**, e poi **Costante · Variabile** · **valore** → secondo **Print** · **valore**
@@ -148,7 +148,7 @@ Lo schema finito:
 [Confronto (== ≠ < >)] se vero ──▶ invia [Costante · Variabile: Fatto!] valore ──▶ valore [Print (console.log)]
 ```
 
-Cosa succede: ogni 2 secondi **Intervallo** manda un impulso, il **Contatore** sale di 1 e manda il nuovo numero sia alla console sia a **Confronto**. Finché il numero è sotto 5, **Confronto** manda `false` su **risultato**, **NOT** lo gira in `true` e **Intervallo** resta acceso. Quando arriva 5, **risultato** è `true`, **NOT** manda `false` e **Intervallo** si spegne; intanto **se vero** fa partire **Costante · Variabile** (che, con **invia** collegata, manda il valore solo a ogni impulso), che manda `Fatto!` alla seconda console.
+Cosa succede: ogni 2 secondi **Intervallo** manda un impulso, **Incrementa** sale di 1 e manda il nuovo numero sia alla console sia a **Confronto**. Finché il numero è sotto 5, **Confronto** manda `false` su **risultato**, **NOT** lo gira in `true` e **Intervallo** resta acceso. Quando arriva 5, **risultato** è `true`, **NOT** manda `false` e **Intervallo** si spegne; intanto **se vero** fa partire **Costante · Variabile** (che, con **invia** collegata, manda il valore solo a ogni impulso), che manda `Fatto!` alla seconda console.
 
 ### 4. Prova
 
