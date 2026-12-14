@@ -42,10 +42,11 @@ let seq = 0;
  * Values to fill in (a prompt): `fields`, shown under the text, and the box resolves
  * { button, values } instead of the button alone ({ name: value }, also for Cancel and Esc):
  *   fields: [{ name, type?, label, value?, placeholder?, hint?, required?, pattern?, invalid?,
- *              min?, max?, step?, maxLength?, options? }]
+ *              min?, max?, step?, maxLength?, options?, suggestions? }]
  *     type: 'text' (default) | 'password' | 'number' | 'textarea' | 'select' | 'checkbox'
  *     value: text, number (null when empty), the chosen option's value, true/false
  *     options (select): ['a', 'b'] or [{ value, label, disabled? }]
+ *     suggestions (text): values offered while typing (a datalist); any other text is allowed too
  *     required, pattern (a RegExp the whole text must match; `invalid` is the message), min, max,
  *     maxLength: checked when a button other than Cancel is pressed; the first field that fails
  *     shows why, gets the focus and the box stays open.
@@ -252,6 +253,10 @@ function field(def) {
     });
     input.value = def.value == null ? '' : String(def.value);
   }
+  // the suggestions of a text field: a datalist next to it
+  const suggest = type === 'text' && Array.isArray(def.suggestions) && def.suggestions.length
+    ? h('datalist', { id: `${fid}-list` }, def.suggestions.map(v => h('option', { value: String(v) }))) : null;
+  if (suggest) input.setAttribute('list', suggest.id);
   if (described) input.setAttribute('aria-describedby', described);
   const pattern = def.pattern instanceof RegExp ? def.pattern : null;
   const read = () => (type === 'number' ? (input.value.trim() === '' ? null : Number(input.value)) : input.value);
@@ -273,7 +278,7 @@ function field(def) {
   };
   return {
     name: def.name, focus: input, value: read, check,
-    el: h('div', { class: 'msgbox-field' }, h('label', { class: 'msgbox-label', for: fid }, label), input, hint),
+    el: h('div', { class: 'msgbox-field' }, h('label', { class: 'msgbox-label', for: fid }, label), input, suggest, hint),
     invalid: on => (on ? input.setAttribute('aria-invalid', 'true') : input.removeAttribute('aria-invalid')),
   };
 }

@@ -52,6 +52,7 @@ The IDE is the place where you draw and test. What runs the programs is the **en
 - From 1.25.0 **Properties** and the **consoles** start **folded** and open by themselves when needed: Properties when you select a block, a link, a component or an element of the map; the consoles when a line arrives (questions and problems always open them). Opened this way they do not stay open at the next opening of the IDE; opened or folded by you, they do. You can turn it off in **Logic Studio settings → Panels**.
 - From 1.27.0 the values of a test are shown **on the ports**, **on the links** (both, as before) or are **hidden**; links have small **arrows** with their direction and take the colour of their type even when they start from an any output; the colours of the types can be chosen. All in **View → Links** and in **Logic Studio settings → Schemas**: see [Links and port types](ide/links).
 - From 1.28.0 the **Properties** add, rename and remove the additional ports of the components that provide them (the series of **Real time** and **Lines**, the states of **Steps**), both in the window editor and on the object in the schema: see [The object of a component](ide/components).
+- From 1.29.0 blocks and components are **cut, copied and pasted** (Ctrl+X, Ctrl+C, Ctrl+V), also between projects, and a part of a schema, a schema, a window, a part of a window or a whole project can be saved as a **template** to use again (palettes, **Start from** in New project / New schema / New window, **My templates**): see [Templates, cut, copy and paste](ide/templates).
 - **At the bottom** there is a tab for each console of the project and the **Problems** tab.
 - **At the very bottom** is the status bar: whether the engine answers and how many packages it has, the numbers of the open editor (blocks and links, components, zoom), the time of the test in progress, the name of the project.
 
@@ -72,7 +73,8 @@ The two side panels get wider and narrower when you drag the bar between them an
 | [Consoles](ide/consoles) | Writing and asking; the panel at the bottom; what the consoles do outside the IDE. |
 | [Test and active programs](ide/run) | Testing, seeing the live values, the Problems, activating, stopping, the limits. |
 | [Making an app](ide/create-app) | **Make app…**: a lilOS app made from the project. |
-| [File formats](ide/formats) | `.lsproj`, `.lsch`, `.lsui`, `.lsapp` in JSON, with complete examples. |
+| [Templates, cut, copy and paste](ide/templates) | The clipboard of blocks and components; saving, using and managing templates. |
+| [File formats](ide/formats) | `.lsproj`, `.lsch`, `.lsui`, `.lsapp`, `.lstpl` in JSON, with complete examples. |
 | [Keyboard shortcuts](ide/shortcuts) | All the keys of the IDE on one page. |
 | [The documentation](ide/docs) | How to open and use this documentation. |
 

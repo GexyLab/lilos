@@ -1,11 +1,15 @@
-import { h, icon, fs, openMenu, messageBox } from '@lilos/sdk';
+import { h, icon, fs, openMenu, messageBox, LogicWindow } from '@lilos/sdk';
 import { openFile } from '@lilos/system';
+import { templates, templateFragment, adaptFragment, adaptComponent, tell } from './templates.js';
+import { startOptions, saveAsTemplate } from './templateUi.js';
 import { t } from './i18n.js';
 
 /**
  * The project's elements: the groups Schemi, Finestre and Risorse, each with the subfolders the
  * user makes to keep them in order. Click opens; the menu (right button, or the menu key) makes,
  * renames and removes; dragging an element or a folder onto a folder of the same group moves it.
+ * A new schema or window may start from a template («Parti da»); an element is saved as a template
+ * from its menu.
  */
 export class Explorer {
   el;
@@ -138,6 +142,7 @@ export class Explorer {
     if (node?.type === 'file') {
       items.push({ label: t('explorer.open'), icon: 'open', action: () => this.#activate(group, path, node) });
       if (group === 'windows' && ws.project.data.main !== name) items.push({ label: t('explorer.makeMain'), icon: 'star', action: () => { ws.project.setMain(name); ws.save(ws.project); this.render(); } });
+      if (group !== 'resources') items.push({ label: t('tpl.saveAs'), icon: 'template', action: () => this.saveAsTemplate(group, path, name) });
     }
     if (node && !top) {
       if (items.length) items.push('-');
@@ -149,25 +154,66 @@ export class Explorer {
     openMenu(e.clientX, e.clientY, items);
   }
 
-  /** A new schema or window: in `folderId`, else at the top of its group (File → Nuovo, the map). */
+  /** «Salva come template…» of a schema or window of the project. */
+  async saveAsTemplate(group, path, name) {
+    try {
+      const doc = await this.#studio.ws.doc(path);
+      await saveAsTemplate(this.#studio, { kind: group === 'schemas' ? 'schema' : 'window', doc, name });
+    } catch (err) {
+      messageBox(this.#studio.win, { icon: 'error', title: t('explorer.failed'), text: err.message });
+    }
+  }
+
+  /** A new schema or window: in `folderId`, else at the top of its group (File → Nuovo, the map); «Parti da»: empty or a template. */
   async create(group, folderId = null) {
     folderId ??= this.#studio.ws?.groups.find(g => g.key === group)?.folder ?? null;
     const ws = this.#studio.ws;
+    await templates.refresh();
+    const starts = startOptions(group === 'schemas' ? ['schema', 'fragment'] : ['window'], t(group === 'schemas' ? 'tpl.startEmptySchema' : 'tpl.startEmptyWindow'));
+    const fields = [{ name: 'name', label: t('explorer.name'), value: '', required: true, maxLength: 60, pattern: /^[^/\\:*?"<>|]+$/, invalid: t('explorer.badName') }];
+    if (starts.length > 1) fields.push({ name: 'from', type: 'select', label: t('tpl.startFrom'), value: '', options: starts });
     const res = await messageBox(this.#studio.win, {
-      icon: group === 'schemas' ? 'blocks' : 'window', title: t(`explorer.new.${group}`),
-      fields: [{ name: 'name', label: t('explorer.name'), value: '', required: true, maxLength: 60, pattern: /^[^/\\:*?"<>|]+$/, invalid: t('explorer.badName') }],
+      icon: group === 'schemas' ? 'blocks' : 'window', title: t(`explorer.new.${group}`), fields,
       buttons: ['cancel', { value: 'ok', label: t('common.create'), primary: true }],
       validate: v => (String(v.name).trim() in ws.project.data[group] ? t('ws.nameTaken', { name: String(v.name).trim() }) : true),
     });
     if (res?.button !== 'ok') return;
     try {
       const path = await ws.createElement(group, folderId, res.values.name);
+      if (res.values.from) await this.#fromTemplate(group, path, String(res.values.name).trim(), res.values.from);
       this.#open.add(folderId);
       this.render();
       this.#studio.openElement(group, path);
     } catch (err) {
       messageBox(this.#studio.win, { icon: 'error', title: t('explorer.failed'), text: err.message });
     }
+  }
+
+  /** A schema or window just made gets the content of a template, fitted to the project, and is saved. */
+  async #fromTemplate(group, path, name, templateId) {
+    const studio = this.#studio;
+    const ws = studio.ws;
+    const tpl = await templates.read(templateId);
+    const doc = await ws.doc(path);
+    let notes = [];
+    if (group === 'schemas') {
+      // the windows, for the objects of components
+      for (const p of Object.values(ws.project.data.windows)) await ws.doc(p).catch(() => null);
+      const fragment = templateFragment(tpl);
+      const max = studio.limits?.maxBlocks ?? 200;
+      if (fragment.blocks.length > max) throw new Error(t('limit.blocks', { n: max }));
+      notes = adaptFragment(studio, doc, fragment, tpl.consoles);
+      doc.insert(fragment);
+    } else {
+      const parsed = LogicWindow.parse({ ...(tpl.content ?? {}), format: doc.data.format });
+      const max = studio.limits?.maxComponents ?? 200;
+      if (parsed.nodes().length > max + 1) throw new Error(t('limit.components', { n: max }));
+      notes = await adaptComponent(studio, parsed.data.root, tpl, { windowName: name });
+      doc.replace({ ...parsed.data, title: name });
+    }
+    doc.history.clear();
+    await ws.save(doc);
+    tell(notes);
   }
 
   async #newFolder(parentId) {

@@ -47,9 +47,10 @@ In **Design**:
 - **click** on a component: selects it (outline) and shows its Properties; click on the background of the window: nothing selected;
 - **drag** a component (at least 5 pixels): you move it where the blue line shows, even into another container, but never inside itself; in a Free area you put it where you drop it;
 - **Delete** or **Backspace**: removes the selected component (and what it contains); **Esc**: clears the selection;
+- **Ctrl+C**, **Ctrl+X**, **Ctrl+V**: copy, cut and paste a component with what it contains; right click → **Save as template…** saves it to use again, and on the background **Save the window as template…** saves the whole window (see [Templates, cut, copy and paste](ide/templates));
 - **double click**: opens the schema with the **object** of the component and selects it, if the object exists.
 
-With a component selected the Ribbon shows the **Component** tab, with **Open the object** (the arrow ▾ lets you choose the schema when the component has more objects), **Component documentation** and **Delete**.
+With a component selected the Ribbon shows the **Component** tab, with **Open the object** (the arrow ▾ lets you choose the schema when the component has more objects), **Cut**, **Copy**, **Save as template…**, **Component documentation** and **Delete**. The **Home** tab has the **Clipboard** group (**Paste**, Cut, Copy).
 
 When you remove a component (**Del**, **Remove the component** or the right click) **its objects in every schema are removed too** (for a container, also the objects of every component inside it). If none of those objects is linked, it happens without asking. If at least one is linked to other blocks, the IDE asks first **Remove the component?** — «Its objects in the schemas go too, and they are linked to other blocks: «main» (3 links), «Calcolo» (1 link). Those links will be removed.»
 
@@ -200,3 +201,4 @@ When the project runs, while **Conferma** is open the window **Principale** does
 - [UI components](logicstudio-ui)
 - [Charts](logicstudio-charts)
 - [Project options](ide/projects)
+- [Templates, cut, copy and paste](ide/templates)

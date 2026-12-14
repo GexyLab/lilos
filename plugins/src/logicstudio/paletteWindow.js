@@ -232,7 +232,7 @@ export class PaletteWindow {
     const studio = this.#studio;
     const label = studio.label(def);
     const tile = h('button', {
-      type: 'button', class: `ls-pw-tile cat-${def.category}`, draggable: true, title: `${label}\n${def.type} · ${pack.name} ${pack.version}`, 'aria-label': label,
+      type: 'button', class: `ls-pw-tile cat-${def.category}`, draggable: true, title: def.template ? `${label}\n${pack.name} · ${pack.version}` : `${label}\n${def.type} · ${pack.name} ${pack.version}`, 'aria-label': label,
       disabled: !studio.current?.view?.place,
     }, h('span', { class: 'ic', 'aria-hidden': 'true' }, def.glyph ? h('span', { class: glyphClass(def.glyph) }, def.glyph) : icon(def.icon ?? 'blocks')),
     h('span', { class: 'nm', 'aria-hidden': 'true' }, label));

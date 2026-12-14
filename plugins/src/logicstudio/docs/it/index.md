@@ -52,6 +52,7 @@ L'IDE è il posto dove disegni e provi. Chi fa girare i programmi è il **motore
 - Dalla 1.25.0 **Proprietà** e le **console** partono **chiusi** e si aprono da soli quando serve: Proprietà quando selezioni un blocco, un collegamento, una componente o un elemento della mappa; le console quando arriva una riga (domande e problemi le aprono sempre). Aperti così non restano aperti alla prossima apertura dell'IDE; se li apri o chiudi tu, sì. Si spegne in **Impostazioni di Logic Studio → Pannelli**.
 - Dalla 1.27.0 i valori della prova si mostrano **sulle porte**, **sui collegamenti** (tutti e due, come prima) o sono **nascosti**; i collegamenti hanno piccole **frecce** con la direzione e prendono il colore del tipo anche quando partono da un'uscita qualsiasi; i colori dei tipi si scelgono. Tutto in **Visualizza → Collegamenti** e in **Impostazioni di Logic Studio → Schemi**: vedi [Collegamenti e tipi delle porte](ide/links).
 - Dalla 1.28.0 le **Proprietà** aggiungono, rinominano e tolgono le porte aggiuntive delle componenti che le prevedono (le serie di **Tempo reale** e **Linee**, gli stati di **Gradini**), sia nell'editor della finestra sia sull'oggetto nello schema: vedi [L'oggetto di una componente](ide/components).
+- Dalla 1.29.0 blocchi e componenti si **tagliano, copiano e incollano** (Ctrl+X, Ctrl+C, Ctrl+V), anche tra progetti, e una parte di schema, uno schema, una finestra, una parte di finestra o un progetto intero si salvano come **template** da usare di nuovo (palette, **Parti da** in Nuovo progetto / Nuovo schema / Nuova finestra, **I miei template**): vedi [Template, taglia, copia e incolla](ide/templates).
 - **In basso** una scheda per ogni console del progetto e la scheda **Problemi**.
 - **In fondo** la barra di stato: se il motore risponde e quanti pacchetti ha, i numeri dell'editor aperto (blocchi e collegamenti, componenti, zoom), il tempo della prova in corso, il nome del progetto.
 
@@ -72,7 +73,8 @@ I due pannelli laterali si allargano e si stringono trascinando la barra tra lor
 | [Console](ide/consoles) | Scrivere e chiedere; il pannello in basso; cosa fanno le console fuori dall'IDE. |
 | [Prova e programmi attivi](ide/run) | Provare, vedere i valori dal vivo, i Problemi, attivare, fermare, i limiti. |
 | [Fare un'app](ide/create-app) | **Crea app…**: un'app di lilOS fatta dal progetto. |
-| [Formati dei file](ide/formats) | `.lsproj`, `.lsch`, `.lsui`, `.lsapp` in JSON, con esempi completi. |
+| [Template, taglia, copia e incolla](ide/templates) | Gli appunti di blocchi e componenti; salvare, usare e gestire i template. |
+| [Formati dei file](ide/formats) | `.lsproj`, `.lsch`, `.lsui`, `.lsapp`, `.lstpl` in JSON, con esempi completi. |
 | [Scorciatoie da tastiera](ide/shortcuts) | Tutti i tasti dell'IDE in una pagina. |
 | [La documentazione](ide/docs) | Come si apre e si usa questa documentazione. |
 

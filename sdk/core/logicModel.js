@@ -31,8 +31,8 @@ export const logicText = t;
  * ports of a block or component with the ones added by the user.
  */
 
-export const LOGIC_FORMATS = Object.freeze({ project: 'lilos-lsproj/1', schema: 'lilos-lsch/1', window: 'lilos-lsui/1' });
-export const LOGIC_EXTENSIONS = Object.freeze({ project: 'lsproj', schema: 'lsch', window: 'lsui' });
+export const LOGIC_FORMATS = Object.freeze({ project: 'lilos-lsproj/1', schema: 'lilos-lsch/1', window: 'lilos-lsui/1', template: 'lilos-lstpl/1', clipboard: 'lilos-lsclip/1' });
+export const LOGIC_EXTENSIONS = Object.freeze({ project: 'lsproj', schema: 'lsch', window: 'lsui', template: 'lstpl' });
 export const PORT_TYPES = Object.freeze(['number', 'bool', 'text', 'object', 'list', 'matrix', 'any', 'pulse']);
 
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -442,28 +442,80 @@ export class LogicSchema extends LogicDocument {
 
   /** Copies groups with their blocks and the links among them (and their «run»): the new group ids. */
   duplicateGroups(ids, { dx = 24, dy = 24 } = {}) {
-    return this.edit('duplicate', data => {
-      const out = [];
-      for (const g of (data.groups ?? []).filter(x => ids.includes(x.id))) {
-        const taken = new Set([...data.blocks.map(b => b.id), ...data.groups.map(x => x.id)]);
-        const map = new Map();
-        const gid = nextId('grp', taken);
-        taken.add(gid);
-        map.set(g.id, gid);
-        for (const b of data.blocks.filter(x => g.blocks.includes(x.id))) {
-          const id = nextId(b.id.replace(/\d+$/, '') || 'b', taken);
-          taken.add(id);
-          map.set(b.id, id);
-          data.blocks.push({ ...clone(b), id, x: b.x + dx, y: b.y + dy });
-        }
-        for (const l of data.links.filter(x => map.has(x.from[0]) && map.has(x.to[0]))) {
-          data.links.push({ from: [map.get(l.from[0]), l.from[1]], to: [map.get(l.to[0]), l.to[1]] });
-        }
-        data.groups.push({ ...clone(g), id: gid, blocks: g.blocks.map(b => map.get(b)), expose: g.expose.map(e => ({ ...e, block: map.get(e.block) })) });
-        out.push(gid);
+    const f = this.extract([], ids);
+    return this.insert(f, { x: f.origin[0] + dx, y: f.origin[1] + dy, what: 'duplicate' }).groups;
+  }
+
+  // ---- fragments
+  //
+  // A fragment is a piece of a schema as plain data (JSON): { blocks, links, groups, origin }, the
+  // blocks and groups as in the file, `origin` the top left corner of its blocks. It is what Duplica,
+  // Copia / Incolla and the templates of Logic Studio carry from a schema to another one (or the same).
+
+  /**
+   * The fragment of the blocks given and of the groups given (each with all its blocks): the links
+   * among them (a group's «run» too) are in it, the links to blocks left out are not. A block of a
+   * group not given comes out of its group. The schema does not change.
+   */
+  extract(blockIds = [], groupIds = []) {
+    const groups = this.groups.filter(g => groupIds.includes(g.id));
+    const ids = new Set([...blockIds, ...groups.flatMap(g => g.blocks)]);
+    const blocks = this.data.blocks.filter(b => ids.has(b.id));
+    const known = new Set([...blocks.map(b => b.id), ...groups.map(g => g.id)]);
+    const links = this.data.links.filter(l => known.has(l.from[0]) && known.has(l.to[0]));
+    const origin = blocks.length ? [Math.min(...blocks.map(b => b.x)), Math.min(...blocks.map(b => b.y))] : [0, 0];
+    return clone({ blocks, links, groups, origin });
+  }
+
+  /**
+   * A fragment checked like a file (LogicSchema.parse): blocks without a valid id or repeated go with
+   * their links, groups are kept valid; `origin` is worked out again when it is not two numbers.
+   */
+  static fragment(raw) {
+    const src = plain(raw) ? raw : {};
+    const { data } = LogicSchema.parse({ format: LOGIC_FORMATS.schema, name: 'fragment', blocks: src.blocks, links: src.links, groups: src.groups });
+    const ok = Array.isArray(src.origin) && src.origin.length === 2 && src.origin.every(Number.isFinite);
+    const origin = ok ? src.origin.map(Number) : data.blocks.length ? [Math.min(...data.blocks.map(b => b.x)), Math.min(...data.blocks.map(b => b.y))] : [0, 0];
+    return { blocks: data.blocks, links: data.links, groups: data.groups ?? [], origin };
+  }
+
+  /**
+   * Puts a fragment into the schema, one step of the history. Its blocks and groups get ids free
+   * here (the same prefix and the first free number, as Duplica does); its top left corner goes to
+   * (x, y) (left out: where it was). `group`: an open group of this schema that takes the blocks of
+   * the fragment that are in none of its own groups. The fragment is checked first (fragment()).
+   * Returns { blocks, groups }: the new ids, in the fragment's order.
+   */
+  insert(fragment, { x = null, y = null, group = null, what = 'insert' } = {}) {
+    const f = LogicSchema.fragment(fragment);
+    return this.edit(what, data => {
+      const taken = new Set([...data.blocks.map(b => b.id), ...(data.groups ?? []).map(g => g.id)]);
+      const map = new Map();
+      const dx = Number.isFinite(x) ? Math.round(x - f.origin[0]) : 0;
+      const dy = Number.isFinite(y) ? Math.round(y - f.origin[1]) : 0;
+      for (const b of f.blocks) {
+        const id = nextId(b.id.replace(/\d+$/, '') || 'b', taken);
+        taken.add(id);
+        map.set(b.id, id);
+        data.blocks.push({ ...b, id, x: b.x + dx, y: b.y + dy });
+      }
+      const groups = [];
+      for (const g of f.groups) {
+        const id = nextId('grp', taken);
+        taken.add(id);
+        map.set(g.id, id);
+        groups.push(id);
+        data.groups ??= [];
+        data.groups.push({ ...g, id, blocks: g.blocks.map(b => map.get(b)), expose: g.expose.map(e => ({ ...e, block: map.get(e.block) })) });
+      }
+      for (const l of f.links) data.links.push({ from: [map.get(l.from[0]), l.from[1]], to: [map.get(l.to[0]), l.to[1]] });
+      const home = group ? (data.groups ?? []).find(g => g.id === group && !groups.includes(g.id)) : null;
+      if (home) {
+        const inGroups = new Set(f.groups.flatMap(g => g.blocks));
+        home.blocks.push(...f.blocks.filter(b => !inGroups.has(b.id)).map(b => map.get(b.id)));
       }
       tidyGroups(data);
-      return out;
+      return { blocks: f.blocks.map(b => map.get(b.id)), groups };
     });
   }
 
@@ -494,25 +546,10 @@ export class LogicSchema extends LogicDocument {
    * blocks all of one group stay in that group.
    */
   duplicate(ids, { dx = 24, dy = 24 } = {}) {
-    return this.edit('duplicate', data => {
-      const taken = new Set([...data.blocks.map(b => b.id), ...(data.groups ?? []).map(g => g.id)]);
-      const groups = new Set(ids.map(id => (data.groups ?? []).find(g => g.blocks.includes(id))?.id ?? null));
-      const home = groups.size === 1 ? (data.groups ?? []).find(g => g.id === [...groups][0]) : null;
-      const map = new Map();
-      for (const b of data.blocks.filter(x => ids.includes(x.id))) {
-        const prefix = b.id.replace(/\d+$/, '') || 'b';
-        const id = nextId(prefix, taken);
-        taken.add(id);
-        map.set(b.id, id);
-        data.blocks.push({ ...clone(b), id, x: b.x + dx, y: b.y + dy });
-      }
-      for (const l of data.links.filter(x => map.has(x.from[0]) && map.has(x.to[0]))) {
-        data.links.push({ from: [map.get(l.from[0]), l.from[1]], to: [map.get(l.to[0]), l.to[1]] });
-      }
-      if (home) home.blocks.push(...map.values());
-      tidyGroups(data);
-      return [...map.values()];
-    });
+    const f = this.extract(ids);
+    const groups = new Set(ids.map(id => this.groupOf(id)?.id ?? null));
+    const home = groups.size === 1 ? [...groups][0] : null;
+    return this.insert(f, { x: f.origin[0] + dx, y: f.origin[1] + dy, group: home, what: 'duplicate' }).blocks;
   }
 
   /** Moves blocks to positions: { id: [x, y] } (one step of the history: a drag ended). */
@@ -731,6 +768,22 @@ export const linkKey = l => `${l.from[0]}.${l.from[1]}>${l.to[0]}.${l.to[1]}`;
 
 // ---------------------------------------------------------------------------------------- window
 
+/**
+ * A component of a window checked like the file (nested at most 32 deep): an id already in `ids`
+ * (or not valid) gets a new one, the ids used are added to `ids`. null when it is not a component.
+ */
+function cleanNode(node, depth, ids) {
+  if (!plain(node) || depth > 32 || typeof node.type !== 'string') return null;
+  let id = ID.test(String(node.id ?? '')) && !ids.has(node.id) ? node.id : null;
+  if (!id) id = nextId((node.type.split('.').pop() || 'c').replace(/[^a-zA-Z]/g, '').toLowerCase() || 'c', ids);
+  ids.add(id);
+  const out = { id, type: node.type, v: Number.isInteger(node.v) ? node.v : 1, props: plain(node.props) ? node.props : {} };
+  if (plain(node.added)) out.added = { inputs: Array.isArray(node.added.inputs) ? node.added.inputs : [], outputs: Array.isArray(node.added.outputs) ? node.added.outputs : [] };
+  if (plain(node.layout)) out.layout = node.layout;
+  if (Array.isArray(node.children)) out.children = node.children.map(c => cleanNode(c, depth + 1, ids)).filter(Boolean);
+  return out;
+}
+
 /** How a window opens: state 'normal' | 'maximized', modal (a dialog), onTop (always in front). */
 export const LOGIC_WINDOW_STATES = Object.freeze(['normal', 'maximized']);
 
@@ -742,19 +795,7 @@ export class LogicWindow extends LogicDocument {
   static parse(json) {
     const raw = typeof json === 'string' ? JSON.parse(json) : json;
     if (!plain(raw) || raw.format !== LOGIC_FORMATS.window) throw new Error(t('notWindow'));
-    const ids = new Set();
-    const clean = (node, depth) => {
-      if (!plain(node) || depth > 32 || typeof node.type !== 'string') return null;
-      let id = ID.test(String(node.id ?? '')) && !ids.has(node.id) ? node.id : null;
-      if (!id) id = nextId((node.type.split('.').pop() || 'c').replace(/[^a-zA-Z]/g, '').toLowerCase() || 'c', ids);
-      ids.add(id);
-      const out = { id, type: node.type, v: Number.isInteger(node.v) ? node.v : 1, props: plain(node.props) ? node.props : {} };
-      if (plain(node.added)) out.added = { inputs: Array.isArray(node.added.inputs) ? node.added.inputs : [], outputs: Array.isArray(node.added.outputs) ? node.added.outputs : [] };
-      if (plain(node.layout)) out.layout = node.layout;
-      if (Array.isArray(node.children)) out.children = node.children.map(c => clean(c, depth + 1)).filter(Boolean);
-      return out;
-    };
-    const root = clean(raw.root, 0) ?? { id: 'root', type: 'ui.column', props: {}, children: [] };
+    const root = cleanNode(raw.root, 0, new Set()) ?? { id: 'root', type: 'ui.column', props: {}, children: [] };
     const size = plain(raw.size) ? { w: Math.max(160, Number(raw.size.w) || 480), h: Math.max(120, Number(raw.size.h) || 360), resizable: raw.size.resizable !== false } : { w: 480, h: 360, resizable: true };
     return new LogicWindow({
       format: LOGIC_FORMATS.window, title: String(raw.title ?? 'Finestra'), size,
@@ -798,6 +839,35 @@ export class LogicWindow extends LogicDocument {
     this.edit('remove', data => {
       const walk = n => { if (n.children) { n.children = n.children.filter(c => !set.has(c.id)); n.children.forEach(walk); } };
       walk(data.root);
+    });
+  }
+
+  /**
+   * A component with what is inside it, as plain data (JSON): what Copia and the templates carry.
+   * null for the window's root (its column) and for an id that is not there.
+   */
+  extractNode(id) {
+    const found = id === 'root' ? null : this.find(id);
+    return found ? clone(found.node) : null;
+  }
+
+  /**
+   * Puts a component (with what is inside it) into container `parent` at `index`, one step of the
+   * history. It is checked like a file; each of its ids is kept where it is free in this window (a
+   * component cut and pasted back keeps its id, and so its objects in the schemas), the others get
+   * new ones. Returns the id it got, or null when it is not a component.
+   */
+  insertNode(node, parent = 'root', index = Infinity) {
+    return this.edit('insert', data => {
+      const all = [];
+      const walk = (n, depth) => { all.push({ n, depth }); (n.children ?? []).forEach(c => walk(c, depth + 1)); };
+      walk(data.root, 0);
+      const host = all.find(x => x.n.id === parent);
+      if (!host || !Array.isArray(host.n.children)) throw new Error(t('intoContainer'));
+      const out = cleanNode(clone(node), host.depth + 1, new Set(all.map(x => x.n.id)));
+      if (!out) return null;
+      host.n.children.splice(Math.max(0, Math.min(index, host.n.children.length)), 0, out);
+      return out.id;
     });
   }
 

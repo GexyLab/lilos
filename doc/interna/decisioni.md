@@ -2799,3 +2799,27 @@ Due variabili, non una: `--ui-zoom` la mette solo la pagina di lilOS ed è quell
 **Alternative scartate.** Riscrivere il CSS in `rem` e cambiare la dimensione di base: circa 2500 valori in px tra core, SDK e app, e le app di terzi sarebbero rimaste fuori. Uno zoom su `.window`: avrebbe ingrandito anche la finestra, cioè lo zoom della scrivania. Un cursore libero: misure con mezzi pixel e nessun vantaggio reale. Salvarla per dispositivo: un'impostazione in più da spiegare, rimandata finché non serve.
 
 **Quando ripensarla.** Se un'app ufficiale non regge lo `zoom` (coordinate calcolate da rettangoli senza dividere per la scala, disegni su canvas): o la si corregge, o passa a `"scale": "self"`. Se gli utenti chiedono una scala diversa per dispositivo (portatile e monitor grande): «solo su questo dispositivo». Se Firefox o Safari si comportano diversamente con lo `zoom` dentro gli iframe: il sondaggio va rivisto.
+
+## D104. Logic Studio: i template e gli appunti
+
+**Contesto.** In Logic Studio non c'era modo di riusare un lavoro fatto: un pezzo di schema o una finestra si rifacevano a mano in ogni progetto, e Duplica (Ctrl+D) valeva solo dentro lo stesso schema. Mancavano anche Taglia, Copia e Incolla.
+
+**Decisione.** Decisa il 14 dicembre 2026 (render `design/logic-studio-template.html`, i consigli accettati, e la 10 subito): Logic Studio IDE 1.29.0, SDK 0.48.0, lilOS 1.64.0.
+
+1. **File `.lstpl`** (`lilos-lstpl/1`) nella home, in `~/Logic Studio/Template/`; una sottocartella è una categoria. Niente archivio nel motore: sono file dell'utente, si copiano e si danno ad altri come gli altri file.
+2. **Cinque tipi**: parte di schema (blocchi e gruppi selezionati), schema, finestra, parte di finestra (una componente con quello che contiene), progetto.
+3. **Gli oggetti delle componenti** restano nei template di schemi: dove la finestra o la componente non c'è, Finestra e Componente sono da scegliere di nuovo.
+4. **Le password** (impostazioni `secret`, cifrate per utente e per lilOS) non entrano mai in un template né negli appunti del sistema: solo negli appunti interni dell'IDE, così incollare nello stesso lilOS le tiene.
+5. **Le immagini di `risorse/`** viaggiano nel template, fino a 10 MB in tutto, e tornano in `risorse/` (un file uguale si riusa, uno diverso con lo stesso nome ne prende uno nuovo).
+6. **I collegamenti verso blocchi fuori** dalla selezione si perdono, come con Duplica.
+7. **Gli appunti** sono dell'IDE, comuni a tutte le sue finestre della pagina; ogni copia va anche negli appunti del sistema come testo JSON (`lilos-lsclip/1`), ma Incolla legge solo gli appunti interni: niente API nuova per leggere gli appunti del sistema (chiederebbe un permesso del browser a ogni incolla).
+8. **Taglia in una finestra** lascia gli oggetti negli schemi: rincollata nella stessa finestra, la componente ritrova il suo id (`LogicWindow.insertNode` tiene gli id liberi) e con lui i suoi oggetti.
+9. **Nessun template di serie**: ci sono gli esempi della documentazione.
+10. **Template di progetto subito**: «Salva il progetto come template…» e «Parti da» in Nuovo progetto (anche in Nuovo schema e Nuova finestra).
+11. **Solo template personali**: quelli condivisi dagli amministratori per tutti gli utenti, dopo.
+
+Il modello (`LogicSchema.extract` / `insert`, `LogicWindow.extractNode` / `insertNode`) sta nell'SDK, perché Duplica, Copia e i template sono la stessa operazione: Duplica è ora `extract` + `insert` con uno spostamento di 24 px. Gli appunti di `LogicCanvas` sono un'opzione: l'IDE passa i suoi (adattano il frammento al progetto: console, componenti, pacchetti), le altre app hanno quelli di pagina (`LOGIC_PAGE_CLIPBOARD`).
+
+**Alternative scartate.** Template nel motore (`logicstudio-engine`), condivisi tra utenti: un'API e permessi nuovi per una cosa che i file della home fanno già. Leggere gli appunti del sistema per incollare tra lilOS diversi: permesso del browser e dati da fidarsi meno; per passare un lavoro tra lilOS c'è il file `.lstpl`. Template di serie: da tenere aggiornati con i pacchetti, e gli esempi della documentazione fanno già da punto di partenza.
+
+**Quando ripensarla.** Se servono template per tutti gli utenti (amministratori): una cartella di sistema letta in sola lettura, decisione 11. Se i template crescono oltre i 10 MB di immagini: file accanto al `.lstpl` invece del base64. Se gli utenti vogliono incollare tra lilOS diversi senza file: leggere `lilos-lsclip/1` dagli appunti del sistema, con conferma.

@@ -733,7 +733,126 @@
       "bar.groupCollapsed": "Collapsed",
       "bar.groupDocs": "Group documentation",
       "bar.linkDocs": "Link documentation",
-      "bar.componentDocs": "Component documentation"
+      "bar.componentDocs": "Component documentation",
+      "clip.group": "Clipboard",
+      "clip.cut": "Cut",
+      "clip.copy": "Copy",
+      "clip.paste": "Paste",
+      "clip.pasteHere": "Paste here",
+      "cat.blocks.templates": "Templates",
+      "cat.components.templates": "Templates",
+      "tpl.group": "Templates",
+      "tpl.pack": "Template",
+      "tpl.saveAs": "Save as template…",
+      "tpl.saveAsHint": "The schema or window shown (on the map, the whole project) as a template, to use it again",
+      "tpl.saveWindow": "Save the window as template…",
+      "tpl.saveSelection": "Save the selection as template…",
+      "tpl.saveSelectionShort": "Save as template",
+      "tpl.saveProject": "Save the project as template…",
+      "tpl.manager": "My templates",
+      "tpl.saveTitle": "Save as template",
+      "tpl.name": "Name",
+      "tpl.description": "Description",
+      "tpl.category": "Category",
+      "tpl.noCategory": "— none —",
+      "tpl.replaceQ": "Replace the template «{name}»?",
+      "tpl.replaceText": "There is already a template with this name in this category: it is replaced by the new one.",
+      "tpl.replace": "Replace",
+      "tpl.saved": "Template «{name}» saved.",
+      "tpl.saveFailed": "The template could not be saved",
+      "tpl.useFailed": "The template could not be used",
+      "tpl.openFailed": "The template could not be opened",
+      "tpl.notTemplate": "This is not a Logic Studio template (.lstpl)",
+      "tpl.gone": "The template file is no longer there",
+      "tpl.tooBig": "The template file is too big",
+      "tpl.warn.secrets": {
+        "one": "The password of 1 block is not saved: it is asked again where the template is used.",
+        "other": "The passwords of {n} blocks are not saved: they are asked again where the template is used."
+      },
+      "tpl.warn.linkOne": "1 link to blocks outside the selection is not saved.",
+      "tpl.warn.links": "{n} links to blocks outside the selection are not saved.",
+      "tpl.warn.objects": "The objects of UI components get their window and component chosen again where they do not fit.",
+      "tpl.warn.resources": "Too big to go into the template (more than 10 MB together), left out: {list}",
+      "tpl.warn.opens": "Buttons that open another window do nothing where the project has no window with that name.",
+      "tpl.note.components": {
+        "one": "1 object of a UI component needs its component chosen again (Properties).",
+        "other": "{n} objects of UI components need their component chosen again (Properties)."
+      },
+      "tpl.note.consoles": "Consoles missing in this project, the main one is used instead: {list}.",
+      "tpl.note.missing": "Packages not installed (their blocks are dashed): {list}.",
+      "tpl.note.actions": {
+        "one": "1 button opened a window this project does not have: now it does nothing.",
+        "other": "{n} buttons opened a window this project does not have: now they do nothing."
+      },
+      "tpl.note.noResources": "A schema alone has no risorse/ folder: the images of the template were not copied.",
+      "tpl.sum.blocks": {
+        "one": "1 block",
+        "other": "{n} blocks"
+      },
+      "tpl.sum.groups": {
+        "one": "1 group",
+        "other": "{n} groups"
+      },
+      "tpl.sum.links": {
+        "one": "1 link",
+        "other": "{n} links"
+      },
+      "tpl.sum.components": {
+        "one": "1 component",
+        "other": "{n} components"
+      },
+      "tpl.sum.schemas": {
+        "one": "1 schema",
+        "other": "{n} schemas"
+      },
+      "tpl.sum.windows": {
+        "one": "1 window",
+        "other": "{n} windows"
+      },
+      "tpl.sum.files": {
+        "one": "1 file of risorse/",
+        "other": "{n} files of risorse/"
+      },
+      "tpl.addQ": "Add the template «{name}» to yours?",
+      "tpl.add": "Add",
+      "tpl.filters": "Show",
+      "tpl.import": "Import…",
+      "tpl.showFolder": "Open the folder",
+      "tpl.all": "All",
+      "tpl.categories": "Categories",
+      "tpl.none": "No templates yet. Save one with «Save as template…» from a schema, a window or the project.",
+      "tpl.noneHere": "None here.",
+      "tpl.broken": "Unreadable file",
+      "tpl.use": "Use",
+      "tpl.editDescription": "Description…",
+      "tpl.moveTo": "Category…",
+      "tpl.showFile": "Show in File Manager",
+      "tpl.pick": "Choose a template.",
+      "tpl.kindLabel": "Kind",
+      "tpl.uses": "Uses",
+      "tpl.savedAt": "Saved",
+      "tpl.file": "File",
+      "tpl.useHint.fragment": "Open a schema to put it there.",
+      "tpl.useHint.schema": "Open a schema to put it there, or choose it in New schema.",
+      "tpl.useHint.window": "Open a window in Design to put its components there, or choose it in New window.",
+      "tpl.useHint.windowPart": "Open a window in Design to put it there.",
+      "tpl.nameTaken": "There is already a template with this name in this category",
+      "tpl.removeQ": "Remove the template «{name}»?",
+      "tpl.removeText": "Its file goes to the trash.",
+      "tpl.startFrom": "Start from",
+      "tpl.startEmptyProject": "Empty project",
+      "tpl.startEmptySchema": "Empty schema",
+      "tpl.startEmptyWindow": "Empty window",
+      "tpl.kind.fragment": "Part of a schema",
+      "tpl.kinds.fragment": "Parts of schemas",
+      "tpl.kind.schema": "Schema",
+      "tpl.kinds.schema": "Schemas",
+      "tpl.kind.window": "Window",
+      "tpl.kinds.window": "Windows",
+      "tpl.kind.windowPart": "Part of a window",
+      "tpl.kinds.windowPart": "Parts of windows",
+      "tpl.kind.project": "Project",
+      "tpl.kinds.project": "Projects"
     }
   },
   "it": {
@@ -1470,7 +1589,126 @@
       "bar.groupCollapsed": "Ridotto",
       "bar.groupDocs": "Documentazione dei gruppi",
       "bar.linkDocs": "Documentazione dei collegamenti",
-      "bar.componentDocs": "Documentazione del componente"
+      "bar.componentDocs": "Documentazione del componente",
+      "clip.group": "Appunti",
+      "clip.cut": "Taglia",
+      "clip.copy": "Copia",
+      "clip.paste": "Incolla",
+      "clip.pasteHere": "Incolla qui",
+      "cat.blocks.templates": "Template",
+      "cat.components.templates": "Template",
+      "tpl.group": "Template",
+      "tpl.pack": "Template",
+      "tpl.saveAs": "Salva come template…",
+      "tpl.saveAsHint": "Lo schema o la finestra mostrati (nella mappa, tutto il progetto) come template, da usare di nuovo",
+      "tpl.saveWindow": "Salva la finestra come template…",
+      "tpl.saveSelection": "Salva la selezione come template…",
+      "tpl.saveSelectionShort": "Salva come template",
+      "tpl.saveProject": "Salva il progetto come template…",
+      "tpl.manager": "I miei template",
+      "tpl.saveTitle": "Salva come template",
+      "tpl.name": "Nome",
+      "tpl.description": "Descrizione",
+      "tpl.category": "Categoria",
+      "tpl.noCategory": "— nessuna —",
+      "tpl.replaceQ": "Sostituire il template «{name}»?",
+      "tpl.replaceText": "In questa categoria c'è già un template con questo nome: viene sostituito da quello nuovo.",
+      "tpl.replace": "Sostituisci",
+      "tpl.saved": "Template «{name}» salvato.",
+      "tpl.saveFailed": "Non si è potuto salvare il template",
+      "tpl.useFailed": "Non si è potuto usare il template",
+      "tpl.openFailed": "Non si è potuto aprire il template",
+      "tpl.notTemplate": "Non è un template di Logic Studio (.lstpl)",
+      "tpl.gone": "Il file del template non c'è più",
+      "tpl.tooBig": "Il file del template è troppo grande",
+      "tpl.warn.secrets": {
+        "one": "La password di 1 blocco non viene salvata: la si scrive di nuovo dove si usa il template.",
+        "other": "Le password di {n} blocchi non vengono salvate: le si scrive di nuovo dove si usa il template."
+      },
+      "tpl.warn.linkOne": "1 collegamento verso blocchi fuori dalla selezione non viene salvato.",
+      "tpl.warn.links": "{n} collegamenti verso blocchi fuori dalla selezione non vengono salvati.",
+      "tpl.warn.objects": "Gli oggetti delle componenti UI, dove non vanno bene, avranno Finestra e Componente da scegliere di nuovo.",
+      "tpl.warn.resources": "Troppo grandi per il template (oltre 10 MB in tutto), lasciati fuori: {list}",
+      "tpl.warn.opens": "I pulsanti che aprono un'altra finestra non fanno niente dove il progetto non ha una finestra con quel nome.",
+      "tpl.note.components": {
+        "one": "1 oggetto di una componente UI ha la componente da scegliere di nuovo (Proprietà).",
+        "other": "{n} oggetti di componenti UI hanno la componente da scegliere di nuovo (Proprietà)."
+      },
+      "tpl.note.consoles": "Console che questo progetto non ha, al loro posto c'è la principale: {list}.",
+      "tpl.note.missing": "Pacchetti non installati (i loro blocchi sono tratteggiati): {list}.",
+      "tpl.note.actions": {
+        "one": "1 pulsante apriva una finestra che questo progetto non ha: ora non fa niente.",
+        "other": "{n} pulsanti aprivano una finestra che questo progetto non ha: ora non fanno niente."
+      },
+      "tpl.note.noResources": "Uno schema da solo non ha la cartella risorse/: le immagini del template non sono state copiate.",
+      "tpl.sum.blocks": {
+        "one": "1 blocco",
+        "other": "{n} blocchi"
+      },
+      "tpl.sum.groups": {
+        "one": "1 gruppo",
+        "other": "{n} gruppi"
+      },
+      "tpl.sum.links": {
+        "one": "1 collegamento",
+        "other": "{n} collegamenti"
+      },
+      "tpl.sum.components": {
+        "one": "1 componente",
+        "other": "{n} componenti"
+      },
+      "tpl.sum.schemas": {
+        "one": "1 schema",
+        "other": "{n} schemi"
+      },
+      "tpl.sum.windows": {
+        "one": "1 finestra",
+        "other": "{n} finestre"
+      },
+      "tpl.sum.files": {
+        "one": "1 file di risorse/",
+        "other": "{n} file di risorse/"
+      },
+      "tpl.addQ": "Aggiungere il template «{name}» ai tuoi?",
+      "tpl.add": "Aggiungi",
+      "tpl.filters": "Mostra",
+      "tpl.import": "Importa…",
+      "tpl.showFolder": "Apri la cartella",
+      "tpl.all": "Tutti",
+      "tpl.categories": "Categorie",
+      "tpl.none": "Nessun template per ora. Salvane uno con «Salva come template…» da uno schema, una finestra o il progetto.",
+      "tpl.noneHere": "Nessuno qui.",
+      "tpl.broken": "File non leggibile",
+      "tpl.use": "Usa",
+      "tpl.editDescription": "Descrizione…",
+      "tpl.moveTo": "Categoria…",
+      "tpl.showFile": "Mostra nel File Manager",
+      "tpl.pick": "Scegli un template.",
+      "tpl.kindLabel": "Tipo",
+      "tpl.uses": "Usa",
+      "tpl.savedAt": "Salvato",
+      "tpl.file": "File",
+      "tpl.useHint.fragment": "Apri uno schema per metterlo lì.",
+      "tpl.useHint.schema": "Apri uno schema per metterlo lì, o sceglilo in Nuovo schema.",
+      "tpl.useHint.window": "Apri una finestra in Progetta per metterci le sue componenti, o sceglilo in Nuova finestra.",
+      "tpl.useHint.windowPart": "Apri una finestra in Progetta per metterlo lì.",
+      "tpl.nameTaken": "In questa categoria c'è già un template con questo nome",
+      "tpl.removeQ": "Eliminare il template «{name}»?",
+      "tpl.removeText": "Il suo file va nel cestino.",
+      "tpl.startFrom": "Parti da",
+      "tpl.startEmptyProject": "Progetto vuoto",
+      "tpl.startEmptySchema": "Schema vuoto",
+      "tpl.startEmptyWindow": "Finestra vuota",
+      "tpl.kind.fragment": "Parte di schema",
+      "tpl.kinds.fragment": "Parti di schema",
+      "tpl.kind.schema": "Schema",
+      "tpl.kinds.schema": "Schemi",
+      "tpl.kind.window": "Finestra",
+      "tpl.kinds.window": "Finestre",
+      "tpl.kind.windowPart": "Parte di finestra",
+      "tpl.kinds.windowPart": "Parti di finestra",
+      "tpl.kind.project": "Progetto",
+      "tpl.kinds.project": "Progetti"
     }
   }
 }

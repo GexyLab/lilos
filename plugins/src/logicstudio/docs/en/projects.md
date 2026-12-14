@@ -25,7 +25,7 @@ When no project is open, the only tab is the Home, which has no bar: its buttons
 ## Creating a project
 
 1. In the Home (or in **File → New project**) press **New project**.
-2. The **New project** window opens: «The project is a folder in «Logic Studio», with the folders schemi, ui and risorse.» Type the **Name** (at most 80 characters; **My project** is suggested) and press **Create**.
+2. The **New project** window opens: «The project is a folder in «Logic Studio», with the folders schemi, ui and risorse.» Type the **Name** (at most 80 characters; **My project** is suggested) and press **Create**. If you saved project templates, **Start from** lets you choose which one to start from (**Empty project** by default): the new project has its schemas, windows and resources (see [Templates](ide/templates)).
 3. The IDE creates, in your home:
 
 ```
@@ -123,7 +123,7 @@ On the title of a group:
 
 On a folder: **New schema** or **New window** (according to the group), **New folder**, **Rename** (F2), **Remove** (Delete).
 
-On an element: **Open**, **Make it the main window** (only for the windows that are not already), **Rename** (F2), **Remove** (Delete).
+On an element: **Open**, **Make it the main window** (only for the windows that are not already), **Save as template…** (see [Templates](ide/templates)), **Rename** (F2), **Remove** (Delete).
 
 With a schema alone there is no menu.
 
@@ -132,7 +132,8 @@ With a schema alone there is no menu.
 1. Press **+** next to **Schemas** or **Windows** (or use the menu).
 2. Type the **Name**: at most 60 characters, without `/ \ : * ? " < > |` (otherwise: **A name without / \ : * ? " < > |**), and not already used by another element of the same kind (otherwise: **The project already has an element called «Name»**).
 3. Press **Create**. The file is called like the element (`Name.lsch` or `Name.lsui`); if there is already a file with that name in the folder, the file gets a free name, but the element stays «Name».
-4. The element opens in a tab. The project is saved at once, so as not to lose it.
+4. If you have suitable templates, **Start from** lets you choose which one to start from (**Empty schema** or **Empty window** by default): for a schema the templates of schemas and of parts of schemas, for a window those of windows (see [Templates](ide/templates)).
+5. The element opens in a tab. The project is saved at once, so as not to lose it.
 
 A new window has a title equal to the name, 480 × 360 pixels, resizable, state **Normal**, not a dialog and not on top, with an empty **Column**. If the project had no windows, it becomes the main one.
 

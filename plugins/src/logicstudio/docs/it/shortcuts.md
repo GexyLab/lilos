@@ -34,6 +34,9 @@ Valgono quando il foglio è in primo piano: fai prima un clic sul foglio.
 | **Canc** o **Backspace** | Elimina i blocchi selezionati (con i loro collegamenti) e i gruppi selezionati con i loro blocchi; se non ci sono blocchi né gruppi selezionati, i collegamenti selezionati. |
 | **Ctrl+A** | Seleziona tutti i blocchi (e i gruppi compressi). |
 | **Ctrl+D** | Duplica i blocchi selezionati (e i collegamenti tra di loro); un gruppo selezionato si duplica con i suoi blocchi. |
+| **Ctrl+C** | Copia i blocchi e i gruppi selezionati negli appunti di Logic Studio (vedi [Template, taglia, copia e incolla](ide/templates)). |
+| **Ctrl+X** | Taglia: copia ed elimina. |
+| **Ctrl+V** | Incolla dove si trova il puntatore, o al centro della vista; dentro la cornice di un gruppo aperto, nel gruppo. |
 | **Ctrl+G** | Fa un gruppo dei blocchi selezionati (vedi [Gruppi](ide/groups)). |
 | **Ctrl+Maiusc+G** | Scioglie i gruppi selezionati: i blocchi restano. |
 | **Frecce** | Spostano la selezione di 1 pixel. |
@@ -70,6 +73,9 @@ In **Progetta**, con la finestra in primo piano:
 | Tasti o gesto | Cosa fanno |
 |---|---|
 | **Canc** o **Backspace** | Elimina la componente selezionata e i suoi oggetti negli schemi (chiede conferma se almeno uno è collegato ad altri blocchi). |
+| **Ctrl+C** | Copia la componente selezionata con quello che contiene. |
+| **Ctrl+X** | Taglia la componente selezionata: i suoi oggetti restano negli schemi, e la ritrovano incollandola nella stessa finestra. |
+| **Ctrl+V** | Incolla nel contenitore selezionato, dopo la componente selezionata o in fondo alla finestra. |
 | **Esc** | Toglie la selezione. |
 | **doppio clic** su una componente | Apre il suo oggetto nello schema (il primo schema che ne ha uno). |
 | trascinare una componente | La sposta dove mostra la linea blu. |

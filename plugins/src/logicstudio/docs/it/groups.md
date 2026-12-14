@@ -121,7 +121,7 @@ Tasto destro sulla testata o sul gruppo compresso:
 | **Comprimi** / **Espandi** | Disegna il gruppo come un blocco, o di nuovo come cornice. |
 | **Rinomina il gruppo** | Cambia il nome. |
 | **Esegui in un thread a parte** | Accende o spegne il thread a parte (✓ quando è acceso). |
-| **Duplica** (Ctrl+D) | Copia il gruppo con i suoi blocchi, i collegamenti tra di loro e quelli di Run interna. I collegamenti da fuori non si copiano. |
+| **Duplica** (Ctrl+D) | Copia il gruppo con i suoi blocchi, i collegamenti tra di loro e quelli di Run interna. I collegamenti da fuori non si copiano. **Copia** (Ctrl+C) e **Incolla** (Ctrl+V) fanno lo stesso passando dagli appunti, anche in un altro schema (vedi [Template](ide/templates)). |
 | **Sciogli il gruppo** (Ctrl+Maiusc+G) | Toglie il gruppo: i blocchi restano dove sono, i collegamenti di Run se ne vanno. |
 | **Documentazione** (F1) | Questa pagina. |
 | **Elimina il gruppo e i suoi blocchi** (Canc) | Toglie il gruppo, i suoi blocchi e i loro collegamenti. |

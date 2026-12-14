@@ -1,10 +1,13 @@
-import { h, icon, fs, LogicUI, LogicConsoleView, textField, selectField, checkbox, actionButton, messageBox, Window, portsOf, openMenu } from '@lilos/sdk';
+import { h, icon, fs, LogicUI, LogicConsoleView, textField, selectField, checkbox, actionButton, messageBox, Window, portsOf, openMenu, LogicWindow } from '@lilos/sdk';
 import { pickFile } from '@lilos/system';
 import { DRAG_TYPE } from './paletteItems.js';
 import { docButton } from './docs.js';
 import { textareaField, colorField } from './fields.js';
 import { t, i18n } from './i18n.js';
 import { addPortActions, portNameField, removePortButton } from './componentPorts.js';
+import { clipboard } from './clipboard.js';
+import { templates, windowTemplate, adaptComponent, tell } from './templates.js';
+import { saveAsTemplate } from './templateUi.js';
 
 /**
  * A window (.lsui) in its tab: «Progetta» draws it with its Componenti UI (SDK LogicUI) to put
@@ -15,6 +18,9 @@ import { addPortActions, portNameField, removePortButton } from './componentPort
  * The window is resized with the mouse from its right and bottom edges and its corner (the size of
  * its content, without the title bar); how it opens (normal or maximized, dialog, always in front)
  * is in Proprietà with nothing selected.
+ * Copia / Taglia / Incolla take a component with what is inside it through the IDE's clipboard
+ * (clipboard.js); a component cut and pasted back into this window keeps its id, and so its objects
+ * in the schemas. The templates of windows and of their parts go in the same way.
  */
 const TITLE_H = 30;      // the title bar, outside the window's size (as in lilOS)
 const MIN = { w: 160, h: 120 }, MAX = 4000;
@@ -165,18 +171,24 @@ export class WindowEditor {
 
   #isContainer(type) { return !!this.#studio.componentDef(type)?.container; }
 
-  /** Adds a component: into the selected container, or next to the selected one, or at the end. */
-  place(def, target = null) {
-    if (this.#mode !== 'design') this.setMode('design');
-    const max = this.#studio.limits?.maxComponents ?? 200;
-    if (this.doc.nodes().length > max) { messageBox(this.#studio.win, { icon: 'warning', title: t('limit.components', { n: max }) }); return null; }
+  /** Where a component goes with no place given: into the selected container, or after the selected one, or at the end. */
+  #target() {
     let parent = 'root', index = Infinity;
-    if (target) ({ parent, index } = target);
-    else if (this.#sel) {
+    if (this.#sel) {
       const found = this.doc.find(this.#sel);
       if (found && this.#isContainer(found.node.type) && found.node.children) parent = found.node.id;
       else if (found?.parent) { parent = found.parent.id; index = found.index + 1; }
     }
+    return { parent, index };
+  }
+
+  /** Adds a component: into the selected container, or next to the selected one, or at the end. */
+  place(def, target = null) {
+    if (def?.template) { this.insertTemplate(def.template, target); return null; }
+    if (this.#mode !== 'design') this.setMode('design');
+    const max = this.#studio.limits?.maxComponents ?? 200;
+    if (this.doc.nodes().length > max) { messageBox(this.#studio.win, { icon: 'warning', title: t('limit.components', { n: max }) }); return null; }
+    const { parent, index } = target ?? this.#target();
     const props = def.type === 'ui.label' ? {} : {};
     try {
       const id = this.doc.add(def, parent, index, props);
@@ -219,19 +231,35 @@ export class WindowEditor {
         const objects = this.objectsOf(id);
         if (objects.length === 1) items.push({ label: t('menu.openObject'), icon: 'blocks', action: () => this.openObject(id) });
         else if (objects.length) items.push({ label: t('menu.openObject'), icon: 'blocks', items: objects.map(o => ({ label: o.schema, action: () => this.openObject(id, o.schema) })) });
+        items.push('-');
+        items.push({ label: t('clip.cut'), icon: 'cut', shortcut: 'Ctrl+X', action: () => this.cut() });
+        items.push({ label: t('clip.copy'), icon: 'copy', shortcut: 'Ctrl+C', action: () => this.copy() });
+        items.push({ label: t('clip.paste'), icon: 'paste', shortcut: 'Ctrl+V', disabled: !this.canPaste, action: () => this.paste() });
+        items.push('-');
+        items.push({ label: t('tpl.saveAs'), icon: 'template', action: () => this.saveComponentAsTemplate(id) });
         items.push({ label: t('menu.docs'), icon: 'help', shortcut: 'F1', action: () => this.#studio.showDoc(node.type) });
         items.push('-');
         items.push({ label: t('window.remove'), icon: 'trash', danger: true, shortcut: 'Canc', action: () => this.remove(id) });
       } else {
+        items.push({ label: t('clip.paste'), icon: 'paste', shortcut: 'Ctrl+V', disabled: !this.canPaste, action: () => this.paste() });
+        items.push({ label: t('tpl.saveWindow'), icon: 'template', action: () => this.saveAsTemplate() });
+        items.push('-');
         items.push({ label: t('menu.docsWindow'), icon: 'help', shortcut: 'F1', action: () => this.#studio.showDoc('ide/windows') });
       }
       const r = (c ?? s).getBoundingClientRect();
       openMenu(e.clientX || r.left + 20, e.clientY || r.top + 20, items);
     });
     s.addEventListener('keydown', e => {
-      if (this.#mode !== 'design' || !this.#sel || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); this.remove(this.#sel); }
-      if (e.key === 'Escape') this.select(null);
+      if (this.#mode !== 'design' || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      const mod = (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey;
+      const key = e.key.toLowerCase();
+      const report = p => p.catch(err => messageBox(this.#studio.win, { icon: 'error', title: t('tpl.useFailed'), text: err.message }));
+      if (mod && key === 'v') { e.preventDefault(); report(this.paste()); return; }
+      if (!this.#sel) return;
+      if (mod && key === 'c') { e.preventDefault(); report(this.copy()); }
+      else if (mod && key === 'x') { e.preventDefault(); report(this.cut()); }
+      else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); this.remove(this.#sel); }
+      else if (e.key === 'Escape') this.select(null);
     });
     // From the palette
     s.addEventListener('dragover', e => {
@@ -243,7 +271,7 @@ export class WindowEditor {
     s.addEventListener('dragleave', e => { if (!s.contains(e.relatedTarget)) this.#hideDrop(); });
     s.addEventListener('drop', e => {
       const type = e.dataTransfer.getData(DRAG_TYPE);
-      const def = type && this.#studio.componentDef(type);
+      const def = type && this.#studio.itemDef(type, 'components');
       const target = this.#drop;
       this.#hideDrop();
       if (!def || !target) return;
@@ -393,6 +421,87 @@ export class WindowEditor {
     this.doc.remove([id]);
     this.select(null);
   }
+
+  // ------------------------------------------------------------------ clipboard and templates
+
+  /** Copia: the selected component, with what is inside it, its files of risorse/ and translations, to the IDE's clipboard. */
+  async copy() {
+    const node = this.#sel ? this.doc.extractNode(this.#sel) : null;
+    if (!node || this.#mode !== 'design') return null;
+    const { tpl } = await windowTemplate(this.#studio, node, { kind: 'windowPart' });
+    tpl.from = { window: this.name, project: this.#studio.ws?.folder ?? null };
+    clipboard.set(tpl);
+    this.#studio.refreshBar();
+    return tpl;
+  }
+
+  /**
+   * Taglia: copies it and takes it away from the window. Its objects in the schemas stay: pasted
+   * back into this window it keeps its id and they work again; else they wait, marked, like the
+   * objects of a component that is not there.
+   */
+  async cut() {
+    const id = this.#sel;
+    if (!(await this.copy())) return;
+    this.doc.remove([id]);
+    this.select(null);
+  }
+
+  get canPaste() { return this.#mode === 'design' && clipboard.kind === 'windowPart'; }
+
+  /** Incolla: the clipboard's component into the selected container, after the selected component, or at the end. */
+  async paste(target = null) {
+    if (!this.canPaste) return;
+    await this.#insert(clipboard.get(), target ?? this.#target());
+  }
+
+  /** A template of a window (its components) or of a part of one: into the selected container, after the selected component, or at the end. */
+  async insertTemplate(meta, target = null) {
+    if (this.#mode !== 'design') this.setMode('design');
+    try {
+      const tpl = await templates.read(meta.id);
+      if (tpl.kind !== 'window' && tpl.kind !== 'windowPart') return;
+      await this.#insert(tpl, target ?? this.#target());
+    } catch (err) {
+      messageBox(this.#studio.win, { icon: 'error', title: t('tpl.useFailed'), text: err.message });
+    }
+  }
+
+  /** Puts a component of a template (or of the clipboard) at a place: fitted to the project first, one step of the history. */
+  async #insert(tpl, target) {
+    const studio = this.#studio;
+    const node = tpl.kind === 'window' ? tpl.content?.root : tpl.content;
+    if (!node || typeof node !== 'object') return;
+    let count = 0;
+    const walk = n => { count++; (n.children ?? []).forEach(walk); };
+    walk(node);
+    const max = studio.limits?.maxComponents ?? 200;
+    if (this.doc.nodes().length + count > max + 1) { messageBox(studio.win, { icon: 'warning', title: t('limit.components', { n: max }) }); return; }
+    // checked first, so nothing is written for a component that would not go in
+    if (!LogicWindow.parse({ format: this.doc.data.format, root: { id: 'root', type: 'ui.column', children: [node] } }).data.root.children?.length) return;
+    const notes = await adaptComponent(studio, node, tpl, { windowName: this.name });
+    // in an Area libera: where it was, a little lower and to the right when the same place is taken
+    const host = this.doc.find(target.parent)?.node;
+    if (host?.type === 'ui.free') {
+      if (target.layout) node.layout = { ...(node.layout ?? {}), ...target.layout };
+      else {
+        const at = { x: node.layout?.x ?? 20, y: node.layout?.y ?? 20 };
+        while ((host.children ?? []).some(c => Math.abs((c.layout?.x ?? 0) - at.x) < 8 && Math.abs((c.layout?.y ?? 0) - at.y) < 8)) { at.x += 20; at.y += 20; }
+        node.layout = { ...(node.layout ?? {}), ...at };
+      }
+    }
+    try {
+      const id = this.doc.insertNode(node, target.parent, target.index);
+      if (id) this.select(id);
+    } catch (err) {
+      messageBox(studio.win, { icon: 'warning', title: err.message });
+      return;
+    }
+    tell(notes);
+  }
+
+  saveAsTemplate() { saveAsTemplate(this.#studio, { kind: 'window', doc: this.doc, name: this.name }); }
+  saveComponentAsTemplate(id = this.#sel) { if (id) saveAsTemplate(this.#studio, { kind: 'windowPart', doc: this.doc, id }); }
 
   // ------------------------------------------------------------------ the objects in the schemas
 

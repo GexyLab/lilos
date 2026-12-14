@@ -343,3 +343,34 @@
 .ls-set-table td small { display: block; color: var(--faint); font-size: 11px; }
 .ls-set-table td small.err { color: var(--danger); }
 .ls-set-empty, .ls-set-hint { color: var(--faint); font-size: 12px; padding: 4px 0 10px; }
+
+/* ---------- templates (templateUi.js) ---------- */
+.ls .cat-templates { --cat: var(--lc-const); }
+.ls-tpl-save { display: grid; gap: 6px; margin-bottom: 4px; }
+.ls-tpl-save .ls-notice.small { font-size: 11.5px; padding: 5px 8px; }
+.ls-tpl-prev { display: block; width: 100%; height: 82px; object-fit: contain; border: 1px solid var(--border); border-radius: 6px; background: color-mix(in srgb, var(--text) 4%, var(--surface)); }
+.ls-tpl-prev.none { display: grid; place-items: center; color: var(--faint); }
+.ls-tpl-prev.big { height: 120px; }
+.ls-tm { display: flex; flex-direction: column; height: 100%; }
+.ls-tm-top { display: flex; gap: 6px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.ls-tm-top .sp { flex: 1; }
+.ls-tm-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 180px minmax(0, 1fr) 260px; }
+.ls-tm-side { border-right: 1px solid var(--border); padding: 6px 0; overflow: auto; }
+.ls-tm-side button { display: flex; width: 100%; justify-content: space-between; gap: 8px; padding: 5px 12px; text-align: start; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ls-tm-side button:hover { background: var(--hover, rgba(127,127,127,.12)); }
+.ls-tm-side button.on { background: color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 600; }
+.ls-tm-side small { color: var(--faint); }
+.ls-tm-h { padding: 10px 12px 4px; font-size: 11px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .04em; }
+.ls-tm-list { padding: 10px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; align-content: start; }
+.ls-tm-card { display: grid; gap: 4px; padding: 7px; border: 1px solid var(--border); border-radius: 7px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.ls-tm-card .ls-tpl-prev { height: 60px; }
+.ls-tm-card b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-tm-card small { font-size: 11px; color: var(--faint); }
+.ls-tm-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.ls-tm-card.broken { opacity: .6; }
+.ls-tm-det { border-left: 1px solid var(--border); padding: 12px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.ls-tm-det h4 { margin: 0; font-size: 13px; }
+.ls-tm-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; font-size: 11.5px; }
+.ls-tm-kv span:nth-child(odd) { color: var(--faint); }
+.ls-tm-kv span:nth-child(even) { overflow-wrap: anywhere; }
+.ls-tm-acts { display: flex; flex-wrap: wrap; gap: 6px; }

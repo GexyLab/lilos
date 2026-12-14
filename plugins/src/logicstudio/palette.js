@@ -52,7 +52,7 @@ export class Palette {
   #itemRow(def, pack, nested) {
     const studio = this.#studio;
     const row = h('button', {
-      type: 'button', class: `ls-pal-it cat-${def.category}${nested ? ' nested' : ''}`, draggable: true, title: `${def.type} · ${pack.name} ${pack.version}`,
+      type: 'button', class: `ls-pal-it cat-${def.category}${nested ? ' nested' : ''}`, draggable: true, title: def.template ? `${pack.name} · ${pack.version}` : `${def.type} · ${pack.name} ${pack.version}`,
       disabled: !studio.current?.view?.place,
     }, icon(def.icon ?? 'blocks'), h('span', {}, studio.label(def)));
     return wireItem(studio, row, def);

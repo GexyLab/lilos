@@ -121,7 +121,7 @@ Right click on the header or on the collapsed group:
 | **Collapse** / **Expand** | Draws the group as a block, or as a frame again. |
 | **Rename group** | Changes the name. |
 | **Run in a thread of its own** | Turns the thread of its own on or off (✓ when on). |
-| **Duplicate** (Ctrl+D) | Copies the group with its blocks, the links between them and those of the inner Run. The links from outside are not copied. |
+| **Duplicate** (Ctrl+D) | Copies the group with its blocks, the links between them and those of the inner Run. The links from outside are not copied. **Copy** (Ctrl+C) and **Paste** (Ctrl+V) do the same through the clipboard, also into another schema (see [Templates](ide/templates)). |
 | **Ungroup** (Ctrl+Shift+G) | Removes the group: the blocks stay where they are, the links of Run go away. |
 | **Documentation** (F1) | This page. |
 | **Remove the group and its blocks** (Delete) | Removes the group, its blocks and their links. |

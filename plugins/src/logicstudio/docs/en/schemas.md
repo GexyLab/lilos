@@ -98,6 +98,7 @@ The status bar at the bottom says, for the open schema: **Blocks 12 / 200 · lin
 - **Drag** a block: all the selected blocks move. They snap to a 10-pixel grid; holding **Alt** they go where you drop them, without the grid.
 - **Arrows**: move the selection by 1 pixel; with **Shift** by 20.
 - **Ctrl+D**: duplicates the selected blocks 24 pixels lower and to the right, with their settings, labels, added ports and the links **between them**; selects the copies.
+- **Ctrl+C**, **Ctrl+X**, **Ctrl+V**: copy, cut and paste, also into another schema or another project; the selection can also be saved as a template, to use again (see [Templates, cut, copy and paste](ide/templates)).
 - **Delete** (or **Backspace**): removes the selected blocks and their links; if no blocks are selected, it removes the selected links.
 
 Every move, duplication or removal can be undone with **Ctrl+Z**.
@@ -122,8 +123,8 @@ Every schema tab has its own Ribbon (see [What the IDE window looks like](ide/in
 
 | Tab | What is in it |
 |---|---|
-| **File** | **New** (**New project**, New schema, New window); **Open** (**Open project…**, **Open recent**, which opens the list of recent projects); **Save** (**Save all**); **Project** (**Project options**, **Make app…**); **Logic Studio IDE** (**Settings**, the Logic Studio settings); **Tab** (**Close tab**). It is not a menu: it is a tab with its panels, like the others. |
-| **Home** | **Undo** (Undo, Redo); **Selection** (Select all, Duplicate, Delete); **Blocks** (**Add block**: opens the blocks window (as icons) or, if in the settings you chose the left panel, shows the **Blocks** tab (opening the panel if it is folded); the block goes to the middle of the view; **Label…**; **Mirror**); **Arrange** (**Align ▾** with the 8 alignments, from 2 blocks; **Make a group** Ctrl+G; **Ungroup** Ctrl+Shift+G). |
+| **File** | **New** (**New project**, New schema, New window); **Open** (**Open project…**, **Open recent**, which opens the list of recent projects); **Save** (**Save all**); **Templates** (**Save as template…**, **Save the project as template…**, **My templates**: see [Templates](ide/templates)); **Project** (**Project options**, **Make app…**); **Logic Studio IDE** (**Settings**, the Logic Studio settings); **Tab** (**Close tab**). It is not a menu: it is a tab with its panels, like the others. |
+| **Home** | **Undo** (Undo, Redo); **Clipboard** (**Paste**, Cut, Copy); **Selection** (Select all, Duplicate, Delete, **Save as template**); **Blocks** (**Add block**: opens the blocks window (as icons) or, if in the settings you chose the left panel, shows the **Blocks** tab (opening the panel if it is folded); the block goes to the middle of the view; **Label…**; **Mirror**); **Arrange** (**Align ▾** with the 8 alignments, from 2 blocks; **Make a group** Ctrl+G; **Ungroup** Ctrl+Shift+G). |
 | **Run** | **Test** (F5; during a test it becomes **Stop**), **Arguments…** (pressed when the tests have arguments; the tooltip shows the line), **Activate**. |
 | **View** | **Zoom** (Fit, Zoom in, Zoom out, Actual size); **Links** (Values on the ports, Values on the links, Direction: see [Links and port types](ide/links)); **Panels** (Project and blocks, Properties, Consoles, and **Blocks in a window**, Ctrl+B, only when the settings put them in a window); **Go to** (Map, Home). |
 | **Help** | **Documentation** (F1), **Guide to schemas**, **Logic Studio guide**, **Keyboard shortcuts**. |

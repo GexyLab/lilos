@@ -34,6 +34,9 @@ They work when the sheet is in front: click on the sheet first.
 | **Delete** or **Backspace** | Removes the selected blocks (with their links) and the selected groups with their blocks; if no blocks or groups are selected, the selected links. |
 | **Ctrl+A** | Selects all the blocks (and the collapsed groups). |
 | **Ctrl+D** | Duplicates the selected blocks (and the links between them); a selected group is duplicated with its blocks. |
+| **Ctrl+C** | Copies the selected blocks and groups to the Logic Studio clipboard (see [Templates, cut, copy and paste](ide/templates)). |
+| **Ctrl+X** | Cut: copies and deletes. |
+| **Ctrl+V** | Pastes where the pointer is, or in the centre of the view; inside the frame of an open group, into the group. |
 | **Ctrl+G** | Makes a group of the selected blocks (see [Groups](ide/groups)). |
 | **Ctrl+Shift+G** | Ungroups the selected groups: the blocks stay. |
 | **Arrows** | Move the selection by 1 pixel. |
@@ -70,6 +73,9 @@ In **Design**, with the window in front:
 | Keys or gesture | What they do |
 |---|---|
 | **Delete** or **Backspace** | Removes the selected component and its objects in the schemas (asks for confirmation if at least one is linked to other blocks). |
+| **Ctrl+C** | Copies the selected component with what it contains. |
+| **Ctrl+X** | Cuts the selected component: its objects stay in the schemas, and get it back when it is pasted into the same window. |
+| **Ctrl+V** | Pastes into the selected container, after the selected component or at the end of the window. |
 | **Esc** | Clears the selection. |
 | **double click** on a component | Opens its object in the schema (the first schema that has one). |
 | drag a component | Moves it where the blue line shows. |

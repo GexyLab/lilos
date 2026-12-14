@@ -42,6 +42,7 @@ import { drawShape, drawColor, drawTextStyle } from './shapes.js';
  *   readOnly      no editing (a program shown live)
  *   display       { portValues, linkValues, arrows } how links and values are shown (setDisplay; all true by default)
  *   typeColors    { <type>: '#rrggbb' } the colours of the port types (setTypeColors; LOGIC_TYPE_COLORS are the defaults)
+ *   clipboard     where Copia / Taglia put the blocks and Incolla takes them (see Clipboard below)
  *
  * Values of a running program (attach): next to the name of each input (portValues), and on each link,
  * in a label halfway (linkValues). With either one on, the pointer over a link shows its last value. With
@@ -67,8 +68,13 @@ import { drawShape, drawColor, drawTextStyle } from './shapes.js';
  * the background to select with a rectangle, with the middle button (or Space held) to move the
  * view; the wheel zooms where the pointer is; double click on a collapsed group opens it, on the
  * header of an open one collapses it, on a drawing writes its text. Keys (the canvas focused): Canc removes the selection, Ctrl+A
- * selects all, Ctrl+D duplicates, Ctrl+G makes a group of the selected blocks, Ctrl+Shift+G undoes
+ * selects all, Ctrl+D duplicates, Ctrl+C copies, Ctrl+X cuts, Ctrl+V pastes (where the pointer is,
+ * else in the middle of the view), Ctrl+G makes a group of the selected blocks, Ctrl+Shift+G undoes
  * the selected groups, arrows move the selection, Esc deselects.
+ *
+ * Clipboard (option `clipboard`): { write(fragment, schema), read(schema) → fragment | null, has(schema) }.
+ * The fragments are LogicSchema.extract()'s; read may give back a fragment changed for that schema.
+ * Default LOGIC_PAGE_CLIPBOARD, one for the whole page; false: no Copia / Taglia / Incolla.
  *
  * Links that leave the view: where a link with one end in view crosses the edge of the view, a label
  * shows the name of the block at the other end (of the blocks, when links of one port leave the view
@@ -113,6 +119,17 @@ function typeOfValue(v) {
 }
 const PAD = 16, HEAD = 28;   // a group's frame: space around its blocks, height of its header
 
+/**
+ * The clipboard of the canvases that get none of their own: one for the whole page, so blocks copied
+ * in a schema paste into another one (of the same app or not). It keeps a copy of the fragment.
+ */
+let pageClip = null;
+export const LOGIC_PAGE_CLIPBOARD = Object.freeze({
+  write: fragment => { pageClip = JSON.parse(JSON.stringify(fragment)); },
+  read: () => (pageClip ? JSON.parse(JSON.stringify(pageClip)) : null),
+  has: () => !!pageClip?.blocks?.length,
+});
+
 export class LogicCanvas extends Emitter {
   el; #world; #svg; #band; #arrows;
   #schema; #catalog; #lang; #componentOf; #labels; #readOnly;
@@ -129,12 +146,15 @@ export class LogicCanvas extends Emitter {
   #edges;                  // the labels of the links that leave the view
   #ends = [];              // the links drawn: [{ a, b, type, from, to }], world points of their ends (for #edges and the arrows)
   #display = { portValues: true, linkValues: true, arrows: true };
+  #clipboard = LOGIC_PAGE_CLIPBOARD;
+  #pointer = null;         // the pointer on the canvas (a world point), for Incolla
   #onValues = null;        // the listener of the values while attached and values are shown
   #listening = false;      // #onValues is on the live program
   #offs = [];
 
-  constructor({ schema, catalog, lang = 'en', componentOf = () => null, labels = {}, readOnly = false, display = {}, typeColors = null } = {}) {
+  constructor({ schema, catalog, lang = 'en', componentOf = () => null, labels = {}, readOnly = false, display = {}, typeColors = null, clipboard = LOGIC_PAGE_CLIPBOARD } = {}) {
     super();
+    this.#clipboard = clipboard || null;
     this.#schema = schema;
     this.#lang = lang;
     this.#componentOf = componentOf;
@@ -906,13 +926,61 @@ export class LogicCanvas extends Emitter {
     this.select(blocks);
   }
 
-  /** Copies of the selection: blocks (Ctrl+D) and groups with their blocks. */
+  /** Copies of the selection, one step of the history: blocks (Ctrl+D) and groups with their blocks. */
   duplicateSelection() {
-    if (this.#readOnly) return;
-    const groups = this.#selGroups.size ? this.#schema.duplicateGroups([...this.#selGroups]) : [];
-    const blocks = this.#sel.size ? this.#schema.duplicate([...this.#sel]) : [];
-    this.select(blocks, [], { groups });
+    if (this.#readOnly || (!this.#sel.size && !this.#selGroups.size)) return;
+    const f = this.#schema.extract([...this.#sel], [...this.#selGroups]);
+    // blocks all of one group (and no group selected): the copies stay in it
+    const homes = new Set([...this.#sel].map(id => this.#schema.groupOf(id)?.id ?? null));
+    const home = !this.#selGroups.size && homes.size === 1 ? [...homes][0] : null;
+    const { blocks, groups } = this.#schema.insert(f, { x: f.origin[0] + 24, y: f.origin[1] + 24, group: home, what: 'duplicate' });
+    this.select(blocks.filter(id => !groups.includes(this.#schema.groupOf(id)?.id)), [], { groups });
   }
+
+  // ------------------------------------------------------------------ clipboard
+
+  /** The selection as a fragment (LogicSchema.extract): blocks and groups with their blocks; null when nothing is selected. */
+  selectionFragment() {
+    if (!this.#sel.size && !this.#selGroups.size) return null;
+    return this.#schema.extract([...this.#sel], [...this.#selGroups]);
+  }
+
+  /** Ctrl+C: the selection goes to the clipboard. Returns the fragment, or null. */
+  copySelection() {
+    const f = this.selectionFragment();
+    if (f && this.#clipboard) this.#clipboard.write(f, this.#schema);
+    return f;
+  }
+
+  /** Ctrl+X: the selection goes to the clipboard and away from the schema (removing is one step of the history). */
+  cutSelection() {
+    if (this.#readOnly) return null;
+    const f = this.copySelection();
+    if (f) this.removeSelection();
+    return f;
+  }
+
+  /**
+   * Ctrl+V: a fragment (the clipboard's, unless one is given) into the schema, one step of the
+   * history: its top left corner at `at` (a world point), else where the pointer is on the canvas,
+   * else in the middle of the view, a step further while that place is taken; inside an open group
+   * when it lands in one. What is pasted gets selected. Returns { blocks, groups }, or null.
+   */
+  paste(fragment = null, at = null) {
+    if (this.#readOnly) return null;
+    const f = fragment ?? this.#clipboard?.read(this.#schema);
+    if (!f?.blocks?.length) return null;
+    const p = at ?? this.#pointer ?? this.center();
+    let x = snap(p.x), y = snap(p.y);
+    if (!at) while (this.#schema.data.blocks.some(b => Math.abs(b.x - x) < 16 && Math.abs(b.y - y) < 16)) { x += 30; y += 30; }
+    const res = this.#schema.insert(f, { x, y, group: this.groupAt({ x, y }), what: 'paste' });
+    this.select(res.blocks.filter(id => !res.groups.includes(this.#schema.groupOf(id)?.id)), [], { groups: res.groups });
+    this.el.focus({ preventScroll: true });
+    return res;
+  }
+
+  /** Whether the clipboard has something to paste here. */
+  get canPaste() { return !this.#readOnly && !!this.#clipboard?.has?.(this.#schema); }
 
   /** Adds a block of a definition (at a world point, or in the middle of the view) and selects it; dropped in an open group, it goes into it. */
   place(def, at = null) {
@@ -1041,6 +1109,10 @@ export class LogicCanvas extends Emitter {
       this.#bandSelect(e);
     });
 
+    // where the pointer is, for Incolla (Ctrl+V)
+    el.addEventListener('pointermove', e => { this.#pointer = this.toWorld(e.clientX, e.clientY); });
+    el.addEventListener('pointerleave', () => { this.#pointer = null; });
+
     el.addEventListener('dblclick', e => {
       if (e.target.closest('.lgc-edges > *')) return;
       if (e.target.closest('.lgc-dot, [data-collapse]')) return;
@@ -1081,6 +1153,9 @@ export class LogicCanvas extends Emitter {
       if (e.key === 'Delete' || e.key === 'Backspace') { this.removeSelection(); e.preventDefault(); }
       else if (mod && e.key.toLowerCase() === 'a') { this.selectAll(); e.preventDefault(); }
       else if (mod && e.key.toLowerCase() === 'd' && (this.#sel.size || this.#selGroups.size) && !this.#readOnly) { this.duplicateSelection(); e.preventDefault(); }
+      else if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'c' && this.#clipboard && (this.#sel.size || this.#selGroups.size)) { this.copySelection(); e.preventDefault(); }
+      else if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'x' && this.#clipboard && (this.#sel.size || this.#selGroups.size) && !this.#readOnly) { this.cutSelection(); e.preventDefault(); }
+      else if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'v' && this.#clipboard && !this.#readOnly) { this.paste(); e.preventDefault(); }
       else if (mod && e.key.toLowerCase() === 'g' && !this.#readOnly) { if (e.shiftKey) this.ungroupSelection(); else this.groupSelection(); e.preventDefault(); }
       else if (e.key === 'Escape') { if (this.#pick) this.#endPick(false); else this.select([]); }
       else if (e.key.startsWith('Arrow') && (this.#sel.size || this.#selGroups.size) && !this.#readOnly) {

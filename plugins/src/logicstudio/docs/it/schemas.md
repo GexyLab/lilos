@@ -98,6 +98,7 @@ La barra di stato in basso dice per lo schema aperto: **Blocchi 12 / 200 · coll
 - **Trascina** un blocco: si spostano tutti i blocchi selezionati. Si allineano a una griglia di 10 pixel; tenendo **Alt** si mettono dove lasci, senza griglia.
 - **Frecce**: spostano la selezione di 1 pixel; con **Maiusc** di 20.
 - **Ctrl+D**: duplica i blocchi selezionati 24 pixel più in basso a destra, con le loro impostazioni, etichette, porte aggiunte e i collegamenti **tra di loro**; seleziona le copie.
+- **Ctrl+C**, **Ctrl+X**, **Ctrl+V**: copia, taglia e incolla, anche in un altro schema o in un altro progetto; la selezione si salva anche come template, da usare di nuovo (vedi [Template, taglia, copia e incolla](ide/templates)).
 - **Canc** (o **Backspace**): elimina i blocchi selezionati e i loro collegamenti; se non ci sono blocchi selezionati, elimina i collegamenti selezionati.
 
 Ogni spostamento, duplicazione o eliminazione si annulla con **Ctrl+Z**.
@@ -122,8 +123,8 @@ Ogni scheda di schema ha il suo Ribbon (vedi [Com'è fatta la finestra dell'IDE]
 
 | Scheda | Cosa c'è |
 |---|---|
-| **File** | **Nuovo** (**Nuovo progetto**, Nuovo schema, Nuova finestra); **Apri** (**Apri progetto…**, **Apri recenti**, che apre l'elenco dei progetti recenti); **Salva** (**Salva tutto**); **Progetto** (**Opzioni del progetto**, **Crea app…**); **Logic Studio IDE** (**Impostazioni**, quelle di Logic Studio); **Scheda** (**Chiudi scheda**). Non è un menu: è una scheda con i suoi pannelli, come le altre. |
-| **Home** | **Annulla** (Annulla, Ripeti); **Selezione** (Seleziona tutto, Duplica, Elimina); **Blocchi** (**Aggiungi blocco**: apre la finestra dei blocchi (come icone) o, se nelle impostazioni hai scelto il pannello a sinistra, mostra la scheda **Blocchi** (aprendo il pannello se è chiuso); il blocco va al centro della vista; **Etichetta…**; **Specchia**); **Disponi** (**Allinea ▾** con gli 8 allineamenti, da 2 blocchi; **Raggruppa** Ctrl+G; **Sciogli il gruppo** Ctrl+Maiusc+G). |
+| **File** | **Nuovo** (**Nuovo progetto**, Nuovo schema, Nuova finestra); **Apri** (**Apri progetto…**, **Apri recenti**, che apre l'elenco dei progetti recenti); **Salva** (**Salva tutto**); **Template** (**Salva come template…**, **Salva il progetto come template…**, **I miei template**: vedi [Template](ide/templates)); **Progetto** (**Opzioni del progetto**, **Crea app…**); **Logic Studio IDE** (**Impostazioni**, quelle di Logic Studio); **Scheda** (**Chiudi scheda**). Non è un menu: è una scheda con i suoi pannelli, come le altre. |
+| **Home** | **Annulla** (Annulla, Ripeti); **Appunti** (**Incolla**, Taglia, Copia); **Selezione** (Seleziona tutto, Duplica, Elimina, **Salva come template**); **Blocchi** (**Aggiungi blocco**: apre la finestra dei blocchi (come icone) o, se nelle impostazioni hai scelto il pannello a sinistra, mostra la scheda **Blocchi** (aprendo il pannello se è chiuso); il blocco va al centro della vista; **Etichetta…**; **Specchia**); **Disponi** (**Allinea ▾** con gli 8 allineamenti, da 2 blocchi; **Raggruppa** Ctrl+G; **Sciogli il gruppo** Ctrl+Maiusc+G). |
 | **Esegui** | **Prova** (F5; durante una prova diventa **Ferma**), **Argomenti…** (premuto quando le prove hanno argomenti; sopra c'è la riga), **Attiva**. |
 | **Visualizza** | **Zoom** (Adatta, Ingrandisci, Rimpicciolisci, Dimensione reale); **Collegamenti** (Valori sulle porte, Valori sui collegamenti, Direzione: vedi [Collegamenti e tipi delle porte](ide/links)); **Pannelli** (Progetto e blocchi, Proprietà, Console, e **Blocchi in una finestra**, Ctrl+B, solo se le impostazioni li mettono in una finestra); **Vai a** (Mappa, Home). |
 | **Aiuto** | **Documentazione** (F1), **Guida degli schemi**, **Guida di Logic Studio**, **Scorciatoie da tastiera**. |

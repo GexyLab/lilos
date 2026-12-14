@@ -47,9 +47,10 @@ In **Progetta**:
 - **clic** su una componente: la seleziona (contorno) e mostra le sue Proprietà; clic sul fondo della finestra: niente di selezionato;
 - **trascina** una componente (almeno 5 pixel): la sposti dove mostra la linea blu, anche in un altro contenitore, ma mai dentro se stessa; in un'Area libera la metti nel punto dove la lasci;
 - **Canc** o **Backspace**: elimina la componente selezionata (e quello che contiene); **Esc**: toglie la selezione;
+- **Ctrl+C**, **Ctrl+X**, **Ctrl+V**: copia, taglia e incolla una componente con quello che contiene; tasto destro → **Salva come template…** la salva per usarla di nuovo, e sul fondo **Salva la finestra come template…** salva tutta la finestra (vedi [Template, taglia, copia e incolla](ide/templates));
 - **doppio clic**: apre lo schema con l'**oggetto** della componente e lo seleziona, se l'oggetto c'è.
 
-Con una componente selezionata il Ribbon mostra la scheda **Componente**, con **Apri l'oggetto** (la freccia ▾ fa scegliere lo schema quando la componente ha più oggetti), **Documentazione del componente** ed **Elimina**.
+Con una componente selezionata il Ribbon mostra la scheda **Componente**, con **Apri l'oggetto** (la freccia ▾ fa scegliere lo schema quando la componente ha più oggetti), **Taglia**, **Copia**, **Salva come template…**, **Documentazione del componente** ed **Elimina**. La scheda **Home** ha il gruppo **Appunti** (**Incolla**, Taglia, Copia).
 
 Eliminando una componente (**Canc**, **Elimina la componente** o il tasto destro) si eliminano **anche i suoi oggetti in tutti gli schemi** (per un contenitore, anche gli oggetti di tutte le componenti dentro). Se nessuno di quegli oggetti è collegato, succede senza chiedere. Se almeno uno è collegato ad altri blocchi, l'IDE chiede prima **Eliminare la componente?** — «Si eliminano anche i suoi oggetti negli schemi, e sono collegati ad altri blocchi: «main» (3 collegamenti), «Calcolo» (1 collegamento). Quei collegamenti verranno tolti.»
 
@@ -200,3 +201,4 @@ Quando il progetto gira, finché **Conferma** è aperta la finestra **Principale
 - [Componenti UI](logicstudio-ui)
 - [Grafici](logicstudio-charts)
 - [Opzioni del progetto](ide/projects)
+- [Template, taglia, copia e incolla](ide/templates)

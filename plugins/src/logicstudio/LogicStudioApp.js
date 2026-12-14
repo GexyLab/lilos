@@ -17,6 +17,9 @@ import { Home } from './home.js';
 import { createBar, refreshBar as updateBar, rebuildBar } from './ribbon.js';
 import { attachStudio } from './commands.js';
 import { showDoc, blockDocAddress } from './docs.js';
+import { templates, createProjectFrom } from './templates.js';
+import { templateDef, startOptions, openTemplateFile } from './templateUi.js';
+import { clipboard } from './clipboard.js';
 import { t, i18n } from './i18n.js';
 import './logicstudio.css';
 
@@ -34,7 +37,8 @@ import './logicstudio.css';
  *   right    Proprietà of what is selected (inspector.js); ports are added and removed only there
  *   bottom   the consoles of the running test, Problemi (bottom.js)
  *
- * args.file: a .lsproj or .lsch to open (also from «Apri con»).
+ * args.file: a .lsproj or .lsch to open (also from «Apri con»); a .lstpl (a template) asks to add
+ * it to the user's templates (templates.js, templateUi.js).
  */
 export default function createMain({ args, openWindow } = {}) {
   // An app made from a project (.lsapp): lilOS runs it, the IDE does not open
@@ -56,6 +60,7 @@ export default function createMain({ args, openWindow } = {}) {
 let studios = 0;   // each IDE window has its own window of Blocchi
 
 const isApp = id => fs.get(id)?.name.toLowerCase().endsWith('.lsapp');
+const isTemplate = id => fs.get(id)?.name.toLowerCase().endsWith('.lstpl');
 
 class Studio {
   win; openWindow; ws = null; catalog = null;
@@ -74,7 +79,15 @@ class Studio {
     this.win.getState = () => ({ file: this.ws ? this.ws.projectFile ?? this.ws.single : null });
     this.win.canClose = () => this.canClose();
     const detach = attachStudio(this);
-    this.win.on('destroy', () => { this.#abort.abort(); detach(); this.runner?.stop(); this.closePalette(); for (const tab of this.tabs) tab.bar?.destroy(); });
+    // the templates (in the palettes) and the clipboard (Incolla in the bars) are the same for every IDE window
+    const onTemplates = () => { this.palette?.render(); this.paletteWindow?.render(); };
+    const onClipboard = () => this.refreshBar();
+    templates.on('change', onTemplates);
+    clipboard.on('change', onClipboard);
+    this.win.on('destroy', () => {
+      this.#abort.abort(); detach(); this.runner?.stop(); this.closePalette(); for (const tab of this.tabs) tab.bar?.destroy();
+      templates.off('change', onTemplates); clipboard.off('change', onClipboard);
+    });
 
     this.tabBar = new TabBar({ t, signal: this.#abort.signal, label: t('tabs.label'), newButton: false, reorder: true });
     this.tabBar.on('select', key => this.show(key));
@@ -127,6 +140,7 @@ class Studio {
     this.show('home');
     this.#keys();
     this.loadCatalog();
+    templates.refresh();
   }
 
   // ------------------------------------------------------------------ catalog and status
@@ -159,6 +173,15 @@ class Studio {
   }
 
   label(obj) { return obj?.label?.[i18n.lang] ?? obj?.label?.en ?? obj?.type ?? ''; }
+
+  /** What a palette item is, from its type: a block or component, or a template ('tpl:<id>'). kind 'blocks' | 'components'. */
+  itemDef(type, kind) {
+    if (String(type).startsWith('tpl:')) {
+      const meta = templates.get(type.slice(4));
+      return meta && !meta.broken ? templateDef(meta) : null;
+    }
+    return kind === 'components' ? this.componentDef(type) : this.blockDef(type);
+  }
 
   /** The documentation's window on a page: 'ide/<page>', a block or component type, '<pack>[/<page>]' (docs.js). */
   showDoc(address) { return showDoc(this, address); }
@@ -197,6 +220,7 @@ class Studio {
 
   /** Opens a project (.lsproj) or a schema alone (.lsch); a .lsui opens its project if it is in one. */
   async open(fileId) {
+    if (isTemplate(fileId)) { await openTemplateFile(this, fileId); return; }
     if (!(await this.canClose())) return;
     let target = fileId;
     const node = fs.get(fileId);
@@ -231,20 +255,31 @@ class Studio {
     this.renderTabs();
   }
 
-  async newProject() {
+  /** Nuovo progetto: its name and, when there are templates of projects, «Parti da» (`template`: the one chosen already). */
+  async newProject(template = null) {
+    await templates.refresh();
+    const starts = startOptions(['project'], t('tpl.startEmptyProject'));
+    const chosen = templates.get(template);
+    const fields = [{ name: 'name', label: t('new.name'), value: chosen?.name ?? t('new.default'), required: true, maxLength: 80 }];
+    if (starts.length > 1) fields.push({ name: 'from', type: 'select', label: t('tpl.startFrom'), value: chosen?.id ?? '', options: starts });
     const res = await messageBox(this.win, {
-      icon: 'blocks', title: t('new.title'), text: t('new.text', { folder: t('new.folder') }),
-      fields: [{ name: 'name', label: t('new.name'), value: t('new.default'), required: true, maxLength: 80 }],
+      icon: 'blocks', title: t('new.title'), text: t('new.text', { folder: t('new.folder') }), fields,
       buttons: ['cancel', { value: 'ok', label: t('new.create'), primary: true }],
     });
     if (res?.button !== 'ok') return;
     const base = ensureFolder(fs.root, t('new.folder'));
-    const file = await Workspace.create(base, res.values.name);
-    await this.open(file);
+    try {
+      const file = res.values.from
+        ? await createProjectFrom(base, res.values.name, await templates.read(res.values.from))
+        : await Workspace.create(base, res.values.name);
+      await this.open(file);
+    } catch (err) {
+      await messageBox(this.win, { icon: 'error', title: t('explorer.failed'), text: err.message });
+    }
   }
 
   async openProjectPicker() {
-    const file = await pickFile(this.openWindow, { title: t('open.pick'), exts: ['lsproj', 'lsch'] });
+    const file = await pickFile(this.openWindow, { title: t('open.pick'), exts: ['lsproj', 'lsch', 'lstpl'] });
     if (file) await this.open(file.id ?? file);
   }
 

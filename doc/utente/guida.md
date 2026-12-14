@@ -1848,6 +1848,12 @@ Un **impulso** è un sì che dura un attimo: la porta manda «sì» e torna subi
 
 Con il pulsante **Mappa** vedi il progetto intero: ogni schema è un riquadro con le sue **porte**, ogni finestra è un riquadro che dice in quali schemi stanno gli oggetti delle sue componenti. Gli schemi di uno stesso progetto si collegano **solo con le loro porte**: metti in uno schema un blocco **Parametro (ingresso di schema)** o **Return (uscita di schema)** (con un nome, nelle Proprietà), poi nella mappa trascina da un'uscita di uno schema a un ingresso di un altro. Il progetto ha un solo posto per questi collegamenti, la mappa.
 
+### Copiare, incollare e i template
+
+Blocchi e gruppi di uno schema si **copiano** (Ctrl+C), si **tagliano** (Ctrl+X) e si **incollano** (Ctrl+V) dove si trova il puntatore, anche in un altro schema o in un altro progetto aperto in Logic Studio; lo stesso vale per una componente di una finestra, con tutto quello che contiene. I collegamenti verso blocchi non copiati si perdono, e le password dei blocchi non finiscono mai negli appunti del sistema.
+
+Un pezzo di lavoro che ti serve di nuovo si salva come **template**: la selezione di uno schema (tasto destro → **Salva la selezione come template…**), uno schema o una finestra interi (tasto destro nell'elenco **Progetto** → **Salva come template…**), una componente con quello che contiene, o tutto il progetto (**File → Template → Salva il progetto come template…**). Dai un nome, una descrizione e, se vuoi, una categoria. I template compaiono nella categoria **Template** dei blocchi e delle componenti, e in **Parti da** quando crei un progetto, uno schema o una finestra; **File → Template → I miei template** li mostra tutti, per usarli, rinominarli, spostarli o eliminarli. Sono file `.lstpl` nella cartella `Logic Studio/Template` della tua home: si possono dare ad altri, e aprendone uno Logic Studio chiede se aggiungerlo ai tuoi. Le password dei blocchi non vengono salvate nei template (dalla 1.29.0 dell'IDE).
+
 ### Disegnare una finestra
 
 Le finestre sono nella cartella **ui**. Un progetto ne ha almeno una, la **finestra main**: è quella che si apre dal menu delle applicazioni. Puoi cambiare quale è la main (dal menu dell'elenco, **Rendila la finestra main**, o dalle Opzioni del progetto), ma non toglierla.

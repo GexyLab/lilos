@@ -32,6 +32,8 @@ class MapDoc extends LogicSchema {
   }
   removeBlocks() { /* the map removes nothing: elements go from the Progetto panel */ }
   duplicate() { return []; }
+  duplicateGroups() { return []; }
+  insert() { return { blocks: [], groups: [] }; }
   setView(view) { this.map.view = view; }
   addBlock() { return null; }
 }
@@ -43,7 +45,7 @@ export class ProjectMap {
   constructor(studio) {
     this.#studio = studio;
     this.#doc = new MapDoc(this);
-    this.canvas = new LogicCanvas({ schema: this.#doc, catalog: { packages: [] }, lang: i18n.lang, labels: { error: t('port.error') }, ...studio.linkDisplay });
+    this.canvas = new LogicCanvas({ schema: this.#doc, catalog: { packages: [] }, lang: i18n.lang, labels: { error: t('port.error') }, ...studio.linkDisplay, clipboard: false });
     this.el = h('div', { class: 'ls-editor ls-map' }, this.canvas.el);
     this.canvas.on('select', () => { if (this.selectedElement()) studio.reveal('right'); studio.inspector.render(); studio.refreshBar(); });
     this.canvas.on('open', ({ id }) => {

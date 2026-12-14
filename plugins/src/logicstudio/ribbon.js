@@ -6,6 +6,7 @@ import { createApp } from './createApp.js';
 import { blockDocAddress } from './docs.js';
 import { t } from './i18n.js';
 import { prefs } from './prefs.js';
+import { saveAsTemplate, openTemplateManager } from './templateUi.js';
 
 /**
  * The bar of a tab: each schema, window and the project's map has its own Ribbon (SDK) above it,
@@ -84,6 +85,13 @@ function fileGroups(studio) {
     { label: t('bar.save'), icon: 'save', items: [
       { id: 'save', label: t('bar.saveAll'), icon: 'save', tone: 'blue', size: 'large', command: CMD.save, enabled: () => !!studio.ws?.dirty },
     ] },
+    { label: t('tpl.group'), icon: 'template', items: [
+      { label: t('tpl.saveAs'), icon: 'template', tone: 'purple', size: 'large', tip: t('tpl.saveAsHint'),
+        enabled: () => ['schema', 'window'].includes(studio.current?.kind) || (studio.current?.kind === 'map' && project()),
+        action: () => saveCurrent(studio) },
+      { label: t('tpl.saveProject'), icon: 'template', enabled: project, action: () => saveAsTemplate(studio, { kind: 'project' }) },
+      { label: t('tpl.manager'), icon: 'folderOpen', action: () => openTemplateManager(studio) },
+    ] },
     { label: t('bar.project'), icon: 'grid', items: [
       { label: t('tb.options'), icon: 'gear', enabled: project, action: () => openProjectOptions(studio) },
       { label: t('tb.createApp'), icon: 'archive', tone: 'purple', enabled: project, tip: t('tb.createAppHint'), action: () => createApp(studio) },
@@ -95,6 +103,14 @@ function fileGroups(studio) {
       { label: t('bar.closeTab'), icon: 'x', tone: 'red', size: 'large', action: () => studio.active && studio.closeTab(studio.active) },
     ] },
   ];
+}
+
+/** File → Template → Salva come template: the tab shown (a schema, a window; on the map the project). */
+function saveCurrent(studio) {
+  const tab = studio.current;
+  if (tab?.kind === 'schema') tab.view.saveAsTemplate();
+  else if (tab?.kind === 'window') tab.view.saveAsTemplate();
+  else if (tab?.kind === 'map') saveAsTemplate(studio, { kind: 'project' });
 }
 
 function runGroups(studio) {
@@ -171,10 +187,16 @@ function schemaHome(studio, tab) {
   const ro = () => canvas.readOnly;
   const any = () => sel().blocks.length + sel().links.length + sel().groups.length > 0;
   return [
+    { label: t('clip.group'), icon: 'paste', items: [
+      { label: t('clip.paste'), icon: 'paste', tone: 'blue', size: 'large', shortcut: 'Ctrl+V', enabled: () => canvas.canPaste, action: () => ed.paste() },
+      { label: t('clip.cut'), icon: 'cut', shortcut: 'Ctrl+X', enabled: () => !ro() && ed.hasSelection, action: () => ed.cut() },
+      { label: t('clip.copy'), icon: 'copy', shortcut: 'Ctrl+C', enabled: () => ed.hasSelection, action: () => ed.copy() },
+    ] },
     { label: t('bar.selection'), icon: 'lasso', items: [
       { label: t('menu.selectAll'), icon: 'lasso', shortcut: 'Ctrl+A', action: () => canvas.selectAll() },
       { label: t('menu.duplicate'), icon: 'copy', tone: 'blue', shortcut: 'Ctrl+D', enabled: () => !ro() && (sel().blocks.length + sel().groups.length > 0), action: () => canvas.duplicateSelection() },
       { label: t('bar.remove'), icon: 'trash', shortcut: 'Canc', danger: true, enabled: () => !ro() && any(), action: () => canvas.removeSelection() },
+      { label: t('tpl.saveSelectionShort'), icon: 'template', tone: 'purple', size: 'large', tip: t('tpl.saveSelection'), enabled: () => ed.hasSelection, action: () => ed.saveSelectionAsTemplate() },
     ] },
     { label: t('bar.blocks'), icon: 'blocks', items: [
       { label: t('bar.addBlock'), icon: 'plus', tone: 'green', size: 'large', enabled: () => !ro(), action: () => studio.showPalette() },
@@ -191,7 +213,13 @@ function schemaHome(studio, tab) {
 
 function windowHome(studio, tab) {
   const ed = tab.view;
+  const design = () => ed.mode === 'design';
   return [
+    { label: t('clip.group'), icon: 'paste', items: [
+      { label: t('clip.paste'), icon: 'paste', tone: 'blue', size: 'large', shortcut: 'Ctrl+V', enabled: () => ed.canPaste, action: () => ed.paste() },
+      { label: t('clip.cut'), icon: 'cut', shortcut: 'Ctrl+X', enabled: () => design() && !!ed.selected, action: () => ed.cut() },
+      { label: t('clip.copy'), icon: 'copy', shortcut: 'Ctrl+C', enabled: () => design() && !!ed.selected, action: () => ed.copy() },
+    ] },
     { label: t('bar.components'), icon: 'window', items: [
       { label: t('bar.addComponent'), icon: 'plus', tone: 'green', size: 'large', enabled: () => ed.mode === 'design', action: () => studio.showPalette() },
     ] },
@@ -270,6 +298,9 @@ function contextTabs(studio, tab) {
           { label: t('menu.openObject'), icon: 'blocks', tone: 'green', size: 'large', enabled: () => ed.objectsOf(ed.selected).length > 0,
             items: () => ed.objectsOf(ed.selected).map(o => ({ label: esc(o.schema), action: () => ed.openObject(ed.selected, o.schema) })),
             action: () => ed.openObject(ed.selected) },
+          { label: t('clip.cut'), icon: 'cut', shortcut: 'Ctrl+X', enabled: () => !!node(), action: () => ed.cut() },
+          { label: t('clip.copy'), icon: 'copy', shortcut: 'Ctrl+C', enabled: () => !!node(), action: () => ed.copy() },
+          { label: t('tpl.saveAs'), icon: 'template', tone: 'purple', enabled: () => !!node(), action: () => ed.saveComponentAsTemplate() },
           { label: t('bar.componentDocs'), icon: 'help', tone: 'blue', enabled: () => !!node(), action: () => studio.showDoc(node().type) },
           { label: t('window.remove'), icon: 'trash', shortcut: 'Canc', danger: true, enabled: () => !!node(), action: () => ed.remove(ed.selected) },
         ] },
@@ -285,6 +316,7 @@ function contextTabs(studio, tab) {
         { label: t('explorer.open'), icon: 'open', tone: 'green', size: 'large', enabled: () => !!map.selectedElement(), action: () => { const e = map.selectedElement(); studio.openElement(e.kind, e.path); } },
         { label: t('explorer.makeMain'), icon: 'star', tone: 'yellow', enabled: () => { const e = map.selectedElement(); return e?.kind === 'windows' && ws().project.data.main !== e.name; },
           action: () => { const e = map.selectedElement(); ws().project.setMain(e.name); ws().save(ws().project); studio.explorer.render(); } },
+        { label: t('tpl.saveAs'), icon: 'template', tone: 'purple', enabled: () => !!map.selectedElement(), action: () => { const e = map.selectedElement(); studio.explorer.saveAsTemplate(e.kind, e.path, e.name); } },
         { label: t('menu.docs'), icon: 'help', action: () => studio.showDoc(map.selectedElement()?.kind === 'windows' ? 'ide/windows' : 'ide/schemas') },
       ] },
     ] },

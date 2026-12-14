@@ -25,7 +25,7 @@ Quando non c'è un progetto aperto, l'unica scheda è la Home, che non ha barra:
 ## Creare un progetto
 
 1. Nella Home (o in **File → Nuovo progetto**) premi **Nuovo progetto**.
-2. Si apre la finestra **Nuovo progetto**: «Il progetto è una cartella in «Logic Studio», con le cartelle schemi, ui e risorse.» Scrivi il **Nome** (al massimo 80 caratteri; è proposto **Il mio progetto**) e premi **Crea**.
+2. Si apre la finestra **Nuovo progetto**: «Il progetto è una cartella in «Logic Studio», con le cartelle schemi, ui e risorse.» Scrivi il **Nome** (al massimo 80 caratteri; è proposto **Il mio progetto**) e premi **Crea**. Se hai salvato dei template di progetto, **Parti da** fa scegliere da quale partire (di serie **Progetto vuoto**): il progetto nuovo ha i suoi schemi, finestre e risorse (vedi [Template](ide/templates)).
 3. L'IDE crea, nella tua home:
 
 ```
@@ -123,7 +123,7 @@ Sul titolo di un gruppo:
 
 Su una cartella: **Nuovo schema** o **Nuova finestra** (secondo il gruppo), **Nuova cartella**, **Rinomina** (F2), **Elimina** (Canc).
 
-Su un elemento: **Apri**, **Rendila la finestra main** (solo per le finestre che non lo sono già), **Rinomina** (F2), **Elimina** (Canc).
+Su un elemento: **Apri**, **Rendila la finestra main** (solo per le finestre che non lo sono già), **Salva come template…** (vedi [Template](ide/templates)), **Rinomina** (F2), **Elimina** (Canc).
 
 Con uno schema da solo il menu non c'è.
 
@@ -132,7 +132,8 @@ Con uno schema da solo il menu non c'è.
 1. Premi **+** accanto a **Schemi** o **Finestre** (o usa il menu).
 2. Scrivi il **Nome**: al massimo 60 caratteri, senza `/ \ : * ? " < > |` (altrimenti: **Un nome senza / \ : * ? " < > |**), e non già usato da un altro elemento dello stesso tipo (altrimenti: **Il progetto ha già un elemento che si chiama «Nome»**).
 3. Premi **Crea**. Il file si chiama come l'elemento (`Nome.lsch` o `Nome.lsui`); se nella cartella c'è già un file con quel nome, il file prende un nome libero, ma l'elemento resta «Nome».
-4. L'elemento si apre in una scheda. Il progetto viene salvato subito, per non perderlo.
+4. Se hai dei template adatti, **Parti da** fa scegliere da quale partire (di serie **Schema vuoto** o **Finestra vuota**): per uno schema i template di schemi e di parti di schema, per una finestra quelli di finestre (vedi [Template](ide/templates)).
+5. L'elemento si apre in una scheda. Il progetto viene salvato subito, per non perderlo.
 
 Una nuova finestra ha titolo uguale al nome, 480 × 360 pixel, ridimensionabile, stato **Normale**, non di dialogo e non in primo piano, con una **Colonna** vuota. Se il progetto non aveva finestre, diventa la main.
 

@@ -8,6 +8,7 @@ Logic Studio files are **JSON text** (UTF-8). The IDE writes them with two space
 | `.lsch` | `lilos-lsch/1` | A schema. |
 | `.lsui` | `lilos-lsui/1` | A window. |
 | `.lsapp` | `lilos-lsapp/1` | The file that starts an app made with **Make app…**. |
+| `.lstpl` | `lilos-lstpl/1` | A template (see [Templates](ide/templates)). |
 
 You can open them with a text editor, copy them, put them in an archive. If you edit them by hand, the IDE reads them with tolerance (what is not valid is left out: see [Projects](ide/projects)) and the engine checks them again before running them.
 
@@ -303,6 +304,43 @@ The manifest `lilos.json` that **Make app…** writes:
 
 And `locales.json` has the English (`@name`, `@description`) plus the translations of the project's `texts`. See [Making an app](ide/create-app).
 
+## The template: `.lstpl`
+
+A template saved with **Save as template…** (see [Templates](ide/templates)). It lives in `~/Logic Studio/Template/` or in one of its subfolders (the category); it can be at most 64 MB.
+
+```json
+{
+  "format": "lilos-lstpl/1",
+  "kind": "fragment",
+  "name": "Thermostat",
+  "description": "Reads the temperature and switches the heating",
+  "saved": "2026-12-14T10:30:00.000Z",
+  "uses": { "logicstudio-core": "1.9.0" },
+  "preview": "data:image/svg+xml;utf8,…",
+  "content": { "blocks": [ … ], "links": [ … ], "groups": [ … ], "origin": { "x": 40, "y": 60 } },
+  "consoles": [ { "id": "main", "name": "Main" } ],
+  "resources": { "risorse/logo.png": "<base64>" },
+  "texts": { "en": { "Accendi": "Switch on" } }
+}
+```
+
+| Field | What it is |
+|---|---|
+| `kind` | `fragment` (part of a schema), `schema`, `window`, `windowPart` (part of a window) or `project`. |
+| `name`, `description` | Up to 80 and 500 characters. |
+| `uses` | The packages of the blocks and components, with the version they had. |
+| `preview` | A small SVG drawing (160 × 100), only as a `data:image/svg+xml` address. |
+| `content` | `fragment` and `schema`: `{ blocks, links, groups, origin }`, the blocks as in a `.lsch` and `origin` their top-left corner. `window`: a whole `.lsui`. `windowPart`: one component as in `root` of a `.lsui`, with its `children`. `project`: `{ project, schemas, windows }`, the `.lsproj` and the schemas and windows by their path (`schemi/main.lsch`, `ui/Main.lsui`). |
+| `consoles` | The consoles the blocks write to, to find them by name in the project that uses the template. |
+| `resources` | The files of `risorse/` (paths starting with `risorse/`), in base64: at most 10 MB together. |
+| `texts` | The translations of the components' texts, as `texts` of a `.lsproj`. |
+
+The blocks' passwords (`secret` settings) are never in a template: they are left out.
+
+### The clipboard text: `lilos-lsclip/1`
+
+What **Copy** puts in the system clipboard: the same fields as a template, without `name`, `description`, `saved` and `preview`, with `"format": "lilos-lsclip/1"` and `kind` `fragment` or `windowPart`. It is not read back: **Paste** uses only the Logic Studio clipboard. It is written only up to 10 MB, never with passwords.
+
 ## Examples
 
 ### 1. Writing a minimal schema by hand
@@ -345,4 +383,5 @@ If you move `schemi/main.lsch` to `schemi/vecchi/main.lsch` with the File Manage
 
 - [Projects](ide/projects)
 - [Making an app](ide/create-app)
+- [Templates](ide/templates)
 - [How a block works](ide/blocks)
