@@ -1370,6 +1370,91 @@ export const blocks = [
     },
   },
 
+  // ------------------------------------------------------------------------------------ arrays
+  {
+    type: 'sig.arrayPattern', version: 1, category: 'signal', icon: 'globe', label: L('Array pattern (beamforming)', 'Diagramma di un array (beamforming)'),
+    inputs: [
+      { name: 'steer', type: 'number', label: L('steering angle (°)', 'angolo di puntamento (°)') },
+      { name: 'weights', type: 'list', label: L('weights (empty: the taper)', 'pesi (vuoto: la rastremazione)'), hidden: true },
+    ],
+    outputs: [
+      { name: 'pattern', type: 'object', label: L('pattern (for the Polar chart)', 'diagramma (per il Grafico polare)') },
+      { name: 'beamwidth', type: 'number', label: L('−3 dB width (°)', 'larghezza a −3 dB (°)') },
+      { name: 'sidelobe', type: 'number', label: L('highest side lobe (dB)', 'lobo laterale più alto (dB)') },
+      { name: 'weights', type: 'list', label: L('weights', 'pesi'), hidden: true },
+    ],
+    config: [
+      { key: 'elements', type: 'number', default: 8, min: 2, max: 256, label: L('Elements (N)', 'Elementi (N)') },
+      { key: 'spacing', type: 'number', default: 0.5, min: 0.05, max: 10, label: L('Spacing (wavelengths, d/λ)', 'Distanza (lunghezze d\'onda, d/λ)') },
+      { key: 'steer', type: 'number', default: 0, min: -90, max: 90, label: L('Steering angle (°, when steer is not linked)', 'Angolo di puntamento (°, se steer non è collegato)') },
+      { key: 'taper', type: 'select', default: 'rect', options: [
+        O('rect', 'Uniform (none)', 'Uniforme (nessuna)'), O('hann', 'Hann', 'Hann'), O('hamming', 'Hamming', 'Hamming'), O('blackman', 'Blackman', 'Blackman'),
+        O('kaiser', 'Kaiser', 'Kaiser'), O('chebyshev', 'Dolph–Chebyshev (side lobes all at one level)', 'Dolph–Chebyshev (lobi laterali tutti a un livello)'),
+      ], label: L('Taper (weights of the elements)', 'Rastremazione (pesi degli elementi)') },
+      { ...F_BETA, when: { taper: 'kaiser' } },
+      { key: 'sll', type: 'number', default: 30, min: 10, max: 120, label: L('Side lobes (dB below the main one)', 'Lobi laterali (dB sotto il principale)'), when: { taper: 'chebyshev' } },
+      { key: 'element', type: 'select', default: 'isotropic', options: [O('isotropic', 'Isotropic (the same all round)', 'Isotropo (uguale in tutte le direzioni)'), O('cosine', 'Cosine (front only)', 'Coseno (solo davanti)')], label: L('Element', 'Elemento') },
+      { key: 'step', type: 'number', default: 0.5, min: 0.05, max: 5, label: L('Angle step (°)', 'Passo dell\'angolo (°)') },
+      { key: 'floor', type: 'number', default: -100, min: -300, max: -10, label: L('Lowest dB', 'dB più basso') },
+    ],
+    run(inputs, b) {
+      if (b.linked('steer') && inputs.steer === undefined) return undefined;
+      const n = Math.round(cnum(b, 'elements', 8));
+      if (!(n >= 2 && n <= 256)) throw new Error('Elementi: da 2 a 256');
+      const d = cnum(b, 'spacing', 0.5);
+      if (!(d > 0 && d <= 10)) throw new Error('Distanza: più di 0 e al massimo 10 lunghezze d\'onda');
+      const steer = inputs.steer !== undefined && inputs.steer !== null ? num(inputs.steer) : cnum(b, 'steer', 0);
+      if (!Number.isFinite(steer) || Math.abs(steer) > 90) throw new Error('Angolo di puntamento: da −90° a 90°');
+      let w;
+      if (Array.isArray(inputs.weights) && inputs.weights.length) {
+        w = Array.from(toNums(inputs.weights, 'I pesi'));
+        if (w.length > 256) throw new Error('Pesi: al massimo 256 elementi');
+        if (w.length < 2) throw new Error('Pesi: servono almeno 2 elementi');
+      } else {
+        const taper = cfg(b, 'taper', 'rect');
+        w = taper === 'chebyshev' ? D.chebwin(n, cnum(b, 'sll', 30)) : Array.from(D.windowOf(taper, n, { periodic: false, beta: cnum(b, 'beta', 8.6) }));
+      }
+      const step = cnum(b, 'step', 0.5);
+      if (!(step >= 0.05 && step <= 5)) throw new Error('Passo dell\'angolo: da 0,05° a 5°');
+      const count = Math.round(360 / step);
+      const angle = Array.from({ length: count + 1 }, (_, i) => round12(-180 + i * 360 / count));
+      const af = D.arrayFactor(w, d, steer, angle, cfg(b, 'element', 'isotropic'));
+      const top = Math.max(...af), floor = cnum(b, 'floor', -100);
+      const db = af.map(v => Math.round(Math.max(floor, top > 0 ? 20 * Math.log10(v / top) : floor) * 1000) / 1000);
+      // the main lobe and the side lobes, in front (−90° … 90°: the back of an isotropic line is its mirror)
+      const front = angle.map((a, i) => ({ a, v: db[i] })).filter(p => Math.abs(p.a) <= 90);
+      let k = 0; for (let i = 1; i < front.length; i++) if (front[i].v > front[k].v) k = i;
+      const edge = dir => {
+        let i = k;
+        while (i + dir >= 0 && i + dir < front.length && front[i + dir].v >= -3) i += dir;
+        const j = i + dir;
+        if (j < 0 || j >= front.length) return null;
+        const p = front[i], q = front[j];
+        return p.a + (q.a - p.a) * (p.v + 3) / (p.v - q.v);
+      };
+      const lo = edge(-1), hi = edge(1);
+      let i0 = k, i1 = k;
+      while (i0 > 0 && front[i0 - 1].v <= front[i0].v) i0--;
+      while (i1 < front.length - 1 && front[i1 + 1].v <= front[i1].v) i1++;
+      let side = null;
+      for (let i = 1; i < front.length - 1; i++) {
+        if (i >= i0 && i <= i1) continue;
+        if (front[i].v >= front[i - 1].v && front[i].v >= front[i + 1].v && (side === null || front[i].v > side)) side = front[i].v;
+      }
+      return {
+        pattern: { kind: 'pattern', angle, db, zero: 'top', direction: 'cw', elements: w.length, spacing: d, steer },
+        beamwidth: lo === null || hi === null ? null : round12(hi - lo),
+        sidelobe: side === null ? null : round12(side),
+        weights: w.map(round12),
+      };
+    },
+    start(b) {
+      if (b.linked('steer') || b.linked('weights')) return;
+      const out = this.run({}, b);
+      for (const [k, v] of Object.entries(out ?? {})) if (v !== undefined) b.send(k, v);
+    },
+  },
+
   // ------------------------------------------------------------------------------------ modulation
   modulation('sig.modulate', L('Modulate (AM, FM, PM)', 'Modula (AM, FM, PM)'), false),
   modulation('sig.demodulate', L('Demodulate (AM, FM, PM)', 'Demodula (AM, FM, PM)'), true),
@@ -1465,7 +1550,7 @@ const SUBCATEGORIES = [
   ['generation', L('Generation', 'Generazione'), ['sig.oscillator', 'sig.noise', 'sig.elementary', 'sig.chirp']],
   ['data', L('Signal ↔ data', 'Segnale ↔ dati'), ['sig.fromList', 'sig.info', 'sig.buffer', 'sig.play', 'sig.toChart']],
   ['time', L('Time-domain operations', 'Operazioni nel tempo'), ['sig.combine', 'sig.gain', 'sig.window', 'sig.edit', 'sig.resample', 'sig.quantize', 'sig.nonlinear']],
-  ['frequency', L('Frequency', 'Frequenza'), ['sig.fft', 'sig.ifft', 'sig.psd', 'sig.spectrogram', 'sig.peaks', 'sig.goertzel']],
+  ['frequency', L('Frequency', 'Frequenza'), ['sig.fft', 'sig.ifft', 'sig.psd', 'sig.spectrogram', 'sig.peaks', 'sig.goertzel', 'sig.arrayPattern']],
   ['filters', L('Filters', 'Filtri'), ['sig.iir', 'sig.biquad', 'sig.fir', 'sig.smooth', 'sig.difference', 'sig.response']],
   ['convolution', L('Convolution and correlation', 'Convoluzione e correlazione'), ['sig.convolve', 'sig.correlate']],
   ['measures', L('Measures', 'Misure'), ['sig.measure', 'sig.distortion', 'sig.frequency', 'sig.envelope', 'sig.db']],

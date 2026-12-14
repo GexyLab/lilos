@@ -2,7 +2,7 @@
 
 `logicstudio-signals` · richiede il motore di Logic Studio ([logicstudio-engine](logicstudio-engine))
 
-I blocchi per la **teoria dei segnali**: generare segnali (seno, quadra, rumore, chirp…), guardarli in frequenza (FFT, densità spettrale, spettrogramma), filtrarli (IIR, FIR, biquad) e vedere la risposta dei filtri, confrontarli (convoluzione, correlazione), misurarli (RMS, THD, SNR, frequenza) e modularli (AM, FM, PM).
+I blocchi per la **teoria dei segnali**: generare segnali (seno, quadra, rumore, chirp…), guardarli in frequenza (FFT, densità spettrale, spettrogramma), filtrarli (IIR, FIR, biquad) e vedere la risposta dei filtri, confrontarli (convoluzione, correlazione), misurarli (RMS, THD, SNR, frequenza) e modularli (AM, FM, PM) e il diagramma di un array di antenne o microfoni.
 
 ## Come si installa
 
@@ -77,6 +77,7 @@ Ognuno manda una finestra all'avvio, oppure a ogni impulso su **genera** quando 
 | [Spettrogramma (STFT)](sig.spectrogram) | Lo spettro che cambia nel tempo, per la Mappa di calore e per il grafico Spettrogramma |
 | [Picchi (find_peaks)](sig.peaks) | I picchi di uno spettro (o di un segnale), con frequenza interpolata |
 | [Goertzel (toni, DTMF)](sig.goertzel) | L'ampiezza di poche frequenze, e i tasti del telefono (DTMF) |
+| [Diagramma di un array (beamforming)](sig.arrayPattern) | Il diagramma di una schiera di antenne o microfoni (puntamento, rastremazione, Dolph–Chebyshev), per il [Grafico polare](cart.polar), con la larghezza del fascio e il lobo laterale più alto |
 
 ### Filtri
 

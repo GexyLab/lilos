@@ -1,7 +1,7 @@
 {
   "name": "logicstudio-cartesian",
-  "version": "1.1.0",
-  "description": "Logic Studio: il piano cartesiano per le finestre dei progetti (uno, due o quattro quadranti, scala bloccata o automatica, assi lineari o logaritmici, zoom, più stream con punti, linee e gradienti di colore)",
+  "version": "1.2.0",
+  "description": "Logic Studio: il piano cartesiano per le finestre dei progetti (uno, due o quattro quadranti, scala bloccata o automatica, assi lineari o logaritmici, zoom, più stream con punti, linee e gradienti di colore) e i grafici dei campi e polari (curve di livello, mappa di colori, campo vettoriale, linee di campo, grafico polare)",
   "icon": { "glyph": "grid", "color": "#2f81f7" },
   "kernel": "1",
   "provides": [

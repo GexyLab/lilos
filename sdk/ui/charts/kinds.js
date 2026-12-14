@@ -12,6 +12,9 @@ import { cartesian } from './cartesian.js';
 import { CONTROL_KINDS } from './control.js';
 import { SPECTROGRAM_KINDS } from './spectrogram.js';
 import { STATS_KINDS } from './stats.js';
+import { PLOT3D_KINDS } from './plot3d.js';
+import { FIELD_KINDS } from './fields.js';
+import { POLAR_KINDS } from './polar.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 export function s(tag, attrs = {}, parent = null) {
@@ -850,4 +853,7 @@ export const KINDS = {
   ...CONTROL_KINDS,
   ...SPECTROGRAM_KINDS,
   ...STATS_KINDS,
+  ...PLOT3D_KINDS,
+  ...FIELD_KINDS,
+  ...POLAR_KINDS,
 };

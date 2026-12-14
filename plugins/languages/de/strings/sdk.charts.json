@@ -77,5 +77,20 @@
   "median": "Median",
   "q3": "Drittes Quartil",
   "mean": "Mittelwert",
-  "outliers": "Ausreißer"
+  "outliers": "Ausreißer",
+  "surface3d": "3D-Fläche",
+  "bar3d": "3D-Balken",
+  "line3d": "3D-Linie",
+  "waterfall": "Wasserfalldiagramm",
+  "contour": "Höhenlinien",
+  "colormap": "Farbkarte",
+  "vector": "Vektorfeld",
+  "streamlines": "Feldlinien",
+  "polar": "Polardiagramm",
+  "keysRotate": "Ziehen oder Pfeile: drehen. + und −: Zoom. 0: erste Ansicht.",
+  "reduced": "Viele Punkte: einige Zeilen und Spalten werden ausgelassen",
+  "level": "Niveau",
+  "angle": "Winkel",
+  "beamwidth": "Breite bei −3 dB",
+  "sidelobe": "Höchste Nebenkeule"
 }

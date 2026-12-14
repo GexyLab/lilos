@@ -77,5 +77,20 @@
   "median": "Median",
   "q3": "Kuartil ketiga",
   "mean": "Rata-rata",
-  "outliers": "Pencilan"
+  "outliers": "Pencilan",
+  "surface3d": "Permukaan 3D",
+  "bar3d": "Batang 3D",
+  "line3d": "Garis 3D",
+  "waterfall": "Waterfall",
+  "contour": "Plot kontur",
+  "colormap": "Peta warna",
+  "vector": "Medan vektor",
+  "streamlines": "Garis medan",
+  "polar": "Grafik polar",
+  "keysRotate": "Seret atau panah: putar. + dan −: zoom. 0: tampilan awal.",
+  "reduced": "Banyak titik: beberapa baris dan kolom dilewati",
+  "level": "Level",
+  "angle": "Sudut",
+  "beamwidth": "Lebar −3 dB",
+  "sidelobe": "Lobus samping tertinggi"
 }

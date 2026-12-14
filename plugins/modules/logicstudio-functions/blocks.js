@@ -18,6 +18,40 @@ const NUM = (name, en, it, extra = {}) => ({ name, type: 'number', label: L(en, 
 const TEXT = (name, en, it, extra = {}) => ({ name, type: 'text', label: L(en, it), ...extra });
 const LIST = (name, en, it, extra = {}) => ({ name, type: 'list', label: L(en, it), ...extra });
 
+// ---- the settings of the functions of two variables (fn.grid, fn.field)
+const GRID_MAX_SIDE = 250;
+const VARS2 = { key: 'variables', type: 'text', default: 'x, y', label: L('Variables', 'Variabili') };
+const RANGE2 = [
+  { key: 'xFrom', type: 'text', default: '-2', label: L('x from', 'x da') },
+  { key: 'xTo', type: 'text', default: '2', label: L('x to', 'x a') },
+  { key: 'nx', type: 'number', default: 41, min: 2, max: GRID_MAX_SIDE, label: L('Nodes along x', 'Nodi lungo x') },
+  { key: 'yFrom', type: 'text', default: '-2', label: L('y from', 'y da') },
+  { key: 'yTo', type: 'text', default: '2', label: L('y to', 'y a') },
+  { key: 'ny', type: 'number', default: 41, min: 2, max: GRID_MAX_SIDE, label: L('Nodes along y', 'Nodi lungo y') },
+];
+const finiteOrNull = v => (Number.isFinite(v) ? tidy(v) : null);
+
+/** The two variables' names from the settings («x, y»), checked. */
+function vars2(b) {
+  const names = String(b.config.variables ?? 'x, y').split(/[\s,;]+/).filter(Boolean);
+  if (names.length !== 2) throw new Error('Variabili: servono due nomi, come «x, y»');
+  for (const v of names) variableOf({ config: { variable: v } });
+  if (names[0] === names[1]) throw new Error('Variabili: i due nomi devono essere diversi');
+  return names;
+}
+
+/** The nodes along x and y from the settings: at most 250 a side. */
+function axes2(b) {
+  const side = (from, to, count, what) => {
+    const lo = bound(b.config[from], `${what} da`), hi = bound(b.config[to], `${what} a`);
+    if (!(hi > lo)) throw new Error(`${what}: «a» deve essere più grande di «da»`);
+    const n = Math.round(num(b.config[count]));
+    if (!Number.isInteger(n) || n < 2 || n > GRID_MAX_SIDE) throw new Error(`Nodi lungo ${what}: da 2 a ${GRID_MAX_SIDE}`);
+    return Array.from({ length: n }, (_, i) => tidy(lo + (hi - lo) * i / (n - 1)));
+  };
+  return { xs: side('xFrom', 'xTo', 'nx', 'x'), ys: side('yFrom', 'yTo', 'ny', 'y') };
+}
+
 /** The function of a block and its variable, or undefined while f is linked and empty. */
 function fnOf(inputs, b) {
   const tree = treeOf(inputs, b);
@@ -641,6 +675,72 @@ export const blocks = [
       return { rate: tidy(m.rate) };
     },
   },
+
+  // ---- functions of two variables on a grid: surfaces (fn.grid) and vector fields (fn.field)
+  startWhenFree({
+    type: 'fn.grid', version: 1, category: 'functions', icon: 'grid', label: L('Grid z = f(x, y)', 'Griglia z = f(x, y)'),
+    inputs: [F_IN],
+    outputs: [{ name: 'grid', type: 'object', label: L('grid { x, y, z }', 'griglia { x, y, z }') }],
+    config: [
+      exprField('x * exp(-x^2 - y^2)'), VARS2,
+      ...RANGE2,
+    ],
+    run(inputs, b) {
+      const tree = treeOf(inputs, b);
+      if (tree === undefined) return undefined;
+      const [vx, vy] = vars2(b);
+      const f = functionOf(tree, [vx, vy]);
+      const { xs, ys } = axes2(b);
+      return { grid: { x: xs, y: ys, z: ys.map(y => xs.map(x => finiteOrNull(f(x, y)))) } };
+    },
+  }),
+  startWhenFree({
+    type: 'fn.field', version: 1, category: 'functions', icon: 'arrowRight', label: L('Vector field (u, v)', 'Campo vettoriale (u, v)'),
+    inputs: [
+      TEXT('u', 'u(x, y)', 'u(x, y)'), TEXT('v', 'v(x, y)', 'v(x, y)'),
+      { ...F_IN, label: L('f(x, y) (gradient)', 'f(x, y) (gradiente)'), hidden: true },
+    ],
+    outputs: [
+      { name: 'field', type: 'object', label: L('field { x, y, u, v }', 'campo { x, y, u, v }') },
+      { name: 'magnitude', type: 'object', label: L('strength |F| (grid)', 'intensità |F| (griglia)'), hidden: true },
+    ],
+    config: [
+      { key: 'mode', type: 'select', default: 'uv', label: L('Field', 'Campo'), options: [
+        { value: 'uv', label: L('Its components u(x, y) and v(x, y)', 'Le sue componenti u(x, y) e v(x, y)') },
+        { value: 'gradient', label: L('The gradient of f(x, y)', 'Il gradiente di f(x, y)') },
+      ] },
+      { key: 'exprU', type: 'text', default: '-y', label: L('u(x, y) (when u is not linked)', 'u(x, y) (se u non è collegato)'), when: { mode: 'uv' } },
+      { key: 'exprV', type: 'text', default: 'x', label: L('v(x, y) (when v is not linked)', 'v(x, y) (se v non è collegato)'), when: { mode: 'uv' } },
+      { ...exprField('x * exp(-x^2 - y^2)'), when: { mode: 'gradient' } },
+      VARS2,
+      ...RANGE2.map(c => (c.key === 'nx' || c.key === 'ny' ? { ...c, default: 21 } : c)),
+    ],
+    run(inputs, b) {
+      const [vx, vy] = vars2(b);
+      let fu, fv;
+      if (b.config.mode === 'gradient') {
+        const tree = treeOf(inputs, b);
+        if (tree === undefined) return undefined;
+        const f = functionOf(tree, [vx, vy]);
+        // the symbolic partial derivatives when there are, else central differences
+        const partial = (v, k) => {
+          let dt = null;
+          try { dt = derive(tree, v); } catch { dt = null; }
+          if (dt) { const g = compile(dt, [vx, vy]); return (x, y) => g(x, y); }
+          return (x, y) => numericDerivative(t => (k === 0 ? f(t, y) : f(x, t)), k === 0 ? x : y, 1);
+        };
+        fu = partial(vx, 0); fv = partial(vy, 1);
+      } else {
+        const tu = treeOf(inputs, b, 'u', 'exprU'), tv = treeOf(inputs, b, 'v', 'exprV');
+        if (tu === undefined || tv === undefined) return undefined;
+        fu = functionOf(tu, [vx, vy]); fv = functionOf(tv, [vx, vy]);
+      }
+      const { xs, ys } = axes2(b);
+      const u = ys.map(y => xs.map(x => finiteOrNull(fu(x, y)))), v = ys.map(y => xs.map(x => finiteOrNull(fv(x, y))));
+      const mag = u.map((r, j) => r.map((a, i) => (a === null || v[j][i] === null ? null : tidy(Math.hypot(a, v[j][i])))));
+      return { field: { x: xs, y: ys, u, v }, magnitude: { x: xs, y: ys, z: mag } };
+    },
+  }),
 ];
 
 /**
@@ -648,7 +748,7 @@ export const blocks = [
  * category under them, in `order` (shared by every package of the same category).
  */
 const SUBCATEGORIES = [
-  ['functions', L('Functions', 'Funzioni'), ['fn.define', 'fn.eval', 'fn.table', 'fn.solve']],
+  ['functions', L('Functions', 'Funzioni'), ['fn.define', 'fn.eval', 'fn.table', 'fn.solve', 'fn.grid', 'fn.field']],
   ['algebraic', L('Algebraic', 'Algebriche'), ['fn.quadratic', 'fn.poly', 'fn.polyOps', 'fn.power']],
   ['exp', L('Exponentials and logarithms', 'Esponenziali e logaritmi'), ['fn.exp', 'fn.log', 'fn.growth']],
   ['calculus', L('Differential calculus', 'Calcolo differenziale'), ['fn.derivative', 'fn.derivativeAt', 'fn.tangent', 'fn.limit', 'fn.taylor', 'fn.study', 'fn.signalDerivative']],

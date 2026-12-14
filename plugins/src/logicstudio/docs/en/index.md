@@ -106,8 +106,9 @@ Blocks and components come from **packages**, kernel modules that you install fr
 | [Elasticsearch](logicstudio-elasticsearch) (`logicstudio-elasticsearch`) | Index, read and search documents in Elasticsearch and OpenSearch. |
 | [UI components](logicstudio-ui) (`logicstudio-ui`) | The components of the windows: labels, values, gauges, buttons, fields, tables, containers. |
 | [Charts](logicstudio-charts) (`logicstudio-charts`) | 16 charts for the windows: lines, areas, columns, bars, pie, real time, spectrogram, box plot…, with logarithmic scales. |
-| [Cartesian charts](logicstudio-cartesian) (`logicstudio-cartesian`) | The Cartesian plane: (x, y) points on one, two or four quadrants, linear or logarithmic axes, zoom. |
+| [Cartesian charts](logicstudio-cartesian) (`logicstudio-cartesian`) | The Cartesian plane: (x, y) points on one, two or four quadrants, linear or logarithmic axes, zoom; contour plot, colour map, vector field, field lines, polar chart. |
 | [Control charts](logicstudio-controlcharts) (`logicstudio-controlcharts`) | Bode diagram, Nyquist diagram, Nichols chart, pole-zero map, root locus, time response. |
+| [3D charts](logicstudio-plot3d) (`logicstudio-plot3d`) | 3D surface, 3D bars, 3D line, waterfall, turned with the mouse. |
 | [Logic Studio Engine](logicstudio-engine) (`logicstudio-engine`) | The engine: it runs tests and active programs, with [limits](logicstudio-engine/limits) and [permissions](logicstudio-engine/permissions). Installs with the IDE. |
 
 If in the status bar you read **The engine does not answer**, the `logicstudio-engine` module is not installed or is stopped: the Home says so with **The engine of Logic Studio (module logicstudio-engine) is not installed or does not answer.** and the **Open the AppStore** button. Without the engine the Blocks tab is empty and says **The engine of Logic Studio does not answer**; with the engine but no packages it says **No package installed**.

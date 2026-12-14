@@ -77,5 +77,20 @@
   "median": "Mediana",
   "q3": "Trzeci kwartyl",
   "mean": "Średnia",
-  "outliers": "Wartości odstające"
+  "outliers": "Wartości odstające",
+  "surface3d": "Powierzchnia 3D",
+  "bar3d": "Słupki 3D",
+  "line3d": "Linia 3D",
+  "waterfall": "Wykres kaskadowy",
+  "contour": "Wykres warstwicowy",
+  "colormap": "Mapa kolorów",
+  "vector": "Pole wektorowe",
+  "streamlines": "Linie pola",
+  "polar": "Wykres biegunowy",
+  "keysRotate": "Przeciągnij lub strzałki: obrót. + i −: powiększenie. 0: pierwszy widok.",
+  "reduced": "Dużo punktów: niektóre wiersze i kolumny są pominięte",
+  "level": "Poziom",
+  "angle": "Kąt",
+  "beamwidth": "Szerokość przy −3 dB",
+  "sidelobe": "Najwyższy listek boczny"
 }

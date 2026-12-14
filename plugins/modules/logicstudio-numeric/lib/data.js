@@ -65,7 +65,17 @@ export const blocks = [
       { name: 'f', type: 'text', label: L('f (function)', 'f (funzione)') },
     ],
     config: [
-      { key: 'method', type: 'select', default: 'spline', options: [{ value: 'linear', label: L('Linear', 'Lineare') }, { value: 'lagrange', label: L('Lagrange polynomial', 'Polinomio di Lagrange') }, { value: 'spline', label: L('Natural cubic spline', 'Spline cubica naturale') }], label: L('Method', 'Metodo') },
+      { key: 'method', type: 'select', default: 'spline', options: [
+        { value: 'linear', label: L('Linear', 'Lineare') },
+        { value: 'lagrange', label: L('Lagrange polynomial', 'Polinomio di Lagrange') },
+        { value: 'spline', label: L('Natural cubic spline', 'Spline cubica naturale') },
+        { value: 'notaknot', label: L('Cubic spline, not-a-knot (MATLAB spline)', 'Spline cubica not-a-knot (spline di MATLAB)') },
+        { value: 'pchip', label: L('Shape-preserving cubic (pchip): no overshoot', 'Cubica che rispetta la forma (pchip): niente sbalzi') },
+        { value: 'makima', label: L('Modified Akima (makima): little wiggle', 'Akima modificata (makima): poche ondulazioni') },
+        { value: 'nearest', label: L('Nearest point', 'Punto più vicino') },
+        { value: 'previous', label: L('Previous point (steps)', 'Punto precedente (a gradini)') },
+        { value: 'next', label: L('Next point (steps)', 'Punto successivo (a gradini)') },
+      ], label: L('Method', 'Metodo') },
       { key: 'at', type: 'text', default: '0', label: L('x (when the input is not linked)', 'x (se l\'ingresso non è collegato)') },
       { key: 'extrapolate', type: 'checkbox', default: false, label: L('Allow x outside the data', 'Ammetti x fuori dai dati') },
       { key: 'variable', type: 'text', default: 'x', label: L('Variable of the function', 'Variabile della funzione') },
@@ -76,7 +86,7 @@ export const blocks = [
       const p = N.cleanPairs(N.pairs(inputs.x, inputs.y));
       if (p.x.length < 2) throw new Error('Servono almeno 2 punti');
       if (p.x.length > 5000) throw new Error('Troppi punti per interpolare (al massimo 5000)');
-      const method = c.config.method ?? 'spline';
+      const method = N.INTERPOLATIONS.includes(c.config.method) ? c.config.method : 'spline';
       if (method === 'lagrange' && p.x.length > 60) throw new Error('Il polinomio di Lagrange è instabile con più di 60 punti: usa la spline');
       const { x, y } = N.sortPairs(p);
       const g = N.interpolator(x, y, method);
@@ -236,7 +246,8 @@ export const blocks = [
 ];
 
 /**
- * The text of the interpolating function, or null when it would be too long for a formula. The
+ * The text of the interpolating function (linear, natural spline, Lagrange up to 12 points), or null
+ * for the other methods and when it would be too long for a formula. The
  * pieces are joined with max(0, x − xᵢ): the linear one adds the change of slope at each node, the
  * cubic spline adds the change of the cubic coefficient (the lower ones are continuous).
  */
@@ -267,7 +278,7 @@ function textOfInterpolation(x, y, method, v) {
     const parts = [[y[0], null], [b1, base(0)], [M[0] / 2, `${base(0)}^2`], [cubic(0), `${base(0)}^3`]];
     for (let i = 1; i < n - 1; i++) parts.push([cubic(i) - cubic(i - 1), `max(0, ${knot(i)})^3`]);
     out = sum(parts);
-  } else if (n <= 12) {
+  } else if (method === 'lagrange' && n <= 12) {
     // Lagrange: the expanded polynomial (stable enough for a few points)
     const total = new Array(n).fill(0);
     for (let i = 0; i < n; i++) {

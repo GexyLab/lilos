@@ -77,5 +77,20 @@
   "median": "中央値",
   "q3": "第3四分位数",
   "mean": "平均",
-  "outliers": "外れ値"
+  "outliers": "外れ値",
+  "surface3d": "3Dサーフェス",
+  "bar3d": "3D棒グラフ",
+  "line3d": "3D線",
+  "waterfall": "ウォーターフォール",
+  "contour": "等高線図",
+  "colormap": "カラーマップ",
+  "vector": "ベクトル場",
+  "streamlines": "流線",
+  "polar": "極座標グラフ",
+  "keysRotate": "ドラッグまたは矢印: 回転。+ と −: ズーム。0: 最初の表示。",
+  "reduced": "点が多いため、一部の行と列は省略されています",
+  "level": "レベル",
+  "angle": "角度",
+  "beamwidth": "−3 dB 幅",
+  "sidelobe": "最大サイドローブ"
 }

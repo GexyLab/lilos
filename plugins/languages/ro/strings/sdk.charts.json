@@ -77,5 +77,20 @@
   "median": "Mediană",
   "q3": "A treia cuartilă",
   "mean": "Medie",
-  "outliers": "Valori aberante"
+  "outliers": "Valori aberante",
+  "surface3d": "Suprafață 3D",
+  "bar3d": "Bare 3D",
+  "line3d": "Linie 3D",
+  "waterfall": "Cascadă",
+  "contour": "Curbe de nivel",
+  "colormap": "Hartă de culori",
+  "vector": "Câmp vectorial",
+  "streamlines": "Linii de câmp",
+  "polar": "Grafic polar",
+  "keysRotate": "Trageți sau săgeți: rotiți. + și −: zoom. 0: prima vedere.",
+  "reduced": "Multe puncte: unele rânduri și coloane sunt omise",
+  "level": "Nivel",
+  "angle": "Unghi",
+  "beamwidth": "Lățime la −3 dB",
+  "sidelobe": "Cel mai înalt lob lateral"
 }

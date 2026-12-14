@@ -77,5 +77,20 @@
   "median": "中位数",
   "q3": "第三四分位数",
   "mean": "平均值",
-  "outliers": "离群值"
+  "outliers": "离群值",
+  "surface3d": "3D 曲面",
+  "bar3d": "3D 柱状图",
+  "line3d": "3D 折线",
+  "waterfall": "瀑布图",
+  "contour": "等高线图",
+  "colormap": "色彩图",
+  "vector": "矢量场",
+  "streamlines": "场线",
+  "polar": "极坐标图",
+  "keysRotate": "拖动或方向键：旋转。+ 和 −：缩放。0：初始视图。",
+  "reduced": "点数过多：部分行和列已省略",
+  "level": "等级",
+  "angle": "角度",
+  "beamwidth": "−3 dB 宽度",
+  "sidelobe": "最高旁瓣"
 }

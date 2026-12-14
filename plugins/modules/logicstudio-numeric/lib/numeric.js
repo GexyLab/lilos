@@ -357,10 +357,86 @@ export function splineSecond(x, y) {
   return [0, ...M, 0];
 }
 
-/** An evaluator of the interpolation through (x, y) sorted by x: linear | lagrange | spline. Outside the data it extends the first/last piece. */
+/**
+ * The slopes at the nodes of a piecewise cubic (Hermite) through (x, y) sorted by x:
+ *   pchip     shape-preserving (Fritsch–Carlson, as MATLAB's pchip): no overshoot, monotone pieces stay monotone
+ *   makima    modified Akima (as MATLAB's makima): little wiggle, flat parts stay flat
+ *   notaknot  cubic spline with not-a-knot ends (as MATLAB's spline): the first two and the last two pieces are one cubic
+ */
+export function hermiteSlopes(x, y, method) {
+  const n = x.length, h = [], del = [];
+  for (let i = 0; i < n - 1; i++) { h.push(x[i + 1] - x[i]); del.push((y[i + 1] - y[i]) / h[i]); }
+  if (n === 2) return [del[0], del[0]];
+  const d = new Array(n).fill(0);
+  if (method === 'pchip') {
+    for (let k = 1; k < n - 1; k++) {
+      if (del[k - 1] * del[k] > 0) {
+        const w1 = 2 * h[k] + h[k - 1], w2 = h[k] + 2 * h[k - 1];
+        d[k] = (w1 + w2) / (w1 / del[k - 1] + w2 / del[k]);
+      }
+    }
+    // the ends: a three-point formula, kept with the sign of the data and not too steep
+    const end = (h0, h1, d0, d1) => {
+      let v = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1);
+      if (Math.sign(v) !== Math.sign(d0)) v = 0;
+      else if (Math.sign(d0) !== Math.sign(d1) && Math.abs(v) > Math.abs(3 * d0)) v = 3 * d0;
+      return v;
+    };
+    d[0] = end(h[0], h[1], del[0], del[1]);
+    d[n - 1] = end(h[n - 2], h[n - 3], del[n - 2], del[n - 3]);
+    return d;
+  }
+  if (method === 'makima') {
+    // two slopes added at each end by extending the data in a straight line
+    const e = [0, 0, ...del, 0, 0], m = del.length;
+    e[1] = 2 * del[0] - (m > 1 ? del[1] : del[0]); e[0] = 2 * e[1] - del[0];
+    e[m + 2] = 2 * del[m - 1] - (m > 1 ? del[m - 2] : del[m - 1]); e[m + 3] = 2 * e[m + 2] - del[m - 1];
+    const w = []; for (let j = 0; j < e.length - 1; j++) w.push(Math.abs(e[j + 1] - e[j]) + Math.abs(e[j + 1] + e[j]) / 2);
+    for (let i = 0; i < n; i++) {
+      const w1 = w[i], w2 = w[i + 2], s = w1 + w2;
+      d[i] = s === 0 ? 0 : (w2 * e[i + 1] + w1 * e[i + 2]) / s;
+    }
+    return d;
+  }
+  // not-a-knot spline: a tridiagonal system for the slopes (three points: the parabola through them)
+  if (n === 3) {
+    const c2 = (del[1] - del[0]) / (x[2] - x[0]);
+    return [del[0] - c2 * h[0], del[0] + c2 * h[0], del[1] + c2 * h[1]];
+  }
+  const sub = new Array(n).fill(0), dia = new Array(n).fill(0), sup = new Array(n).fill(0), r = new Array(n).fill(0);
+  const x31 = h[0] + h[1], xn = h[n - 3] + h[n - 2];
+  dia[0] = h[1]; sup[0] = x31;
+  r[0] = ((h[0] + 2 * x31) * h[1] * del[0] + h[0] * h[0] * del[1]) / x31;
+  for (let i = 1; i < n - 1; i++) {
+    sub[i] = h[i]; dia[i] = 2 * (h[i - 1] + h[i]); sup[i] = h[i - 1];
+    r[i] = 3 * (h[i] * del[i - 1] + h[i - 1] * del[i]);
+  }
+  sub[n - 1] = xn; dia[n - 1] = h[n - 3];
+  r[n - 1] = (h[n - 2] * h[n - 2] * del[n - 3] + (2 * xn + h[n - 2]) * h[n - 3] * del[n - 2]) / xn;
+  for (let i = 1; i < n; i++) { const k = sub[i] / dia[i - 1]; dia[i] -= k * sup[i - 1]; r[i] -= k * r[i - 1]; }
+  d[n - 1] = r[n - 1] / dia[n - 1];
+  for (let i = n - 2; i >= 0; i--) d[i] = (r[i] - sup[i] * d[i + 1]) / dia[i];
+  return d;
+}
+
+/** The index of the piece [x[i], x[i+1]] that holds v (the first or last piece outside). */
+export function segmentOf(x, v) {
+  let lo = 0, hi = x.length - 2;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (x[m] <= v) lo = m; else hi = m - 1; }
+  return lo;
+}
+
+/** The methods of interpolator(). */
+export const INTERPOLATIONS = ['linear', 'lagrange', 'spline', 'notaknot', 'pchip', 'makima', 'nearest', 'previous', 'next'];
+
+/**
+ * An evaluator of the interpolation through (x, y) sorted by x: linear | lagrange | spline (natural
+ * cubic) | notaknot | pchip | makima | nearest | previous | next. Outside the data it extends the
+ * first/last piece (nearest, previous and next: the first/last value).
+ */
 export function interpolator(x, y, method) {
   const n = x.length;
-  const seg = v => { let lo = 0, hi = n - 2; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (x[m] <= v) lo = m; else hi = m - 1; } return lo; };
+  const seg = v => segmentOf(x, v);
   if (method === 'lagrange') {
     const w = x.map((xi, i) => { let p = 1; for (let j = 0; j < n; j++) if (j !== i) p *= xi - x[j]; return 1 / p; });
     return v => {
@@ -382,6 +458,16 @@ export function interpolator(x, y, method) {
       return A * y[i] + B * y[i + 1] + ((A ** 3 - A) * M[i] + (B ** 3 - B) * M[i + 1]) * h * h / 6;
     };
   }
+  if (method === 'notaknot' || method === 'pchip' || method === 'makima') {
+    const d = hermiteSlopes(x, y, method);
+    return v => {
+      const i = seg(v), h = x[i + 1] - x[i], t = (v - x[i]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * y[i] + (t3 - 2 * t2 + t) * h * d[i] + (-2 * t3 + 3 * t2) * y[i + 1] + (t3 - t2) * h * d[i + 1];
+    };
+  }
+  if (method === 'nearest') return v => { const i = seg(v); return v < (x[i] + x[i + 1]) / 2 ? y[i] : y[i + 1]; };
+  if (method === 'previous') return v => (v >= x[n - 1] ? y[n - 1] : v <= x[0] ? y[0] : y[seg(v)]);
+  if (method === 'next') return v => { if (v <= x[0]) return y[0]; if (v >= x[n - 1]) return y[n - 1]; const i = seg(v); return v === x[i] ? y[i] : y[i + 1]; };
   return v => { const i = seg(v); return y[i] + ((y[i + 1] - y[i]) * (v - x[i])) / (x[i + 1] - x[i]); };
 }
 

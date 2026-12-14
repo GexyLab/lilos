@@ -88,7 +88,7 @@ Un **Pulsante** con **Azione al clic** (Apri una finestra, Chiudi questa finestr
 
 ## Componenti con porte aggiuntive
 
-Alcuni grafici prevedono porte aggiuntive: **Tempo reale** e **Linee** (una serie per porta), **Gradini** (uno stato per porta), **Piano cartesiano** (uno stream per porta), i **grafici dei controlli** (un sistema per porta). Le aggiungi dalle **Proprietà**, in due posti:
+Alcuni grafici prevedono porte aggiuntive: **Tempo reale** e **Linee** (una serie per porta), **Gradini** (uno stato per porta), **Piano cartesiano** (uno stream per porta), i **grafici dei controlli** (un sistema per porta), **Superficie 3D** e **Linea 3D** (una superficie o una traiettoria per porta), i **grafici dei campi** e il **Grafico polare** (una serie per porta). Le aggiungi dalle **Proprietà**, in due posti:
 
 - nell'editor della finestra, con la componente selezionata;
 - nello schema, con il suo oggetto selezionato.

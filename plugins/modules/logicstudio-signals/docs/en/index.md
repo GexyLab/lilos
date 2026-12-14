@@ -2,7 +2,7 @@
 
 `logicstudio-signals` · needs the Logic Studio engine ([logicstudio-engine](logicstudio-engine))
 
-The blocks for **signal theory**: make signals (sine, square, noise, chirp…), look at them in frequency (FFT, power spectral density, spectrogram), filter them (IIR, FIR, biquad) and see the response of the filters, compare them (convolution, correlation), measure them (RMS, THD, SNR, frequency) and modulate them (AM, FM, PM).
+The blocks for **signal theory**: make signals (sine, square, noise, chirp…), look at them in frequency (FFT, power spectral density, spectrogram), filter them (IIR, FIR, biquad) and see the response of the filters, compare them (convolution, correlation), measure them (RMS, THD, SNR, frequency) and modulate them (AM, FM, PM) and the pattern of an array of antennas or microphones.
 
 ## How to install it
 
@@ -77,6 +77,7 @@ Each one sends a frame at the start, or at each pulse on **generate** when it is
 | [Spectrogram (STFT)](sig.spectrogram) | The spectrum changing over time, for the Heat map and for the Spectrogram chart |
 | [Peaks (find_peaks)](sig.peaks) | The peaks of a spectrum (or of a signal), with interpolated frequency |
 | [Goertzel (tones, DTMF)](sig.goertzel) | The amplitude of a few frequencies, and the phone keys (DTMF) |
+| [Array pattern (beamforming)](sig.arrayPattern) | The pattern of an array of antennas or microphones (steering, taper, Dolph–Chebyshev), for the [Polar chart](cart.polar), with the beam width and the highest side lobe |
 
 ### Filters
 

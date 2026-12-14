@@ -2,7 +2,7 @@
 
 `logicstudio-functions` · richiede il motore di Logic Studio ([logicstudio-engine](logicstudio-engine))
 
-I blocchi per le **funzioni** e il **calcolo differenziale**: calcolare una funzione scritta come formula (`3x^2 + 2sin(x) - ln(x)`), farne la tabella, trovarne le radici, risolvere equazioni e polinomi, potenze, esponenziali e logaritmi, e poi le **derivate** (simboliche e numeriche), la retta tangente, i limiti, il polinomio di Taylor e lo studio di funzione.
+I blocchi per le **funzioni** e il **calcolo differenziale**: calcolare una funzione scritta come formula (`3x^2 + 2sin(x) - ln(x)`), farne la tabella o la griglia di una funzione di due variabili, un campo vettoriale, trovarne le radici, risolvere equazioni e polinomi, potenze, esponenziali e logaritmi, e poi le **derivate** (simboliche e numeriche), la retta tangente, i limiti, il polinomio di Taylor e lo studio di funzione.
 
 ## Come si installa
 
@@ -20,6 +20,8 @@ Un progetto che usa questi blocchi su un lilOS dove il pacchetto non c'è mostra
 | [Calcola f(x)](fn.eval) | Il valore della funzione in un punto o in una lista di punti. |
 | [Tabella valori](fn.table) | La funzione su tanti punti tra due estremi, pronta per un grafico. |
 | [Risolvi f(x) = 0](fn.solve) | Una radice della funzione, con il metodo di Brent o di Newton. |
+| [Griglia z = f(x, y)](fn.grid) | Una funzione di due variabili su una griglia `{ x, y, z }`, per [Superficie 3D](p3d.surface), [Curve di livello](cart.contour) e [Mappa di colori](cart.colormap). |
+| [Campo vettoriale (u, v)](fn.field) | Un campo `(u, v)` nel piano, dalle componenti o come gradiente di `f(x, y)`, per [Campo vettoriale](cart.vector) e [Linee di campo](cart.streamlines). |
 
 ### Algebriche
 
@@ -50,7 +52,7 @@ Un progetto che usa questi blocchi su un lilOS dove il pacchetto non c'è mostra
 | [Studio di funzione](fn.study) | Zeri, massimi, minimi, flessi, crescenza in un intervallo. |
 | [Derivata di un segnale (d/dt)](fn.signalDerivative) | La velocità di variazione di una misura nel tempo. |
 
-I blocchi che partono da soli all'avvio dello schema, quando niente è collegato ai loro ingressi, sono **Funzione f(x)**, **Tabella valori**, **Risolvi f(x) = 0**, **Derivata (simbolica)** e **Studio di funzione**: usano le impostazioni.
+I blocchi che partono da soli all'avvio dello schema, quando niente è collegato ai loro ingressi, sono **Funzione f(x)**, **Tabella valori**, **Risolvi f(x) = 0**, **Griglia z = f(x, y)**, **Campo vettoriale (u, v)**, **Derivata (simbolica)** e **Studio di funzione**: usano le impostazioni.
 
 ## Le espressioni
 
@@ -168,5 +170,6 @@ I blocchi che prendono un numero accettano anche un testo con un numero (`"2,5"`
 - [Integrali](logicstudio-integrals) per integrare le stesse funzioni, ad esempio [Integrale definito ∫ₐᵇ f(x) dx](int.definite) e [Primitiva (integrale indefinito)](int.primitive)
 - [Blocchi di base](logicstudio-core), per esempio [Costante · Variabile](core.value) e [Print (console.log)](core.consoleWrite)
 - [Grafici](logicstudio-charts) per disegnare una [Tabella valori](fn.table)
+- [Superficie 3D](p3d.surface), [Curve di livello](cart.contour), [Mappa di colori](cart.colormap), [Campo vettoriale](cart.vector) e [Linee di campo](cart.streamlines) per disegnare una [Griglia z = f(x, y)](fn.grid) e un [Campo vettoriale (u, v)](fn.field)
 - [Grandezze e unità](logicstudio-units) per i gradi e i radianti
 - [Come funziona un blocco](ide/blocks)

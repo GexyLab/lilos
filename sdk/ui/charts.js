@@ -7,7 +7,8 @@
  *   const png = await ch.toPNG(); const csv = ch.toCSV();   // Blobs
  *
  * kind: line, area, column, bar, pie, scatter, histogram, live, step, heatmap, radar, spark, cartesian,
- *   bode, nyquist, nichols, pzmap, rlocus, timeresp, spectrogram, stem, errorbar, box (CHART_KINDS).
+ *   bode, nyquist, nichols, pzmap, rlocus, timeresp, spectrogram, stem, errorbar, box,
+ *   surface3d, bar3d, line3d, waterfall, contour, colormap, vector, streamlines, polar (CHART_KINDS).
  * The control kinds (charts/control.js) take payloads instead of points: a frequency response
  *   { w | f, db | mag, phase }, roots { poles, zeros, Ts }, a root locus { branches, gains } or a
  *   time response { t, y }; one, a list or an object name → payload.
@@ -27,10 +28,14 @@
  *     values; cartesian), logLabels ('si': 1k 10k | 'pow': 10³); values ≤ 0 are left out, with a note;
  *   control kinds: see charts/control.js;  spectrogram: see charts/spectrogram.js;
  *   stem, errorbar, box: see charts/stats.js;
+ *   surface3d, bar3d, line3d, waterfall: see charts/plot3d.js (grids { x, y, z }, points { x, y, z });
+ *     view { az, el, zoom } (the first view), rotate (true), onView(view) after a turn;
+ *   contour, colormap, vector, streamlines: see charts/fields.js;  polar: see charts/polar.js;
  *   onPick(point): a click (or Enter) on a point, bar, slice, cell…
  * cartesian draws its points on a canvas over the SVG and zooms (wheel, drag, Shift+drag, double
- * click, two fingers, + − 0); ch.resetView() goes back to the whole view. The control kinds zoom
- * the same way (bode: the frequency only).
+ * click, two fingers, + − 0); ch.resetView() goes back to the whole view. The control kinds and the
+ * fields zoom the same way (bode: the frequency only). The 3D kinds turn instead: drag, arrows,
+ * wheel and + − for the zoom, double click or 0 for the first view; ch.view3d is { az, el, zoom }.
  * One value axis only, never two. The colours are the CSS variables --lui-chart-1…8 of .lui-chart
  * (sdk/styles/logic.css, light and dark), always in the same order: a series keeps its colour when
  * others are hidden.
@@ -43,6 +48,7 @@ import { toSeries, toGrid, pointOf, ISO_DATE, finite, toNumber, safeColor } from
 import { formatNumber, withUnit } from './charts/scale.js';
 import { tableOf, cellText, csvOf, pngOf } from './charts/export.js';
 import { cartesianStyle } from './charts/cartesian.js';
+import { view3dOf } from './charts/view3d.js';
 
 export const CHART_KINDS = Object.freeze(Object.keys(KINDS));
 
@@ -66,6 +72,10 @@ const { t: chartText } = locale.define('lilos:sdk.charts', {
     spectrogram: 'Spectrogram', amplitude: 'Amplitude',
     stem: 'Stem chart', errorbar: 'Error bars', box: 'Box plot', min: 'Minimum', max: 'Maximum', q1: 'First quartile',
     median: 'Median', q3: 'Third quartile', mean: 'Mean', outliers: 'Outliers',
+    surface3d: '3D surface', bar3d: '3D bars', line3d: '3D line', waterfall: 'Waterfall', contour: 'Contour plot',
+    colormap: 'Colour map', vector: 'Vector field', streamlines: 'Field lines', polar: 'Polar chart',
+    keysRotate: 'Drag or arrows: turn. + and −: zoom. 0: first view.', reduced: 'Many points: some rows and columns are left out',
+    level: 'Level', angle: 'Angle', beamwidth: '−3 dB width', sidelobe: 'Highest side lobe',
   } },
 });
 
@@ -139,6 +149,9 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   const hidden = new Set();
   let tableOn = false, layout = null, frame = 0, destroyed = false, focus = -1, pointer = null, wasConnected = false;
   let view = null;   // the zoomed part (cartesian): { x0, x1, y0, y1 } in data units, null = the whole view
+  // the 3D kinds: the view that turns { az, el, zoom }, and whether it is turning now
+  const rotates = !!KINDS[kind].rotate;
+  let rot = rotates ? view3dOf(opts.view) : null, turning = false;
 
   const colorOf = i => {
     const c = opts.colors;
@@ -255,7 +268,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     csvBtn.setAttribute('aria-label', csvBtn.title);
     drawLegend();
     root.setAttribute('aria-label', summary());
-    root.setAttribute('aria-description', zoomable() ? `${t('keys')} ${t('keysZoom')}` : t('keys'));
+    root.setAttribute('aria-description', turnable() ? t('keysRotate') : zoomable() ? `${t('keys')} ${t('keysZoom')}` : t('keys'));
     if (tableOn) drawTable();
     const height = plotHeight();
     if (toNumber(opts.height) > 0) plot.style.height = `${height}px`;
@@ -267,8 +280,9 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     svg.setAttribute('viewBox', `0 0 ${w} ${height}`);
     svg.replaceChildren();
     // the wheel and one-finger drags belong to the chart only when it zooms
-    svg.style.touchAction = zoomable() ? 'none' : '';
+    svg.style.touchAction = zoomable() || turnable() ? 'none' : '';
     svg.classList.toggle('lui-chart-zoomable', zoomable());
+    svg.classList.toggle('lui-chart-turnable', turnable());
     const g = s('g', {}, svg);
     const cs = getComputedStyle(root);
     const colors = new Map();
@@ -277,6 +291,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
       font: `${cs.getPropertyValue('--lui-chart-font-size').trim() || '10.5px'} ${cs.fontFamily}`,
       fmt: v => withUnit(formatNumber(v, opts.lang, decimals()), opts.unit),
       decimals: decimals(), svg: s, styleOf, view: zoomable() ? view : null,
+      rot: rot ? { ...rot, moving: turning } : null,
       /** A CSS colour as the browser computes it (for the canvas), cached for this drawing. */
       resolve: c => (colors.has(c) ? colors.get(c) : colors.set(c, resolveColor(c)).get(c)),
       /** The canvas over the drawing, as big as it, cleared: its 2D context. */
@@ -398,9 +413,10 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
       for (const d of target.dots ?? []) s('circle', { class: 'hdot', cx: d.x, cy: d.y, r: d.r ?? 4, style: `fill:${d.color}` }, ov);
     }
     target.mark?.classList.add('lui-chart-hl');
-    tip.replaceChildren(
+    tip.replaceChildren(...[
       target.title ? h('b', {}, target.title) : null,
-      ...(target.rows ?? []).map(r => h('div', { class: 'r' }, r.color ? h('i', { style: `background:${r.color}` }) : h('span', { class: 'sp' }), h('span', { class: 'n' }, r.name ?? ''), h('span', { class: 'v' }, r.value ?? ''))));
+      ...(target.rows ?? []).map(r => h('div', { class: 'r' }, r.color ? h('i', { style: `background:${r.color}` }) : h('span', { class: 'sp' }), h('span', { class: 'n' }, r.name ?? ''), h('span', { class: 'v' }, r.value ?? ''))),
+    ].filter(Boolean));
     tip.hidden = false;
     const pw = plot.clientWidth, ph = plot.clientHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
     let left = target.x + 14;
@@ -431,7 +447,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   }
 
   const local = e => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  svg.addEventListener('pointermove', e => { pointer = local(e); if (!drag) showAt(hitAt(pointer.x, pointer.y)); });
+  svg.addEventListener('pointermove', e => { pointer = local(e); if (!drag && !spin) showAt(hitAt(pointer.x, pointer.y)); });
   svg.addEventListener('pointerleave', () => { pointer = null; if (focus < 0) hideTip(); });
   svg.addEventListener('click', e => {
     if (dragged) { dragged = false; return; }   // the end of a drag, not a click
@@ -540,7 +556,66 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   svg.addEventListener('pointercancel', endDrag);
   svg.addEventListener('dblclick', e => { if (zoomable() && view) { e.preventDefault(); setView(null); } });
 
+  // ---------------------------------------------------------------- turn (3D kinds)
+  // drag: turns (az, el); wheel and two fingers: zoom; double click: the first view
+  function turnable() { return rotates && opts.rotate !== false; }
+  const firstView = () => view3dOf(opts.view);
+  function setRot(r, done = true) {
+    rot = view3dOf(r);
+    if (done && typeof opts.onView === 'function') { try { opts.onView({ az: rot.az, el: rot.el, zoom: rot.zoom }); } catch (err) { console.error('chart onView', err); } }
+    request();
+  }
+  let spin = null;
+  svg.addEventListener('pointerdown', e => {
+    if (!turnable() || tableOn || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const p = local(e);
+    touches.set(e.pointerId, p);
+    try { svg.setPointerCapture?.(e.pointerId); } catch { /* a pointer that is already gone */ }
+    spin = { last: p, start: p, moved: false, pinch: touches.size === 2 ? pinchOf() : null };
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!spin || !touches.has(e.pointerId)) return;
+    const p = local(e);
+    touches.set(e.pointerId, p);
+    if (touches.size === 2) {
+      const now = pinchOf(), before = spin.pinch ?? now;
+      spin.pinch = now; spin.moved = true; turning = true;
+      setRot({ ...rot, zoom: rot.zoom * now.d / before.d }, false);
+      return;
+    }
+    if (!spin.moved && Math.hypot(p.x - spin.start.x, p.y - spin.start.y) < 3) return;
+    spin.moved = true; turning = true;
+    hideTip();
+    svg.classList.add('lui-chart-panning');
+    setRot({ ...rot, az: rot.az - (p.x - spin.last.x) * 0.5, el: rot.el + (p.y - spin.last.y) * 0.5 }, false);
+    spin.last = p;
+  });
+  const endSpin = e => {
+    touches.delete(e.pointerId);
+    if (!spin) return;
+    const moved = spin.moved;
+    spin = touches.size ? { ...spin, pinch: null, last: [...touches.values()][0] } : null;
+    if (spin) return;
+    svg.classList.remove('lui-chart-panning');
+    turning = false;
+    if (moved) { dragged = true; setRot(rot); }
+  };
+  svg.addEventListener('pointerup', endSpin);
+  svg.addEventListener('pointercancel', endSpin);
+  svg.addEventListener('wheel', e => {
+    if (!turnable() || tableOn) return;
+    e.preventDefault();
+    setRot({ ...rot, zoom: rot.zoom * Math.exp(-Math.max(-1, Math.min(1, e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)))) });
+  }, { passive: false });
+  svg.addEventListener('dblclick', e => { if (turnable()) { e.preventDefault(); setRot(firstView()); } });
+
   root.addEventListener('keydown', e => {
+    if (e.target === root && !tableOn && turnable() && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const step = e.shiftKey ? 15 : 5;
+      const turn = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+      if (turn) { e.preventDefault(); setRot({ ...rot, az: rot.az + turn[0], el: rot.el + turn[1] }); return; }
+      if (['+', '=', '-', '_', '0'].includes(e.key)) { e.preventDefault(); setRot(e.key === '0' ? firstView() : { ...rot, zoom: rot.zoom * (e.key === '+' || e.key === '=' ? 1.25 : 0.8) }); return; }
+    }
     if (e.target === root && !tableOn && zoomable() && layout?.range && ['+', '=', '-', '_', '0'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       const pl = layout.plot;
@@ -609,7 +684,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     append(key, point) {
       if (kind === 'heatmap') return;
       // a kind that grows by itself (spectrogram: columns at the right), else a new payload
-      if (KINDS[kind].append) { KINDS[kind].append(model, point, opts); request(); return; }
+      if (KINDS[kind].append) { KINDS[kind].append(model, point, opts, key); request(); return; }
       if (payload) { handle.setSeries(key, point); return; }
       const se = seriesFor(key ?? 0);
       const p = pointOf(point, se.points.length);
@@ -664,6 +739,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
       // another scale or unit makes the zoomed view (in axis units) meaningless
       if (['xScale', 'yScale', 'freqScale', 'freqUnit', 'magnitude', 'phaseUnit', 'panels', 'quadrants'].some(k => k in o && o[k] !== opts[k])) view = null;
       Object.assign(opts, o);
+      if (rotates && 'view' in o) rot = view3dOf(o.view);
       if (rebuild && kind === 'heatmap' && model.grid) model.grid = toGrid({ values: model.grid.values }, listOf(opts.rows), listOf(opts.cols));
       startTimer();
       request();
@@ -678,6 +754,10 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
       const lx = !!layout?.logX, ly = !!layout?.logY;
       return { x0: lx ? 10 ** view.x0 : view.x0, x1: lx ? 10 ** view.x1 : view.x1, y0: ly ? 10 ** view.y0 : view.y0, y1: ly ? 10 ** view.y1 : view.y1 };
     },
+    /** The view of a 3D kind { az, el, zoom } (null for the other kinds). */
+    get view3d() { return rot ? { ...rot } : null; },
+    /** Turns a 3D kind to a view { az, el, zoom } (missing fields: the first view's). */
+    setView3d(v) { if (rotates) setRot({ ...firstView(), ...(v ?? {}) }); },
     /** Shows the data as an HTML table instead of the chart (or back). */
     tableView(on = !tableOn) { setTableView(on); },
     /** The data as a table: { head, rows, types }. */

@@ -77,5 +77,20 @@
   "median": "Medyan",
   "q3": "Üçüncü çeyrek",
   "mean": "Ortalama",
-  "outliers": "Aykırı değerler"
+  "outliers": "Aykırı değerler",
+  "surface3d": "3B yüzey",
+  "bar3d": "3B çubuklar",
+  "line3d": "3B çizgi",
+  "waterfall": "Şelale grafiği",
+  "contour": "Kontur grafiği",
+  "colormap": "Renk haritası",
+  "vector": "Vektör alanı",
+  "streamlines": "Alan çizgileri",
+  "polar": "Kutupsal grafik",
+  "keysRotate": "Sürükleyin veya oklar: döndür. + ve −: yakınlaştır. 0: ilk görünüm.",
+  "reduced": "Çok nokta var: bazı satır ve sütunlar dışarıda bırakıldı",
+  "level": "Seviye",
+  "angle": "Açı",
+  "beamwidth": "−3 dB genişliği",
+  "sidelobe": "En yüksek yan lob"
 }

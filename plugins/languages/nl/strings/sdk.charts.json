@@ -77,5 +77,20 @@
   "median": "Mediaan",
   "q3": "Derde kwartiel",
   "mean": "Gemiddelde",
-  "outliers": "Uitschieters"
+  "outliers": "Uitschieters",
+  "surface3d": "3D-oppervlak",
+  "bar3d": "3D-balken",
+  "line3d": "3D-lijn",
+  "waterfall": "Waterval",
+  "contour": "Contourdiagram",
+  "colormap": "Kleurenkaart",
+  "vector": "Vectorveld",
+  "streamlines": "Veldlijnen",
+  "polar": "Poolgrafiek",
+  "keysRotate": "Slepen of pijlen: draaien. + en −: zoom. 0: eerste weergave.",
+  "reduced": "Veel punten: sommige rijen en kolommen zijn weggelaten",
+  "level": "Niveau",
+  "angle": "Hoek",
+  "beamwidth": "Breedte bij −3 dB",
+  "sidelobe": "Hoogste zijlob"
 }

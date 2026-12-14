@@ -106,8 +106,9 @@ I blocchi e le componenti arrivano dai **pacchetti**, moduli del kernel che si i
 | [Elasticsearch](logicstudio-elasticsearch) (`logicstudio-elasticsearch`) | Indicizza, leggi e cerca documenti in Elasticsearch e OpenSearch. |
 | [Componenti UI](logicstudio-ui) (`logicstudio-ui`) | Le componenti delle finestre: etichette, valori, indicatori, pulsanti, campi, tabelle, contenitori. |
 | [Grafici](logicstudio-charts) (`logicstudio-charts`) | 16 grafici per le finestre: linee, aree, colonne, barre, torta, tempo reale, spettrogramma, box plot…, con la scala logaritmica. |
-| [Grafici cartesiani](logicstudio-cartesian) (`logicstudio-cartesian`) | Il piano cartesiano: punti (x, y) su uno, due o quattro quadranti, assi lineari o logaritmici, zoom. |
+| [Grafici cartesiani](logicstudio-cartesian) (`logicstudio-cartesian`) | Il piano cartesiano: punti (x, y) su uno, due o quattro quadranti, assi lineari o logaritmici, zoom; curve di livello, mappa di colori, campo vettoriale, linee di campo, grafico polare. |
 | [Grafici dei controlli](logicstudio-controlcharts) (`logicstudio-controlcharts`) | Diagramma di Bode, di Nyquist, carta di Nichols, mappa di poli e zeri, luogo delle radici, risposta nel tempo. |
+| [Grafici 3D](logicstudio-plot3d) (`logicstudio-plot3d`) | Superficie 3D, barre 3D, linea 3D, cascata, da girare con il mouse. |
 | [Logic Studio Engine](logicstudio-engine) (`logicstudio-engine`) | Il motore: fa girare prove e programmi attivi, con [limiti](logicstudio-engine/limits) e [permessi](logicstudio-engine/permissions). Si installa con l'IDE. |
 
 Se nella barra di stato leggi **Il motore non risponde**, il modulo `logicstudio-engine` non è installato o è fermo: la Home lo dice con **Il motore di Logic Studio (modulo logicstudio-engine) non è installato o non risponde.** e il pulsante **Apri l'AppStore**. Senza motore la scheda Blocchi è vuota e dice **Il motore di Logic Studio non risponde**; con il motore ma senza pacchetti dice **Nessun pacchetto installato**.

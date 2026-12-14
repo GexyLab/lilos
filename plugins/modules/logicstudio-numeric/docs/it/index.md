@@ -2,7 +2,7 @@
 
 `logicstudio-numeric` · richiede il motore di Logic Studio ([logicstudio-engine](logicstudio-engine))
 
-I blocchi per i **calcoli numerici** che gli altri pacchetti di matematica non hanno: campionare una funzione, comporla, semplificarla, il gradiente, massimi e minimi; le successioni, le serie e la simulazione nel tempo di un'equazione differenziale; la derivata, l'interpolazione e la regressione di dati misurati; i numeri complessi.
+I blocchi per i **calcoli numerici** che gli altri pacchetti di matematica non hanno: campionare una funzione, comporla, semplificarla, il gradiente, massimi e minimi; le successioni, le serie e la simulazione nel tempo di un'equazione differenziale; la derivata, l'interpolazione (anche su una griglia e da punti sparsi) e la regressione di dati misurati; i numeri complessi.
 
 ## Come si installa
 
@@ -30,16 +30,18 @@ Un progetto che usa questi blocchi su un lilOS dove il pacchetto non c'è mostra
 | [Serie Σ · Produttoria Π](num.series) | Somma Σ o produttoria Π, anche infinita, con il giudizio sulla convergenza. |
 | [Simula nel tempo](num.simulate) | Un'equazione differenziale (o un sistema) che scorre nel tempo, mentre lo schema gira. |
 
-### Dati misurati e numeri complessi
+### Dati misurati, griglie e numeri complessi
 
 | Blocco | Cosa fa |
 |---|---|
 | [Derivata di dati](num.dataDerivative) | La pendenza `dy/dx` di una lista di dati, anche con le x irregolari. |
-| [Interpolazione](num.interpolate) | La curva che passa per i punti (lineare, Lagrange, spline) e il suo valore in mezzo. |
+| [Interpolazione](num.interpolate) | La curva che passa per i punti (lineare, Lagrange, spline, pchip, makima, a gradini) e il suo valore in mezzo. |
+| [Interpolazione su una griglia (interp2)](num.interpolate2) | Il valore in mezzo a una griglia `{ x, y, z }` (bilineare, più vicino, bicubica), o la griglia più fitta. |
+| [Da punti sparsi a una griglia (griddata)](num.griddata) | Punti `(x, y, z)` sparsi → una griglia regolare (triangoli di Delaunay, più vicino, spline biarmonica), per [Superficie 3D](p3d.surface), [Curve di livello](cart.contour) e [Mappa di colori](cart.colormap). |
 | [Regressione (fit)](num.fit) | La curva che meglio approssima i dati (retta, polinomio, esponenziale, logaritmo, potenza), con R². |
 | [Numeri complessi](num.complex) | I conti con i numeri complessi, anche in forma polare. |
 
-I blocchi che partono da soli all'avvio dello schema, quando niente è collegato ai loro ingressi, sono quelli che calcolano con le impostazioni: **Campiona f**, **Componi f∘g**, **Semplifica**, **Gradiente ∇f**, **Massimi · Minimi · Flessi**, **Successione aₙ**, **Serie Σ · Produttoria Π** e **Numeri complessi**. **Derivata di dati**, **Interpolazione** e **Regressione** aspettano i dati; **Simula nel tempo** parte con l'impulso **avvia** (o da sola, se lo si sceglie).
+I blocchi che partono da soli all'avvio dello schema, quando niente è collegato ai loro ingressi, sono quelli che calcolano con le impostazioni: **Campiona f**, **Componi f∘g**, **Semplifica**, **Gradiente ∇f**, **Massimi · Minimi · Flessi**, **Successione aₙ**, **Serie Σ · Produttoria Π** e **Numeri complessi**. **Derivata di dati**, **Interpolazione**, **Interpolazione su una griglia**, **Da punti sparsi a una griglia** e **Regressione** aspettano i dati; **Simula nel tempo** parte con l'impulso **avvia** (o da sola, se lo si sceglie).
 
 ## Le formule
 
@@ -58,6 +60,7 @@ Questo pacchetto ha solo quello che gli altri non hanno. Il resto della matemati
 | Valore di una funzione, tabella di valori, risolvere `f(x) = 0`, polinomi | [Funzione f(x)](fn.define), [Calcola f(x)](fn.eval), [Tabella valori](fn.table), [Risolvi f(x) = 0](fn.solve), [Polinomio](fn.poly), [Operazioni tra polinomi](fn.polyOps) |
 | Derivata (simbolica e in un punto), retta tangente, limite, polinomio di Taylor, studio di funzione, derivata di un segnale | [Derivata (simbolica)](fn.derivative), [Derivata in un punto](fn.derivativeAt), [Retta tangente](fn.tangent), [Limite](fn.limit), [Polinomio di Taylor](fn.taylor), [Studio di funzione](fn.study), [Derivata di un segnale](fn.signalDerivative) |
 | Integrale definito e indefinito, integrale di dati e di un segnale, equazione differenziale risolta in un colpo solo | [Integrale definito](int.definite), [Primitiva](int.primitive), [Integrale di dati](int.data), [Integrale di un segnale](int.signal), [Equazione differenziale](int.ode) |
+| Una griglia `z = f(x, y)` da una formula e un campo vettoriale | [Griglia z = f(x, y)](fn.grid), [Campo vettoriale (u, v)](fn.field) |
 | Trasformata di Fourier e tutto il resto dei segnali | [FFT](sig.fft) e gli altri blocchi di [Segnali](logicstudio-signals) |
 
 ## Vedi anche

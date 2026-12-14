@@ -133,6 +133,48 @@ export function windowOf(kind, n, { periodic = true, beta = 8.6, alpha = 0.5 } =
   }
 }
 
+/**
+ * The Dolph–Chebyshev window of n points (as scipy.signal.windows.chebwin): all its side lobes at
+ * `at` dB below the main one, the narrowest main lobe for that level. Symmetric, peak 1.
+ */
+export function chebwin(n, at = 30) {
+  if (n <= 1) return n === 1 ? [1] : [];
+  const order = n - 1, beta = Math.cosh(Math.acosh(10 ** (Math.abs(at) / 20)) / order);
+  const p = Array.from({ length: n }, (_, k) => {
+    const x = beta * Math.cos(Math.PI * k / n);
+    if (x > 1) return Math.cosh(order * Math.acosh(x));
+    if (x < -1) return (2 * (n % 2) - 1) * Math.cosh(order * Math.acosh(-x));
+    return Math.cos(order * Math.acos(x));
+  });
+  // the real part of the DFT of p (times e^{jπk/n} when n is even), folded round the middle
+  const dft = shift => Array.from({ length: n }, (_, m) => {
+    let re = 0;
+    for (let k = 0; k < n; k++) { const a = -2 * Math.PI * k * m / n + (shift ? Math.PI * k / n : 0); re += p[k] * Math.cos(a); }
+    return re;
+  });
+  let w;
+  if (n % 2) { const W = dft(false), h = (n + 1) / 2; w = [...W.slice(1, h).reverse(), ...W.slice(0, h)]; }
+  else { const W = dft(true), h = n / 2 + 1; w = [...W.slice(1, h).reverse(), ...W.slice(1, h)]; }
+  const top = Math.max(...w);
+  return w.map(v => v / top);
+}
+
+/**
+ * The far-field pattern of a linear array of n elements `spacing` wavelengths apart, with weights w
+ * (amplitudes) and the beam steered to `steer` degrees from broadside: |AF(θ)| at the angles (degrees,
+ * 0 = broadside), times the element's own pattern (cosine: cos θ in front, 0 behind).
+ */
+export function arrayFactor(w, spacing, steer, angles, element = 'isotropic') {
+  const s0 = Math.sin(steer * Math.PI / 180), k = 2 * Math.PI * spacing, mid = (w.length - 1) / 2;
+  return angles.map(a => {
+    const th = a * Math.PI / 180, s = Math.sin(th) - s0;
+    let re = 0, im = 0;
+    for (let i = 0; i < w.length; i++) { const ph = k * (i - mid) * s; re += w[i] * Math.cos(ph); im += w[i] * Math.sin(ph); }
+    const e = element === 'cosine' ? Math.max(0, Math.cos(th)) : 1;
+    return Math.hypot(re, im) * e;
+  });
+}
+
 // ------------------------------------------------------------------------------- analog prototypes
 /** Butterworth, order n, cutoff 1 rad/s: { z, p, k }. */
 function buttap(n) {

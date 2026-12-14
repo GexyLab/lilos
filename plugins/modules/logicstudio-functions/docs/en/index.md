@@ -2,7 +2,7 @@
 
 `logicstudio-functions` · requires the Logic Studio engine ([logicstudio-engine](logicstudio-engine))
 
-The blocks for **functions** and **differential calculus**: computing a function written as a formula (`3x^2 + 2sin(x) - ln(x)`), making its table, finding its roots, solving equations and polynomials, powers, exponentials and logarithms, and then **derivatives** (symbolic and numeric), the tangent line, limits, the Taylor polynomial and the study of a function.
+The blocks for **functions** and **differential calculus**: computing a function written as a formula (`3x^2 + 2sin(x) - ln(x)`), making its table or the grid of a function of two variables, a vector field, finding its roots, solving equations and polynomials, powers, exponentials and logarithms, and then **derivatives** (symbolic and numeric), the tangent line, limits, the Taylor polynomial and the study of a function.
 
 ## How to install
 
@@ -20,6 +20,8 @@ A project that uses these blocks on a lilOS where the package is not installed s
 | [Evaluate f(x)](fn.eval) | The value of the function at a point or at a list of points. |
 | [Table of values](fn.table) | The function on many points between two ends, ready for a chart. |
 | [Solve f(x) = 0](fn.solve) | A root of the function, with Brent's or Newton's method. |
+| [Grid z = f(x, y)](fn.grid) | A function of two variables on a grid `{ x, y, z }`, for [3D surface](p3d.surface), [Contour plot](cart.contour) and [Colour map](cart.colormap). |
+| [Vector field (u, v)](fn.field) | A field `(u, v)` in the plane, from the components or as the gradient of `f(x, y)`, for [Vector field](cart.vector) and [Field lines](cart.streamlines). |
 
 ### Algebraic
 
@@ -50,7 +52,7 @@ A project that uses these blocks on a lilOS where the package is not installed s
 | [Study of a function](fn.study) | Zeros, maxima, minima, inflection points, increasing and decreasing in an interval. |
 | [Rate of change of a signal (d/dt)](fn.signalDerivative) | The rate of change of a measure over time. |
 
-The blocks that start by themselves when the schema starts, when nothing is linked to their inputs, are **Function f(x)**, **Table of values**, **Solve f(x) = 0**, **Derivative (symbolic)** and **Study of a function**: they use their settings.
+The blocks that start by themselves when the schema starts, when nothing is linked to their inputs, are **Function f(x)**, **Table of values**, **Solve f(x) = 0**, **Grid z = f(x, y)**, **Vector field (u, v)**, **Derivative (symbolic)** and **Study of a function**: they use their settings.
 
 ## Expressions
 
@@ -168,5 +170,6 @@ The blocks that take a number also accept a text with a number (`"2,5"` and `"2.
 - [Integrals](logicstudio-integrals) to integrate the same functions, for example [Definite integral ∫ₐᵇ f(x) dx](int.definite) and [Antiderivative (indefinite integral)](int.primitive)
 - [Basic blocks](logicstudio-core), for example [Constant · Variable](core.value) and [Print (console.log)](core.consoleWrite)
 - [Charts](logicstudio-charts) to draw a [Table of values](fn.table)
+- [3D surface](p3d.surface), [Contour plot](cart.contour), [Colour map](cart.colormap), [Vector field](cart.vector) and [Field lines](cart.streamlines) to draw a [Grid z = f(x, y)](fn.grid) and a [Vector field (u, v)](fn.field)
 - [Quantities and units](logicstudio-units) for degrees and radians
 - [How a block works](ide/blocks)

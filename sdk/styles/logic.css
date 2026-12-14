@@ -395,7 +395,7 @@
 .lui-chart-svg .meanmark { stroke: var(--lui-chart-gap); stroke-width: 1; }
 .lui-chart-svg .outlier { fill: var(--lui-chart-bg); stroke-width: 1.5; }
 .lui-chart-svg .jitter { fill-opacity: .55; }
-.lui-chart-svg.lui-chart-zoomable { cursor: grab; }
+.lui-chart-svg.lui-chart-zoomable, .lui-chart-svg.lui-chart-turnable { cursor: grab; }
 .lui-chart-svg.lui-chart-panning { cursor: grabbing; }
 .lui-chart-key i.grad { width: 22px; }
 .lui-chart-zrect { position: absolute; z-index: 2; pointer-events: none; border: 1px dashed var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }

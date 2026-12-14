@@ -56,6 +56,7 @@
     "modules/logicstudio-charts",
     "modules/logicstudio-cartesian",
     "modules/logicstudio-controlcharts",
+    "modules/logicstudio-plot3d",
     "modules/logicstudio-lilos",
     "modules/logicstudio-net",
     "modules/logicstudio-db",

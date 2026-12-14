@@ -77,5 +77,20 @@
   "median": "중앙값",
   "q3": "제3사분위수",
   "mean": "평균",
-  "outliers": "이상치"
+  "outliers": "이상치",
+  "surface3d": "3D 표면",
+  "bar3d": "3D 막대",
+  "line3d": "3D 선",
+  "waterfall": "워터폴",
+  "contour": "등고선 그래프",
+  "colormap": "컬러 맵",
+  "vector": "벡터 필드",
+  "streamlines": "필드선",
+  "polar": "극좌표 그래프",
+  "keysRotate": "드래그 또는 화살표: 회전. + 및 −: 확대/축소. 0: 첫 화면.",
+  "reduced": "점이 많음: 일부 행과 열이 생략되었습니다",
+  "level": "레벨",
+  "angle": "각도",
+  "beamwidth": "−3 dB 폭",
+  "sidelobe": "최대 사이드로브"
 }
