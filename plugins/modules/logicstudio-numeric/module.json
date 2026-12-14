@@ -1,7 +1,7 @@
 {
   "name": "logicstudio-numeric",
   "version": "1.1.0",
-  "description": "Logic Studio: i blocchi per l'analisi numerica (campionare una funzione, composizione, semplificazione, gradiente, massimi, minimi e flessi, derivata di dati, successioni e serie, simulazione di equazioni differenziali in tempo reale, interpolazione in una e due variabili (pchip, makima, spline, su griglia, da punti sparsi), regressione, numeri complessi)",
+  "description": "Logic Studio: i blocchi per l'analisi numerica (campionare una funzione, composizione, semplificazione, gradiente, massimi, minimi e flessi, derivata di dati, successioni e serie, equazioni differenziali in tempo reale, interpolazione in una e due variabili, regressione, numeri complessi)",
   "icon": {
     "glyph": "calculator",
     "color": "#56d364"
