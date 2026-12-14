@@ -29,6 +29,10 @@ const styleRect = el => ({
  * before it) until it closes. They cannot take the focus: pressing one, its taskbar button or
  * Alt N brings the dialog forward (restored if minimized) and makes it flash. Dialogs nest.
  *
+ * A dialog, and a window a messageBox covers (its 'cover' event) until the box goes, stay above the
+ * on-top windows of their own app: a tool window with onTop (the blocks of Logic Studio) never hides
+ * them.
+ *
  * Events: 'focus' (window | null) — null when the desk itself gets the focus; 'open' and 'close' (window).
  */
 export class WindowManager extends Emitter {
@@ -38,6 +42,7 @@ export class WindowManager extends Emitter {
   #seq = 0;             // order in which the windows opened, for dialogs
   #workspace = null;
   #lastActive = new Map();   // workspace → its window that had the focus when the user left it
+  #covered = new Set();     // windows a messageBox covers ('cover' event)
   active = null;
 
   constructor(canvas, taskbar) {
@@ -232,7 +237,7 @@ export class WindowManager extends Emitter {
     }
     if (win) {
       this.#order = [...this.#order.filter(w => w !== win), win];
-      this.#order.forEach((w, i) => { w.el.style.zIndex = String((w.onTop ? Z_TOP : Z_BASE) + i); });
+      this.#restack();
     }
     // A window that never takes the focus (on-screen keyboard) only comes forward
     if (win?.focusable === false) {
@@ -295,6 +300,7 @@ export class WindowManager extends Emitter {
     entry.task.remove();
     this.#entries.delete(win);
     this.#order = this.#order.filter(w => w !== win);
+    this.#covered.delete(win);
     win.destroy();
     if (win.modal) this.#updateBlocked();
     if (this.active === win) this.focus(this.#topVisible());
@@ -321,6 +327,27 @@ export class WindowManager extends Emitter {
 
   // ---------- Internals ----------
 
+  /**
+   * Stacking from #order: on-top windows above the others. A dialog (modal) and a window a
+   * messageBox covers go right above the on-top windows of their own app (a palette must not hide
+   * the box), still under the on-top windows of other apps above them (the on-screen keyboard stays
+   * usable).
+   */
+  #restack() {
+    const owner = w => this.#entries.get(w)?.owner ?? null;
+    const rank = this.#order.map((w, i) => {
+      let at = i, top = !!w.onTop;
+      if (!top && (this.#covered.has(w) || w.modal) && owner(w) != null) {
+        // Right above the highest on-top window of its app, when it has one
+        const own = this.#order.findLastIndex(o => o.onTop && owner(o) === owner(w));
+        if (own >= 0) { at = own + 0.5 + i / 1e6; top = true; }
+      }
+      return { w, at, top };
+    });
+    rank.sort((a, b) => (a.top - b.top) || (a.at - b.at));
+    rank.forEach(({ w, top }, i) => { w.el.style.zIndex = String((top ? Z_TOP : Z_BASE) + i); });
+  }
+
   /** A dialog opened or closed: which windows are blocked now. */
   #updateBlocked() {
     for (const w of this.#entries.keys()) w.setBlocked?.(!!this.blocker(w));
@@ -339,6 +366,10 @@ export class WindowManager extends Emitter {
     win.on('minimize', () => this.minimize(win));
     win.on('maximize', () => this.toggleMaximize(win));
     win.on('close', () => this.requestClose(win));
+    win.on('cover', on => {
+      if (on) this.#covered.add(win); else this.#covered.delete(win);
+      this.#restack();
+    });
     win.on('title', ({ title, subtitle }) => {
       task.lastChild.textContent = title;
       task.title = subtitle ? t('title', { title, subtitle }) : title;

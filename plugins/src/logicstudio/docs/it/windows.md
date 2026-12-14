@@ -91,7 +91,7 @@ Poi **All'apertura**, come lilOS apre la finestra:
 |---|---|
 | **Stato** | **Normale** (di serie): la finestra si apre con la sua dimensione. **Estesa**: si apre ingrandita, grande quanto lo schermo, come con il pulsante per ingrandire; l'utente la può riportare alla dimensione normale con lo stesso pulsante o con un doppio clic sulla barra del titolo. |
 | **Finestra di dialogo** | Finché è aperta, le **altre finestre dell'app aperte prima di lei** non si possono usare: un clic su una di loro (o sul suo pulsante nella barra delle applicazioni, o **Alt N**) porta avanti la finestra di dialogo, che lampeggia. Si coprono di un velo grigio. Quando la finestra di dialogo si chiude tornano normali. Le finestre aperte **dopo** (per esempio da un pulsante della finestra di dialogo) si usano; una finestra di dialogo aperta da un'altra finestra di dialogo blocca anche quella. Le console del programma e le altre app restano libere. |
-| **Sempre in primo piano** | La finestra resta sopra tutte le finestre che non sono in primo piano, anche quando si usa un'altra. |
+| **Sempre in primo piano** | La finestra resta sopra tutte le finestre che non sono in primo piano, anche quando si usa un'altra. Le finestre di dialogo e i riquadri dei messaggi della stessa app vanno comunque sopra di lei (lilOS 1.66.1). |
 
 Poi **Si apre da**: **Menu applicazioni (finestra main)**, **Si apre solo da altre finestre dell'app** o il punto d'ingresso scelto nelle **Opzioni del progetto → Finestre** (vedi [Progetti](ide/projects)). E il suggerimento: «Aggiungi le componenti dalla tavolozza a sinistra: un clic la mette nel contenitore selezionato, trascinandola va dove mostra la linea blu.»
 

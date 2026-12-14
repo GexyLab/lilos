@@ -91,7 +91,7 @@ Then **When it opens**, how lilOS opens the window:
 |---|---|
 | **State** | **Normal** (default): the window opens at its size. **Maximized**: it opens maximized, as big as the screen, as with the maximize button; the user can bring it back to its normal size with the same button or a double click on the title bar. |
 | **Dialog** | While it is open, the **other windows of the app opened before it** cannot be used: a click on one of them (or on its taskbar button, or **Alt N**) brings the dialog forward, and the dialog flashes. They are covered by a grey veil. When the dialog closes they work again. Windows opened **after** it (for example from a button of the dialog) can be used; a dialog opened from another dialog blocks that one too. The program's consoles and the other apps stay free. |
-| **Always on top** | The window stays above every window that is not on top, even while another one is in use. |
+| **Always on top** | The window stays above every window that is not on top, even while another one is in use. The dialogs and message boxes of the same app still go above it (lilOS 1.66.1). |
 
 Then **Opens from**: **Apps menu (main window)**, **Opens only from other windows of the app** or the entry point chosen in **Project options → Windows** (see [Projects](ide/projects)). And the hint: «Add components from the palette on the left: a click puts it into the container selected, dragging puts it where the blue line shows.»
 

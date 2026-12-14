@@ -61,6 +61,8 @@ export const WINDOW_EDGES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
  *   'title'     { title, subtitle }
  *   'controls'  { controls, resizable } — a control or the resize edges changed
  *   'launch'    args — the app was launched again while this window was open (see apps/launcher.js)
+ *   'cover'     true | false — a messageBox now covers the window, or the last one went (since SDK
+ *               0.50.1): the window manager keeps it above the on-top windows of its own app meanwhile
  *   'dismiss'   right before 'destroy', when the window closes because it was asked to (the close
  *               button, a shortcut, lilOS closing an app hidden or a file locked again): it will not
  *               come back. Not emitted when lilOS closes it to recreate it later from getState()

@@ -59,6 +59,10 @@ let seq = 0;
  * else (the box closes with that button). An error it throws is shown as a text.
  * `width`: the box's width in pixels (default 400; never wider than the window).
  *
+ * The window emits 'cover' (true) when the first box covers it and 'cover' (false) when the last one
+ * goes: lilOS's window manager then keeps it above the on-top windows of its own app (a palette with
+ * `onTop` does not hide the box).
+ *
  * Resolves with the button pressed. Esc presses Cancel when there is one, otherwise closes with null;
  * the window closing resolves null too. The promise has close(value = null) to take the box away from
  * code (a box without buttons only goes away like this, or with Esc).
@@ -149,6 +153,8 @@ export function messageBox(win, {
   state.count++;
   covered.set(host, state);
   if (win) win.body.inert = true;
+  // The window manager brings the covered window above its app's on-top windows, so the box is seen
+  if (state.count === 1) win?.emit?.('cover', true);
   host.append(layer);
   const widened = fitButtons(win, box, layer);
   const first = inputs?.find(f => f.focus)?.focus;
@@ -206,6 +212,7 @@ export function messageBox(win, {
     if (--state.count === 0) {
       covered.delete(host);
       if (win) win.body.inert = state.inert;
+      win?.emit?.('cover', false);
     }
     if (before?.isConnected && !before.closest('[inert]')) before.focus?.();
     resolve(result);
