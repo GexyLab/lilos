@@ -45,7 +45,7 @@ Find `-`, Replace with `/`: `2026-11-11` → `2026/11/11`.
 ### 2. A number with a comma
 
 ```
-[Math functions: round, 2 decimals] result ──▶ text [Replace (replaceAll)] result ──▶ text [Label: price]
+[Round (Math.round): 2 decimals] result ──▶ text [Replace (replaceAll)] result ──▶ text [Label: price]
 ```
 
 Find `.`, Replace with `,`: the number 12.75 arrives as `12.75` and becomes `12,75`.

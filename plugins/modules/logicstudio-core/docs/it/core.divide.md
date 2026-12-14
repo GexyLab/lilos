@@ -31,7 +31,7 @@ Ogni volta che arriva un valore su **a** o su **b**, il blocco divide l'ultimo *
 - **risultato** è la divisione con i decimali: 7 ÷ 2 = 3,5 (non 3).
 - **resto** è quello che avanza togliendo **b** da **a** quante più volte possibile: 7 e 2 → 1; 17 e 5 → 2; 7,5 e 2 → 1,5. Il resto ha il **segno di a**: −7 e 3 → −1; 7 e −3 → 1.
 - Un valore che non è un numero (`"ciao"`, un oggetto) non dà errore: **risultato** e **resto** sono `NaN` («non è un numero»).
-- Il quoziente intero non c'è come uscita: per averlo usa [Funzioni Math](core.math) con **arrotonda per difetto** sul **risultato** (per numeri positivi).
+- Il quoziente intero non c'è come uscita: per averlo usa [Arrotonda per difetto (Math.floor)](core.floor) sul **risultato** (per numeri positivi).
 
 ### Attenzione all'ordine di arrivo
 
@@ -49,7 +49,7 @@ Vedi [Come funziona un blocco](ide/blocks).
 ### 1. Dividere un conto
 
 ```
-[Campo numerico: totale]  valore ──▶ a  [Divisione (÷ %)] risultato ──▶ valore [Funzioni Math: arrotonda, 2 decimali] risultato ──▶ valore [Valore: a testa]
+[Campo numerico: totale]  valore ──▶ a  [Divisione (÷ %)] risultato ──▶ valore [Arrotonda (Math.round): 2 decimali] risultato ──▶ valore [Valore: a testa]
 [Campo numerico: persone] valore ──▶ b
 ```
 
@@ -75,5 +75,5 @@ Dai a **b** il valore iniziale `2` e togli «lo avvia» da **b**. Collega **rest
 ## Vedi anche
 
 - [Somma (+)](core.add), [Sottrazione (−)](core.subtract), [Moltiplicazione (×)](core.multiply)
-- [Funzioni Math](core.math) per arrotondare il risultato
+- [Arrotonda (Math.round)](core.round) per arrotondare il risultato
 - [Come funziona un blocco](ide/blocks)

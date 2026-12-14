@@ -54,7 +54,7 @@ Other things to know:
 - Without added inputs the block **never starts**, so it sends nothing (not even a template without placeholders). For a fixed text use the [Constant · Variable](core.value) block with kind text.
 - There is no way to write a "real" brace in place of a placeholder that has an input with that name.
 - The template is written in a one-line field: you cannot start a new line.
-- To write a number with a comma or with a certain number of decimals, prepare it first: round it with the [Math functions](core.math) block and, if you need the comma, pass it through the [Replace (replaceAll)](core.replace) block with **Find** `.` and **Replace with** `,`.
+- To write a number with a comma or with a certain number of decimals, prepare it first: round it with the [Round (Math.round)](core.round) block and, if you need the comma, pass it through the [Replace (replaceAll)](core.replace) block with **Find** `.` and **Replace with** `,`.
 
 ## Examples
 

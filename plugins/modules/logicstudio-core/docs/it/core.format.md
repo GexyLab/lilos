@@ -54,7 +54,7 @@ Altre cose da sapere:
 - Senza ingressi aggiunti il blocco **non parte mai**, quindi non manda niente (nemmeno un modello senza segnaposto). Per un testo fisso usa il blocco [Costante · Variabile](core.value) con tipo testo.
 - Non c'è modo di scrivere una graffa «vera» al posto di un segnaposto che ha un ingresso con quel nome.
 - Il modello si scrive in un campo di una riga: non puoi andare a capo.
-- Per scrivere un numero con la virgola o con un certo numero di decimali, preparalo prima: arrotondalo con il blocco [Funzioni Math](core.math) e, se ti serve la virgola, passalo dal blocco [Sostituisci (replaceAll)](core.replace) con **Cerca** `.` e **Sostituisci con** `,`.
+- Per scrivere un numero con la virgola o con un certo numero di decimali, preparalo prima: arrotondalo con il blocco [Arrotonda (Math.round)](core.round) e, se ti serve la virgola, passalo dal blocco [Sostituisci (replaceAll)](core.replace) con **Cerca** `.` e **Sostituisci con** `,`.
 
 ## Esempi
 

@@ -35,7 +35,7 @@ Il risultato è arrotondato a **12 cifre significative**, così i piccoli errori
 Le unità si scelgono nelle Proprietà. Per sceglierle mentre il programma gira (da un menu, da un file) usa [Converti (da · a)](unit.convert).
 
 - 1 giro = 360° = 2π rad = 400 gon; 1° = 60′; 1′ = 60″.
-- Seno e coseno di [Funzioni Math](core.math) vogliono l'angolo **in radianti**: per un angolo in gradi metti prima questo blocco, da **°** a **rad**.
+- [Seno (Math.sin)](core.sin) e [Coseno (Math.cos)](core.cos) vogliono l'angolo **in radianti**: per un angolo in gradi metti prima questo blocco, da **°** a **rad**.
 
 ## Le unità
 

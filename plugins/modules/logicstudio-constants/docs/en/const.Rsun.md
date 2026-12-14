@@ -29,7 +29,7 @@ Sends the value of **Solar radius** (R☉): `695700000` m, exact. The value come
 
 The block sends **value** first, then the other outputs. Hidden outputs send their value anyway: show them with the **eye** in **Properties** to link them.
 
-The value is a double-precision number, like all the numbers in Logic Studio and JavaScript: it has 15-17 significant digits, and a calculation can give a result slightly different from the exact one. To show it rounded use [Template string](core.format) or [Math functions](core.math) (`round`).
+The value is a double-precision number, like all the numbers in Logic Studio and JavaScript: it has 15-17 significant digits, and a calculation can give a result slightly different from the exact one. To show it rounded use [Template string](core.format) or [Round (Math.round)](core.round).
 
 **Note.** It is an IAU **nominal value** (2015 Resolution B3): a number fixed by convention, to be used as a unit, close to the measured value but not equal.
 

@@ -29,7 +29,7 @@ Sends the value of **Magnetic flux quantum (h/2e)** (Φ₀): `2.0678338484619295
 
 The block sends **value** first, then the other outputs. Hidden outputs send their value anyway: show them with the **eye** in **Properties** to link them.
 
-The value is a double-precision number, like all the numbers in Logic Studio and JavaScript: it has 15-17 significant digits, and a calculation can give a result slightly different from the exact one. To show it rounded use [Template string](core.format) or [Math functions](core.math) (`round`).
+The value is a double-precision number, like all the numbers in Logic Studio and JavaScript: it has 15-17 significant digits, and a calculation can give a result slightly different from the exact one. To show it rounded use [Template string](core.format) or [Round (Math.round)](core.round).
 
 **Note.** It is exact because it is computed from the 7 defining constants of the SI alone, with numbers and π: the block uses the same formula, so the last digits may come from the rounding of double-precision numbers.
 

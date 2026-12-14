@@ -36,7 +36,7 @@ Every time a value arrives on an input, the block takes the last value of each i
 - Values are converted to numbers with the same rules as [Add (+)](core.add): `"2,5"` is 2.5; `true` is 1 and `false` is 0; **an empty text and `null` are 0** (and so they count, for example they lower the average).
 - **Unlike the Add (+) block**, values that cannot be converted (`"ciao"`, an object) are **skipped** without an error: the average of 4, `"abc"` and 10 is 7 (that is (4 + 10) ÷ 2).
 - If no valid number is left, the block sends nothing.
-- The average can have many decimals (the average of 1, 2 and 2 is 1.6666666666666667): round it with [Math functions](core.math).
+- The average can have many decimals (the average of 1, 2 and 2 is 1.6666666666666667): round it with [Round (Math.round)](core.round).
 
 ## Examples
 

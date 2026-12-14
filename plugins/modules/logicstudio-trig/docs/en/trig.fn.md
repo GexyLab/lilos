@@ -40,7 +40,7 @@ At every angle that arrives the block computes the function and sends the result
 - **Right angles are exact**: sin 180° gives `0` and not `1.22e-16`, cos 90° gives `0`. That is why tan 90° is an **error** and not a huge number (`1.6e16`). It holds for degrees, gradians and turns; in radians only for 0 (π cannot be written exactly).
 - The result is rounded to **15 significant digits**.
 - Angles with more turns are handled well (450° is 90° plus a whole turn): tan 450° is an error like tan 90°.
-- The [Math functions](core.math) block does sine and cosine only in radians; this one works in the chosen unit.
+- The [Sine (Math.sin)](core.sin) and [Cosine (Math.cos)](core.cos) blocks work only in radians; this one works in the chosen unit.
 
 ## Examples
 
@@ -80,6 +80,6 @@ Function **cot**, angle 30: writes `1.73205080756888`.
 - [Inverse functions (Math.asin, Math.acos…)](trig.inverse) to go from the value back to the angle
 - [Hyperbolic functions (Math.sinh, Math.cosh…)](trig.hyperbolic)
 - [Convert and normalize an angle](trig.convert) to change the unit of an angle
-- [Math functions](core.math) for sine and cosine in radians
+- [Sine (Math.sin)](core.sin) and [Cosine (Math.cos)](core.cos) for sine and cosine in radians
 - [Trigonometry](logicstudio-trig), all the blocks
 - [How a block works](ide/blocks)

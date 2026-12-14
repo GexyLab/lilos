@@ -54,7 +54,7 @@ Il TMP102 all'indirizzo `0x48` tiene la temperatura nel registro `0x00`, in 2 by
 [Intervallo (setInterval): 5 s] impulso ──▶ leggi [I²C (i2cget · i2cset): bus 1, 0x48, registro 0x00, Blocco, 2 byte] byte ──▶ valore [Print (console.log)]
 ```
 
-La console scrive per esempio `[23, 64]`: (23 × 16 + 64 / 16) × 0,0625 = 23,25 °C (con i blocchi di [Funzioni Math](core.math) per il calcolo).
+La console scrive per esempio `[23, 64]`: (23 × 16 + 64 / 16) × 0,0625 = 23,25 °C (con i blocchi [Somma (+)](core.add), [Moltiplicazione (×)](core.multiply) e [Divisione (÷ %)](core.divide) per il calcolo).
 
 ### 2. Cosa c'è sul bus
 

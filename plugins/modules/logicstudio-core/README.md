@@ -8,6 +8,8 @@ Dalla 1.4.0 c'è la categoria **Disegno**: i blocchi **Testo · Commento** e **F
 
 Dalla 1.9.0 il vecchio **Contatore (++ −−)** è diviso in **Incrementa (++)** e **Decrementa (−−)**, e le vecchie **Funzioni stringa** in un blocco per ogni operazione: **Maiuscolo**, **Minuscolo**, **Togli spazi ai lati**, **Lunghezza testo**, **Contiene** e **Sostituisci**. I due blocchi vecchi sono obsoleti: negli schemi salvati funzionano ancora, ma non compaiono più nell'elenco dei blocchi.
 
+Dalla 1.10.0 anche le vecchie **Funzioni Math** sono divise in un blocco per ogni operazione: **Arrotonda**, **Arrotonda per difetto**, **Arrotonda per eccesso**, **Valore assoluto**, **Radice quadrata**, **Cambia segno**, **Seno**, **Coseno**, **Logaritmo naturale** ed **Esponenziale**. Il blocco vecchio è obsoleto allo stesso modo.
+
 Alcuni blocchi permettono di aggiungere porte (per esempio AND, Somma, Template, Switch · Case): si aggiungono e si tolgono nella barra delle proprietà dell'IDE.
 
 Richiede il motore `logicstudio-engine`.

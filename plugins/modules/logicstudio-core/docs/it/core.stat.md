@@ -36,7 +36,7 @@ Ogni volta che arriva un valore su un ingresso, il blocco prende l'ultimo valore
 - I valori vengono convertiti in numero con le stesse regole del blocco [Somma (+)](core.add): `"2,5"` vale 2,5; `true` vale 1 e `false` 0; **un testo vuoto e `null` valgono 0** (e quindi contano, per esempio abbassano la media).
 - **Diversamente dal blocco Somma**, i valori che non si possono convertire (`"ciao"`, un oggetto) vengono **saltati** senza errore: la media di 4, `"abc"` e 10 è 7 (cioè (4 + 10) ÷ 2).
 - Se non resta nessun numero valido, il blocco non manda niente.
-- La media può avere molti decimali (la media di 1, 2 e 2 è 1,6666666666666667): arrotondala con [Funzioni Math](core.math).
+- La media può avere molti decimali (la media di 1, 2 e 2 è 1,6666666666666667): arrotondala con [Arrotonda (Math.round)](core.round).
 
 ## Esempi
 

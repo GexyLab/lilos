@@ -37,13 +37,13 @@ Gives the value of a mathematical constant, chosen in the settings: π, τ, e, t
 
 The block sends **value** first, then the other outputs. Hidden outputs send their value anyway: show them with the **eye** in **Properties** to link them. Under the block's name, on the drawing, there is the **key** of the chosen constant (for example `pi`): you find it in the last column of the tables.
 
-The values are double-precision numbers, like all the numbers in Logic Studio and JavaScript: they have 15-17 significant digits. So a calculation can give a result slightly different from the exact one: for example the sine of 30° comes out as `0.49999999999999994`, not `0.5`. To show it rounded use [Math functions](core.math) (`round`) after a multiplication, or [Template string](core.format).
+The values are double-precision numbers, like all the numbers in Logic Studio and JavaScript: they have 15-17 significant digits. So a calculation can give a result slightly different from the exact one: for example the sine of 30° comes out as `0.49999999999999994`, not `0.5`. To show it rounded use [Round (Math.round)](core.round) after a multiplication, or [Template string](core.format).
 
 For any number that is not in the list use [Constant · Variable](core.value).
 
 ### Notes on the constants
 
-- **τ** is 2π, the full turn in radians; **one degree in radians** (`deg`) is π/180: multiply an angle in degrees by this constant to have it in radians, as `sin` and `cos` of [Math functions](core.math) want.
+- **τ** is 2π, the full turn in radians; **one degree in radians** (`deg`) is π/180: multiply an angle in degrees by this constant to have it in radians, as [Sine (Math.sin)](core.sin) and [Cosine (Math.cos)](core.cos) want.
 - The `Math` constants (π, e, `SQRT2`, `SQRT1_2`, `LN2`, `LN10`, `LOG2E`, `LOG10E`) are exactly those of JavaScript.
 - **Machine epsilon** is the distance between 1 and the next number: two numbers that differ by less than this, after a calculation, can be considered equal.
 - **Largest safe integer** is 2⁵³ − 1: beyond it, not every integer can be represented (`9007199254740993` becomes `9007199254740992`).
@@ -98,7 +98,7 @@ For the general rules (hidden inputs, Exception) see [How a block works](ide/blo
 ### 1. Sine of an angle in degrees
 
 ```
-[Constant · Variable: 30] value ──▶ a [Multiply (×)] result ──▶ value [Math functions: sin] result ──▶ value [Print (console.log)]
+[Constant · Variable: 30] value ──▶ a [Multiply (×)] result ──▶ value [Sine (Math.sin)] result ──▶ value [Print (console.log)]
 [Math constants: deg] value ──▶ b
 ```
 
@@ -131,5 +131,5 @@ First show **symbol** with the eye in Properties, and add the inputs `s` and `v`
 ## See also
 
 - [Physical constants (CODATA)](const.physics), [Astronomical and Earth constants](const.astro)
-- [Constant · Variable](core.value), [Math functions](core.math)
+- [Constant · Variable](core.value), [Sine (Math.sin)](core.sin)
 - [How a block works](ide/blocks)

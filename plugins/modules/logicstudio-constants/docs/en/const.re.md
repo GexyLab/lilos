@@ -29,7 +29,7 @@ Sends the value of **Classical electron radius** (rₑ): `2.8179403205e-15` m, w
 
 The block sends **value** first, then the other outputs. Hidden outputs send their value anyway: show them with the **eye** in **Properties** to link them.
 
-The value is a double-precision number, like all the numbers in Logic Studio and JavaScript: it has 15-17 significant digits, and a calculation can give a result slightly different from the exact one. To show it rounded use [Template string](core.format) or [Math functions](core.math) (`round`).
+The value is a double-precision number, like all the numbers in Logic Studio and JavaScript: it has 15-17 significant digits, and a calculation can give a result slightly different from the exact one. To show it rounded use [Template string](core.format) or [Round (Math.round)](core.round).
 
 For the general rules (hidden inputs, Exception) see [How a block works](ide/blocks).
 

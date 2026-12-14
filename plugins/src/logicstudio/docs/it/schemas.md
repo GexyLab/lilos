@@ -179,7 +179,7 @@ Dall'alto:
 1. **La testa**: icona e nome del blocco, e la sua descrizione se il pacchetto ne ha una.
 2. **Etichetta**: un nome tuo, al massimo 80 caratteri; vuoto vuol dire il nome del blocco. Non c'è per le porte di schema (il loro titolo è il nome della porta) né per l'oggetto di una componente (puoi comunque usare **Etichetta…** dal menu).
 3. **Componente UI**: solo per l'oggetto di una componente (**Finestra** e **Componente**). Vedi [L'oggetto di una componente](ide/components).
-4. **Impostazioni**: quelle del blocco. Alcune compaiono solo con certe scelte (per esempio **Decimali (arrotonda)** di **Funzioni Math** solo con **arrotonda**). I tipi di controllo:
+4. **Impostazioni**: quelle del blocco. Alcune compaiono solo con certe scelte (per esempio **Raggio degli angoli** di **Forma** solo con **Rettangolo arrotondato**). I tipi di controllo:
 
 | Controllo | Come si usa |
 |---|---|

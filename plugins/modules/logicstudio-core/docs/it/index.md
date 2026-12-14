@@ -26,7 +26,7 @@ Gli altri blocchi arrivano con altri pacchetti: [Liste e matrici](logicstudio-co
 
 Il vecchio blocco unico [Cast (converti tipo)](core.convert) è obsoleto: negli schemi salvati funziona ancora, ma non compare più nell'elenco.
 
-I vecchi blocchi unici [Contatore (++ −−)](core.counter) e [Funzioni stringa](core.text) sono obsoleti allo stesso modo: sono stati sostituiti da [Incrementa (++)](core.increment) e [Decrementa (−−)](core.decrement), e da un blocco per ogni operazione sui testi.
+I vecchi blocchi unici [Contatore (++ −−)](core.counter), [Funzioni stringa](core.text) e [Funzioni Math](core.math) (obsoleto dalla 1.10.0) sono obsoleti allo stesso modo: sono stati sostituiti da [Incrementa (++)](core.increment) e [Decrementa (−−)](core.decrement), da un blocco per ogni operazione sui testi e da un blocco per ogni funzione matematica.
 
 ### Logica
 
@@ -55,7 +55,16 @@ I vecchi blocchi unici [Contatore (++ −−)](core.counter) e [Funzioni stringa
 | [Moltiplicazione (×)](core.multiply) | Moltiplica due o più numeri. |
 | [Divisione (÷ %)](core.divide) | a ÷ b, con il resto. |
 | [Min · Max · Avg](core.stat) | Il più piccolo, il più grande o la media di due o più numeri. |
-| [Funzioni Math](core.math) | Arrotonda, valore assoluto, radice, cambia segno, seno, coseno, logaritmo, esponenziale. |
+| [Arrotonda (Math.round)](core.round) | Arrotonda al numero più vicino, con i decimali che scegli. |
+| [Arrotonda per difetto (Math.floor)](core.floor) | All'intero più piccolo o uguale. |
+| [Arrotonda per eccesso (Math.ceil)](core.ceil) | All'intero più grande o uguale. |
+| [Valore assoluto (Math.abs)](core.abs) | Toglie il segno. |
+| [Radice quadrata (Math.sqrt)](core.sqrt) | La radice quadrata. |
+| [Cambia segno (−x)](core.negate) | Il numero con il segno opposto. |
+| [Seno (Math.sin)](core.sin) | Il seno di un angolo in radianti. |
+| [Coseno (Math.cos)](core.cos) | Il coseno di un angolo in radianti. |
+| [Logaritmo naturale (Math.log)](core.ln) | Il logaritmo in base *e*. |
+| [Esponenziale (Math.exp)](core.exp) | *e* elevato al numero. |
 | [Clamp (limita)](core.clamp) | Tiene un numero tra un minimo e un massimo. |
 | [Incrementa (++)](core.increment) | Un numero che sale a ogni impulso; si azzera o si imposta. |
 | [Decrementa (−−)](core.decrement) | Un numero che scende a ogni impulso; si azzera o si imposta. |

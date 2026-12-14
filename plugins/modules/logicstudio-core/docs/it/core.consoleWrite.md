@@ -54,7 +54,7 @@ Come vengono scritti i valori:
 | oggetto | su una riga: `{"a":1,"b":[1,2]}` | su più righe, rientrato di due spazi |
 | lista | su una riga: `[1,2]` | su più righe, rientrato di due spazi |
 
-I numeri sono scritti come li calcola il computer: `0.1 + 0.2` dà `0.30000000000000004`. Per un numero con pochi decimali usa prima [Funzioni Math](core.math) con **arrotonda**.
+I numeri sono scritti come li calcola il computer: `0.1 + 0.2` dà `0.30000000000000004`. Per un numero con pochi decimali usa prima [Arrotonda (Math.round)](core.round).
 
 ### Livello e registro
 

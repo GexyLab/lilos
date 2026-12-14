@@ -65,6 +65,6 @@ Gli errori (un valore che non è un numero, un'unità sconosciuta, due unità di
 
 ## Vedi anche
 
-- [Funzioni Math](core.math) per arrotondare e per seno e coseno (in radianti: vedi [Angolo](unit.angle))
+- [Arrotonda (Math.round)](core.round) per arrotondare; [Seno (Math.sin)](core.sin) e [Coseno (Math.cos)](core.cos) per seno e coseno (in radianti: vedi [Angolo](unit.angle))
 - [Componenti UI standard](logicstudio-ui) per mostrare le misure in una finestra
 - [Come funziona un blocco](ide/blocks)

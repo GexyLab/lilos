@@ -179,7 +179,7 @@ From the top:
 1. **The head**: icon and name of the block, and its description if the package has one.
 2. **Label**: a name of yours, at most 80 characters; empty means the name of the block. It is not there for the schema ports (their title is the name of the port) nor for the object of a component (you can still use **Label…** from the menu).
 3. **UI component**: only for the object of a component (**Window** and **Component**). See [The object of a component](ide/components).
-4. **Settings**: those of the block. Some appear only with certain choices (for example **Decimals (round)** of **Math functions** only with **round**). The kinds of control:
+4. **Settings**: those of the block. Some appear only with certain choices (for example **Corner radius** of **Shape** only with **Rounded rectangle**). The kinds of control:
 
 | Control | How to use it |
 |---|---|

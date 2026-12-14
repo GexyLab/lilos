@@ -42,7 +42,7 @@ Every time a value arrives on an input, the Add (+) block recalculates the total
 | `"ciao"`, `"12 kg"`, `"1.234,5"`, an object | not a number: error |
 
 - If even a single value cannot be converted, the block sends nothing on **result** and sends the message «Serve un numero» ("A number is needed") on **Exception**.
-- Calculations use the decimal numbers of the computer, which sometimes give results like 0.1 + 0.2 = 0.30000000000000004. To show them, round them with [Math functions](core.math).
+- Calculations use the decimal numbers of the computer, which sometimes give results like 0.1 + 0.2 = 0.30000000000000004. To show them, round them with [Round (Math.round)](core.round).
 - `"Infinity"` is infinity, and infinity plus any number stays infinity.
 
 ## Examples

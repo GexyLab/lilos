@@ -70,6 +70,6 @@ Questo blocco non ha errori suoi.
 ## Vedi anche
 
 - [Min · Max · Avg](core.stat) per il più piccolo o il più grande di più numeri
-- [Funzioni Math](core.math) per arrotondare
+- [Arrotonda (Math.round)](core.round) per arrotondare
 - [Confronto (== ≠ < >)](core.compare) per sapere se un numero è fuori dai limiti
 - [Come funziona un blocco](ide/blocks)

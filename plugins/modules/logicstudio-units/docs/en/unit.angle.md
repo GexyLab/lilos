@@ -35,7 +35,7 @@ The result is rounded to **12 significant digits**, so the small errors of the c
 The units are chosen in Properties. To choose them while the program runs (from a menu, from a file) use [Convert (from · to)](unit.convert).
 
 - 1 turn = 360° = 2π rad = 400 gon; 1° = 60′; 1′ = 60″.
-- Sine and cosine of [Math functions](core.math) want the angle **in radians**: for an angle in degrees put this block before them, from **°** to **rad**.
+- [Sine (Math.sin)](core.sin) and [Cosine (Math.cos)](core.cos) want the angle **in radians**: for an angle in degrees put this block before them, from **°** to **rad**.
 
 ## The units
 

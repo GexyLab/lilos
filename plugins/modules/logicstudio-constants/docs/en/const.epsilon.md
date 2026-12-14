@@ -27,7 +27,7 @@ Sends the value of **Machine epsilon (Number.EPSILON)** (ε): `2.220446049250313
 
 The block sends **value** first, then the other outputs. Hidden outputs send their value anyway: show them with the **eye** in **Properties** to link them.
 
-The value is a double-precision number, like all the numbers in Logic Studio and JavaScript: it has 15-17 significant digits, and a calculation can give a result slightly different from the exact one. To show it rounded use [Template string](core.format) or [Math functions](core.math) (`round`).
+The value is a double-precision number, like all the numbers in Logic Studio and JavaScript: it has 15-17 significant digits, and a calculation can give a result slightly different from the exact one. To show it rounded use [Template string](core.format) or [Round (Math.round)](core.round).
 
 **Note.** It is the distance between 1 and the next number: two numbers that differ by less than this, after a calculation, can be considered equal.
 

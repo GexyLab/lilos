@@ -70,6 +70,6 @@ Con **log₁₀ x** scrive `3`.
 
 - [Esponenziali](fn.exp) per la funzione inversa
 - [Potenze e radici](fn.power) per xⁿ e ⁿ√x
-- [Funzioni Math](core.math) per le altre funzioni dei numeri
+- [Logaritmo naturale (Math.log)](core.ln) e [Esponenziale (Math.exp)](core.exp) per i casi semplici
 - [Funzioni e derivate](logicstudio-functions), la sintassi delle espressioni e tutti i blocchi
 - [Come funziona un blocco](ide/blocks)

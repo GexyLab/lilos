@@ -29,7 +29,7 @@ Sends the value of **Newtonian constant of gravitation** (G): `6.6743e-11` m³/(
 
 The block sends **value** first, then the other outputs. Hidden outputs send their value anyway: show them with the **eye** in **Properties** to link them.
 
-The value is a double-precision number, like all the numbers in Logic Studio and JavaScript: it has 15-17 significant digits, and a calculation can give a result slightly different from the exact one. To show it rounded use [Template string](core.format) or [Math functions](core.math) (`round`).
+The value is a double-precision number, like all the numbers in Logic Studio and JavaScript: it has 15-17 significant digits, and a calculation can give a result slightly different from the exact one. To show it rounded use [Template string](core.format) or [Round (Math.round)](core.round).
 
 **Note.** The uncertainty is the CODATA standard one, in the same unit as the value: G is `6.6743e-11` with uncertainty `1.5e-15`, also written 6.674 30(15) × 10⁻¹¹.
 

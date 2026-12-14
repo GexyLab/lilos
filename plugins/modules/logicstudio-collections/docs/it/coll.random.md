@@ -65,5 +65,5 @@ Con la lista `[]` ogni estrazione dà, nella console principale, «Random: Lista
 ## Vedi anche
 
 - [Leggi lista[i]](coll.get), [Rimuovi (splice)](coll.removeAt), [Range](coll.range)
-- [Funzioni Math](core.math)
+- [Arrotonda (Math.round)](core.round)
 - [Come funziona un blocco](ide/blocks)

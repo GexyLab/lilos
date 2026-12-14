@@ -54,7 +54,7 @@ The TMP102 at address `0x48` keeps the temperature in register `0x00`, in 2 byte
 [Interval (setInterval): 5 s] pulse ──▶ read [I²C (i2cget · i2cset): bus 1, 0x48, register 0x00, Block, 2 bytes] bytes ──▶ value [Print (console.log)]
 ```
 
-The console writes for example `[23, 64]`: (23 × 16 + 64 / 16) × 0.0625 = 23.25 °C (with the [Math functions](core.math) blocks for the calculation).
+The console writes for example `[23, 64]`: (23 × 16 + 64 / 16) × 0.0625 = 23.25 °C (with the [Add (+)](core.add), [Multiply (×)](core.multiply) and [Divide (÷ %)](core.divide) blocks for the calculation).
 
 ### 2. What is on the bus
 

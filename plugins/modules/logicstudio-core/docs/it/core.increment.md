@@ -43,7 +43,7 @@ Cose da sapere:
 - Su **più** e **azzera** conta solo **che** arrivi qualcosa, non **cosa**: anche `false` o `0` fanno salire il conteggio.
 - Con **imposta** conta il valore: se non è un numero (per esempio un testo come `abc`) il blocco manda un errore su **Exception** e il conteggio resta com'era.
 - Non c'è un limite: il conteggio può salire quanto vuoi. Per tenerlo tra due valori, metti dopo un blocco [Clamp (limita)](core.clamp) (che però limita solo quello che esce, non il conteggio interno).
-- Con un **Passo** con i decimali si accumulano piccoli scarti: partendo da 10 con passo 0,1, dopo quattro **più** il conteggio è 10,399999999999999. Arrotonda con [Funzioni Math](core.math) prima di mostrarlo.
+- Con un **Passo** con i decimali si accumulano piccoli scarti: partendo da 10 con passo 0,1, dopo quattro **più** il conteggio è 10,399999999999999. Arrotonda con [Arrotonda (Math.round)](core.round) prima di mostrarlo.
 - Con un **Passo** negativo, **più** fa scendere il conteggio.
 - Se lasci vuoto il **Passo**, vale 0 (il conteggio non cambia). Se lasci vuoto **Parte da**, il conteggio parte da 0: il primo **più** dà il Passo.
 - Ogni blocco ha il suo conteggio: [Incrementa (++)](core.increment) e [Decrementa (−−)](core.decrement) non lo condividono. Per portare un conteggio a un valore deciso da un altro blocco (un campo numerico, una [Costante · Variabile](core.value)…), mostra **imposta** e collegala.

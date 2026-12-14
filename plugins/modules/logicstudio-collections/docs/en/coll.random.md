@@ -65,5 +65,5 @@ With the list `[]` every draw gives, in the main console, Â«Random: Lista vuotaÂ
 ## See also
 
 - [Get list[i]](coll.get), [Remove (splice)](coll.removeAt), [Range](coll.range)
-- [Math functions](core.math)
+- [Round (Math.round)](core.round)
 - [How a block works](ide/blocks)

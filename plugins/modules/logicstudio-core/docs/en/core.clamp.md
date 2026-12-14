@@ -70,6 +70,6 @@ This block has no errors of its own.
 ## See also
 
 - [Min · Max · Avg](core.stat) for the smallest or the largest of several numbers
-- [Math functions](core.math) to round
+- [Round (Math.round)](core.round) to round
 - [Compare (== != < >)](core.compare) to know if a number is outside the limits
 - [How a block works](ide/blocks)

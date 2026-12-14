@@ -40,7 +40,7 @@ A ogni angolo che arriva il blocco calcola la funzione e manda il risultato su *
 - Gli **angoli retti sono esatti**: sin 180° dà `0` e non `1.22e-16`, cos 90° dà `0`. Per questo tan 90° è un **errore** e non un numero enorme (`1.6e16`). Vale per gradi, gradi centesimali e giri; in radianti solo per 0 (π non si scrive esattamente).
 - Il risultato è arrotondato a **15 cifre significative**.
 - Se il numero ha più giri (450° è 90° più un giro intero) il blocco lo tratta bene: tan 450° è un errore come tan 90°.
-- Il blocco [Funzioni Math](core.math) fa seno e coseno solo in radianti; questo lavora nell'unità scelta.
+- I blocchi [Seno (Math.sin)](core.sin) e [Coseno (Math.cos)](core.cos) lavorano solo in radianti; questo lavora nell'unità scelta.
 
 ## Esempi
 
@@ -80,6 +80,6 @@ Funzione **cot**, angolo 30: scrive `1.73205080756888`.
 - [Funzioni inverse (Math.asin, Math.acos…)](trig.inverse) per tornare dal valore all'angolo
 - [Funzioni iperboliche (Math.sinh, Math.cosh…)](trig.hyperbolic)
 - [Converti e normalizza angolo](trig.convert) per cambiare l'unità di un angolo
-- [Funzioni Math](core.math) per seno e coseno in radianti
+- [Seno (Math.sin)](core.sin) e [Coseno (Math.cos)](core.cos) per seno e coseno in radianti
 - [Trigonometria](logicstudio-trig), tutti i blocchi
 - [Come funziona un blocco](ide/blocks)

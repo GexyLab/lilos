@@ -39,7 +39,7 @@ Dà il valore di una costante astronomica o della Terra, scelta nelle impostazio
 
 All'avvio il blocco manda prima di tutto **valore**, poi le altre uscite. Le uscite nascoste mandano lo stesso il loro valore: mostrale con l'**occhio** nelle **Proprietà** per collegarle. Sotto il nome del blocco, nel disegno, compare la **chiave** della costante scelta (per esempio `au`): la trovi nell'ultima colonna delle tabelle.
 
-I valori sono numeri a doppia precisione, come tutti i numeri di Logic Studio e di JavaScript: hanno 15-17 cifre significative. Un calcolo può quindi dare un risultato leggermente diverso da quello esatto: per esempio il seno di 30° esce `0.49999999999999994` e non `0.5`. Per mostrarlo arrotondato usa [Funzioni Math](core.math) (`round`) dopo una moltiplicazione, o [Template (formatta)](core.format).
+I valori sono numeri a doppia precisione, come tutti i numeri di Logic Studio e di JavaScript: hanno 15-17 cifre significative. Un calcolo può quindi dare un risultato leggermente diverso da quello esatto: per esempio il seno di 30° esce `0.49999999999999994` e non `0.5`. Per mostrarlo arrotondato usa [Arrotonda (Math.round)](core.round) dopo una moltiplicazione, o [Template (formatta)](core.format).
 
 Per un numero qualsiasi che non è in elenco usa [Costante · Variabile](core.value).
 

@@ -44,7 +44,7 @@ If even a single item is not, the output is «Serve un numero in ogni elemento»
 
 Beware of texts with thousands: only the **first** comma becomes a dot. `"1,000"` is worth 1 (not a thousand) and `"1.000,5"` is not a number.
 
-The result is not rounded: `[0.1, 0.2]` added give `0.30000000000000004`, as in every floating-point calculation on the computer. Round with [Math functions](core.math) if needed. Huge numbers can give `Infinity`.
+The result is not rounded: `[0.1, 0.2]` added give `0.30000000000000004`, as in every floating-point calculation on the computer. Round with [Round (Math.round)](core.round) if needed. Huge numbers can give `Infinity`.
 
 ## Examples
 

@@ -90,5 +90,5 @@ Label, value and unit are normal text, read in a row by a screen reader. When th
 ## See also
 
 - [Label](ui.label), [Gauge](ui.gauge), [Progress bar](ui.progress)
-- [Cast to number (Number())](core.toNumber), [Math functions](core.math) to round before showing
+- [Cast to number (Number())](core.toNumber), [Round (Math.round)](core.round) to round before showing
 - [Standard UI components](logicstudio-ui)

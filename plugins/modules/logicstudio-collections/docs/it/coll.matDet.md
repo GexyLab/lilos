@@ -50,7 +50,7 @@ Scrive `-2` (1×4 − 2×3).
 Un sistema di equazioni lineari ha una soluzione sola quando il determinante della matrice dei coefficienti non è 0:
 
 ```
-[Costante · Variabile (JSON): [[2,1],[1,3]]] valore ──▶ matrice [Det] determinante ──▶ valore [Funzioni Math: valore assoluto] risultato ──▶ a [Confronto (== ≠ < >): a > b] risultato ──▶ accesa [Spia]
+[Costante · Variabile (JSON): [[2,1],[1,3]]] valore ──▶ matrice [Det] determinante ──▶ valore [Valore assoluto (Math.abs)] risultato ──▶ a [Confronto (== ≠ < >): a > b] risultato ──▶ accesa [Spia]
                                                                                                           [Costante · Variabile: 1e-9] valore ──▶ b
 ```
 
@@ -69,5 +69,5 @@ Il determinante è 5: la [Spia](ui.lamp) si accende.
 ## Vedi anche
 
 - [A × B](coll.matMultiply), [Identità (eye)](coll.matIdentity), [Transpose](coll.matTranspose)
-- [Funzioni Math](core.math), [Confronto (== ≠ < >)](core.compare)
+- [Valore assoluto (Math.abs)](core.abs), [Confronto (== ≠ < >)](core.compare)
 - [Come funziona un blocco](ide/blocks)

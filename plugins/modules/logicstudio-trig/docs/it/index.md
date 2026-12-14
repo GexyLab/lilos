@@ -59,11 +59,11 @@ Un progetto che usa questi blocchi su un lilOS dove il pacchetto non c'è mostra
 
 ## Le funzioni di Math vogliono i radianti
 
-Il blocco [Funzioni Math](core.math) del pacchetto di base calcola seno e coseno di un angolo **in radianti**. I blocchi di questo pacchetto lavorano invece nell'unità che scegli (gradi di serie), con le altre funzioni e gli angoli retti esatti. Anche [Angolo](unit.angle), del pacchetto [Grandezze e unità](logicstudio-units), converte gli angoli (e anche i primi e i secondi d'arco).
+I blocchi [Seno (Math.sin)](core.sin) e [Coseno (Math.cos)](core.cos) del pacchetto di base calcolano seno e coseno di un angolo **in radianti**. I blocchi di questo pacchetto lavorano invece nell'unità che scegli (gradi di serie), con le altre funzioni e gli angoli retti esatti. Anche [Angolo](unit.angle), del pacchetto [Grandezze e unità](logicstudio-units), converte gli angoli (e anche i primi e i secondi d'arco).
 
 ## Vedi anche
 
-- [Funzioni Math](core.math) per arrotondare e per seno e coseno in radianti
+- [Arrotonda (Math.round)](core.round) per arrotondare; [Seno (Math.sin)](core.sin) e [Coseno (Math.cos)](core.cos) per seno e coseno in radianti
 - [Angolo](unit.angle) per convertire gli angoli (pacchetto [Grandezze e unità](logicstudio-units))
 - [Geometria solida](logicstudio-solid) per le figure nello spazio e le coordinate sferiche e cilindriche ([Coordinate](solid.coords))
 - [Come funziona un blocco](ide/blocks)

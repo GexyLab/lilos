@@ -44,7 +44,7 @@ Se anche un solo elemento non lo è, esce «Serve un numero in ogni elemento» e
 
 Attenzione ai testi con le migliaia: solo la **prima** virgola diventa un punto. `"1,000"` vale 1 (non mille) e `"1.000,5"` non è un numero.
 
-Il risultato non viene arrotondato: `[0.1, 0.2]` sommati danno `0.30000000000000004`, come in ogni calcolo con la virgola sul computer. Arrotonda con [Funzioni Math](core.math) se serve. Numeri enormi possono dare `Infinity`.
+Il risultato non viene arrotondato: `[0.1, 0.2]` sommati danno `0.30000000000000004`, come in ogni calcolo con la virgola sul computer. Arrotonda con [Arrotonda (Math.round)](core.round) se serve. Numeri enormi possono dare `Infinity`.
 
 ## Esempi
 

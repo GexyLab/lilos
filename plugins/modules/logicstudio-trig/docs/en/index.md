@@ -59,11 +59,11 @@ A project that uses these blocks on a lilOS without the package shows the blocks
 
 ## Math functions want radians
 
-The [Math functions](core.math) block of the core package computes sine and cosine of an angle **in radians**. The blocks of this package instead work in the unit you choose (degrees by default), with the other functions and exact right angles. [Angle](unit.angle), of the [Quantities and units](logicstudio-units) package, also converts angles (and arcminutes and arcseconds too).
+The [Sine (Math.sin)](core.sin) and [Cosine (Math.cos)](core.cos) blocks of the core package compute the sine and cosine of an angle **in radians**. The blocks of this package instead work in the unit you choose (degrees by default), with the other functions and exact right angles. [Angle](unit.angle), of the [Quantities and units](logicstudio-units) package, also converts angles (and arcminutes and arcseconds too).
 
 ## See also
 
-- [Math functions](core.math) to round and for sine and cosine in radians
+- [Round (Math.round)](core.round) to round; [Sine (Math.sin)](core.sin) and [Cosine (Math.cos)](core.cos) for sine and cosine in radians
 - [Angle](unit.angle) to convert angles (package [Quantities and units](logicstudio-units))
 - [Solid geometry](logicstudio-solid) for shapes in space and spherical and cylindrical coordinates ([Coordinates](solid.coords))
 - [How a block works](ide/blocks)

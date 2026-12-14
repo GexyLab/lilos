@@ -54,7 +54,7 @@ How values are written:
 | object | on one line: `{"a":1,"b":[1,2]}` | on several lines, indented by two spaces |
 | list | on one line: `[1,2]` | on several lines, indented by two spaces |
 
-Numbers are written the way the computer calculates them: `0.1 + 0.2` gives `0.30000000000000004`. For a number with few decimals, first use [Math functions](core.math) with **round**.
+Numbers are written the way the computer calculates them: `0.1 + 0.2` gives `0.30000000000000004`. For a number with few decimals, first use [Round (Math.round)](core.round).
 
 ### Level and log
 

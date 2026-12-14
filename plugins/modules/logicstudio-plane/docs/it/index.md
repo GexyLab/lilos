@@ -83,7 +83,7 @@ Gli errori (un valore che non è un punto, due punti uguali per una retta, tre p
 
 ## Vedi anche
 
-- [Funzioni Math](core.math) per radici, potenze e arrotondamenti
+- [Radice quadrata (Math.sqrt)](core.sqrt) e [Arrotonda (Math.round)](core.round) per radici e arrotondamenti
 - [Geometria solida](logicstudio-solid) per i solidi e la geometria nello spazio
 - [Trigonometria](logicstudio-trig) per le funzioni trigonometriche, gli angoli e i triangoli
 - [Grandezze e unità](logicstudio-units) per cambiare le unità di misura

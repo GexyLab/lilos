@@ -37,13 +37,13 @@ Dà il valore di una costante matematica, scelta nelle impostazioni: π, τ, e, 
 
 All'avvio il blocco manda prima di tutto **valore**, poi le altre uscite. Le uscite nascoste mandano lo stesso il loro valore: mostrale con l'**occhio** nelle **Proprietà** per collegarle. Sotto il nome del blocco, nel disegno, compare la **chiave** della costante scelta (per esempio `pi`): la trovi nell'ultima colonna delle tabelle.
 
-I valori sono numeri a doppia precisione, come tutti i numeri di Logic Studio e di JavaScript: hanno 15-17 cifre significative. Un calcolo può quindi dare un risultato leggermente diverso da quello esatto: per esempio il seno di 30° esce `0.49999999999999994` e non `0.5`. Per mostrarlo arrotondato usa [Funzioni Math](core.math) (`round`) dopo una moltiplicazione, o [Template (formatta)](core.format).
+I valori sono numeri a doppia precisione, come tutti i numeri di Logic Studio e di JavaScript: hanno 15-17 cifre significative. Un calcolo può quindi dare un risultato leggermente diverso da quello esatto: per esempio il seno di 30° esce `0.49999999999999994` e non `0.5`. Per mostrarlo arrotondato usa [Arrotonda (Math.round)](core.round) dopo una moltiplicazione, o [Template (formatta)](core.format).
 
 Per un numero qualsiasi che non è in elenco usa [Costante · Variabile](core.value).
 
 ### Note sulle costanti
 
-- **τ** è 2π, il giro completo in radianti; **un grado in radianti** (`deg`) è π/180: moltiplica un angolo in gradi per questa costante per averlo in radianti, come vogliono `sin` e `cos` di [Funzioni Math](core.math).
+- **τ** è 2π, il giro completo in radianti; **un grado in radianti** (`deg`) è π/180: moltiplica un angolo in gradi per questa costante per averlo in radianti, come vogliono [Seno (Math.sin)](core.sin) e [Coseno (Math.cos)](core.cos).
 - Le costanti di `Math` (π, e, `SQRT2`, `SQRT1_2`, `LN2`, `LN10`, `LOG2E`, `LOG10E`) sono proprio quelle di JavaScript.
 - **Epsilon di macchina** è la distanza tra 1 e il numero successivo: due numeri che differiscono meno di così, dopo un calcolo, si possono considerare uguali.
 - **Intero sicuro più grande** è 2⁵³ − 1: oltre, gli interi non sono più tutti rappresentabili (`9007199254740993` diventa `9007199254740992`).
@@ -98,7 +98,7 @@ Per le regole generali (ingressi nascosti, Exception) vedi [Come funziona un blo
 ### 1. Seno di un angolo in gradi
 
 ```
-[Costante · Variabile: 30] valore ──▶ a [Moltiplicazione (×)] risultato ──▶ valore [Funzioni Math: sin] risultato ──▶ valore [Print (console.log)]
+[Costante · Variabile: 30] valore ──▶ a [Moltiplicazione (×)] risultato ──▶ valore [Seno (Math.sin)] risultato ──▶ valore [Print (console.log)]
 [Costanti matematiche: deg] valore ──▶ b
 ```
 
@@ -131,5 +131,5 @@ Mostra prima **simbolo** con l'occhio nelle Proprietà, e aggiungi al [Template 
 ## Vedi anche
 
 - [Costanti fisiche (CODATA)](const.physics), [Costanti astronomiche e della Terra](const.astro)
-- [Costante · Variabile](core.value), [Funzioni Math](core.math)
+- [Costante · Variabile](core.value), [Seno (Math.sin)](core.sin)
 - [Come funziona un blocco](ide/blocks)

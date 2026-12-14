@@ -90,6 +90,6 @@ Function **sinh**, x = 1000: error `sinh(1000) è troppo grande`.
 
 - [Trigonometric functions (Math.sin, Math.cos…)](trig.fn) for the functions of an angle
 - [Inverse functions (Math.asin, Math.acos…)](trig.inverse)
-- [Math functions](core.math) for logarithm and exponential
+- [Natural logarithm (Math.log)](core.ln) and [Exponential (Math.exp)](core.exp) for logarithm and exponential
 - [Trigonometry](logicstudio-trig), all the blocks
 - [How a block works](ide/blocks)

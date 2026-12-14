@@ -90,5 +90,5 @@ Etichetta, valore e unità sono testo normale, letto in fila da un lettore di sc
 ## Vedi anche
 
 - [Etichetta](ui.label), [Indicatore](ui.gauge), [Barra di avanzamento](ui.progress)
-- [Cast in numero (Number())](core.toNumber), [Funzioni Math](core.math) per arrotondare prima di mostrare
+- [Cast in numero (Number())](core.toNumber), [Arrotonda (Math.round)](core.round) per arrotondare prima di mostrare
 - [Componenti UI standard](logicstudio-ui)

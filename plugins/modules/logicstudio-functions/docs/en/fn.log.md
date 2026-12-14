@@ -70,6 +70,6 @@ With **log₁₀ x** it writes `3`.
 
 - [Exponentials](fn.exp) for the inverse function
 - [Powers and roots](fn.power) for xⁿ and ⁿ√x
-- [Math functions](core.math) for the other functions of numbers
+- [Natural logarithm (Math.log)](core.ln) and [Exponential (Math.exp)](core.exp) for the simple cases
 - [Functions and derivatives](logicstudio-functions), the syntax of the expressions and all the blocks
 - [How a block works](ide/blocks)

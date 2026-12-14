@@ -74,6 +74,6 @@ Writes `-1` (the solutions of `2x² − 4x − 6 = 0` are −1 and 3; **Δ** = 6
 
 - [Polynomial: value and roots](fn.poly) for higher degrees
 - [Solve f(x) = 0](fn.solve) for any function
-- [Math functions](core.math) for simple calculations
+- [Square root (Math.sqrt)](core.sqrt) for simple calculations
 - [Functions and derivatives](logicstudio-functions), the syntax of the expressions and all the blocks
 - [How a block works](ide/blocks)

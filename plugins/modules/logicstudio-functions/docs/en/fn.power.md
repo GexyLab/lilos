@@ -79,6 +79,6 @@ Operation **ⁿ√x**: **x** = 27, **n** = 3 gives `3`; **x** = −27, **n** = 3
 
 - [Exponentials](fn.exp) for eˣ, 2ˣ, 10ˣ and aˣ
 - [Logarithms](fn.log) for the inverse operation
-- [Math functions](core.math) for the other functions of numbers
+- [Square root (Math.sqrt)](core.sqrt) for the simple root
 - [Functions and derivatives](logicstudio-functions), the syntax of the expressions and all the blocks
 - [How a block works](ide/blocks)

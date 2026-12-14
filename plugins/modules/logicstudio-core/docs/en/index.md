@@ -26,7 +26,7 @@ The other blocks come with other packages: [Lists and matrices](logicstudio-coll
 
 The old single block [Type cast](core.convert) is obsolete: in saved schemas it still works, but it no longer appears in the list.
 
-The old single blocks [Counter (++ −−)](core.counter) and [String functions](core.text) are obsolete in the same way: they have been replaced by [Increment (++)](core.increment) and [Decrement (−−)](core.decrement), and by one block for each operation on texts.
+The old single blocks [Counter (++ −−)](core.counter), [String functions](core.text) and [Math functions](core.math) (obsolete since 1.10.0) are obsolete in the same way: they have been replaced by [Increment (++)](core.increment) and [Decrement (−−)](core.decrement), by one block for each operation on texts and by one block for each math function.
 
 ### Logic
 
@@ -55,7 +55,16 @@ The old single blocks [Counter (++ −−)](core.counter) and [String functions]
 | [Multiply (×)](core.multiply) | Multiplies two or more numbers. |
 | [Divide (÷ %)](core.divide) | a ÷ b, with the remainder. |
 | [Min · Max · Avg](core.stat) | The smallest, the largest or the average of two or more numbers. |
-| [Math functions](core.math) | Round, absolute value, square root, change sign, sine, cosine, logarithm, exponential. |
+| [Round (Math.round)](core.round) | Rounds to the nearest number, with the decimals you choose. |
+| [Round down (Math.floor)](core.floor) | To the largest whole number less than or equal. |
+| [Round up (Math.ceil)](core.ceil) | To the smallest whole number greater than or equal. |
+| [Absolute value (Math.abs)](core.abs) | Removes the sign. |
+| [Square root (Math.sqrt)](core.sqrt) | The square root. |
+| [Negate (−x)](core.negate) | The number with the opposite sign. |
+| [Sine (Math.sin)](core.sin) | The sine of an angle in radians. |
+| [Cosine (Math.cos)](core.cos) | The cosine of an angle in radians. |
+| [Natural logarithm (Math.log)](core.ln) | The logarithm to base *e*. |
+| [Exponential (Math.exp)](core.exp) | *e* raised to the number. |
 | [Clamp](core.clamp) | Keeps a number between a minimum and a maximum. |
 | [Increment (++)](core.increment) | A number that goes up at every pulse; it resets or is set. |
 | [Decrement (−−)](core.decrement) | A number that goes down at every pulse; it resets or is set. |

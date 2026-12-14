@@ -74,6 +74,6 @@ Scrive `-1` (le soluzioni di `2x² − 4x − 6 = 0` sono −1 e 3; **Δ** = 64)
 
 - [Polinomio: valore e radici](fn.poly) per gradi più alti
 - [Risolvi f(x) = 0](fn.solve) per qualsiasi funzione
-- [Funzioni Math](core.math) per i calcoli semplici
+- [Radice quadrata (Math.sqrt)](core.sqrt) per i calcoli semplici
 - [Funzioni e derivate](logicstudio-functions), la sintassi delle espressioni e tutti i blocchi
 - [Come funziona un blocco](ide/blocks)

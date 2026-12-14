@@ -55,6 +55,21 @@ const counter = (type, label, port, portLabel, sign) => ({
   },
 });
 
+/** Decimals of Arrotonda: a whole number from 0 to 10 (empty = 0). */
+const decimalsOf = c => Math.min(10, Math.max(0, Math.round(num(c.decimals ?? 0)) || 0));
+
+/**
+ * A Math function: the number that arrives (converted as in Somma), changed by fn, on «risultato».
+ * A value that is not a number gives NaN, not an error (as the old Funzioni Math).
+ */
+const unary = (type, label, fn, config) => ({
+  type, version: 1, category: 'math', icon: 'calculator', label,
+  inputs: [{ name: 'value', type: 'number', label: L('value', 'valore') }],
+  outputs: [{ name: 'result', type: 'number', label: L('result', 'risultato') }],
+  ...(config ? { config } : {}),
+  run: ({ value }, b) => ({ result: fn(num(value), b.config) }),
+});
+
 /** A string function: the text that arrives (written as text), changed by fn, on «risultato». */
 const textFn = (type, label, to, fn, config) => ({
   type, version: 1, category: 'text', icon: 'text', label,
@@ -319,8 +334,23 @@ export const blocks = [
       return { result: op === 'min' ? Math.min(...ns) : op === 'max' ? Math.max(...ns) : ns.reduce((s, n) => s + n, 0) / ns.length };
     },
   },
+  // ---- Math functions: one block per operation
+  unary('core.round', L('Round (Math.round)', 'Arrotonda (Math.round)'), (n, c) => { const f = 10 ** decimalsOf(c); return Math.round(n * f) / f; },
+    [{ key: 'decimals', type: 'number', default: 0, min: 0, max: 10, label: L('Decimals', 'Decimali') }]),
+  unary('core.floor', L('Round down (Math.floor)', 'Arrotonda per difetto (Math.floor)'), Math.floor),
+  unary('core.ceil', L('Round up (Math.ceil)', 'Arrotonda per eccesso (Math.ceil)'), Math.ceil),
+  unary('core.abs', L('Absolute value (Math.abs)', 'Valore assoluto (Math.abs)'), Math.abs),
+  unary('core.sqrt', L('Square root (Math.sqrt)', 'Radice quadrata (Math.sqrt)'), Math.sqrt),
+  unary('core.negate', L('Negate (−x)', 'Cambia segno (−x)'), n => -n),
+  unary('core.sin', L('Sine (Math.sin)', 'Seno (Math.sin)'), Math.sin),
+  unary('core.cos', L('Cosine (Math.cos)', 'Coseno (Math.cos)'), Math.cos),
+  unary('core.ln', L('Natural logarithm (Math.log)', 'Logaritmo naturale (Math.log)'), Math.log),
+  unary('core.exp', L('Exponential (Math.exp)', 'Esponenziale (Math.exp)'), Math.exp),
   {
+    // Obsolete (core 1.10.0): replaced by the ten blocks above. Kept so that saved schemas still run;
+    // the palette no longer shows it.
     type: 'core.math', version: 1, category: 'math', icon: 'calculator', label: L('Math functions', 'Funzioni Math'),
+    obsolete: L('Replaced by one block per operation: Round, Round down, Round up, Absolute value, Square root, Negate, Sine, Cosine, Natural logarithm and Exponential.', 'Sostituito da un blocco per ogni operazione: Arrotonda, Arrotonda per difetto, Arrotonda per eccesso, Valore assoluto, Radice quadrata, Cambia segno, Seno, Coseno, Logaritmo naturale ed Esponenziale.'),
     inputs: [{ name: 'value', type: 'number', label: L('value', 'valore') }],
     outputs: [{ name: 'result', type: 'number', label: L('result', 'risultato') }],
     config: [
@@ -776,7 +806,8 @@ const GLYPHS = {
   'core.value': 'x', 'core.store': 'M', 'core.toNumber': '→ 1', 'core.toText': '→ "a"', 'core.toBool': '→ ✓', 'core.toJson': '→ {}', 'core.parseJson': '{} →',
   'core.and': 'AND', 'core.or': 'OR', 'core.xor': 'XOR', 'core.not': 'NOT', 'core.compare': '= <>', 'core.if': 'if', 'core.switch': 'case',
   'core.select': 'MUX', 'core.route': 'DEMUX', 'core.edge': '↑↓',
-  'core.add': '+', 'core.subtract': '−', 'core.multiply': '×', 'core.divide': '÷', 'core.stat': 'avg', 'core.math': 'f(x)', 'core.clamp': '[ ]', 'core.counter': '++', 'core.increment': '++', 'core.decrement': '−−',
+  'core.add': '+', 'core.subtract': '−', 'core.multiply': '×', 'core.divide': '÷', 'core.stat': 'avg', 'core.math': 'f(x)',
+  'core.round': '≈', 'core.floor': '⌊x⌋', 'core.ceil': '⌈x⌉', 'core.abs': '|x|', 'core.sqrt': '√', 'core.negate': '−x', 'core.sin': 'sin', 'core.cos': 'cos', 'core.ln': 'ln', 'core.exp': 'eˣ', 'core.clamp': '[ ]', 'core.counter': '++', 'core.increment': '++', 'core.decrement': '−−',
   'core.upper': 'AB', 'core.lower': 'ab', 'core.trim': '␣', 'core.textLength': 'len', 'core.contains': '∋', 'core.replace': 'a→b',
 };
 for (const b of blocks) if (GLYPHS[b.type]) b.glyph = GLYPHS[b.type];

@@ -65,6 +65,6 @@ Errors (a value that is not a number, an unknown unit, two units of different qu
 
 ## See also
 
-- [Math functions](core.math) to round and for sine and cosine (in radians: see [Angle](unit.angle))
+- [Round (Math.round)](core.round) to round; [Sine (Math.sin)](core.sin) and [Cosine (Math.cos)](core.cos) for sine and cosine (in radians: see [Angle](unit.angle))
 - [Standard UI components](logicstudio-ui) to show measures in a window
 - [How a block works](ide/blocks)

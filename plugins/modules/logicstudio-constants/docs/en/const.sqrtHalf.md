@@ -27,7 +27,7 @@ Sends the value of **Square root of 1/2 (Math.SQRT1_2)** (√½): `0.70710678118
 
 The block sends **value** first, then the other outputs. Hidden outputs send their value anyway: show them with the **eye** in **Properties** to link them.
 
-The value is a double-precision number, like all the numbers in Logic Studio and JavaScript: it has 15-17 significant digits, and a calculation can give a result slightly different from the exact one. To show it rounded use [Template string](core.format) or [Math functions](core.math) (`round`).
+The value is a double-precision number, like all the numbers in Logic Studio and JavaScript: it has 15-17 significant digits, and a calculation can give a result slightly different from the exact one. To show it rounded use [Template string](core.format) or [Round (Math.round)](core.round).
 
 **Note.** It is exactly the JavaScript constant. Up to version 1.0.0 of the package, in the obsolete block [Math constants (Math.PI, Math.E…)](const.math), its key was `sqrt1_2`.
 

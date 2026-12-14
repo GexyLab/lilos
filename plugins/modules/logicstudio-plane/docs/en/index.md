@@ -83,7 +83,7 @@ Errors (a value that is not a point, two equal points for a line, three aligned 
 
 ## See also
 
-- [Math functions](core.math) for roots, powers and rounding
+- [Square root (Math.sqrt)](core.sqrt) and [Round (Math.round)](core.round) for roots and rounding
 - [Solid geometry](logicstudio-solid) for solids and geometry in space
 - [Trigonometry](logicstudio-trig) for trigonometric functions, angles and triangles
 - [Quantities and units](logicstudio-units) to change units of measure

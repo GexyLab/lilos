@@ -39,7 +39,7 @@ Gives the value of a fundamental physical constant, chosen in the settings, with
 
 The block sends **value** first, then the other outputs. Hidden outputs send their value anyway: show them with the **eye** in **Properties** to link them. Under the block's name, on the drawing, there is the **key** of the chosen constant (for example `c`): you find it in the last column of the tables.
 
-The values are double-precision numbers, like all the numbers in Logic Studio and JavaScript: they have 15-17 significant digits. So a calculation can give a result slightly different from the exact one: for example the sine of 30° comes out as `0.49999999999999994`, not `0.5`. To show it rounded use [Math functions](core.math) (`round`) after a multiplication, or [Template string](core.format).
+The values are double-precision numbers, like all the numbers in Logic Studio and JavaScript: they have 15-17 significant digits. So a calculation can give a result slightly different from the exact one: for example the sine of 30° comes out as `0.49999999999999994`, not `0.5`. To show it rounded use [Round (Math.round)](core.round) after a multiplication, or [Template string](core.format).
 
 For any number that is not in the list use [Constant · Variable](core.value).
 

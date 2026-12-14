@@ -45,7 +45,7 @@ Cerca `-`, Sostituisci con `/`: `2026-11-11` → `2026/11/11`.
 ### 2. Un numero con la virgola
 
 ```
-[Funzioni Math: arrotonda, 2 decimali] risultato ──▶ testo [Sostituisci (replaceAll)] risultato ──▶ testo [Etichetta: prezzo]
+[Arrotonda (Math.round): 2 decimali] risultato ──▶ testo [Sostituisci (replaceAll)] risultato ──▶ testo [Etichetta: prezzo]
 ```
 
 Cerca `.`, Sostituisci con `,`: il numero 12,75 arriva come `12.75` e diventa `12,75`.

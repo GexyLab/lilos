@@ -43,7 +43,7 @@ Things to know:
 - On **down** and **reset** all that matters is **that** something arrives, not **what**: even `false` or `0` make the count go down.
 - On **set** the value matters: if it is not a number (for example a text like `abc`) the block sends an error on **Exception** and the count stays as it was.
 - There is no limit: the count can go below zero as far as you like. To stop it at a minimum, put a [Clamp](core.clamp) after it (which, however, limits only what comes out, not the internal count).
-- With a **Step** with decimals, small gaps build up. Round with [Math functions](core.math) before showing it.
+- With a **Step** with decimals, small gaps build up. Round with [Round (Math.round)](core.round) before showing it.
 - With a negative **Step**, **down** makes the count go up.
 - If you leave the **Step** empty, it is 0 (the count does not change). If you leave **Start from** empty, the count starts from 0: the first **down** gives minus the Step.
 - Each block has its own count: [Increment (++)](core.increment) and [Decrement (−−)](core.decrement) do not share it. To bring a count to a value decided by another block (a number field, a [Constant · Variable](core.value)…), show **set** and link it.

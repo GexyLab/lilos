@@ -31,7 +31,7 @@ Every time a value arrives on **a** or on **b**, the block divides the last **a*
 - **result** is the division with decimals: 7 ÷ 2 = 3.5 (not 3).
 - **remainder** is what is left after taking **b** away from **a** as many times as possible: 7 and 2 → 1; 17 and 5 → 2; 7.5 and 2 → 1.5. The remainder has the **sign of a**: −7 and 3 → −1; 7 and −3 → 1.
 - A value that is not a number (`"ciao"`, an object) gives no error: **result** and **remainder** are `NaN` ("not a number").
-- The whole-number quotient is not an output: to get it, use [Math functions](core.math) with **round down** on the **result** (for positive numbers).
+- The whole-number quotient is not an output: to get it, use [Round down (Math.floor)](core.floor) on the **result** (for positive numbers).
 
 ### Watch the order of arrival
 
@@ -49,7 +49,7 @@ See [How a block works](ide/blocks).
 ### 1. Split a bill
 
 ```
-[Number field: total]  value ──▶ a  [Divide (÷ %)] result ──▶ value [Math functions: round, 2 decimals] result ──▶ value [Value: each]
+[Number field: total]  value ──▶ a  [Divide (÷ %)] result ──▶ value [Round (Math.round): 2 decimals] result ──▶ value [Value: each]
 [Number field: people] value ──▶ b
 ```
 
@@ -75,5 +75,5 @@ Give **b** the initial value `2` and remove "starts it" from **b**. Link **remai
 ## See also
 
 - [Add (+)](core.add), [Subtract (−)](core.subtract), [Multiply (×)](core.multiply)
-- [Math functions](core.math) to round the result
+- [Round (Math.round)](core.round) to round the result
 - [How a block works](ide/blocks)
