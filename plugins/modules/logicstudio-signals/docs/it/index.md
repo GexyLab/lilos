@@ -74,7 +74,7 @@ Ognuno manda una finestra all'avvio, oppure a ogni impulso su **genera** quando 
 | [FFT (np.fft.fft)](sig.fft) | Lo spettro: monolatero o bilatero, in ampiezza, RMS o grezzo, con finestra e zero-padding |
 | [IFFT (np.fft.ifft)](sig.ifft) | Dallo spettro di nuovo al segnale |
 | [Densità spettrale (scipy.signal.welch)](sig.psd) | La PSD con il metodo di Welch: segmenti sovrapposti e mediati |
-| [Spettrogramma (STFT)](sig.spectrogram) | Lo spettro che cambia nel tempo, per la Mappa di calore |
+| [Spettrogramma (STFT)](sig.spectrogram) | Lo spettro che cambia nel tempo, per la Mappa di calore e per il grafico Spettrogramma |
 | [Picchi (find_peaks)](sig.peaks) | I picchi di uno spettro (o di un segnale), con frequenza interpolata |
 | [Goertzel (toni, DTMF)](sig.goertzel) | L'ampiezza di poche frequenze, e i tasti del telefono (DTMF) |
 

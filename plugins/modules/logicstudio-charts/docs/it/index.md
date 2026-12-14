@@ -2,9 +2,11 @@
 
 `logicstudio-charts` · richiede il motore (`logicstudio-engine`) e le [Componenti UI standard](logicstudio-ui) (`logicstudio-ui`)
 
-I **grafici** da mettere nelle finestre (`.lsui`) dei tuoi progetti: linee, aree, colonne, barre, torta e ciambella, dispersione, istogramma, tempo reale, gradini, mappa di calore, radar e mini linea. Sono **Componenti UI**, come pulsanti e campi: stanno in una finestra, e uno schema parla con loro attraverso il loro **oggetto** (vedi [Componente UI](core.component)).
+I **grafici** da mettere nelle finestre (`.lsui`) dei tuoi progetti: linee, aree, colonne, barre, torta e ciambella, dispersione, istogramma, tempo reale, gradini, mappa di calore, radar, mini linea, spettrogramma, steli, barre di errore e box plot. Sono **Componenti UI**, come pulsanti e campi: stanno in una finestra, e uno schema parla con loro attraverso il loro **oggetto** (vedi [Componente UI](core.component)).
 
 Il disegno lo fa la libreria dei grafici di lilOS: i grafici seguono il tema chiaro o scuro, la lingua di chi guarda (virgola o punto nei numeri, nomi dei mesi) e si usano anche da tastiera.
+
+Da **Grafici 1.3.0** ci sono anche lo **Spettrogramma**, gli **Steli**, le **Barre di errore**, il **Box plot** e la **scala logaritmica** (Linee, Aree, Colonne, Barre, Dispersione, Istogramma). Queste novità richiedono **lilOS 1.66.0** o successivo: su un lilOS più vecchio i quattro grafici nuovi dicono «Serve lilOS 1.66.0 o successivo» e gli assi logaritmici sono disegnati lineari.
 
 ## Come si installa
 
@@ -26,6 +28,10 @@ Il pacchetto **non** arriva con Logic Studio IDE: un amministratore lo installa 
 | [Mappa di calore](charts.heatmap) | `charts.heatmap` | Una griglia di valori colorati, più scuri dove il valore è più alto. |
 | [Radar](charts.radar) | `charts.radar` | Più qualità di una o più cose, su assi a raggiera (da 3 a 12). |
 | [Mini linea](charts.spark) | `charts.spark` | Una piccola linea senza assi con l'ultimo valore, da mettere in una riga. |
+| [Spettrogramma](charts.spectrogram) | `charts.spectrogram` | Come cambia nel tempo l'energia di un segnale a ogni frequenza, in colori (dB), con la forma d'onda sopra; anche in tempo reale. |
+| [Steli](charts.stem) | `charts.stem` | Un gambo per ogni valore: segnali discreti, risposta a un impulso. |
+| [Barre di errore](charts.errorbar) | `charts.errorbar` | Punti con una barra che dice quanto sono incerti. |
+| [Box plot](charts.box) | `charts.box` | Per ogni gruppo di valori: scatola dei quartili, mediana, baffi e valori anomali. |
 
 ## Come si usa un grafico
 
@@ -42,12 +48,12 @@ Negli esempi di queste pagine `[Linee: Vendite]` è l'oggetto nello schema della
 
 | Porta | Tipo | Dove c'è | Cosa fa |
 |---|---|---|---|
-| **dati** (`data`) | qualsiasi | Linee, Aree, Colonne, Barre, Torta, Dispersione, Radar | Sostituisce **tutti** i dati del grafico con quelli ricevuti. |
+| **dati** (`data`) | qualsiasi | Linee, Aree, Colonne, Barre, Torta, Dispersione, Radar, Steli, Barre di errore, Box plot | Sostituisce **tutti** i dati del grafico con quelli ricevuti. |
 | **aggiungi punto** (`add`) | qualsiasi | Linee, Aree, Colonne, Barre, Dispersione | Aggiunge un punto in fondo, senza togliere gli altri. |
 | **pulisci** (`clear`) | impulso | tutti tranne Torta, Mappa di calore e Radar | Toglie tutti i punti (le serie restano, vuote). |
 | **abilitato** (`enabled`) | sì/no | tutti | `false` rende il grafico più chiaro e lo spegne: niente riquadro dei valori, clic, tastiera, pulsanti. `true` lo riaccende. |
 | **visibile** (`visible`) | sì/no | tutti | `false` lo nasconde, `true` lo mostra. |
-| **punto scelto** (`picked`) | oggetto | tutti tranne Mini linea | Esce quando chi guarda fa clic su un punto, una colonna, una fetta, una cella… (o preme **Invio** sul grafico). Il nome cambia: **colonna scelta**, **barra scelta**, **fetta scelta**, **classe scelta**, **cella scelta**, **asse scelto**. |
+| **punto scelto** (`picked`) | oggetto | tutti tranne Mini linea | Esce quando chi guarda fa clic su un punto, una colonna, una fetta, una cella… (o preme **Invio** sul grafico). Il nome cambia: **colonna scelta**, **barra scelta**, **fetta scelta**, **classe scelta**, **cella scelta**, **asse scelto**, **scatola scelta**. |
 | **Exception** (`error`) | oggetto | tutti | Come ogni blocco; per i grafici oggi non ci passa niente. |
 
 ## Che forma devono avere i dati
@@ -114,6 +120,19 @@ Se il grafico deve mostrare la storia anche a chi apre la finestra più tardi, t
 - **Riquadro dei valori**: passando con il mouse compare un riquadro con i valori del punto più vicino; una linea guida segna la x.
 - **Strumenti** (proprietà **Pulsanti vista tabella, PNG e CSV**): in alto a destra tre pulsanti: **Mostra come tabella** (gli stessi dati in una tabella, al massimo 500 righe a schermo: «Sono mostrate solo le prime 500 righe.»), **Salva come PNG** (l'immagine con titolo e legenda, a doppia risoluzione) e **Salva come CSV** (tutte le righe; virgola come separatore, punto nei decimali, date ISO, UTF-8). Il file si chiama come il titolo del grafico (o come il tipo, per esempio «Grafico a linee.csv»). La tabella e il CSV contengono anche le serie spente.
 - **Nessun dato**: è la scritta al centro di un grafico vuoto.
+
+## Scala logaritmica
+
+Linee, Aree, Colonne, Barre, Dispersione, Istogramma, Steli, Barre di errore e Box plot hanno la proprietà **Scala dei valori** (Lineare o Logaritmica); Linee e Dispersione hanno anche **Scala dell'asse x (numeri)**. Su una scala logaritmica a passi uguali corrispondono rapporti uguali (×10 a ogni decade): serve per valori che vanno da pochi a moltissimi, come un guadagno o una potenza.
+
+- Lo 0 e i numeri negativi non hanno posto: si disegnano **solo i valori maggiori di 0**, e una nota in alto a destra dice quanti sono stati lasciati fuori («3 valori ≤ 0 non mostrati»).
+- L'asse copre **decadi intere** (1, 10, 100…); con meno di due decadi hanno un'etichetta anche il 2 e il 5. **Minimo** e **Massimo**, se sono maggiori di 0, fissano gli estremi (negli Steli, nelle Barre di errore e nel Box plot non contano).
+- Colonne, Barre e Aree partono dal **fondo dell'asse**, perché lo 0 non esiste.
+- L'asse x è logaritmico solo quando le x sono **numeri**: con date o categorie non conta.
+- **Etichette degli assi logaritmici**: **Prefissi** (di serie: 1, 10, 100, 1k, 10k, 1M; da 0,001 a 999 in cifre) o **Potenze** (10⁰, 10³, 2·10³). Fuori da 10⁻¹² … 10¹⁵ sono sempre potenze.
+- Serve lilOS 1.66.0; su un lilOS più vecchio l'asse è lineare.
+
+Anche il [Piano cartesiano](cart.plane) può avere gli assi logaritmici.
 
 ## Tastiera e lettori di schermo
 

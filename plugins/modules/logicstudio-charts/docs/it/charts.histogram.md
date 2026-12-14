@@ -16,6 +16,8 @@ Divide i valori di una misura in **classi** (intervalli uguali, per esempio da 1
 | **Punti tenuti per serie** | da 10 a 100000 | 1000 | Quanti valori si contano al massimo: oltre, vanno via i più vecchi (vale anche il limite dell'amministratore). |
 | **Colori** | `standard`, `blue` | `standard` | 8 colori diversi, oppure 6 toni di blu. |
 | **Pulsanti vista tabella, PNG e CSV** | sì/no | sì | I tre pulsanti in alto a destra. |
+| **Scala dei valori** | Lineare, Logaritmica | Lineare | Vedi «Scala logaritmica» sotto. |
+| **Etichette degli assi logaritmici** | Prefissi (1k, 10k), Potenze (10³) | Prefissi | Come sono scritti i numeri degli assi con la scala logaritmica. |
 | **Classi (0: automatiche)** | da 0 a 200 | 0 | Quante classi fare. 0 le sceglie da solo. |
 | **Larghezza di una classe (vuoto: dalle classi)** | numero maggiore di 0 | vuoto | La larghezza fissa di ogni classe, per esempio 5. Se c'è, vale lei e **Classi** è ignorato. |
 
@@ -66,6 +68,8 @@ Divide i valori di una misura in **classi** (intervalli uguali, per esempio da 1
 | `counts` | quanti valori di ogni serie ci cadono: `{"Conteggio": 7}` con una serie senza nome, `{"Serra 1": 3, "Serra 2": 5}` con più serie |
 | `index` | la posizione della classe, da 0 |
 | `series`, `y` | solo con un clic del mouse su una colonna: la serie e il suo conteggio |
+
+**Scala logaritmica.** Con **Scala dei valori** su Logaritmica è logaritmico l'asse del **conteggio**: parte una decade sotto 1, così si vede anche una classe con un solo valore, e le classi vuote non hanno barra. L'asse dei valori misurati resta lineare. **Etichette degli assi logaritmici** sceglie come scrivere i numeri del conteggio: Prefissi (1, 10, 100, 1k, 10k) o Potenze (10⁰, 10³…). Serve lilOS 1.66.0 (Grafici 1.3.0); su un lilOS più vecchio l'asse resta lineare. Vedi [Grafici](logicstudio-charts).
 
 ## Esempi
 

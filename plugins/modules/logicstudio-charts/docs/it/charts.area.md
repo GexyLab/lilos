@@ -18,6 +18,8 @@ Come [Linee](charts.line), con lo spazio tra la linea e lo zero colorato. Le are
 | **Punti tenuti per serie** | da 10 a 100000 | 1000 | Oltre, va via il punto più vecchio (vale anche il limite dell'amministratore). |
 | **Colori** | `standard`, `blue` | `standard` | 8 colori diversi, oppure 6 toni di blu. |
 | **Pulsanti vista tabella, PNG e CSV** | sì/no | sì | I tre pulsanti in alto a destra. |
+| **Scala dei valori** | Lineare, Logaritmica | Lineare | Vedi «Scala logaritmica» sotto. |
+| **Etichette degli assi logaritmici** | Prefissi (1k, 10k), Potenze (10³) | Prefissi | Come sono scritti i numeri degli assi con la scala logaritmica. |
 | **Impilate** | `none`, `stacked`, `percent` | `none` | `none`: aree una davanti all'altra; `stacked`: impilate; `percent`: impilate e portate al 100%. |
 
 ## Porte del suo oggetto nello schema
@@ -49,6 +51,8 @@ I dati, l'asse x (numeri, date ISO o categorie), **aggiungi punto**, il numero d
 - **Al 100%** (`percent`): come impilate, ma a ogni x i valori diventano la loro parte del totale; l'asse va da 0 a 100. Se a una x il totale è 0, tutte le serie valgono 0 lì.
 - Con le aree impilate il riquadro dei valori e **punto scelto** danno i **valori veri** di ogni serie (non quelli sommati, né le percentuali).
 - Le serie spente con la legenda escono anche dalla pila: le altre si riabbassano.
+
+**Scala logaritmica.** Con **Scala dei valori** su Logaritmica l'asse dei valori è logaritmico (non c'è lo 0): l'area scende fino al fondo dell'asse. Si disegnano solo i valori maggiori di 0: gli altri non si vedono e una nota in alto a destra dice quanti sono («N valori ≤ 0 non mostrati»). L'asse copre decadi intere (1, 10, 100…); **Minimo** e **Massimo**, se sono maggiori di 0, fissano gli estremi. **Etichette degli assi logaritmici** sceglie come scrivere i numeri: Prefissi (1, 10, 100, 1k, 10k, 1M) o Potenze (10⁰, 10³…). Serve lilOS 1.66.0 (Grafici 1.3.0); su un lilOS più vecchio l'asse resta lineare. Vedi [Grafici](logicstudio-charts).
 
 ## Esempi
 

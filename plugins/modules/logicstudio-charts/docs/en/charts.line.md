@@ -18,6 +18,9 @@ One or more series of values, each drawn as a line joining its points. It suits 
 | **Points kept per series** | 10 to 100000 | 1000 | Beyond it, the oldest point goes away. The administrator's limit also applies (see below). |
 | **Colours** | `standard`, `blue` | `standard` | 8 different colours, or 6 shades of blue. |
 | **Table view, PNG and CSV buttons** | yes/no | yes | The three buttons at the top right. |
+| **Scale of the x axis (numbers)** | Linear, Logarithmic | Linear | See "Logarithmic scale" below. Only with numeric x. |
+| **Scale of the values** | Linear, Logarithmic | Linear | See "Logarithmic scale" below. |
+| **Labels of the log axes** | Prefixes (1k, 10k), Powers (10³) | Prefixes | How the numbers of the axes are written with the logarithmic scale. |
 
 ## Ports of its object in the schema
 
@@ -82,6 +85,8 @@ The chart starts empty ("No data"). Every value on **data** redraws it from scra
 | `values` | the values of every visible series at that x: `{"North": 3, "South": 5}` (a series without a name is called "Value") |
 | `index` | the position of that x among the ones with a value, from 0 |
 | `series`, `y` | only with a mouse click and more series: the series nearest to the click point and its value |
+
+**Logarithmic scale.** With **Scale of the values** on Logarithmic the y axis is logarithmic: equal steps are equal ratios (×10 for each decade) and 0 does not exist. **Scale of the x axis (numbers)** does the same for the x axis, but only when the x are **numbers**: with dates or categories it does not count. Only values above 0 are drawn: the others are not shown and a note at the top right says how many ("N values ≤ 0 not shown"). The axis covers whole decades (1, 10, 100…); **Minimum** and **Maximum**, if above 0, fix the ends. **Labels of the log axes** chooses how to write the numbers: Prefixes (1, 10, 100, 1k, 10k, 1M) or Powers (10⁰, 10³…). It needs lilOS 1.66.0 (Charts 1.3.0); on an older lilOS the axis stays linear. See [Charts](logicstudio-charts).
 
 ## Examples
 

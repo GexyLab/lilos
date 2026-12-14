@@ -18,6 +18,9 @@ One point for each pair of values (x, y), without lines: to see whether two meas
 | **Points kept per series** | 10 to 100000 | 1000 | Beyond it, the point that arrived first goes away (the administrator's limit also applies). |
 | **Colours** | `standard`, `blue` | `standard` | 8 different colours, or 6 shades of blue. |
 | **Table view, PNG and CSV buttons** | yes/no | yes | The three buttons at the top right. |
+| **Scale of the x axis (numbers)** | Linear, Logarithmic | Linear | See "Logarithmic scale" below. Only with numeric x. |
+| **Scale of the values** | Linear, Logarithmic | Linear | See "Logarithmic scale" below. |
+| **Labels of the log axes** | Prefixes (1k, 10k), Powers (10³) | Prefixes | How the numbers of the axes are written with the logarithmic scale. |
 
 **Minimum** and **Maximum** apply only to the y: the x axis always adapts to the points.
 
@@ -71,6 +74,8 @@ Rules:
 | `index` | the position of the point among all the visible ones, sorted by x, from 0 |
 
 The box shows the name of the series (or "Point"), the x and the y with unit and decimals.
+
+**Logarithmic scale.** With **Scale of the values** on Logarithmic the y axis is logarithmic: equal steps are equal ratios (×10 for each decade) and 0 does not exist. **Scale of the x axis (numbers)** does the same for the x axis, but only when the x are **numbers** (not dates). A point with x or y ≤ 0 on a logarithmic axis is not drawn. Only values above 0 are drawn: the others are not shown and a note at the top right says how many ("N values ≤ 0 not shown"). The axis covers whole decades (1, 10, 100…); **Minimum** and **Maximum**, if above 0, fix the ends. **Labels of the log axes** chooses how to write the numbers: Prefixes (1, 10, 100, 1k, 10k, 1M) or Powers (10⁰, 10³…). It needs lilOS 1.66.0 (Charts 1.3.0); on an older lilOS the axis stays linear. See [Charts](logicstudio-charts).
 
 ## Examples
 

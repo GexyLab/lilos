@@ -6,7 +6,11 @@
  *   ch.update(newSeries); ch.setSeries('Nord', points); ch.clear(); ch.destroy();
  *   const png = await ch.toPNG(); const csv = ch.toCSV();   // Blobs
  *
- * kind: line, area, column, bar, pie, scatter, histogram, live, step, heatmap, radar, spark, cartesian (CHART_KINDS).
+ * kind: line, area, column, bar, pie, scatter, histogram, live, step, heatmap, radar, spark, cartesian,
+ *   bode, nyquist, nichols, pzmap, rlocus, timeresp, spectrogram, stem, errorbar, box (CHART_KINDS).
+ * The control kinds (charts/control.js) take payloads instead of points: a frequency response
+ *   { w | f, db | mag, phase }, roots { poles, zeros, Ts }, a root locus { branches, gains } or a
+ *   time response { t, y }; one, a list or an object name → payload.
  * series: see charts/data.js for the shapes accepted (a list of numbers, of {x, y}, of series
  *   { name, data, color }, an object name → values, rows of a table, a JSON text). heatmap takes a
  *   matrix (array of arrays) or { rows, cols, values }.
@@ -18,10 +22,15 @@
  *   pie: donut;  histogram: bins ('auto' | number), binWidth;  live, step: window (seconds), paused;
  *   heatmap: rows, cols (labels);  texts: { key: text } to replace lilOS's texts (lilos:sdk.charts);
  *   cartesian: quadrants, locked, maxX, maxY, square, xLabel, yLabel, xUnit, grid, outMarks, zoom,
- *     styles (a style per series) — see charts/cartesian.js;
+ *     styles (a style per series), xScale, yScale, minX, minY — see charts/cartesian.js;
+ *   log axes: xScale / yScale 'log' (line, scatter: x and y; area, column, bar, histogram: the
+ *     values; cartesian), logLabels ('si': 1k 10k | 'pow': 10³); values ≤ 0 are left out, with a note;
+ *   control kinds: see charts/control.js;  spectrogram: see charts/spectrogram.js;
+ *   stem, errorbar, box: see charts/stats.js;
  *   onPick(point): a click (or Enter) on a point, bar, slice, cell…
  * cartesian draws its points on a canvas over the SVG and zooms (wheel, drag, Shift+drag, double
- * click, two fingers, + − 0); ch.resetView() goes back to the whole view.
+ * click, two fingers, + − 0); ch.resetView() goes back to the whole view. The control kinds zoom
+ * the same way (bode: the frequency only).
  * One value axis only, never two. The colours are the CSS variables --lui-chart-1…8 of .lui-chart
  * (sdk/styles/logic.css, light and dark), always in the same order: a series keeps its colour when
  * others are hidden.
@@ -48,6 +57,15 @@ const { t: chartText } = locale.define('lilos:sdk.charts', {
     line: 'Line chart', area: 'Area chart', column: 'Column chart', bar: 'Bar chart', pie: 'Pie chart', scatter: 'Scatter chart',
     histogram: 'Histogram', live: 'Real-time chart', step: 'States over time', heatmap: 'Heat map', radar: 'Radar chart', spark: 'Sparkline',
     cartesian: 'Cartesian chart', whole: 'Whole view', zoomed: 'Zoom ×{n}', keysZoom: '+ and −: zoom. 0: whole view.',
+    nonPositive: '{n} values ≤ 0 not shown', nonPositiveOne: 'One value ≤ 0 not shown',
+    bode: 'Bode diagram', nyquist: 'Nyquist diagram', nichols: 'Nichols chart', pzmap: 'Pole-zero map', rlocus: 'Root locus',
+    timeresp: 'Time response', magnitude: 'Magnitude', phase: 'Phase', frequency: 'Frequency', gain: 'Gain', real: 'Real',
+    imaginary: 'Imaginary', pole: 'Pole', zero: 'Zero', damping: 'Damping', natFreq: 'Natural frequency',
+    closedLoop: 'Closed loop', output: 'Output', rise: 'Rise', peak: 'Peak', settling: 'Settling',
+    gainMargin: 'Gain margin', phaseMargin: 'Phase margin',
+    spectrogram: 'Spectrogram', amplitude: 'Amplitude',
+    stem: 'Stem chart', errorbar: 'Error bars', box: 'Box plot', min: 'Minimum', max: 'Maximum', q1: 'First quartile',
+    median: 'Median', q3: 'Third quartile', mean: 'Mean', outliers: 'Outliers',
   } },
 });
 
@@ -115,6 +133,9 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
 
   // ---------------------------------------------------------------- the data
   const model = { series: [], xType: 'num', categories: [], catIndex: new Map(), grid: null };
+  // kinds that take payloads (control kinds): they parse their data and make their table
+  const payload = typeof KINDS[kind].parse === 'function';
+  const tableNow = () => (KINDS[kind].table ? KINDS[kind].table(model, opts, t) : tableOf(kind, model, opts, t));
   const hidden = new Set();
   let tableOn = false, layout = null, frame = 0, destroyed = false, focus = -1, pointer = null, wasConnected = false;
   let view = null;   // the zoomed part (cartesian): { x0, x1, y0, y1 } in data units, null = the whole view
@@ -160,8 +181,19 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     return { index: i, key: `${i}:${name}`, name: name || (kind === 'pie' ? '' : `${t('series')} ${i + 1}`), color, points: [] };
   }
 
+  /** Series of a kind that takes payloads (control kinds): { …, data: payload, points: [] }. */
+  function payloadSeries(input) {
+    // [{ name, data: null }, …]: series waiting for their payload (in this order, with their colours)
+    if (Array.isArray(input) && input.length && input.every(x => x && typeof x === 'object' && 'name' in x && (x.data === null || x.data === undefined) && Object.keys(x).every(k => ['name', 'data', 'color'].includes(k)))) {
+      return input.map((r, i) => ({ ...makeSeries(String(r.name ?? ''), i, safeColor(r.color)), data: null }));
+    }
+    const list = KINDS[kind].parse(input);
+    return list.map((r, i) => ({ ...makeSeries(r.name, i, r.color), name: r.name || (list.length > 1 ? `${t('series')} ${i + 1}` : ''), data: r.data }));
+  }
+
   function build(input) {
     model.categories = []; model.catIndex = new Map(); model.grid = null;
+    if (payload) { model.series = payloadSeries(input); model.xType = 'num'; return; }
     if (kind === 'heatmap') { model.grid = toGrid(input, listOf(opts.rows), listOf(opts.cols)); model.series = []; return; }
     const raw = toSeries(input);
     const now = Date.now();
@@ -304,6 +336,10 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     if (kind === 'heatmap') {
       const g = model.grid;
       if (g) parts.push(`${g.rows.length} × ${g.cols.length}`);
+    } else if (payload) {
+      const n = model.series.length;
+      if (n > 1) parts.push(`${t('summarySeries', { n })} (${model.series.map(se => se.name).join(', ')})`);
+      else if (!n) parts.push(t('empty'));
     } else {
       const n = model.series.length;
       if (n > 1) parts.push(`${t('summarySeries', { n })} (${model.series.map(se => se.name).join(', ')})`);
@@ -315,9 +351,9 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   }
 
   function drawTable() {
-    const tb = tableOf(kind, model, opts, t);
+    const tb = tableNow();
     const LIMIT = 500;
-    const unitHead = (hd, i) => (i > 0 && opts.unit && tb.types[i] === 'num' && kind !== 'histogram' ? `${hd} (${opts.unit})` : hd);
+    const unitHead = (hd, i) => (i > 0 && opts.unit && tb.types[i] === 'num' && kind !== 'histogram' && !payload ? `${hd} (${opts.unit})` : hd);
     const table = h('table', { class: 'lui-chart-table' },
       opts.title ? h('caption', {}, opts.title) : null,
       h('thead', {}, h('tr', {}, ...tb.head.map((hd, i) => h('th', { scope: 'col', class: i > 0 && (tb.types[i] === 'num' || tb.types[i] === 'pct') ? 'n' : null }, unitHead(hd, i))))),
@@ -407,12 +443,15 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   // wheel: around the pointer; drag: moves; Shift+drag: a rectangle; double click: whole view;
   // two fingers: pinch; keys + − 0. The view is in data units: new points do not move it.
   function zoomable() { return !!KINDS[kind].zoom && opts.zoom !== false; }
+  // zoom 'x' (bode): only the x axis zooms and moves, y stays whole
+  const xOnly = KINDS[kind].zoom === 'x';
   const span = r => ({ x: r.x1 - r.x0, y: r.y1 - r.y0 });
   const dataAt = (px, py) => {
     const { range: r, plot: pl } = layout;
     return { x: r.x0 + (px - pl.l) / ((pl.r - pl.l) || 1) * (r.x1 - r.x0), y: r.y1 - (py - pl.t) / ((pl.b - pl.t) || 1) * (r.y1 - r.y0) };
   };
   function setView(v) {
+    if (v && xOnly && layout?.full) v = { ...v, y0: layout.full.y0, y1: layout.full.y1 };
     if (v && layout?.full) {
       const fr = layout.full, f = span(fr), s2 = span(v), e = 1e-9 * (f.x + f.y);
       // a view holding all of the whole one is the whole view; not closer than a millionth of it,
@@ -565,9 +604,13 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     kind,
     /** New data (the same shapes chart() takes). Hidden series stay hidden. */
     update(input) { build(input); focus = -1; request(); },
+    // the control kinds take whole payloads: append and setSeries replace one series' payload
     /** A point at the end of a series (index, or name: a new series if there is none). */
     append(key, point) {
       if (kind === 'heatmap') return;
+      // a kind that grows by itself (spectrogram: columns at the right), else a new payload
+      if (KINDS[kind].append) { KINDS[kind].append(model, point, opts); request(); return; }
+      if (payload) { handle.setSeries(key, point); return; }
       const se = seriesFor(key ?? 0);
       const p = pointOf(point, se.points.length);
       if (p.auto) {
@@ -587,6 +630,14 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     /** The points of one series (index, or name: a new series if there is none) replaced by `points`. */
     setSeries(key, points = []) {
       if (kind === 'heatmap') return;
+      if (payload) {
+        const se = seriesFor(key ?? 0), got = KINDS[kind].parse(points)[0];
+        se.data = got?.data ?? null;
+        if (got?.color) se.color = got.color;
+        focus = -1;
+        request();
+        return;
+      }
       const se = seriesFor(key ?? 0);
       se.points = [];
       for (const raw of Array.isArray(points) ? points : []) {
@@ -601,7 +652,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     },
     /** Empties the chart (the series stay, without points). */
     clear() {
-      for (const se of model.series) se.points = [];
+      for (const se of model.series) { se.points = []; if (payload) se.data = null; }
       model.categories = []; model.catIndex = new Map();
       if (model.grid) model.grid = { rows: [], cols: [], values: [] };
       focus = -1;
@@ -610,6 +661,8 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     /** Changes options (title, unit, min, max, window…). */
     setOptions(o) {
       const rebuild = ['rows', 'cols', 'time'].some(k => k in o);
+      // another scale or unit makes the zoomed view (in axis units) meaningless
+      if (['xScale', 'yScale', 'freqScale', 'freqUnit', 'magnitude', 'phaseUnit', 'panels', 'quadrants'].some(k => k in o && o[k] !== opts[k])) view = null;
       Object.assign(opts, o);
       if (rebuild && kind === 'heatmap' && model.grid) model.grid = toGrid({ values: model.grid.values }, listOf(opts.rows), listOf(opts.cols));
       startTimer();
@@ -619,14 +672,18 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     resize() { if (frame) cancelAnimationFrame(frame); frame = 0; draw(); },
     /** Back to the whole view after a zoom (cartesian). */
     resetView() { setView(null); },
-    /** The zoomed part { x0, x1, y0, y1 } (cartesian), or null for the whole view. */
-    get view() { return view ? { ...view } : null; },
+    /** The zoomed part { x0, x1, y0, y1 } in values (cartesian, control kinds), or null for the whole view. */
+    get view() {
+      if (!view) return null;
+      const lx = !!layout?.logX, ly = !!layout?.logY;
+      return { x0: lx ? 10 ** view.x0 : view.x0, x1: lx ? 10 ** view.x1 : view.x1, y0: ly ? 10 ** view.y0 : view.y0, y1: ly ? 10 ** view.y1 : view.y1 };
+    },
     /** Shows the data as an HTML table instead of the chart (or back). */
     tableView(on = !tableOn) { setTableView(on); },
     /** The data as a table: { head, rows, types }. */
-    table() { return tableOf(kind, model, opts, t); },
+    table() { return tableNow(); },
     /** The data as a CSV file (Blob). */
-    toCSV() { return new Blob(['﻿', csvOf(tableOf(kind, model, opts, t))], { type: 'text/csv;charset=utf-8' }); },
+    toCSV() { return new Blob(['﻿', csvOf(tableNow())], { type: 'text/csv;charset=utf-8' }); },
     /** The chart as a PNG image (Promise of a Blob). */
     toPNG(scale = 2) {
       const cs = getComputedStyle(root);

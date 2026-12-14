@@ -16,6 +16,8 @@ Divides the values of a measure into **classes** (equal intervals, for example f
 | **Points kept per series** | 10 to 100000 | 1000 | How many values are counted at most: beyond it, the oldest go away (the administrator's limit also applies). |
 | **Colours** | `standard`, `blue` | `standard` | 8 different colours, or 6 shades of blue. |
 | **Table view, PNG and CSV buttons** | yes/no | yes | The three buttons at the top right. |
+| **Scale of the values** | Linear, Logarithmic | Linear | See "Logarithmic scale" below. |
+| **Labels of the log axes** | Prefixes (1k, 10k), Powers (10³) | Prefixes | How the numbers of the axes are written with the logarithmic scale. |
 | **Classes (0: automatic)** | 0 to 200 | 0 | How many classes to make. 0 chooses by itself. |
 | **Width of a class (empty: from the classes)** | number greater than 0 | empty | The fixed width of each class, for example 5. If it is set, it applies and **Classes** is ignored. |
 
@@ -66,6 +68,8 @@ Divides the values of a measure into **classes** (equal intervals, for example f
 | `counts` | how many values of each series fall in it: `{"Count": 7}` with a series without a name, `{"Greenhouse 1": 3, "Greenhouse 2": 5}` with more series |
 | `index` | the position of the class, from 0 |
 | `series`, `y` | only with a mouse click on a column: the series and its count |
+
+**Logarithmic scale.** With **Scale of the values** on Logarithmic the **count** axis is logarithmic: it starts a decade under 1, so that a class with a single value shows too, and empty classes have no bar. The axis of the measured values stays linear. **Labels of the log axes** chooses how to write the numbers of the count: Prefixes (1, 10, 100, 1k, 10k) or Powers (10⁰, 10³…). It needs lilOS 1.66.0 (Charts 1.3.0); on an older lilOS the axis stays linear. See [Charts](logicstudio-charts).
 
 ## Examples
 

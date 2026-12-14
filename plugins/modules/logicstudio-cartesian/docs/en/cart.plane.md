@@ -2,7 +2,7 @@
 
 `cart.plane` · Charts · [Cartesian charts](logicstudio-cartesian) · version 1
 
-Points (x, y) on a cartesian plane with the origin 0: on all four quadrants or only on a part. Each axis goes from 0 to its **maximum** (and, in the negative quadrants, down to −maximum). The scale can be **locked** (the axes stay still, points beyond go out of the chart) or **automatic** (the axes grow and shrink to show every point). Each **stream** (an added port) has its own style: points only, points and line, interpolated line, uniform colour or a gradient.
+Points (x, y) on a cartesian plane with the origin 0: on all four quadrants or only on a part. Each axis goes from 0 to its **maximum** (and, in the negative quadrants, down to −maximum). The scale can be **locked** (the axes stay still, points beyond go out of the chart) or **automatic** (the axes grow and shrink to show every point). Each **stream** (an added port) has its own style: points only, points and line, interpolated line, uniform colour or a gradient. Each axis can also be **logarithmic** (see "Logarithmic axes").
 
 ## Properties
 
@@ -17,7 +17,10 @@ Points (x, y) on a cartesian plane with the origin 0: on all four quadrants or o
 | **Maximum x** | number above 0 | 10 | The maximum of the x axis (the same both ways: from −10 to 10). Active only with the scale locked. |
 | **Maximum y** | number above 0 | 10 | The maximum of the y axis. Active only with the scale locked. |
 | **Mark the points out of the scale** | yes/no | no | With the scale locked: a small triangle on the edge, in the stream's colour, on the side where a point went out. |
-| **Same scale on both axes (1:1)** | yes/no | no | A unit is as long on x as on y: a circle stays a circle. The axis with less room gets wider. |
+| **Same scale on both axes (1:1)** | yes/no | no | A unit is as long on x as on y: a circle stays a circle. The axis with less room gets wider. It does not apply if an axis is logarithmic. |
+| **Scale of the x axis**, **Scale of the y axis** | Linear, Logarithmic | Linear | A logarithmic axis: equal steps are equal ratios (×10 for each decade). See "Logarithmic axes". |
+| **Minimum x (log axis)**, **Minimum y (log axis)** | number above 0 | empty | The start of a logarithmic axis with the scale locked. Active only with the scale of the axis on Logarithmic. |
+| **Labels of the log axes** | Prefixes (1k, 10k), Powers (10³) | Prefixes | How the numbers of the logarithmic axes are written. |
 | **Name of the x axis**, **Name of the y axis** | text (translatable) | `x`, `y` | Written beside the tips of the axes. |
 | **Unit of x**, **Unit of y** | text | empty | After the name of the axis, in brackets, and after the values in the box. |
 | **Decimals** | 0 to 10 | empty | Digits after the decimal point in the box and in the table. |
@@ -74,6 +77,15 @@ Properties shows only the settings that matter: for example **Shape** appears on
 **Locked scale.** The axes go from −Maximum (or 0) to +Maximum and do not move: a point beyond goes out of the chart, a line is cut at the edge. With **Mark the points out of the scale** a triangle on the edge tells on which side it went.
 
 **Automatic scale.** Maximum x and Maximum y do not count (Properties shows them grey, and they count again when you lock it): each axis reaches the farthest point, rounded up to 1, 2 or 5 × 10ⁿ (for example 7.3 → 10; 0.42 → 0.5), so the axes do not change at every point. When the farthest points go away, the scale shrinks. Without points the axes use Maximum x and Maximum y. Infinite or non-numeric values do not count and are not shown: the line breaks there.
+
+**Logarithmic axes.** With **Scale of the x axis** or **Scale of the y axis** on Logarithmic that axis has no 0 and shows **only its positive half**: only the points whose value on that axis is above 0 are drawn, and a note at the top right says how many were left out ("2 values ≤ 0 not shown"). The other axis keeps the chosen quadrants (for example with a logarithmic x and **All four**: I and IV, that is x ≥ 0 and y from −maximum to +maximum); with both logarithmic there is only quadrant I. The axis starts from the bottom or the left, with no 0 in the middle.
+
+- **Locked scale**: the axis goes from **Minimum x** (or **Minimum y**) to the **Maximum** (Maximum x or Maximum y). If the minimum is empty, or not smaller than the maximum, it starts at a thousandth of the maximum (three decades under).
+- **Automatic scale**: the axis covers the **whole decades** around the points above 0 (for example from 1 to 1000); without points it works as the locked scale.
+- **Same scale (1:1)** and the colour field of the **background** (gradient on the position) do not apply with a logarithmic axis.
+- **Zoom**: wheel, drag and **Shift + drag** work on ratios, not on differences.
+- **Labels of the log axes**: Prefixes (1, 10, 100, 1k, 10k, 1M) or Powers (10⁰, 10³…); with less than two decades 2 and 5 get a label too.
+- It needs lilOS 1.66.0 (SDK 0.50.0); on an older lilOS the axes are linear.
 
 **What to send to a stream.**
 

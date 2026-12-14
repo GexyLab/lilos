@@ -88,7 +88,7 @@ A **Button** with **Action on click** (Open a window, Close this window) does it
 
 ## Components with additional ports
 
-Some charts provide additional ports: **Real time** and **Lines** (one series per port), **Steps** (one state per port), **Cartesian plane** (one stream per port). You add them from the **Properties**, in two places:
+Some charts provide additional ports: **Real time** and **Lines** (one series per port), **Steps** (one state per port), **Cartesian plane** (one stream per port), the **control charts** (one system per port). You add them from the **Properties**, in two places:
 
 - in the window editor, with the component selected;
 - in the schema, with its object selected.

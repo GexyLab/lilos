@@ -2,7 +2,7 @@
 
 `cart.plane` · Grafici · [Grafici cartesiani](logicstudio-cartesian) · versione 1
 
-Punti (x, y) su un piano cartesiano con l'origine 0: su tutti e quattro i quadranti o solo su una parte. Ogni asse va da 0 al suo **massimo** (e, nei quadranti negativi, fino a −massimo). La scala può essere **bloccata** (gli assi restano fermi, i punti oltre escono dal grafico) o **automatica** (gli assi si allargano e si stringono per mostrare tutti i punti). Ogni **stream** (una porta aggiunta) ha il suo stile: solo punti, punti e linea, linea interpolata, colore uniforme o un gradiente.
+Punti (x, y) su un piano cartesiano con l'origine 0: su tutti e quattro i quadranti o solo su una parte. Ogni asse va da 0 al suo **massimo** (e, nei quadranti negativi, fino a −massimo). La scala può essere **bloccata** (gli assi restano fermi, i punti oltre escono dal grafico) o **automatica** (gli assi si allargano e si stringono per mostrare tutti i punti). Ogni **stream** (una porta aggiunta) ha il suo stile: solo punti, punti e linea, linea interpolata, colore uniforme o un gradiente. Ogni asse può essere anche **logaritmico** (vedi «Assi logaritmici»).
 
 ## Proprietà
 
@@ -17,7 +17,10 @@ Punti (x, y) su un piano cartesiano con l'origine 0: su tutti e quattro i quadra
 | **Massimo x** | numero maggiore di 0 | 10 | Il massimo dell'asse x (uguale nei due versi: da −10 a 10). Attivo solo con la scala bloccata. |
 | **Massimo y** | numero maggiore di 0 | 10 | Il massimo dell'asse y. Attivo solo con la scala bloccata. |
 | **Segna i punti fuori scala** | sì/no | no | Con la scala bloccata: un piccolo triangolo sul bordo, del colore dello stream, dalla parte dove un punto è uscito. |
-| **Stessa scala sui due assi (1:1)** | sì/no | no | Un'unità è lunga uguale su x e su y: un cerchio resta un cerchio. L'asse con meno spazio si allarga. |
+| **Stessa scala sui due assi (1:1)** | sì/no | no | Un'unità è lunga uguale su x e su y: un cerchio resta un cerchio. L'asse con meno spazio si allarga. Non vale se un asse è logaritmico. |
+| **Scala dell'asse x**, **Scala dell'asse y** | Lineare, Logaritmica | Lineare | Un asse logaritmico: a passi uguali corrispondono rapporti uguali (×10 a ogni decade). Vedi «Assi logaritmici». |
+| **Minimo x (asse logaritmico)**, **Minimo y (asse logaritmico)** | numero maggiore di 0 | vuoto | L'inizio di un asse logaritmico con la scala bloccata. Attivi solo con la scala dell'asse su Logaritmica. |
+| **Etichette degli assi logaritmici** | Prefissi (1k, 10k), Potenze (10³) | Prefissi | Come sono scritti i numeri degli assi logaritmici. |
 | **Nome dell'asse x**, **Nome dell'asse y** | testo (traducibile) | `x`, `y` | Scritti accanto alla punta degli assi. |
 | **Unità di x**, **Unità di y** | testo | vuoto | Dopo il nome dell'asse, tra parentesi, e dopo i valori nel riquadro. |
 | **Decimali** | da 0 a 10 | vuoto | Cifre dopo la virgola nel riquadro e nella tabella. |
@@ -74,6 +77,15 @@ Le Proprietà mostrano solo le impostazioni che servono: per esempio **Forma** c
 **Scala bloccata.** Gli assi vanno da −Massimo (o 0) a +Massimo e non si muovono: un punto oltre esce dal grafico, una linea si taglia sul bordo. Con **Segna i punti fuori scala** un triangolo sul bordo dice da che parte è andato.
 
 **Scala automatica.** Massimo x e Massimo y non contano (le Proprietà li mostrano grigi, e tornano a valere quando la blocchi di nuovo): ogni asse arriva al punto più lontano, arrotondato a 1, 2 o 5 × 10ⁿ (per esempio 7,3 → 10; 0,42 → 0,5), così gli assi non cambiano a ogni punto. Se i punti più lontani vanno via, la scala si stringe. Senza punti gli assi usano Massimo x e Massimo y. I valori infiniti o non numerici non contano e non si vedono: la linea si interrompe lì.
+
+**Assi logaritmici.** Con **Scala dell'asse x** o **Scala dell'asse y** su Logaritmica quell'asse non ha lo 0 e mostra **solo la sua metà positiva**: si disegnano solo i punti con quel valore maggiore di 0, e una nota in alto a destra dice quanti ne sono stati lasciati fuori («2 valori ≤ 0 non mostrati»). L'altro asse tiene i quadranti scelti (per esempio con x logaritmica e **Tutti e quattro**: I e IV, cioè x ≥ 0 e y da −massimo a +massimo); con tutti e due logaritmici c'è solo il quadrante I. L'asse parte dal basso o dalla sinistra, senza lo 0 al centro.
+
+- **Scala bloccata**: l'asse va da **Minimo x** (o **Minimo y**) al **Massimo** (Massimo x o Massimo y). Se il minimo è vuoto, o non è più piccolo del massimo, parte da un millesimo del massimo (tre decadi sotto).
+- **Scala automatica**: l'asse copre le **decadi intere** attorno ai punti maggiori di 0 (per esempio da 1 a 1000); senza punti vale come la scala bloccata.
+- **Stessa scala (1:1)** e il campo di colore dello **sfondo** (gradiente sulla posizione) non valgono con un asse logaritmico.
+- **Zoom**: rotella, trascinamento e **Maiusc + trascina** lavorano sui rapporti, non sulle differenze.
+- **Etichette degli assi logaritmici**: Prefissi (1, 10, 100, 1k, 10k, 1M) o Potenze (10⁰, 10³…); con meno di due decadi hanno un'etichetta anche il 2 e il 5.
+- Serve lilOS 1.66.0 (SDK 0.50.0); su un lilOS più vecchio gli assi sono lineari.
 
 **Cosa mandare a uno stream.**
 

@@ -18,6 +18,9 @@ Una o più serie di valori, ognuna disegnata come una linea che unisce i suoi pu
 | **Punti tenuti per serie** | da 10 a 100000 | 1000 | Oltre, va via il punto più vecchio. Vale anche il limite dell'amministratore (vedi sotto). |
 | **Colori** | `standard`, `blue` | `standard` | 8 colori diversi, oppure 6 toni di blu. |
 | **Pulsanti vista tabella, PNG e CSV** | sì/no | sì | I tre pulsanti in alto a destra. |
+| **Scala dell'asse x (numeri)** | Lineare, Logaritmica | Lineare | Vedi «Scala logaritmica» sotto. Solo con le x numeriche. |
+| **Scala dei valori** | Lineare, Logaritmica | Lineare | Vedi «Scala logaritmica» sotto. |
+| **Etichette degli assi logaritmici** | Prefissi (1k, 10k), Potenze (10³) | Prefissi | Come sono scritti i numeri degli assi con la scala logaritmica. |
 
 ## Porte del suo oggetto nello schema
 
@@ -82,6 +85,8 @@ Il grafico parte vuoto («Nessun dato»). Ogni valore su **dati** lo ridisegna d
 | `values` | i valori di ogni serie visibile a quella x: `{"Nord": 3, "Sud": 5}` (una serie senza nome si chiama «Valore») |
 | `index` | la posizione di quella x tra quelle con un valore, da 0 |
 | `series`, `y` | solo con un clic del mouse e più serie: la serie più vicina al punto del clic e il suo valore |
+
+**Scala logaritmica.** Con **Scala dei valori** su Logaritmica l'asse y è logaritmico: a passi uguali corrispondono rapporti uguali (×10 a ogni decade) e lo 0 non esiste. **Scala dell'asse x (numeri)** fa lo stesso per l'asse x, ma solo quando le x sono **numeri**: con date o categorie non conta. Si disegnano solo i valori maggiori di 0: gli altri non si vedono e una nota in alto a destra dice quanti sono («N valori ≤ 0 non mostrati»). L'asse copre decadi intere (1, 10, 100…); **Minimo** e **Massimo**, se sono maggiori di 0, fissano gli estremi. **Etichette degli assi logaritmici** sceglie come scrivere i numeri: Prefissi (1, 10, 100, 1k, 10k, 1M) o Potenze (10⁰, 10³…). Serve lilOS 1.66.0 (Grafici 1.3.0); su un lilOS più vecchio l'asse resta lineare. Vedi [Grafici](logicstudio-charts).
 
 ## Esempi
 

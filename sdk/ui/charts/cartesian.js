@@ -26,8 +26,9 @@
  * The gradient of 'position' belongs to the axes (their full range, not the zoomed view): a point
  * keeps its colour when zoomed.
  */
-import { niceTicks, decimalsOf, formatNumber, withUnit, textWidth } from './scale.js';
+import { niceTicks, logTicks, formatLog, axisScale, decimalsOf, formatNumber, withUnit, textWidth } from './scale.js';
 import { finite, toNumber, safeColor } from './data.js';
+import { nonPositiveText } from './kinds.js';
 
 export const QUADRANTS = Object.freeze(['4', '1', '12', '14', 'auto']);
 const LINES = new Set(['none', 'straight', 'smooth']);
@@ -80,10 +81,12 @@ export function autoQuadrants(points) {
  * The full range of the axes (no zoom): { x0, x1, y0, y1, quadrants }. points: the finite ones of
  * the visible series. With square, pw/ph (plot size in px) widen one axis to the same scale.
  */
-export function fullRange(points, opts, pw = 0, ph = 0) {
+export function fullRange(points, opts, pw = 0, ph = 0, xs = LINEAR, ys = LINEAR) {
   let q = QUADRANTS.includes(String(opts.quadrants)) ? String(opts.quadrants) : '4';
   if (q === 'auto') q = autoQuadrants(points);
-  const negX = q === '4' || q === '12', negY = q === '4' || q === '14';
+  // a logarithmic axis has no 0 and no negative side: only its positive half is shown
+  const negX = !xs.log && (q === '4' || q === '12'), negY = !ys.log && (q === '4' || q === '14');
+  if (xs.log || ys.log) q = negX ? '12' : negY ? '14' : '1';
   const setX = toNumber(opts.maxX), setY = toNumber(opts.maxY);
   let mx = setX > 0 ? setX : 10, my = setY > 0 ? setY : 10;
   if (!opts.locked) {
@@ -96,9 +99,32 @@ export function fullRange(points, opts, pw = 0, ph = 0) {
     }
     if (any) { mx = niceCeil(ax); my = niceCeil(ay); }
   }
-  if (opts.square && !opts.locked) mx = my = Math.max(mx, my);
-  const r = { x0: negX ? -mx : 0, x1: mx, y0: negY ? -my : 0, y1: my, quadrants: q };
-  return opts.square && pw > 0 && ph > 0 ? squared(r, pw, ph, true) : r;
+  const square = opts.square && !xs.log && !ys.log;
+  if (square && !opts.locked) mx = my = Math.max(mx, my);
+  const [x0, x1] = xs.log ? logRange(points, 'x', setX, toNumber(opts.minX), opts.locked) : [negX ? -mx : 0, mx];
+  const [y0, y1] = ys.log ? logRange(points, 'y', setY, toNumber(opts.minY), opts.locked) : [negY ? -my : 0, my];
+  const r = { x0, x1, y0, y1, quadrants: q };
+  return square && pw > 0 && ph > 0 ? squared(r, pw, ph, true) : r;
+}
+
+const LINEAR = axisScale(false);
+
+/**
+ * A logarithmic axis in axis units [log10(lo), log10(hi)]: locked from the minimum (empty: three
+ * decades under the maximum) to the maximum; otherwise the whole decades around the points.
+ */
+function logRange(points, key, set, setMin, locked) {
+  let hi = set > 0 ? set : 10, lo = setMin > 0 && setMin < hi ? setMin : hi / 1000;
+  if (!locked) {
+    let a = Infinity, b = -Infinity;
+    for (const p of points) { const v = p[key]; if (v > 0) { if (v < a) a = v; if (v > b) b = v; } }
+    if (a <= b) {
+      lo = 10 ** Math.floor(Math.log10(a) + 1e-9);
+      hi = 10 ** Math.ceil(Math.log10(b) - 1e-9);
+      if (hi <= lo) hi = lo * 10;
+    }
+  }
+  return [Math.log10(lo), Math.log10(hi)];
 }
 
 /** One unit is as long on x as on y: the axis with fewer px per unit gets wider. */
@@ -170,47 +196,73 @@ const bez = (a, b, c, d, t) => { const u = 1 - t; return [0, 1].map(j => u * u *
 export function cartesian(ctx) {
   const { g, w, h, opts, series, font } = ctx;
   const S = (tag, attrs, parent) => ctx.svg(tag, attrs, parent);
+  // scales: linear, or logarithmic (xScale / yScale 'log'): ranges, views and zoom work in axis
+  // units (log10 of the value), the points and the ticks keep their values
+  const xs = axisScale(opts.xScale === 'log'), ys = axisScale(opts.yScale === 'log');
+  let dropped = 0;
   const styled = series.map(se => {
     const st = cartesianStyle(ctx.styleOf(se));
     const color = st.color ?? se.color;
     // arrival order (the points of a chart of this kind are never sorted), x order for a function
     const pts = se.points.map((p, i) => ({ x: p.x, y: p.y, z: p.z, i, se }));
-    return { se, st, color, pts, ok: pts.filter(p => finite(p.x) && finite(p.y)) };
+    const ok = pts.filter(p => finite(p.x) && finite(p.y));
+    const placed = ok.filter(p => xs.ok(p.x) && ys.ok(p.y));
+    dropped += ok.length - placed.length;
+    return { se, st, color, pts, ok: placed };
   });
   const all = styled.flatMap(s => s.ok);
+  const logLabels = opts.logLabels === 'pow' ? 'pow' : 'si';
+  /** The ticks of an axis between a and b (axis units): { ticks, minor (values), pos(v), text(v), step }. */
+  const ticksOf = (sc, a, b, count, dec) => {
+    if (sc.log) {
+      const lt = logTicks(10 ** a, 10 ** b, count, { fixedMin: 10 ** a, fixedMax: 10 ** b });
+      return { ticks: lt.ticks, minor: lt.minor, pos: sc.f, text: v => formatLog(v, ctx.lang, logLabels), step: lt.step };
+    }
+    const nt = niceTicks(a, b, count, { fixedMin: a, fixedMax: b });
+    const d = dec ?? decimalsOf(nt.step);
+    return { ticks: nt.ticks, minor: [], pos: v => v, text: v => formatNumber(v, ctx.lang, d), step: nt.step };
+  };
 
   // ---------------------------------------------------------------- scale and layout
   const xDec = Number.isInteger(ctx.decimals) ? ctx.decimals : null;
   const right = 18, top = 18;
-  const probe = fullRange(all, opts);
+  const probe = fullRange(all, opts, 0, 0, xs, ys);
   // margins depend on where the axes cross, which depends on the margins: two passes are enough
   let left = 12, bottom = 10, full = probe, range = probe, pw = 0, ph = 0, yt, xt;
   for (let pass = 0; pass < 2; pass++) {
     pw = Math.max(20, w - left - right); ph = Math.max(20, h - top - bottom);
-    full = fullRange(all, opts, pw, ph);
-    range = ctx.view ? (opts.square ? squared(ctx.view, pw, ph, false) : ctx.view) : full;
-    yt = niceTicks(range.y0, range.y1, Math.max(2, Math.min(10, Math.floor(ph / 38))), { fixedMin: range.y0, fixedMax: range.y1 });
-    xt = niceTicks(range.x0, range.x1, Math.max(2, Math.min(12, Math.floor(pw / 70))), { fixedMin: range.x0, fixedMax: range.x1 });
-    const yd = decimalsOf(yt.step);
-    const labelW = Math.ceil(Math.max(0, ...yt.ticks.map(v => textWidth(formatNumber(v, ctx.lang, yd), font))));
-    const ox = range.x0 < 0 && range.x1 > 0 ? (0 - range.x0) / (range.x1 - range.x0) * pw : range.x0 >= 0 ? 0 : pw;
+    full = fullRange(all, opts, pw, ph, xs, ys);
+    const square = opts.square && !xs.log && !ys.log;
+    range = ctx.view ? (square ? squared(ctx.view, pw, ph, false) : ctx.view) : full;
+    yt = ticksOf(ys, range.y0, range.y1, Math.max(2, Math.min(10, Math.floor(ph / 38))));
+    xt = ticksOf(xs, range.x0, range.x1, Math.max(2, Math.min(12, Math.floor(pw / 70))));
+    const labelW = Math.ceil(Math.max(0, ...yt.ticks.map(v => textWidth(yt.text(v), font))));
+    const ox = xs.log ? 0 : range.x0 < 0 && range.x1 > 0 ? (0 - range.x0) / (range.x1 - range.x0) * pw : range.x0 >= 0 ? 0 : pw;
     left = Math.max(12, labelW + 14 - ox);
-    const oy = range.y0 < 0 && range.y1 > 0 ? (range.y1 - 0) / (range.y1 - range.y0) * ph : range.y0 >= 0 ? ph : 0;
+    const oy = ys.log ? ph : range.y0 < 0 && range.y1 > 0 ? (range.y1 - 0) / (range.y1 - range.y0) * ph : range.y0 >= 0 ? ph : 0;
     bottom = Math.max(10, 24 - (ph - oy));
   }
   const L = left, T = top, R = L + pw, B = T + ph;
+  // sx, sy: axis units → px;  X, Y: values → px
   const sx = x => L + (x - range.x0) / ((range.x1 - range.x0) || 1) * pw;
   const sy = y => B - (y - range.y0) / ((range.y1 - range.y0) || 1) * ph;
-  const cx = x => Math.max(-LIMIT, Math.min(LIMIT, sx(x))), cy = y => Math.max(-LIMIT, Math.min(LIMIT, sy(y)));
+  const X = v => sx(xs.f(v)), Y = v => sy(ys.f(v));
+  const cx = x => Math.max(-LIMIT, Math.min(LIMIT, X(x))), cy = y => Math.max(-LIMIT, Math.min(LIMIT, Y(y)));
   const crisp = v => Math.round(v) + 0.5;
+  // the whole range in values (gradients on the position are tied to it)
+  const fullV = { x0: xs.inv(full.x0), x1: xs.inv(full.x1), y0: ys.inv(full.y0), y1: ys.inv(full.y1) };
 
   // ---------------------------------------------------------------- grid, axes, labels (SVG)
-  const axX = range.x0 <= 0 && range.x1 >= 0 ? sx(0) : range.x0 > 0 ? L : R;   // where the y axis stands
-  const axY = range.y0 <= 0 && range.y1 >= 0 ? sy(0) : range.y0 > 0 ? B : T;   // where the x axis stands
+  // where the y axis stands (x = 0, else an edge; a log x has no 0: the left edge), and the x axis
+  const axX = xs.log ? L : range.x0 <= 0 && range.x1 >= 0 ? sx(0) : range.x0 > 0 ? L : R;
+  const axY = ys.log ? B : range.y0 <= 0 && range.y1 >= 0 ? sy(0) : range.y0 > 0 ? B : T;
+  const zeroX = !xs.log && axX === sx(0), zeroY = !ys.log && axY === sy(0);
   if (opts.grid !== false) {
     const grid = S('g', { class: 'grid' }, g);
-    for (const v of xt.ticks) if (v !== 0 || axX !== sx(0)) S('line', { x1: crisp(sx(v)), x2: crisp(sx(v)), y1: T, y2: B }, grid);
-    for (const v of yt.ticks) if (v !== 0 || axY !== sy(0)) S('line', { x1: L, x2: R, y1: crisp(sy(v)), y2: crisp(sy(v)) }, grid);
+    for (const v of xt.minor) S('line', { class: 'minor', x1: crisp(X(v)), x2: crisp(X(v)), y1: T, y2: B }, grid);
+    for (const v of yt.minor) S('line', { class: 'minor', x1: L, x2: R, y1: crisp(Y(v)), y2: crisp(Y(v)) }, grid);
+    for (const v of xt.ticks) if (v !== 0 || !zeroX) S('line', { x1: crisp(X(v)), x2: crisp(X(v)), y1: T, y2: B }, grid);
+    for (const v of yt.ticks) if (v !== 0 || !zeroY) S('line', { x1: L, x2: R, y1: crisp(Y(v)), y2: crisp(Y(v)) }, grid);
     S('rect', { x: L + 0.5, y: T + 0.5, width: Math.max(0, pw - 1), height: Math.max(0, ph - 1) }, grid).setAttribute('fill', 'none');
   }
   const axes = S('g', { class: 'axes' }, g);
@@ -218,14 +270,13 @@ export function cartesian(ctx) {
   S('line', { class: 'base', x1: crisp(axX), x2: crisp(axX), y1: B, y2: T - 8 }, axes);
   S('path', { class: 'arrow', d: `M${R + 12} ${crisp(axY)} l-7 -3.5 v7 z` }, axes);
   S('path', { class: 'arrow', d: `M${crisp(axX)} ${T - 12} l-3.5 7 h7 z` }, axes);
-  const xd = decimalsOf(xt.step), yd = decimalsOf(yt.step);
   const xl = S('g', { class: 'xl' }, g), yl = S('g', { class: 'yl' }, g);
-  const origin = sx(0) === axX && sy(0) === axY;
+  const origin = zeroX && zeroY;
   let lastRight = -Infinity;
   const xLabelY = Math.min(axY + 14, B + 15);
   for (const v of xt.ticks) {
     if (v === 0 && origin) continue;
-    const x = sx(v), text = formatNumber(v, ctx.lang, xd), tw = textWidth(text, font);
+    const x = X(v), text = xt.text(v), tw = textWidth(text, font);
     if (x - tw / 2 < lastRight + 6 || x + tw / 2 > R + 10) continue;
     S('line', { class: 'base', x1: crisp(x), x2: crisp(x), y1: axY - 3, y2: axY + 3 }, axes);
     S('text', { x, y: xLabelY, 'text-anchor': 'middle', text }, xl);
@@ -233,10 +284,11 @@ export function cartesian(ctx) {
   }
   for (const v of yt.ticks) {
     if (v === 0 && origin) continue;
-    const y = sy(v);
+    const y = Y(v);
     S('line', { class: 'base', x1: axX - 3, x2: axX + 3, y1: crisp(y), y2: crisp(y) }, axes);
-    S('text', { x: axX - 6, y, 'text-anchor': 'end', dy: '0.32em', text: formatNumber(v, ctx.lang, yd) }, yl);
+    S('text', { x: axX - 6, y, 'text-anchor': 'end', dy: '0.32em', text: yt.text(v) }, yl);
   }
+  if (dropped) S('text', { class: 'note', x: R, y: 8, 'text-anchor': 'end', dy: '0.32em', text: nonPositiveText(ctx, dropped) }, g);
   if (origin) S('text', { x: axX - 5, y: axY + 13, 'text-anchor': 'end', text: '0' }, xl);
   const xName = [opts.xLabel, opts.xUnit ? `(${opts.xUnit})` : ''].filter(Boolean).join(' ');
   const yName = [opts.yLabel, opts.unit ? `(${opts.unit})` : ''].filter(Boolean).join(' ');
@@ -255,7 +307,7 @@ export function cartesian(ctx) {
   c.clip();
 
   // a position gradient shown faintly behind: the first series that asks for it
-  const bg = styled.find(s => s.st.paint === 'position' && s.st.background);
+  const bg = xs.log || ys.log ? null : styled.find(s => s.st.paint === 'position' && s.st.background);
   if (bg) {
     const f = color(bg.st.from), t = color(bg.st.to);
     c.globalAlpha = 0.18;
@@ -282,7 +334,7 @@ export function cartesian(ctx) {
     const n = s.pts.length;
     const vmax = st.paint === 'value' && st.by !== 'age' ? (st.gradMax ?? Math.max(0, ...s.ok.map(p => valueOf(st.by, p)))) : 0;
     const mix = st.paint === 'uniform' ? null : mixer(color(st.from), color(st.to));
-    const tOf = p => gradientT(st, p, p.i, n, full, vmax);
+    const tOf = p => gradientT(st, p, p.i, n, fullV, vmax);
     const lineGrad = mix && st.on !== 'points';
     const pointGrad = mix && st.on !== 'line';
     // the line: runs of valid points, broken by the invalid ones
@@ -326,7 +378,7 @@ export function cartesian(ctx) {
             let tt;
             if (st.paint === 'position') {
               const mid = [(prev[0] + q[0]) / 2, (prev[1] + q[1]) / 2];
-              tt = gradientT(st, { x: range.x0 + (mid[0] - L) / pw * (range.x1 - range.x0), y: range.y1 - (mid[1] - T) / ph * (range.y1 - range.y0) }, 0, 1, full, 0);
+              tt = gradientT(st, { x: xs.inv(range.x0 + (mid[0] - L) / pw * (range.x1 - range.x0)), y: ys.inv(range.y1 - (mid[1] - T) / ph * (range.y1 - range.y0)) }, 0, 1, fullV, 0);
             } else tt = ta + (tb - ta) * (u - 0.5 / m);
             c.strokeStyle = mix(tt);
             c.beginPath();
@@ -363,7 +415,7 @@ export function cartesian(ctx) {
       // out means at or past the maximum: a gradient's end colour
       c.fillStyle = color(s.st.paint === 'uniform' ? s.color : s.st.to);
       for (const p of s.ok) {
-        const x = sx(p.x), y = sy(p.y);
+        const x = X(p.x), y = Y(p.y);
         if (x >= L && x <= R && y >= T && y <= B) continue;
         const ex = Math.max(L + 4, Math.min(R - 4, x)), ey = Math.max(T + 4, Math.min(B - 4, y));
         const key = `${Math.round(ex / 10)}:${Math.round(ey / 10)}`;
@@ -381,7 +433,7 @@ export function cartesian(ctx) {
 
   // ---------------------------------------------------------------- tooltip, pick, keyboard
   hits.sort((a, b) => a.p.x - b.p.x || a.p.y - b.p.y);
-  const xs = v => withUnit(formatNumber(v, ctx.lang, xDec), opts.xUnit ?? '');
+  const xText = v => withUnit(formatNumber(v, ctx.lang, xDec), opts.xUnit ?? '');
   const empty = !all.length;
   if (empty) S('text', { x: (L + R) / 2, y: (T + B) / 2, class: 'empty', 'text-anchor': 'middle', dy: '0.32em', text: ctx.t('empty') }, g);
   return {
@@ -390,15 +442,17 @@ export function cartesian(ctx) {
     range: { x0: range.x0, x1: range.x1, y0: range.y0, y1: range.y1 },
     full: { x0: full.x0, x1: full.x1, y0: full.y0, y1: full.y1 },
     plot: { l: L, t: T, r: R, b: B },
+    // range, full and the zoomed view are in axis units: log10 of the value on a logarithmic axis
+    logX: xs.log, logY: ys.log,
     at: i => {
       const { p, s, x, y } = hits[i];
       const st = s.st;
       const dot = st.paint !== 'uniform' && st.on !== 'line'
-        ? mixer(color(st.from), color(st.to))(gradientT(st, p, p.i, s.pts.length, full, st.paint === 'value' && st.by !== 'age' ? (st.gradMax ?? Math.max(0, ...s.ok.map(q => valueOf(st.by, q)))) : 0))
+        ? mixer(color(st.from), color(st.to))(gradientT(st, p, p.i, s.pts.length, fullV, st.paint === 'value' && st.by !== 'age' ? (st.gradMax ?? Math.max(0, ...s.ok.map(q => valueOf(st.by, q)))) : 0))
         : color(s.color);
       return {
         x, y, dots: [{ x, y, color: dot, r: st.size + 3 }], title: s.se.name || ctx.t('point'),
-        rows: [{ name: 'x', value: xs(p.x) }, { name: 'y', value: ctx.fmt(p.y) }, ...(finite(p.z) ? [{ name: 'z', value: formatNumber(p.z, ctx.lang, xDec) }] : [])],
+        rows: [{ name: 'x', value: xText(p.x) }, { name: 'y', value: ctx.fmt(p.y) }, ...(finite(p.z) ? [{ name: 'z', value: formatNumber(p.z, ctx.lang, xDec) }] : [])],
         pick: { series: s.se.name, x: p.x, y: p.y, ...(finite(p.z) && { z: p.z }), index: i },
       };
     },

@@ -10,7 +10,7 @@ import { templateDef, templatePack, PALETTE_KINDS, openTemplateManager } from '.
  * The user's templates come first, in the category «Template» (their categories are its
  * subcategories): the blocks' palette has those of schemas, the components' one those of windows.
  */
-export const BLOCK_ORDER = ['templates', 'value', 'constMath', 'constPhysics', 'constAstro', 'logic', 'math', 'text', 'object', 'list', 'matrix', 'units', 'signal', 'geometry', 'trig', 'functions', 'integrals', 'analysis', 'time', 'console', 'schema', 'ui', 'lilos', 'net', 'hardware', 'db', 'exception', 'program', 'draw', 'other'];
+export const BLOCK_ORDER = ['templates', 'value', 'constMath', 'constPhysics', 'constAstro', 'logic', 'math', 'text', 'object', 'list', 'matrix', 'units', 'signal', 'control', 'geometry', 'trig', 'functions', 'integrals', 'analysis', 'time', 'console', 'schema', 'ui', 'lilos', 'net', 'hardware', 'db', 'exception', 'program', 'draw', 'other'];
 export const COMPONENT_ORDER = ['templates', 'text', 'values', 'commands', 'containers', 'charts', 'draw', 'other'];
 export const DRAG_TYPE = 'application/x-logicstudio-item';
 export const OTHER_SUB = '~other';   // the items without a subcategory in a category that has some
@@ -19,7 +19,7 @@ export const OTHER_SUB = '~other';   // the items without a subcategory in a cat
 export const CATEGORY_ICONS = {
   blocks: {
     templates: 'template', value: 'hash', constMath: 'calculator', constPhysics: 'bolt', constAstro: 'globe', logic: 'logic', math: 'calculator', text: 'text',
-    object: 'braces', list: 'list', matrix: 'matrix', units: 'gauge', signal: 'wave', geometry: 'shapes', trig: 'triangle',
+    object: 'braces', list: 'list', matrix: 'matrix', units: 'gauge', signal: 'wave', control: 'sync', geometry: 'shapes', trig: 'triangle',
     functions: 'function', integrals: 'integral', analysis: 'chart', time: 'clock', console: 'terminal', schema: 'portIn', ui: 'window',
     lilos: 'monitor', net: 'transfer', hardware: 'chip', db: 'database', exception: 'warning', program: 'play', draw: 'pencil', other: 'more',
   },

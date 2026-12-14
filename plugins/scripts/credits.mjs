@@ -54,6 +54,17 @@ const VENDORED = [
 ];
 
 /**
+ * Data copied into lilOS itself (not a package, no LICENSE file): the colour maps of the SDK charts
+ * (sdk/ui/charts/colormaps.js). Added by hand: keep it in step with that file.
+ */
+const DATA = [
+  { name: 'viridis, magma (colour maps)', version: '', license: 'CC0-1.0', copyright: 'Stéfan van der Walt, Nathaniel Smith', url: 'https://bids.github.io/colormap/' },
+  { name: 'viridis polynomial fit', version: '', license: 'CC0-1.0', copyright: 'Matt Zucker', url: 'https://www.shadertoy.com/view/WlfXRN' },
+  { name: 'Turbo (colour map)', version: '', license: 'Apache-2.0', copyright: 'Copyright 2019 Google LLC; polynomial by Anton Mikhailov', url: 'https://research.google/blog/turbo-an-improved-rainbow-colormap-for-visualization/' },
+  { name: 'cividis, coolwarm (colour maps, sampled from Matplotlib)', version: '', license: 'Matplotlib License (PSF-based)', copyright: 'Matplotlib Development Team; cividis: Jamie R. Nuñez, Christopher R. Anderton, Ryan S. Renslow; coolwarm: Kenneth Moreland', url: 'https://matplotlib.org/stable/project/license.html' },
+];
+
+/**
  * Programs a kernel module downloads when it needs them (not in a lockfile): their names and
  * versions are read from the module's own list, licenses here; the check stops on one missing.
  */
@@ -205,6 +216,9 @@ function collect() {
     const info = v.read(readFileSync(join(root, v.license), 'utf8'));
     add(`library:${info.name}@${info.version}`, { kind: 'library', ...info, usedBy: v.usedBy, vendored: true });
   }
+
+  // Data copied into lilOS (colour maps of the SDK charts)
+  for (const d of DATA) add(`library:${d.name}@${d.version}`, { kind: 'library', ...d, usedBy: ['lilos'], vendored: true });
 
   // Programs downloaded by kernel modules
   for (const [file, known] of Object.entries(DOWNLOADED)) {

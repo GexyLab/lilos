@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Logic Studio — Grafici scientifici, dei controlli e logaritmici</title>
+<style>
+  :root {
+    --accent: #3b6ef5; --accent-soft: #e8eefe; --danger: #e5484d; --ok: #2da44e;
+    --text: #1f2328; --dim: #6b7280; --faint: #9aa1ad;
+    --surface: #ffffff; --chrome: #f4f5f7; --hover: #eceef1; --border: #e2e4e8; --side: #fafafb;
+    --radius: 7px;
+    --font: Manrope, system-ui, "Segoe UI", sans-serif; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 12.5px/1.45 var(--font); color: var(--text); background: #0f1114; -webkit-font-smoothing: antialiased; padding: 28px 16px 60px; }
+  code { font-family: var(--mono); color: #ffd84d; font-size: 11.5px; }
+  .window code, .panel code, .card code { color: #8a4fe0; }
+  .intro, .scene, .notes, .decisions { max-width: 1180px; margin: 0 auto 40px; }
+  .intro { color: #c9ced6; }
+  .intro h1 { color: #fff; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .intro p { max-width: 980px; font-size: 13px; color: #a3a9b4; margin-bottom: 8px; }
+  .intro p b, .scene > p b, .scene li b, .decisions b, .notes b, table.use b { color: #e4e7ec; font-weight: 600; }
+  .scene > h2, .decisions > h2 { color: #fff; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .scene > p { color: #a3a9b4; font-size: 12.5px; max-width: 980px; margin-bottom: 12px; }
+  .scene > ul { color: #a3a9b4; font-size: 12.5px; max-width: 980px; margin: 0 0 14px 18px; }
+  .scene > ul li { margin-bottom: 4px; }
+  .stage { position: relative; border-radius: 10px; background: #1f2227; background-image: radial-gradient(circle, rgba(255,255,255,.08) 1px, transparent 1.3px); background-size: 24px 24px; box-shadow: 0 0 0 1px #2a2d34; padding: 22px; }
+  .row { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+  .cap { color: #a3a9b4; font-size: 11.5px; margin-top: 6px; max-width: 380px; }
+  .cap b { color: #e4e7ec; }
+  .card { background: #fff; border-radius: 7px; padding: 8px 10px 6px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+  .card .ct { font-weight: 700; font-size: 12px; margin-bottom: 1px; display: flex; gap: 8px; align-items: center; }
+  .card .ct .tag { font-weight: 600; font-size: 10px; color: #8a4fe0; background: #f3ecfd; border-radius: 3px; padding: 0 5px; }
+  .card .cs { color: var(--dim); font-size: 11px; margin-bottom: 4px; }
+  .card svg, .card canvas { display: block; }
+  .badge { display: inline-block; background: rgba(31,35,40,.82); color: #fff; font-size: 10.5px; padding: 2px 8px; border-radius: 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--dim); margin-top: 3px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+
+  .window { position: relative; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); box-shadow: 0 0 0 1px rgba(0,0,0,.25), 0 10px 28px -8px rgba(0,0,0,.5); }
+  .titlebar { height: 30px; flex: none; display: flex; align-items: center; padding: 0 10px; gap: 8px; background: var(--chrome); border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; font-size: 12px; font-weight: 600; }
+  .titlebar em { font-style: normal; color: var(--faint); font-weight: 400; }
+  .appico { width: 16px; height: 16px; border-radius: 2px; background: #2f81f7; }
+  .content { position: relative; background: #fff; border-radius: 0 0 var(--radius) var(--radius); padding: 10px 12px; }
+  .ch-head { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+  .ch-title { font-weight: 700; font-size: 13px; flex: 1; }
+  .ch-tools { display: flex; gap: 2px; color: var(--dim); font-size: 11px; }
+  .ch-tools span { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 4px; }
+  .tabs { display: flex; gap: 4px; margin: 2px 0 4px; }
+  .tabs button { font: inherit; font-size: 11px; border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 2px 8px; color: var(--dim); cursor: pointer; }
+  .tabs button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+  .panel { width: 290px; background: var(--side); border: 1px solid var(--border); font-size: 12px; border-radius: var(--radius); align-self: stretch; }
+  .panel .ph { font-weight: 700; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .panel h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); padding: 10px 12px 4px; display: flex; gap: 6px; align-items: center; }
+  .panel h4 .new-tag { text-transform: none; letter-spacing: 0; background: #ffd84d; color: #2a2300; border-radius: 3px; padding: 0 5px; font-size: 10px; }
+  .fld { display: grid; grid-template-columns: 118px 1fr; align-items: center; gap: 6px; padding: 3px 12px; }
+  .fld > span { color: var(--dim); }
+  .inp { height: 24px; border: 1px solid var(--border); border-radius: 4px; background: #fff; padding: 0 7px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+  .inp.sel::after { content: "▾"; color: var(--faint); font-size: 10px; }
+  .chk { display: flex; align-items: center; gap: 7px; padding: 4px 12px; }
+  .chk i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #b6bcc6; display: grid; place-items: center; font-style: normal; font-size: 10px; color: #fff; }
+  .chk i.on { background: var(--accent); border-color: var(--accent); }
+  .seg { display: flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; height: 24px; background: #fff; }
+  .seg span { flex: 1; display: grid; place-items: center; font-size: 11px; color: var(--dim); border-right: 1px solid var(--border); padding: 0 4px; white-space: nowrap; }
+  .seg span:last-child { border-right: 0; }
+  .seg span.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .hint { color: var(--faint); font-size: 11px; padding: 0 12px 4px; }
+  .cmaps { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px 12px 8px; }
+  .cmaps div { font-size: 10.5px; color: var(--dim); }
+  .cmaps div i { display: block; height: 10px; border-radius: 2px; margin-top: 2px; border: 1px solid rgba(0,0,0,.1); }
+  .cmaps div.on { color: var(--accent); font-weight: 700; }
+  .cmaps div.on i { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .block { display: inline-block; background: #fff; border-radius: 7px; box-shadow: 0 0 0 1px #c8ccd3, 0 4px 14px rgba(0,0,0,.3); min-width: 200px; font-size: 11.5px; vertical-align: top; }
+  .block .bh { background: #0e9f6e; color: #fff; font-weight: 700; padding: 6px 10px; border-radius: 7px 7px 0 0; display: flex; justify-content: space-between; gap: 10px; }
+  .block .bh em { font-style: normal; font-weight: 400; opacity: .85; }
+  .block.ui .bh { background: #2f81f7; }
+  .block .bb { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; padding: 6px 0; }
+  .block .p { display: flex; align-items: center; gap: 6px; padding: 2px 10px; white-space: nowrap; }
+  .block .p.out { justify-content: flex-end; }
+  .block .p i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid #8a909b; display: inline-block; }
+  .block .p i.o { border-color: #8a4fe0; } .block .p i.n { border-color: #3b6ef5; } .block .p i.b { border-color: #2da44e; } .block .p i.l { border-color: #d97706; }
+  .block .cfg { border-top: 1px solid var(--border); padding: 5px 10px; color: var(--dim); font-size: 11px; }
+  .link { display: inline-block; width: 40px; height: 2px; background: #8a4fe0; vertical-align: top; margin-top: 48px; position: relative; }
+  .link::after { content: ""; position: absolute; right: -2px; top: -4px; border: 5px solid transparent; border-left-color: #8a4fe0; }
+
+  .mods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .mod { background: #fff; border-radius: 8px; padding: 10px 12px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); font-size: 11.5px; }
+  .mod h3 { font-size: 12.5px; margin-bottom: 2px; }
+  .mod .mid { font-family: var(--mono); font-size: 10.5px; color: #8a4fe0; margin-bottom: 4px; }
+  .mod .st { display: inline-block; font-size: 10px; font-weight: 700; border-radius: 3px; padding: 0 5px; margin-bottom: 6px; }
+  .st.newm { background: #ffd84d; color: #2a2300; } .st.ext { background: #dbeafe; color: #1e40af; } .st.wip { background: #fde2e2; color: #9b1c1c; }
+  .mod ul { margin-left: 15px; color: #374151; } .mod li { margin-bottom: 2px; }
+  .mod .ph { color: var(--dim); font-size: 10.5px; margin-top: 6px; border-top: 1px solid var(--border); padding-top: 5px; }
+
+  table.use { width: 100%; border-collapse: collapse; font-size: 12px; color: #c9ced6; }
+  table.use th { text-align: left; color: #8a909b; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; padding: 6px 8px; border-bottom: 1px solid #2c3038; }
+  table.use td { vertical-align: top; padding: 7px 8px; border-bottom: 1px solid #23262c; }
+  table.use td:first-child { color: #fff; font-weight: 600; white-space: nowrap; }
+  table.use td.m { font-family: var(--mono); font-size: 10.5px; color: #ffd84d; white-space: nowrap; }
+  table.use tr.grp td { color: #8a909b; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; padding-top: 14px; font-weight: 700; }
+
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; color: #a3a9b4; font-size: 12.5px; }
+  .notes h3 { color: #e4e7ec; font-size: 13px; margin-bottom: 4px; }
+  .notes ul { margin-left: 18px; } .notes li { margin-bottom: 3px; }
+  table.dec { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; color: #c9ced6; }
+  table.dec th { text-align: left; color: #8a909b; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 6px 10px; border-bottom: 1px solid #2c3038; }
+  table.dec td { vertical-align: top; padding: 9px 10px; border-bottom: 1px solid #23262c; }
+  table.dec td:first-child { color: #ffd84d; font-weight: 700; width: 34px; }
+  table.dec td.q { color: #fff; font-weight: 600; width: 220px; }
+  table.dec td.opts div { margin-bottom: 3px; }
+  table.dec td.rec { width: 360px; color: #a3a9b4; }
+  table.dec td.rec b { color: #9fd99f; }
+  table.dec tr.ask td.rec b { color: #ffb4b4; }
+</style>
+</head>
+<body>
+
+<!-- ================================================================== Intro -->
+<section class="intro">
+  <h1>Logic Studio — Grafici scientifici, dei controlli e logaritmici</h1>
+  <p>Partendo dal <b>Piano cartesiano</b> (<code>logicstudio-cartesian</code>, tipo <code>cartesian</code> dell'SDK: assi e griglia in SVG, punti e linee su canvas, zoom, stream con il loro stile), la proposta aggiunge le famiglie di grafici che si usano in ingegneria e scienza: <b>assi logaritmici</b> (semilogx, semilogy, loglog), i grafici dei <b>controlli automatici</b> (Bode, Nyquist, Nichols con la sua griglia, mappa poli-zeri con le griglie s e z, luogo delle radici, risposta al gradino), i <b>campi</b> (vettori, linee di livello, mappa a colori, polare) e i <b>grafici 3D</b> (superficie, rete, linee e punti 3D, cascata).</p>
+  <p>Le immagini mandate: <b>1</b> mappa poli-zeri di un sistema discreto con la griglia ζ / ωn nel cerchio unitario (<code>pzmap</code> + <code>zgrid</code>); <b>2</b> carta di Nichols con la griglia ad anello chiuso (<code>nichols</code> + <code>ngrid</code>); <b>3</b> non leggibile da qui (i.sstatic.net risponde 402, vedi decisione 1); <b>4</b> campo vettoriale (<code>quiver</code>) dalla pagina dei grafici 3D di MATLAB (vettori e 3D: vedi la divisione qui sotto); <b>spettro</b> (preview.redd.it, non leggibile da qui): spettrogramma di voce registrata, sezione 7b.</p>
+  <p><b>Riusa</b>: la libreria dei grafici dell'SDK e il motore del Piano cartesiano (legenda, riquadro al passaggio, vista tabella, PNG, CSV, tema, tastiera, zoom, punti tenuti per serie, limite dell'amministratore), le porte aggiunte con impostazioni per porta, <code>polyRoots</code> di <code>modules/_shared/mathexpr.js</code> (radici di polinomi), <code>sig.response</code> di <code>logicstudio-signals</code> (Bode dei filtri digitali: la sua uscita va dritta nel grafico di Bode), <code>sig.spectrogram</code> (va nella mappa a colori e nella cascata 3D), <code>num.gradient</code> di <code>logicstudio-numeric</code>. <b>Estende</b>: <code>logicstudio-charts</code> (assi logaritmici), <code>logicstudio-cartesian</code> (assi logaritmici, polare, vettori, livelli, mappa a colori), <code>logicstudio-functions</code> (griglia z = f(x, y) e campo u, v). <b>Nuovi</b>: <code>logicstudio-control</code> (blocchi dei controlli), <code>logicstudio-controlcharts</code> (grafici dei controlli), <code>logicstudio-plot3d</code> (grafici 3D). Nessuna libreria esterna.</p>
+  <p style="color:#ffd84d"><b style="color:#ffd84d">Divisione con l'altra sessione</b> «Nuovi grafici di visualizzazione MATLAB» (render <code>design/logic-studio-grafici-matlab.html</code>), concordata tra le due sessioni e da confermare (decisione 2): <b>questa proposta</b> = assi logaritmici, grafici dei controlli, spettrogramma; <b>quella</b> = 3D (<code>view3d.js</code>, <code>logicstudio-plot3d</code>: superficie, barre 3D, linee 3D, cascata), campi e polare (livelli, vettori, linee di flusso, mappa a colori), interpolazione, <code>fn.grid</code> / <code>fn.field</code>, e le mappe di colori comuni (<code>colormaps.js</code>), che qui usa anche lo spettrogramma. Le sezioni 6 e 7 restano qui solo come riferimento.</p>
+  <p>Tutti i grafici qui sotto sono <b>calcolati davvero</b> nella pagina (stessi algoritmi che andrebbero nell'SDK). Il 3D si ruota trascinando.</p>
+</section>
+
+<!-- ================================================================== 0 moduli -->
+<section class="scene">
+  <h2>0 · I moduli</h2>
+  <p>Separati come oggi: i <b>blocchi</b> calcolano nel motore (si provano, si riusano in schemi senza finestre), le <b>componenti UI</b> disegnano nel browser e accettano dati. Il disegno vero sta nell'SDK (<code>sdk/ui/charts/</code>), così lo possono usare anche altre app.</p>
+  <div class="stage">
+    <div class="mods">
+      <div class="mod"><h3>Grafici (esistente)</h3><div class="mid">logicstudio-charts 1.2.0 → 1.3.0</div><span class="st ext">estende</span>
+        <ul><li><b>Scala logaritmica</b> negli assi di Linee, Dispersione (x e y), Aree, Colonne, Barre, Istogramma (y)</li><li><b>Spettrogramma</b> (forma d'onda + tempo × frequenza in dB, anche in tempo reale)</li><li>Fase 5: Stelo, Barre d'errore, Scatola (box plot)</li></ul>
+        <div class="ph">Fase 1, 3 e 5</div></div>
+      <div class="mod"><h3>Grafici cartesiani</h3><div class="mid">logicstudio-cartesian 1.0.0 → 1.1.0</div><span class="st wip">1.0.0 in costruzione in un'altra sessione</span>
+        <ul><li>Piano cartesiano: <b>scala lineare / logaritmica per asse</b> (questa proposta)</li><li style="color:#9aa1ad">Polare, vettori, livelli, mappa a colori: proposta grafici-matlab</li></ul>
+        <div class="ph">Fase 1 · dopo che la 1.0.0 è committata</div></div>
+      <div class="mod"><h3>Grafici dei controlli</h3><div class="mid">logicstudio-controlcharts 1.0.0</div><span class="st newm">nuovo</span>
+        <ul><li><b>Bode</b> (modulo + fase, margini)</li><li><b>Nyquist</b> (punto −1, cerchi M)</li><li><b>Nichols</b> (griglia ad anello chiuso)</li><li><b>Poli e zeri</b> (griglia s o z)</li><li><b>Luogo delle radici</b></li><li><b>Risposta nel tempo</b> (gradino, impulso, caratteristiche)</li></ul>
+        <div class="ph">Fase 2</div></div>
+      <div class="mod" style="opacity:.7"><h3>Grafici 3D</h3><div class="mid">logicstudio-plot3d 1.0.0</div><span class="st wip">proposta grafici-matlab</span>
+        <ul><li>Superficie, rete, barre 3D, linee 3D, cascata</li><li><code>view3d.js</code> e <code>colormaps.js</code> nell'SDK</li></ul>
+        <div class="ph">Altra sessione · lo spettrogramma usa le sue mappe di colori</div></div>
+      <div class="mod" style="grid-column: span 2"><h3>Controlli automatici (blocchi)</h3><div class="mid">logicstudio-control 1.0.0 · ctl.*</div><span class="st newm">nuovo</span>
+        <ul><li><b>Sistema</b>: funzione di trasferimento (num/den), zeri-poli-guadagno, spazio di stato; continuo o discreto (Ts)</li><li><b>Serie, Parallelo, Retroazione</b>, <b>PID</b>, <b>Ritardo</b> (Padé), <b>Discretizza</b> (zoh, Tustin)</li><li><b>Risposta in frequenza</b> (ω, modulo dB, fase °), <b>Margini</b> (Gm, Pm, ωcg, ωcp, stabile), <b>Nyquist</b>, <b>Poli e zeri</b> (con ζ e ωn), <b>Luogo delle radici</b></li><li><b>Gradino, Impulso, Risposta libera, Simula</b> (ingresso qualunque), <b>Caratteristiche</b> (salita, picco, sovraelongazione, assestamento)</li></ul>
+        <div class="ph">Fase 2 · riusa <code>polyRoots</code> (_shared) · i filtri digitali restano in logicstudio-signals</div></div>
+      <div class="mod" style="grid-column: span 2"><h3>Segnali (esistente)</h3><div class="mid">logicstudio-signals → patch</div><span class="st ext">estende poco</span>
+        <ul><li><code>sig.spectrogram</code> dà anche la forma <code>{x: tempi, y: frequenze, z: dB}</code> (comune con mappa a colori e cascata) e, con l'opzione «una colonna per finestra», un frame alla volta per il tempo reale</li><li><code>sig.response</code> resta com'è: la sua uscita va già nel Bode</li><li style="color:#9aa1ad"><code>fn.grid</code>, <code>fn.field</code>, interpolazione: proposta grafici-matlab</li></ul>
+        <div class="ph">Fase 3</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 1 log -->
+<section class="scene">
+  <h2>1 · Assi logaritmici</h2>
+  <p>Un asse logaritmico mette a distanza uguale ogni <b>decade</b> (1, 10, 100…): così si vedono insieme valori di ordini di grandezza diversi, e le leggi di potenza diventano rette (la pendenza è l'esponente). Tre combinazioni: <b>semilog x</b> (frequenze: risposte dei filtri, audio, Bode), <b>semilog y</b> (crescite e decadimenti esponenziali, convergenza degli errori, pH, dB a mano), <b>log-log</b> (leggi di potenza, densità spettrali, curve di fatica S-N, complessità). Tacche grandi a ogni decade, piccole a 2…9 (sempre più fitte), griglia secondaria più chiara. Lo zoom lavora in scala logaritmica. Lo <b>0 e i negativi</b> non esistono su un asse log: quei punti non si vedono, la linea si interrompe e un'etichetta lo dice.</p>
+  <div class="stage">
+    <div class="row">
+      <div class="card"><div class="ct">Semilog x <span class="tag">frequenze</span></div><div class="cs">Filtro passa-basso 1 kHz, 2° ordine: modulo in dB</div><div id="log1"></div></div>
+      <div class="card"><div class="ct">Semilog y <span class="tag">esponenziali</span></div><div class="cs">Scarica di tre condensatori (τ diversi): rette</div><div id="log2"></div></div>
+      <div class="card"><div class="ct">Log-log <span class="tag">leggi di potenza</span></div><div class="cs">y = x<sup>k</sup>: rette di pendenza k; un punto ≤ 0 nascosto</div><div id="log3"></div><div style="margin-top:3px"><span class="badge">1 punto ≤ 0 non mostrato</span></div></div>
+      <div class="panel">
+        <div class="ph">Proprietà — Linee / Piano cartesiano</div>
+        <h4>Assi <span class="new-tag">nuovo</span></h4>
+        <div class="fld"><span>Scala asse x</span><div class="seg"><span>lineare</span><span class="on">logaritmica</span></div></div>
+        <div class="fld"><span>Scala asse y</span><div class="seg"><span class="on">lineare</span><span>logaritmica</span></div></div>
+        <div class="fld"><span>Etichette log</span><div class="seg"><span class="on">1k, 10k</span><span>10³, 10⁴</span></div></div>
+        <div class="chk"><i class="on">✓</i>Griglia secondaria (2…9)</div>
+        <div class="fld"><span>Minimo / massimo</span><div class="inp">auto (a decadi intere)</div></div>
+        <div class="hint">Con un asse logaritmico il Piano cartesiano mostra solo il lato positivo di quell'asse: i Quadranti si adattano (log x → I e IV, log y → I e II, log-log → I).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 2 Bode -->
+<section class="scene">
+  <h2>2 · Diagramma di Bode e margini di stabilità</h2>
+  <p><b>A cosa serve</b>: dice come un sistema (motore, filtro, anello di regolazione) amplifica e sfasa ogni frequenza. È il primo grafico per progettare un regolatore: il <b>margine di guadagno</b> (quanti dB mancano all'instabilità dove la fase vale −180°) e il <b>margine di fase</b> (quanti gradi mancano a −180° dove il guadagno vale 0 dB). <b>Come si legge</b>: due pannelli con lo stesso asse x logaritmico (frequenza in rad/s o Hz): sopra il modulo in dB, sotto la fase in gradi (tacche ogni 45° o 90°). Zoom e cursore legati fra i due pannelli. I margini sono linee verticali con i valori nel titolo, come nella pratica comune.</p>
+  <div class="stage">
+    <div class="row">
+      <div class="window" style="width:560px">
+        <div class="titlebar"><span class="appico"></span>Regolatore velocità <em>— Logic Studio</em></div>
+        <div class="content">
+          <div class="ch-head"><span class="ch-title">Anello aperto G(s) = 30 / ((s+1)(s+2)(s+3))</span><span class="ch-tools"><span>⤢</span><span>▦</span><span>▣</span><span>⇩</span></span></div>
+          <div id="bodeMarg" style="font-size:11px;color:var(--dim);margin-bottom:2px"></div>
+          <div id="bode"></div>
+          <div class="legend"><span><i style="background:#2a78d6"></i>G</span><span><i style="background:#e34948;height:2px"></i>margini</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph">Proprietà — Bode</div>
+        <h4>Assi</h4>
+        <div class="fld"><span>Frequenza</span><div class="seg"><span class="on">rad/s</span><span>Hz</span></div></div>
+        <div class="fld"><span>Modulo</span><div class="seg"><span class="on">dB</span><span>assoluto (log)</span></div></div>
+        <div class="fld"><span>Fase</span><div class="seg"><span class="on">gradi</span><span>radianti</span></div></div>
+        <div class="fld"><span>Pannelli</span><div class="seg"><span class="on">modulo e fase</span><span>solo modulo</span></div></div>
+        <div class="chk"><i class="on">✓</i>Mostra i margini (Gm, Pm)</div>
+        <div class="chk"><i>&nbsp;</i>Fase avvolta in ±180°</div>
+        <h4>Dati</h4>
+        <div class="hint">Ingresso <b>risposta</b>: l'uscita di <code>ctl.response</code> o di <code>sig.response</code> ({w o f, db, phase}). Più sistemi = più porte aggiunte (fino a 8), ognuna col suo stile.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 3 Nyquist + Nichols -->
+<section class="scene">
+  <h2>3 · Nyquist e Nichols</h2>
+  <p>Stessa risposta in frequenza, altre due viste per la stabilità dell'anello chiuso. <b>Nyquist</b>: la curva G(jω) nel piano complesso (reale, immaginario) per ω da −∞ a +∞ (il ramo delle frequenze negative è lo specchio, tratteggiato); quante volte gira attorno a <b>−1</b> dice se l'anello chiuso è stabile. Frecce sul verso delle ω crescenti, cerchi M facoltativi. <b>Nichols</b> (immagine 2): fase in gradi sull'asse x, guadagno in dB sulla y; la <b>griglia di Nichols</b> disegna le curve a modulo costante dell'anello chiuso (M: 6, 3, 1, 0,5, 0,25, 0, −1, −3, −6, −12, −20, −40 dB) e a fase costante (N). Il punto critico è (−180°, 0 dB), ripetuto ogni 360°. Serve per tarare un regolatore leggendo subito il picco di risonanza dell'anello chiuso.</p>
+  <div class="stage">
+    <div class="row">
+      <div class="card"><div class="ct">Nyquist <span class="tag">piano complesso</span></div><div class="cs">G(jω), ramo ω &lt; 0 tratteggiato, punto critico −1</div><div id="nyq"></div></div>
+      <div class="card"><div class="ct">Nichols <span class="tag">griglia ad anello chiuso</span></div><div class="cs">Stesso G: guadagno (dB) contro fase (°)</div><div id="nic"></div></div>
+    </div>
+    <p class="cap" style="max-width:none">Sul riquadro al passaggio del mouse: ω, guadagno, fase e (Nichols) il modulo dell'anello chiuso in quel punto. Clic su un punto della curva → porta <b>punto scelto</b> con ω.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 4 poli zeri + luogo -->
+<section class="scene">
+  <h2>4 · Poli e zeri, griglie s e z, luogo delle radici</h2>
+  <p><b>Mappa poli-zeri</b> (immagine 1): i poli (×) e gli zeri (○) nel piano complesso. Dove stanno i poli dice tutto della risposta: più a sinistra = più veloce, più vicini all'asse immaginario = più oscillanti. La <b>griglia s</b> (sistemi continui) disegna le semirette a smorzamento ζ costante e le semicirconferenze a pulsazione naturale ωn costante; la <b>griglia z</b> (sistemi discreti) le stesse curve trasportate con z = e<sup>sT</sup> dentro il cerchio unitario, con ωn in frazioni di π/T. Stabile = poli a sinistra (s) o dentro il cerchio (z). Il <b>luogo delle radici</b> mostra come si spostano i poli dell'anello chiuso al crescere del guadagno k: dove un ramo passa a destra il sistema diventa instabile; clic su un ramo → k e i poli in quel punto.</p>
+  <div class="stage">
+    <div class="row">
+      <div class="card"><div class="ct">Poli e zeri · griglia z <span class="tag">discreto</span></div><div class="cs">Cerchio unitario, ζ 0,1…0,9, ωn 0,1π/T…π/T</div><div id="pzz"></div></div>
+      <div class="card"><div class="ct">Luogo delle radici · griglia s <span class="tag">continuo</span></div><div class="cs">G(s) = k / (s(s+2)(s+4)): instabile oltre k = 48</div><div id="rl"></div><div style="margin-top:3px"><span class="badge">k = 48,0 · poli ±2,83j, −6,00</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 5 risposta tempo -->
+<section class="scene">
+  <h2>5 · Risposta nel tempo</h2>
+  <p>La risposta al <b>gradino</b> (o all'impulso, o libera da uno stato iniziale, o a un ingresso qualunque) è quello che l'utente vede davvero: quanto ci mette, quanto supera il valore finale, quando si ferma. Il blocco <code>ctl.step</code> simula il sistema; il grafico mostra la curva e, se accese, le <b>caratteristiche</b>: tempo di salita (10–90%), picco e sovraelongazione, tempo di assestamento (banda 2%), valore finale. Per un ingresso qualunque (<code>ctl.simulate</code>) bastano Linee o il Piano cartesiano; questa componente esiste per le caratteristiche.</p>
+  <div class="stage">
+    <div class="row">
+      <div class="card"><div class="ct">Risposta al gradino <span class="tag">anello chiuso di G</span></div><div class="cs">T(s) = 30 / (s³ + 6s² + 11s + 36)</div><div id="step"></div></div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div><span class="block"><span class="bh">Sistema <em>ctl.system</em></span><span class="bb"><span class="p"><i></i>num</span><span class="p out">sistema<i class="o"></i></span><span class="p"><i></i>den</span><span></span></span><span class="cfg">num 30 · den (s+1)(s+2)(s+3) · continuo</span></span>
+          <span class="link"></span>
+          <span class="block"><span class="bh">Retroazione <em>ctl.feedback</em></span><span class="bb"><span class="p"><i class="o"></i>diretto</span><span class="p out">sistema<i class="o"></i></span><span class="p"><i class="o"></i>ritorno</span><span></span></span><span class="cfg">negativa · ritorno vuoto = 1</span></span></div>
+        <div><span class="block"><span class="bh">Gradino <em>ctl.step</em></span><span class="bb"><span class="p"><i class="o"></i>sistema</span><span class="p out">risposta<i class="o"></i></span><span class="p"><i class="n"></i>ampiezza</span><span class="p out">caratteristiche<i class="o"></i></span></span><span class="cfg">durata auto · punti 500</span></span>
+          <span class="link"></span>
+          <span class="block ui"><span class="bh">Risposta nel tempo <em>UI</em></span><span class="bb"><span class="p"><i class="o"></i>risposta</span><span class="p out">punto scelto<i class="o"></i></span><span class="p" style="background:#fff8d6"><i class="o"></i>confronto</span><span></span><span class="p"><i class="l"></i>pulisci</span><span></span></span></span></div>
+        <div class="cap" style="max-width:520px">Gli stessi collegamenti portano <b>sistema</b> a <code>ctl.response</code> → Bode / Nyquist / Nichols, a <code>ctl.poles</code> → Poli e zeri, a <code>ctl.rlocus</code> → Luogo delle radici. Un sistema è un oggetto JSON (<code>{"num":[30],"den":[1,6,11,6],"Ts":0}</code>), quindi passa anche da variabili, file e rete.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 6 campi -->
+<section class="scene">
+  <h2>6 · Campi: vettori, linee di livello, mappa a colori, polare <span style="color:#ffb4b4;font-size:12px">→ proposta dell'altra sessione (grafici-matlab), qui solo riferimento</span></h2>
+  <p><b>Campo vettoriale</b> (immagine 4, <code>quiver</code>): una freccia per punto di una griglia, lunga quanto il vettore (scalata perché la più lunga stia nel passo della griglia). Serve per flussi (aria, acqua), campi elettrici e magnetici, gradienti, velocità di un robot su una mappa. Colore uniforme o <b>sul modulo</b>. <b>Linee di livello</b> (<code>contour</code>): le curve a z costante di una superficie vista dall'alto (mappe topografiche, isoterme, isobare, funzioni di costo); anche riempite a fasce. <b>Mappa a colori</b> (<code>pcolor</code>/<code>imagesc</code>): ogni cella colorata dal valore, con assi numerici veri e la barra dei colori (la Mappa di calore che c'è già ha righe e colonne con nomi). <b>Polare</b>: angolo e raggio (diagrammi di radiazione di antenne e microfoni, direzioni del vento, vibrazioni di macchine rotanti); linee, punti o rosa (istogramma angolare).</p>
+  <div class="stage">
+    <div class="row">
+      <div class="card"><div class="ct">Campo vettoriale <span class="tag">gradiente di x·e<sup>−x²−y²</sup></span></div><div class="cs">Colore sul modulo</div><div id="quiv"></div></div>
+      <div class="card"><div class="ct">Mappa a colori + linee di livello</div><div class="cs">Stessa funzione, livelli ogni 0,05, viridis</div><div id="cont"></div></div>
+      <div class="card"><div class="ct">Polare <span class="tag">antenna a 4 elementi</span></div><div class="cs">Guadagno in dB (−30…0), 0° a destra</div><div id="pol"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 7 3D -->
+<section class="scene">
+  <h2>7 · Grafici 3D <span style="color:#ffb4b4;font-size:12px">→ proposta dell'altra sessione (grafici-matlab), qui solo riferimento</span></h2>
+  <p><b>Superficie</b> (<code>surf</code>): una funzione z = f(x, y) o una griglia misurata (mappa di un terreno, distribuzione di temperatura su una piastra, funzione di costo di un'ottimizzazione, risposta di un sistema a due parametri). <b>Rete</b> (<code>mesh</code>): la stessa, solo le linee. <b>Superficie + livelli</b> (<code>surfc</code>): con le linee di livello sul fondo. <b>Linea / punti 3D</b> (<code>plot3</code>, <code>scatter3</code>): traiettorie di bracci, droni, punti misurati. <b>Cascata</b> (<code>waterfall</code>): una curva per riga, spostate in profondità: spettri nel tempo (si attacca a <code>sig.spectrogram</code>). Trascina per ruotare, rotella per lo zoom, doppio clic per tornare alla vista di partenza; Proprietà <b>azimut</b> ed <b>elevazione</b> per la vista iniziale; barra dei colori.</p>
+  <div class="stage">
+    <div class="row">
+      <div class="card"><div class="ct">Superficie 3D <span class="tag">trascina per ruotare</span></div>
+        <div class="tabs" id="s3tabs"><button class="on" data-m="surf">Superficie</button><button data-m="mesh">Rete</button><button data-m="surfc">Superficie + livelli</button><button data-m="water">Cascata</button></div>
+        <canvas id="s3" width="560" height="360"></canvas>
+        <div class="cs" id="s3view" style="margin-top:2px"></div></div>
+      <div class="panel">
+        <div class="ph">Proprietà — Superficie 3D</div>
+        <h4>Vista</h4>
+        <div class="fld"><span>Azimut (°)</span><div class="inp">−37,5</div></div>
+        <div class="fld"><span>Elevazione (°)</span><div class="inp">30</div></div>
+        <div class="fld"><span>Disegno</span><div class="seg"><span class="on">piena</span><span>rete</span><span>+ livelli</span></div></div>
+        <div class="chk"><i class="on">✓</i>Rotazione e zoom con il mouse</div>
+        <div class="chk"><i class="on">✓</i>Barra dei colori</div>
+        <div class="fld"><span>Assi: nomi, unità</span><div class="inp">x · y · z</div></div>
+        <h4>Colori</h4>
+        <div class="cmaps" id="cmaps"></div>
+        <div class="fld"><span>Scala colori</span><div class="inp">auto (min…max di z)</div></div>
+        <div class="hint">Griglia fino a 200 × 200 (40 000 celle). Oltre, il grafico la ricampiona e lo dice.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 7b spettrogramma -->
+<section class="scene">
+  <h2>7b · Spettrogramma (voce registrata) <span style="color:#ffd84d;font-size:12px">aggiunto</span></h2>
+  <p><b>A cosa serve</b>: mostra come cambia lo spettro di un suono nel tempo. Asse x il tempo, asse y la frequenza, colore l'energia in dB. Nella voce si vedono le <b>armoniche</b> della voce (righe orizzontali fitte, che salgono e scendono con l'intonazione), le <b>formanti</b> delle vocali (bande più chiare: dicono quale vocale è), le <b>fricative</b> (s, sc: rumore in alto), i silenzi. Si usa per analisi del parlato e della musica, diagnosi di vibrazioni e rumori di macchine, sonar, radio (SDR), biomedica (EEG). <b>Come si fa</b>: il segnale si taglia in finestre sovrapposte (Hann, 512 campioni, passo 128), di ognuna la FFT; il modulo in dB diventa una colonna di colori. Sopra, legata nel tempo, la <b>forma d'onda</b>. Il calcolo c'è già (<code>sig.spectrogram</code> di <code>logicstudio-signals</code>, oggi va nella Mappa di calore); serve il grafico giusto: assi numerici, scala della frequenza lineare / log / mel, gamma dinamica, barra dei colori e modalità <b>in tempo reale</b> che scorre (colonne nuove a destra) per microfono e sensori.</p>
+  <div class="stage">
+    <div class="row">
+      <div class="card"><div class="ct">Spettrogramma <span class="tag">voce sintetica «a-s-i … o-sc», 16 kHz</span></div>
+        <div class="tabs" id="spTabs"><button class="on" data-s="lin">lineare</button><button data-s="log">logaritmica</button><button data-s="mel">mel</button>
+          <span style="width:12px"></span><button class="on" data-r="80">80 dB</button><button data-r="60">60 dB</button><button data-r="100">100 dB</button></div>
+        <canvas id="spec" width="640" height="400"></canvas></div>
+      <div class="panel">
+        <div class="ph">Proprietà — Spettrogramma</div>
+        <h4>Frequenza</h4>
+        <div class="fld"><span>Scala</span><div class="seg"><span class="on">lineare</span><span>log</span><span>mel</span></div></div>
+        <div class="fld"><span>Massima (Hz)</span><div class="inp">auto (fs / 2)</div></div>
+        <h4>Colori</h4>
+        <div class="fld"><span>Gamma dinamica</span><div class="inp">80 dB</div></div>
+        <div class="fld"><span>Massimo</span><div class="inp">auto (il più forte = 0 dB)</div></div>
+        <div class="fld"><span>Mappa</span><div class="inp sel">magma</div></div>
+        <div class="chk"><i class="on">✓</i>Barra dei colori</div>
+        <h4>Vista</h4>
+        <div class="chk"><i class="on">✓</i>Forma d'onda sopra</div>
+        <div class="fld"><span>Modo</span><div class="seg"><span class="on">intero</span><span>tempo reale</span></div></div>
+        <div class="fld"><span>Tempo mostrato</span><div class="inp">10 s (tempo reale)</div></div>
+        <div class="hint">Ingressi: <b>griglia</b> (uscita di <code>sig.spectrogram</code>: tempi, frequenze, dB), <b>colonna</b> (un frame alla volta, tempo reale), <b>segnale</b> (forma d'onda). Calcolo FFT solo nel blocco.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 8 tabella usi -->
+<section class="scene">
+  <h2>8 · A cosa serve ciascun grafico, e i dati che riceve</h2>
+  <p>Gli ingressi accettano le forme già usate dagli altri grafici (liste di numeri, <code>[x, y]</code>, <code>{x, y}</code>) più quelle nuove qui sotto. Ogni componente nell'editor delle finestre mostra dati di prova come gli altri grafici.</p>
+  <div class="stage" style="background:#16181c">
+    <table class="use">
+      <tr><th>Grafico</th><th>A cosa serve, chi lo usa</th><th>Dati in ingresso</th><th>Modulo · fase</th></tr>
+      <tr class="grp"><td colspan="4">Assi logaritmici</td></tr>
+      <tr><td>Semilog x / y, log-log</td><td>Frequenze (audio, filtri), decadimenti, leggi di potenza, spettri; elettronica, acustica, fisica, chimica, finanza</td><td>come Linee, Dispersione, Piano</td><td class="m">charts, cartesian · 1</td></tr>
+      <tr class="grp"><td colspan="4">Controlli automatici</td></tr>
+      <tr><td>Bode</td><td>Guadagno e fase per frequenza, margini; progetto di regolatori e filtri</td><td><code>{w|f, db, phase}</code> da <code>ctl.response</code>, <code>sig.response</code></td><td class="m">controlcharts · 2</td></tr>
+      <tr><td>Nyquist</td><td>Stabilità dell'anello chiuso (giri attorno a −1), robustezza</td><td><code>{re, im, w}</code> da <code>ctl.nyquist</code>; anche <code>{db, phase}</code></td><td class="m">controlcharts · 2</td></tr>
+      <tr><td>Nichols</td><td>Taratura: guadagno/fase con le curve ad anello chiuso</td><td>come Bode</td><td class="m">controlcharts · 2</td></tr>
+      <tr><td>Poli e zeri</td><td>Velocità, oscillazioni, stabilità; continuo (griglia s) o discreto (griglia z)</td><td><code>{poles:[{re,im}], zeros:[…], Ts}</code> da <code>ctl.poles</code>, <code>sig.response</code></td><td class="m">controlcharts · 2</td></tr>
+      <tr><td>Luogo delle radici</td><td>Scelta del guadagno k, limite di stabilità</td><td><code>{branches:[[{re,im}…]…], gains, poles, zeros}</code> da <code>ctl.rlocus</code></td><td class="m">controlcharts · 2</td></tr>
+      <tr><td>Risposta nel tempo</td><td>Gradino/impulso con salita, picco, sovraelongazione, assestamento</td><td><code>{t, y, info}</code> da <code>ctl.step</code>, <code>ctl.impulse</code>, <code>ctl.initial</code></td><td class="m">controlcharts · 2</td></tr>
+      <tr class="grp"><td colspan="4">Campi</td></tr>
+      <tr><td>Campo vettoriale</td><td>Flussi, campi elettrici e magnetici, gradienti, velocità</td><td><code>[{x,y,u,v}]</code> o <code>{x:[…], y:[…], u:[[…]], v:[[…]]}</code> da <code>fn.field</code>, <code>num.gradient</code></td><td class="m">cartesian · 3</td></tr>
+      <tr><td>Linee di livello</td><td>Isoterme, isobare, topografia, funzioni di costo</td><td><code>{x:[…], y:[…], z:[[…]]}</code> da <code>fn.grid</code></td><td class="m">cartesian · 3</td></tr>
+      <tr><td>Mappa a colori</td><td>Matrici di misure con assi numerici, spettrogrammi</td><td>come Linee di livello; <code>sig.spectrogram</code></td><td class="m">cartesian · 3</td></tr>
+      <tr><td>Polare</td><td>Diagrammi di antenne e microfoni, vento, rotazioni</td><td><code>[{a, r}]</code> (gradi o radianti), stream come il Piano</td><td class="m">cartesian · 3</td></tr>
+      <tr class="grp"><td colspan="4">3D</td></tr>
+      <tr><td>Superficie, Rete</td><td>Funzioni di due variabili, mappe di temperatura, terreni</td><td><code>{x, y, z}</code> come le Linee di livello</td><td class="m">plot3d · 4</td></tr>
+      <tr><td>Linea / punti 3D</td><td>Traiettorie, nuvole di punti misurati</td><td><code>{x, y, z}</code> per punto, stream</td><td class="m">plot3d · 4</td></tr>
+      <tr><td>Cascata</td><td>Spettri che cambiano nel tempo, vibrazioni</td><td><code>{x, y, z}</code> o l'uscita di <code>sig.spectrogram</code></td><td class="m">plot3d · 4</td></tr>
+      <tr class="grp"><td colspan="4">Segnali</td></tr>
+      <tr><td>Spettrogramma</td><td>Voce, musica, vibrazioni di macchine, sonar, radio, EEG; anche in tempo reale da microfono o sensore</td><td>uscita di <code>sig.spectrogram</code> (<code>{times, frequencies, db}</code>), una colonna per volta, la forma d'onda</td><td class="m">charts · 3</td></tr>
+      <tr class="grp"><td colspan="4">Altri bidimensionali (da scegliere, decisione 18)</td></tr>
+      <tr><td>Stelo</td><td>Segnali campionati, risposte all'impulso discrete, righe di uno spettro</td><td>come Linee</td><td class="m">charts · 5</td></tr>
+      <tr><td>Barre d'errore</td><td>Misure con incertezza (laboratorio, collaudi)</td><td><code>{x, y, err}</code> o <code>{x, y, lo, hi}</code></td><td class="m">charts · 5</td></tr>
+      <tr><td>Scatola (box plot)</td><td>Distribuzione per gruppo: mediana, quartili, anomali (qualità)</td><td><code>{gruppo: [valori]}</code></td><td class="m">charts · 5</td></tr>
+      <tr><td>Pareto</td><td>Cause di difetti ordinate + percentuale cumulata</td><td><code>{nome: conteggio}</code></td><td class="m">charts · 5</td></tr>
+      <tr><td>Carta di Smith</td><td>Adattamento di impedenza in radiofrequenza, antenne</td><td>coefficienti di riflessione o impedenze complesse</td><td class="m">controlcharts · 5</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ================================================================== Note -->
+<section class="notes">
+  <div>
+    <h3>Cosa si tocca</h3>
+    <ul>
+      <li><b>SDK</b> (minore +1 per fase): in <code>sdk/ui/charts/</code> un motore comune del piano 2D preso dal tipo <code>cartesian</code> (assi lineari e logaritmici, zoom, canvas) e i tipi nuovi: <code>bode</code>, <code>nyquist</code>, <code>nichols</code>, <code>pzmap</code>, <code>rlocus</code>, <code>timeresp</code>, <code>spectrogram</code>; <code>scale.js</code> con le tacche logaritmiche; le mappe di colori da <code>colormaps.js</code> dell'altra sessione (con magma). README dell'SDK.</li>
+      <li><b>Moduli</b>: <code>logicstudio-charts</code> 1.3.0, <code>logicstudio-cartesian</code> 1.1.0, <code>logicstudio-signals</code> patch, nuovi <code>logicstudio-control</code> e <code>logicstudio-controlcharts</code> 1.0.0, con documentazione it+en per ogni blocco e componente, sottocategorie nella palette.</li>
+      <li>Calcoli nel motore (<code>ctl.*</code>): radici dei polinomi (riuso di <code>polyRoots</code>), risposta in frequenza con fase continua, ricerca dei margini, luogo delle radici per continuazione (rami ordinati, k fino all'infinito sugli asintoti), simulazione per spazio di stato (esponenziale di matrice per gradino e impulso esatti, zoh per <code>ctl.simulate</code>).</li>
+      <li>Nessuna libreria esterna; i dati delle mappe di colori (<i>viridis</i>, <i>magma</i> CC0, <i>turbo</i> Apache-2.0) vanno nei Riconoscimenti con <code>colormaps.js</code>.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Cosa resta uguale</h3>
+    <ul>
+      <li>I grafici attuali non cambiano: l'asse logaritmico è una proprietà nuova, spenta di base.</li>
+      <li>Legenda, riquadro al passaggio, vista tabella, PNG, CSV, tema chiaro e scuro, tastiera, «punto scelto», limite dell'amministratore sui punti: come gli altri grafici.</li>
+      <li><code>logicstudio-signals</code> resta il posto dei filtri digitali; le sue uscite (<code>sig.response</code>, <code>sig.spectrogram</code>) vanno direttamente nei grafici nuovi.</li>
+      <li>La Mappa di calore resta per righe e colonne con nomi; la Mappa a colori è per assi numerici.</li>
+    </ul>
+    <h3 style="margin-top:10px">Ordine con il Piano cartesiano</h3>
+    <ul><li>Il tipo <code>cartesian</code> è in lavorazione in un'altra sessione (file non ancora committati). Si parte dopo il suo commit: prima si estrae il motore comune, poi le fasi qui sotto.</li></ul>
+  </div>
+</section>
+
+<!-- ================================================================== Decisioni -->
+<section class="decisions">
+  <h2>Decisioni aperte</h2>
+  <table class="dec">
+    <tr><th>#</th><th>Domanda</th><th>Scelte</th><th>Consiglio</th></tr>
+    <tr class="ask"><td>1</td><td class="q">Immagine 3 (i.sstatic.net/W8838.png) e immagine dello spettro (preview.redd.it)</td>
+      <td class="opts"><div>Da qui non si scaricano (402 e host bloccato). Per lo spettro ho preso il caso classico del titolo: voce registrata, forma d'onda + spettrogramma. Mandami uno screenshot o dimmi che grafico è la 3, e se lo spettro è diverso.</div></td>
+      <td class="rec"><b>Serve la tua risposta.</b> Se è un grafico già in tabella, basta il nome.</td></tr>
+    <tr><td>2</td><td class="q">Divisione con l'altra sessione</td>
+      <td class="opts"><div>a) Questa: assi log, controlli, spettrogramma · l'altra («grafici-matlab»): 3D, campi, polare, interpolazione, mappe di colori comuni</div><div>b) Tutto in una sola proposta</div></td>
+      <td class="rec"><b>a.</b> Concordata tra le due sessioni; si lavora in parallelo su file diversi dell'SDK e gli elementi comuni (assi log, mappe di colori, forma <code>{x, y, z}</code>) sono già fissati.</td></tr>
+    <tr><td>3</td><td class="q">Moduli di questa proposta</td>
+      <td class="opts"><div>a) <code>logicstudio-control</code> (blocchi) + <code>logicstudio-controlcharts</code> (grafici); log e Spettrogramma in <code>logicstudio-charts</code>, log anche nel Piano</div><div>b) Blocchi e grafici dei controlli in un modulo solo</div><div>c) Tutto dentro <code>logicstudio-charts</code></div></td>
+      <td class="rec"><b>a.</b> Come gli altri pacchetti: i blocchi si usano anche senza finestre (allarmi sui margini, log), i grafici solo dove servono.</td></tr>
+    <tr><td>4</td><td class="q">Motore comune 2D</td>
+      <td class="opts"><div>a) Estrarre dal tipo <code>cartesian</code> il motore del piano 2D (assi lin/log, zoom, canvas, riquadro) e costruirci sopra i tipi nuovi</div><div>b) Ogni tipo per conto suo</div></td>
+      <td class="rec"><b>a.</b> Zoom, log, PNG e tastiera uguali ovunque, anche nei campi dell'altra sessione. Dopo il commit del cartesiano.</td></tr>
+    <tr><td>5</td><td class="q">Dove vanno gli assi logaritmici</td>
+      <td class="opts"><div>a) Piano cartesiano (per asse) + Linee e Dispersione (x e y) + Aree, Colonne, Barre, Istogramma (y)</div><div>b) Solo il Piano cartesiano</div><div>c) Una componente a parte «Grafico logaritmico»</div></td>
+      <td class="rec"><b>a.</b> Su MATLAB semilog/loglog sono gli stessi grafici con un'altra scala: qui è una proprietà.</td></tr>
+    <tr><td>6</td><td class="q">Punti ≤ 0 su un asse log</td>
+      <td class="opts"><div>a) Non si vedono, la linea si interrompe, etichetta «n punti ≤ 0 non mostrati»</div><div>b) Si disegna il valore assoluto</div><div>c) Errore sulla porta Exception</div></td>
+      <td class="rec"><b>a.</b> Non inventa dati e non blocca il progetto; l'etichetta evita sorprese.</td></tr>
+    <tr><td>7</td><td class="q">Etichette delle decadi</td>
+      <td class="opts"><div>a) Proprietà: 1, 10, 100, 1k, 10k (prefissi SI, base) oppure 10ⁿ</div><div>b) Solo prefissi SI</div><div>c) Solo 10ⁿ</div></td>
+      <td class="rec"><b>a.</b> 1k Hz è più leggibile per i tecnici; 10ⁿ serve per la scienza e oltre 10⁹.</td></tr>
+    <tr><td>8</td><td class="q">Dove si calcolano Bode, Nyquist, luogo…</td>
+      <td class="opts"><div>a) Nei blocchi <code>ctl.*</code> (motore); i grafici ricevono dati</div><div>b) I grafici accettano anche un sistema e calcolano nel browser</div></td>
+      <td class="rec"><b>a.</b> Un solo calcolo, provato nei test del motore. I grafici accettano anche <code>sig.response</code>.</td></tr>
+    <tr><td>9</td><td class="q">Sistemi supportati</td>
+      <td class="opts"><div>a) Un ingresso e un'uscita (SISO), continui e discreti; fdt, zeri-poli-guadagno, spazio di stato; ritardo con Padé</div><div>b) Anche più ingressi e uscite (MIMO)</div></td>
+      <td class="rec"><b>a</b> per ora. Copre regolatori, motori, filtri; MIMO si aggiunge dopo senza cambiare il formato.</td></tr>
+    <tr><td>10</td><td class="q">Unità della frequenza</td>
+      <td class="opts"><div>a) Proprietà del grafico, base rad/s; i dati portano la loro unità (<code>w</code> o <code>f</code>)</div><div>b) Sempre Hz</div></td>
+      <td class="rec"><b>a.</b> rad/s è lo standard dei controlli, Hz quello dei filtri: il grafico converte.</td></tr>
+    <tr><td>11</td><td class="q">Bode</td>
+      <td class="opts"><div>a) Una componente con due pannelli (modulo, fase) e asse x comune, zoom e cursore legati; opzione «solo modulo»</div><div>b) Due grafici separati</div></td>
+      <td class="rec"><b>a.</b> È come si usa sempre; due grafici separati perdono l'allineamento.</td></tr>
+    <tr><td>12</td><td class="q">Griglie (Nichols, s, z, cerchi M di Nyquist)</td>
+      <td class="opts"><div>a) Proprietà accesa/spenta con i valori standard, modificabili (lista di ζ, ωn, M in dB)</div><div>b) Solo accesa/spenta</div></td>
+      <td class="rec"><b>a.</b> Chi progetta vuole la riga ζ = 0,7 o M = 3 dB precisa.</td></tr>
+    <tr><td>13</td><td class="q">Luogo delle radici interattivo</td>
+      <td class="opts"><div>a) Clic su un ramo → k e i poli su «punto scelto»; ingresso <b>k</b> mostra i poli per quel guadagno</div><div>b) Solo disegno</div></td>
+      <td class="rec"><b>a.</b> È l'uso vero: scegliere k sul grafico e mandarlo al regolatore.</td></tr>
+    <tr><td>14</td><td class="q">Risposta nel tempo</td>
+      <td class="opts"><div>a) Componente propria con le caratteristiche (salita, picco, sovraelongazione, assestamento 2%) segnate; banda di assestamento a scelta</div><div>b) Usare Linee</div></td>
+      <td class="rec"><b>a.</b> Le caratteristiche sono il motivo per guardarla; con Linee si perdono.</td></tr>
+    <tr><td>15</td><td class="q">Spettrogramma: dove si calcola la FFT</td>
+      <td class="opts"><div>a) Solo in <code>sig.spectrogram</code> (motore); il grafico riceve la griglia o una colonna alla volta</div><div>b) Il grafico accetta anche il segnale e calcola nel browser</div></td>
+      <td class="rec"><b>a.</b> Un solo calcolo; il grafico resta leggero anche in tempo reale. Il segnale va al grafico solo per la forma d'onda.</td></tr>
+    <tr><td>16</td><td class="q">Spettrogramma: cosa mostra</td>
+      <td class="opts"><div>a) Forma d'onda sopra (spegnibile), frequenza lineare / log / mel, gamma dinamica (base 80 dB), massimo auto, barra dei colori, mappa magma</div><div>b) Solo la griglia colorata</div></td>
+      <td class="rec"><b>a.</b> È lo spettrogramma della voce come si usa; mel per il parlato, log per la musica.</td></tr>
+    <tr><td>17</td><td class="q">Spettrogramma in tempo reale</td>
+      <td class="opts"><div>a) Sì: colonne nuove a destra, finestra di tempo mostrato (base 10 s), da microfono o sensore attraverso <code>sig.spectrogram</code></div><div>b) Solo spettrogrammi completi</div></td>
+      <td class="rec"><b>a.</b> Microfono e vibrazioni sono il caso più comune nei progetti; costa poco con il canvas.</td></tr>
+    <tr><td>18</td><td class="q">Altri bidimensionali</td>
+      <td class="opts"><div>a) Fase 5: Stelo, Barre d'errore, Scatola</div><div>b) a + Pareto e Carta di Smith</div><div>c) Nessuno per ora</div></td>
+      <td class="rec"><b>a.</b> Sono i più chiesti (segnali discreti, misure, qualità). Pareto e Smith se lavori in qualità o radiofrequenza.</td></tr>
+    <tr><td>19</td><td class="q">Ordine dei lavori</td>
+      <td class="opts"><div>a) 1 assi log → 2 controlli → 3 spettrogramma → 5 altri; ogni fase pubblicabile da sola</div><div>b) Tutto insieme</div></td>
+      <td class="rec"><b>a.</b> Il log è veloce e serve a Bode; i controlli sono le immagini che hai mandato.</td></tr>
+  </table>
+</section>
+
+<script>
+// ============================================================ helpers
+const DEG = 180 / Math.PI;
+const VIR = ['#440154','#482878','#3e4989','#31688e','#26828e','#1f9e89','#35b779','#6ece58','#b5de2b','#fde725'];
+const TURBO = ['#30123b','#4662d7','#36aaf9','#1ae4b6','#72fe5e','#c8ef34','#faba39','#f66b19','#ca2a04','#7a0403'];
+const COOLWARM = ['#3b4cc0','#6a8bef','#a5c3fe','#dddddd','#f6b69b','#e7745b','#b40426'];
+const GREYS = ['#111111','#ffffff'];
+const MAGMA = ['#000004','#1c1044','#4f127b','#812581','#b5367a','#e55964','#fb8761','#fec287','#fcfdbf'];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function cmapRGB(t, stops) {
+  t = Math.max(0, Math.min(1, t)); const k = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(k)), f = k - i;
+  const a = hex(stops[i]), b = hex(stops[i + 1]); return a.map((v, j) => Math.round(v + (b[j] - v) * f));
+}
+function cmap(t, stops = VIR) {
+  t = Math.max(0, Math.min(1, t)); const k = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(k)), f = k - i;
+  const a = hex(stops[i]), b = hex(stops[i + 1]);
+  return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(',')})`;
+}
+const fmt = v => {
+  if (v === 0) return '0';
+  const s = String(+v.toPrecision(6)); return s.replace('.', ',').replace('-', '−');
+};
+const si = v => {
+  if (v === 0) return '0';
+  for (const [m, p] of [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ']]) if (Math.abs(v) >= m * 0.999) return fmt(+(v / m).toPrecision(4)) + p;
+  return v.toExponential(0);
+};
+function niceStep(span, n) { const raw = span / n, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
+function linTicks(a, b, n = 6) { const s = niceStep(b - a, n), t = []; for (let k = Math.ceil(a / s - 1e-9); k * s <= b + 1e-9 * s; k++) t.push(Math.round(k * s * 1e9) / 1e9); return t; }
+const linMap = (a, b, A, B) => v => A + (v - a) * (B - A) / (b - a);
+const logMap = (a, b, A, B) => { const la = Math.log10(a), lb = Math.log10(b); return v => A + (Math.log10(v) - la) * (B - A) / (lb - la); };
+const clampPx = v => Math.max(-1e5, Math.min(1e5, v));
+let uid = 0;
+
+/** An SVG plot: o = { w, h, m, x: {min, max, log, ticks, label, fmt}, y: {...}, series: [{pts, color, width, dash, marker}], under(X,Y), over(X,Y), minor } */
+function plot(o) {
+  const W = o.w ?? 360, H = o.h ?? 230, m = { l: 46, r: 12, t: 10, b: 32, ...(o.m || {}) };
+  const X = (o.x.log ? logMap : linMap)(o.x.min, o.x.max, m.l, W - m.r);
+  const Y = (o.y.log ? logMap : linMap)(o.y.min, o.y.max, H - m.b, m.t);
+  const id = 'clip' + (++uid);
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Manrope,system-ui,sans-serif" font-size="10" fill="#6b7280"><defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath></defs>`;
+  const ax = (a, isX) => {
+    const T = a.ticks ?? (a.log ? decades(a.min, a.max) : linTicks(a.min, a.max, a.n ?? 6));
+    const F = a.fmt ?? (a.log ? si : fmt);
+    let g = '';
+    if (a.log && a.minor !== false) for (let d = Math.floor(Math.log10(a.min)); d < Math.ceil(Math.log10(a.max)); d++) for (let k = 2; k <= 9; k++) {
+      const v = k * 10 ** d; if (v < a.min || v > a.max) continue;
+      g += isX ? `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="#f1f2f4"/>` : `<line y1="${Y(v)}" y2="${Y(v)}" x1="${m.l}" x2="${W - m.r}" stroke="#f1f2f4"/>`;
+    }
+    for (const v of T) {
+      if (o.grid !== false) g += isX ? `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="#e3e5e8"/>` : `<line y1="${Y(v)}" y2="${Y(v)}" x1="${m.l}" x2="${W - m.r}" stroke="#e3e5e8"/>`;
+      if (a.labels !== false) g += isX ? `<text x="${X(v)}" y="${H - m.b + 13}" text-anchor="middle">${F(v)}</text>` : `<text x="${m.l - 5}" y="${Y(v) + 3}" text-anchor="end">${F(v)}</text>`;
+    }
+    return g;
+  };
+  s += ax(o.x, true) + ax(o.y, false);
+  s += `<g clip-path="url(#${id})">`;
+  if (o.under) s += o.under(X, Y);
+  for (const se of o.series ?? []) {
+    let d = '', pen = false;
+    for (const [x, y] of se.pts) {
+      const ok = Number.isFinite(x) && Number.isFinite(y) && (!o.x.log || x > 0) && (!o.y.log || y > 0);
+      if (!ok) { pen = false; continue; }
+      d += (pen ? 'L' : 'M') + clampPx(X(x)).toFixed(1) + ' ' + clampPx(Y(y)).toFixed(1); pen = true;
+    }
+    if (se.line !== false) s += `<path d="${d}" fill="none" stroke="${se.color ?? '#2a78d6'}" stroke-width="${se.width ?? 1.8}" ${se.dash ? `stroke-dasharray="${se.dash}"` : ''} stroke-linejoin="round"/>`;
+    if (se.marker) for (const [x, y] of se.pts) if (Number.isFinite(x) && Number.isFinite(y) && (!o.x.log || x > 0) && (!o.y.log || y > 0)) s += `<circle cx="${X(x)}" cy="${Y(y)}" r="2.6" fill="${se.color}"/>`;
+  }
+  if (o.over) s += o.over(X, Y);
+  s += `</g><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="none" stroke="#c9cdd3"/>`;
+  if (o.x.label) s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle" fill="#374151">${o.x.label}</text>`;
+  if (o.y.label) s += `<text transform="translate(11 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" fill="#374151">${o.y.label}</text>`;
+  if (o.after) s += o.after(X, Y);
+  return s + '</svg>';
+}
+function decades(a, b) { const t = []; for (let d = Math.ceil(Math.log10(a) - 1e-9); d <= Math.floor(Math.log10(b) + 1e-9); d++) t.push(10 ** d); return t; }
+const logspace = (a, b, n) => Array.from({ length: n }, (_, i) => 10 ** (a + (b - a) * i / (n - 1)));
+const linspace = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+const put = (id, html) => { document.getElementById(id).innerHTML = html; };
+const cross = (x, y, c, X, Y, r = 5) => `<path d="M${X(x) - r} ${Y(y) - r}L${X(x) + r} ${Y(y) + r}M${X(x) - r} ${Y(y) + r}L${X(x) + r} ${Y(y) - r}" stroke="${c}" stroke-width="1.6"/>`;
+const plus = (x, y, c, X, Y, r = 6) => `<path d="M${X(x) - r} ${Y(y)}H${X(x) + r}M${X(x)} ${Y(y) - r}V${Y(y) + r}" stroke="${c}" stroke-width="1.8"/>`;
+const ring = (x, y, c, X, Y, r = 4.5) => `<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="none" stroke="${c}" stroke-width="1.6"/>`;
+const label = (x, y, t, X, Y, anchor = 'start', col = '#9aa1ad', dx = 0, dy = 0) => `<text x="${X(x) + dx}" y="${Y(y) + dy}" text-anchor="${anchor}" fill="${col}" font-size="9">${t}</text>`;
+
+// ============================================================ 1 log
+{
+  const f = logspace(1, 5, 300), fc = 1000, Q = 0.707;
+  const db = f.map(x => { const r = x / fc; return -10 * Math.log10((1 - r * r) ** 2 + (r / Q) ** 2); });
+  put('log1', plot({ w: 300, h: 200, x: { min: 10, max: 1e5, log: true, label: 'frequenza (Hz)' }, y: { min: -80, max: 10, label: 'modulo (dB)', ticks: [-80, -60, -40, -20, 0] },
+    series: [{ pts: f.map((x, i) => [x, db[i]]) }],
+    over: (X, Y) => `<line x1="${X(1000)}" x2="${X(1000)}" y1="0" y2="300" stroke="#e34948" stroke-dasharray="3 3"/>` + label(1000, -70, '−3 dB a 1 kHz', X, Y, 'start', '#e34948', 4) }));
+  const t = linspace(0, 10, 120);
+  put('log2', plot({ w: 300, h: 200, x: { min: 0, max: 10, label: 'tempo (s)' }, y: { min: 0.001, max: 10, log: true, label: 'tensione (V)' },
+    series: [1, 2, 4].map((tau, k) => ({ pts: t.map(x => [x, 10 * Math.exp(-x / tau)]), color: ['#2a78d6', '#e8930c', '#2da44e'][k] })) }));
+  const x = logspace(-1, 2, 40); x.push(0, 0.5);
+  put('log3', plot({ w: 300, h: 200, x: { min: 0.1, max: 100, log: true, label: 'x' }, y: { min: 0.01, max: 1e4, log: true, label: 'y' },
+    series: [[1, '#2a78d6'], [2, '#e8930c'], [0.5, '#2da44e']].map(([k, c]) => ({ pts: logspace(-1, 2, 50).map(v => [v, v ** k]), color: c }))
+      .concat([{ pts: [[0, 3], [0.3, 0.2], [2, 3.5], [8, 30], [40, 300]].map(([a, b]) => [a, b]), color: '#8a4fe0', line: false, marker: true }]),
+    over: (X, Y) => label(30, 900, 'k = 2', X, Y, 'end', '#e8930c') + label(60, 40, 'k = 1', X, Y, 'end', '#2a78d6') + label(60, 5, 'k = 0,5', X, Y, 'end', '#2da44e') }));
+}
+
+// ============================================================ control math
+/** Frequency response of k·Π(s−z)/Π(s−p) at s = jw: magnitude and continuous phase in degrees. */
+function resp(zs, ps, k, w) {
+  let mag = Math.abs(k), ph = k < 0 ? -180 : 0;
+  for (const [a, b] of zs) { const re = -a, im = w - b; mag *= Math.hypot(re, im); ph += Math.atan2(im, re) * DEG; }
+  for (const [a, b] of ps) { const re = -a, im = w - b; mag /= Math.hypot(re, im); ph -= Math.atan2(im, re) * DEG; }
+  return { mag, ph };
+}
+const G = { z: [], p: [[-1, 0], [-2, 0], [-3, 0]], k: 30 };
+const W = logspace(-2, 2, 600);
+const R = W.map(w => resp(G.z, G.p, G.k, w));
+function margins() {
+  let wcg = null, gm = null, wcp = null, pm = null;
+  for (let i = 1; i < W.length; i++) {
+    const a = R[i - 1], b = R[i];
+    if (wcg === null && (a.ph + 180) * (b.ph + 180) <= 0) { const t = (-180 - a.ph) / (b.ph - a.ph); wcg = W[i - 1] * (W[i] / W[i - 1]) ** t; const mg = a.mag * (b.mag / a.mag) ** t; gm = -20 * Math.log10(mg); }
+    if (wcp === null && (a.mag - 1) * (b.mag - 1) <= 0) { const t = Math.log(1 / a.mag) / Math.log(b.mag / a.mag); wcp = W[i - 1] * (W[i] / W[i - 1]) ** t; pm = 180 + (a.ph + (b.ph - a.ph) * t); }
+  }
+  return { wcg, gm, wcp, pm };
+}
+const MG = margins();
+
+// ============================================================ 2 Bode
+{
+  const gm = MG;
+  document.getElementById('bodeMarg').innerHTML = `Gm = <b>${fmt(+gm.gm.toFixed(1))} dB</b> (a ${fmt(+gm.wcg.toFixed(2))} rad/s) · Pm = <b>${fmt(+gm.pm.toFixed(1))}°</b> (a ${fmt(+gm.wcp.toFixed(2))} rad/s)`;
+  const xa = { min: 0.01, max: 100, log: true };
+  const top = plot({ w: 534, h: 170, m: { b: 8 }, x: { ...xa, labels: false }, y: { min: -100, max: 20, ticks: [-100, -80, -60, -40, -20, 0, 20], label: 'modulo (dB)' },
+    series: [{ pts: W.map((w, i) => [w, 20 * Math.log10(R[i].mag)]) }],
+    over: (X, Y) => `<line x1="${X(0.01)}" x2="${X(100)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#9aa1ad" stroke-dasharray="4 3"/>`
+      + `<line x1="${X(gm.wcg)}" x2="${X(gm.wcg)}" y1="${Y(0)}" y2="${Y(-gm.gm)}" stroke="#e34948" stroke-width="2"/>` + label(gm.wcg, -gm.gm / 2, 'Gm', X, Y, 'start', '#e34948', 4, 3)
+      + `<line x1="${X(gm.wcp)}" x2="${X(gm.wcp)}" y1="${Y(0)}" y2="${Y(-100)}" stroke="#e34948" stroke-dasharray="3 3"/>` });
+  const bot = plot({ w: 534, h: 180, m: { t: 6 }, x: { ...xa, label: 'frequenza (rad/s)' }, y: { min: -270, max: 0, ticks: [-270, -225, -180, -135, -90, -45, 0], label: 'fase (°)' },
+    series: [{ pts: W.map((w, i) => [w, R[i].ph]) }],
+    over: (X, Y) => `<line x1="${X(0.01)}" x2="${X(100)}" y1="${Y(-180)}" y2="${Y(-180)}" stroke="#9aa1ad" stroke-dasharray="4 3"/>`
+      + `<line x1="${X(gm.wcp)}" x2="${X(gm.wcp)}" y1="${Y(-180)}" y2="${Y(-180 + gm.pm)}" stroke="#e34948" stroke-width="2"/>` + label(gm.wcp, -180 + gm.pm / 2, 'Pm', X, Y, 'start', '#e34948', 4, 3)
+      + `<line x1="${X(gm.wcg)}" x2="${X(gm.wcg)}" y1="0" y2="${Y(-180)}" stroke="#e34948" stroke-dasharray="3 3"/>` });
+  put('bode', top + bot);
+}
+
+// ============================================================ 3 Nyquist
+{
+  const w = logspace(-3, 2.5, 900), pts = w.map(x => { const r = resp(G.z, G.p, G.k, x); return [r.mag * Math.cos(r.ph / DEG), r.mag * Math.sin(r.ph / DEG)]; });
+  const arrow = (i, X, Y, neg) => { const [a, b] = pts[i], [c, d] = pts[i + 6]; const s = neg ? -1 : 1; const x0 = X(a), y0 = Y(s * b), x1 = X(c), y1 = Y(s * d); const ang = Math.atan2(neg ? y0 - y1 : y1 - y0, neg ? x0 - x1 : x1 - x0); const px = x0, py = y0; return `<path d="M${px} ${py}l${-8 * Math.cos(ang - 0.45)} ${-8 * Math.sin(ang - 0.45)}M${px} ${py}l${-8 * Math.cos(ang + 0.45)} ${-8 * Math.sin(ang + 0.45)}" stroke="${neg ? '#8fb3ea' : '#2a78d6'}" stroke-width="1.8" fill="none"/>`; };
+  // M-circle for M = 1.4 (about 3 dB), the closed loop peak
+  const Mc = 10 ** (3 / 20), cx = -Mc * Mc / (Mc * Mc - 1), r = Mc / (Mc * Mc - 1);
+  put('nyq', plot({ w: 380, h: 300, x: { min: -2, max: 5.5, label: 'reale' }, y: { min: -3.6, max: 3.6, label: 'immaginario' },
+    under: (X, Y) => `<circle cx="${X(cx)}" cy="${Y(0)}" r="${X(cx + r) - X(cx)}" fill="none" stroke="#c9cdd3" stroke-dasharray="2 3"/>` + label(cx, r, 'M = 3 dB', X, Y, 'middle', '#9aa1ad', 0, -4)
+      + `<line x1="${X(-2)}" x2="${X(5.5)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#9aa1ad"/><line x1="${X(0)}" x2="${X(0)}" y1="0" y2="400" stroke="#9aa1ad"/>`,
+    series: [{ pts: pts.map(([a, b]) => [a, -b]), color: '#8fb3ea', dash: '5 3' }, { pts }],
+    over: (X, Y) => arrow(380, X, Y, false) + arrow(380, X, Y, true) + arrow(560, X, Y, false) + plus(-1, 0, '#e34948', X, Y) + label(-1, 0, '−1', X, Y, 'end', '#e34948', -6, 14) }));
+}
+
+// ============================================================ 3 Nichols
+{
+  const toNic = (re, im) => { let ph = Math.atan2(im, re) * DEG; if (ph > 0) ph -= 360; return [ph, 20 * Math.log10(Math.hypot(re, im))]; };
+  const brk = pts => { const out = []; for (let i = 0; i < pts.length; i++) { if (i && Math.abs(pts[i][0] - pts[i - 1][0]) > 180) out.push([NaN, NaN]); out.push(pts[i]); } return out; };
+  const grid = [];
+  const Mlev = [6, 3, 1, 0.5, 0.25, 0, -1, -3, -6, -12, -20, -40];
+  const labels = [];
+  for (const mdb of Mlev) {
+    const M = 10 ** (mdb / 20), pts = [];
+    for (const phi of linspace(-179.9, 179.9, 1500)) {
+      const Tre = M * Math.cos(phi / DEG), Tim = M * Math.sin(phi / DEG);
+      const dre = 1 - Tre, dim = -Tim, dd = dre * dre + dim * dim; // G = T/(1-T)
+      const g = toNic((Tre * dre + Tim * dim) / dd, (Tim * dre - Tre * dim) / dd); pts.push(g);
+    }
+    grid.push({ pts: brk(pts), color: '#d5d8dd', width: 0.8 });
+    const lp = pts.filter(p => p[0] > -60 && p[0] < -8 && p[1] > -38 && p[1] < 38).sort((a, b) => b[0] - a[0])[0];
+    if (lp) labels.push([lp[0], lp[1], fmt(mdb) + ' dB']);
+  }
+  for (const ndeg of [-1, -5, -10, -20, -30, -45, -60, -90, -120, -150, -180, -210, -240, -270, -300, -330, -350]) {
+    const pts = logspace(-3, 3, 900).map(m => { const Tre = m * Math.cos(ndeg / DEG), Tim = m * Math.sin(ndeg / DEG); const dre = 1 - Tre, dim = -Tim, dd = dre * dre + dim * dim; return toNic((Tre * dre + Tim * dim) / dd, (Tim * dre - Tre * dim) / dd); });
+    grid.push({ pts: brk(pts), color: '#e6e8eb', width: 0.7 });
+  }
+  const curve = W.map((w, i) => [R[i].ph, 20 * Math.log10(R[i].mag)]);
+  put('nic', plot({ w: 420, h: 300, x: { min: -360, max: 0, ticks: [-360, -270, -180, -90, 0], label: 'fase anello aperto (°)' }, y: { min: -40, max: 40, ticks: [-40, -20, 0, 20, 40], label: 'guadagno anello aperto (dB)' }, grid: false,
+    series: [...grid, { pts: curve, width: 2 }],
+    over: (X, Y) => labels.map(([a, b, t]) => label(a, b, t, X, Y, 'end', '#b3b8c0', -2, -2)).join('') + plus(-180, 0, '#e34948', X, Y) + plus(-360, 0, '#e34948', X, Y) }));
+}
+
+// ============================================================ 4 z-plane + root locus
+function cmul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+function cdiv(a, b) { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }
+/** Durand–Kerner: roots of a monic polynomial, coefficients highest first. */
+function roots(c, init) {
+  // a small imaginary nudge: from real guesses alone Durand–Kerner never leaves the real axis
+  const n = c.length - 1; let z = init ? init.map((p, i) => [p[0], p[1] + (i % 2 ? 1e-4 : -1e-4)]) : Array.from({ length: n }, (_, k) => { const a = 0.4 + 0.9 * k; return [Math.cos(a) * (1 + k * 0.3), Math.sin(a) * (1 + k * 0.3)]; });
+  const ev = x => c.reduce((acc, ck) => { const m = cmul(acc, x); return [m[0] + ck, m[1]]; }, [0, 0]);
+  for (let it = 0; it < 300; it++) {
+    let moved = 0;
+    z = z.map((zi, i) => { let den = [1, 0]; z.forEach((zj, j) => { if (j !== i) den = cmul(den, [zi[0] - zj[0], zi[1] - zj[1]]); }); const d = cdiv(ev(zi), den); moved = Math.max(moved, Math.hypot(...d)); return [zi[0] - d[0], zi[1] - d[1]]; });
+    if (moved < 1e-12) break;
+  }
+  return z;
+}
+{
+  // z-plane grid, T = 1
+  const T = 1, grid = [], lab = [];
+  grid.push({ pts: linspace(0, 2 * Math.PI, 300).map(a => [Math.cos(a), Math.sin(a)]), color: '#6b7280', width: 1 });
+  for (const zeta of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) {
+    const wd = Math.sqrt(1 - zeta * zeta);
+    const pts = linspace(0, Math.PI / wd, 200).map(wn => { const re = -zeta * wn * T, im = wn * wd * T; return [Math.exp(re) * Math.cos(im), Math.exp(re) * Math.sin(im)]; });
+    grid.push({ pts, color: '#c3c7ce', width: 0.8, dash: '1.5 2.5' }, { pts: pts.map(([a, b]) => [a, -b]), color: '#c3c7ce', width: 0.8, dash: '1.5 2.5' });
+    const q = pts[Math.round(pts.length * 0.32)]; lab.push([q[0], q[1], fmt(zeta)]);
+  }
+  for (let k = 1; k <= 10; k++) {
+    const wn = k * Math.PI / 10 / T;
+    const pts = linspace(0, 1, 120).map(zeta => { const re = -zeta * wn * T, im = wn * Math.sqrt(1 - zeta * zeta) * T; return [Math.exp(re) * Math.cos(im), Math.exp(re) * Math.sin(im)]; });
+    grid.push({ pts, color: '#c3c7ce', width: 0.8, dash: '1.5 2.5' }, { pts: pts.map(([a, b]) => [a, -b]), color: '#c3c7ce', width: 0.8, dash: '1.5 2.5' });
+    lab.push([pts[0][0] * 1.1, pts[0][1] * 1.1, (k === 10 ? '' : fmt(k / 10)) + 'π/T']);
+  }
+  put('pzz', plot({ w: 380, h: 340, x: { min: -1.25, max: 1.25, ticks: [-1, -0.5, 0, 0.5, 1], label: 'reale' }, y: { min: -1.15, max: 1.15, ticks: [-1, -0.5, 0, 0.5, 1], label: 'immaginario' },
+    series: grid,
+    over: (X, Y) => lab.map(([a, b, t]) => label(a, b, t, X, Y, a < -0.1 ? 'end' : a > 0.1 ? 'start' : 'middle', '#8a909b', 0, 3)).join('')
+      + cross(0.6, 0.45, '#2a78d6', X, Y) + cross(0.6, -0.45, '#2a78d6', X, Y) + cross(0.2, 0, '#2a78d6', X, Y) + ring(-1, 0, '#2a78d6', X, Y) + ring(0.5, 0, '#2a78d6', X, Y) }));
+}
+{
+  // root locus of k / (s(s+2)(s+4)): s^3 + 6s^2 + 8s + k = 0, branches by continuation
+  const ks = [0, ...logspace(-2, 3.2, 500)];
+  let prev = null; const br = [[], [], []];
+  for (const k of ks) {
+    let r = roots([1, 6, 8, k], prev);
+    if (prev) { const used = new Set(); r = prev.map(p => { let best = -1, bd = Infinity; r.forEach((q, j) => { if (used.has(j)) return; const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; best = j; } }); used.add(best); return r[best]; }); }
+    prev = r; r.forEach((q, i) => br[i].push(q));
+  }
+  const grid = [];
+  for (const zeta of [0.2, 0.4, 0.6, 0.8]) { const a = Math.acos(zeta); grid.push({ pts: [[0, 0], [-12 * zeta, 12 * Math.sin(a)]], color: '#d5d8dd', width: 0.8, dash: '2 3' }, { pts: [[0, 0], [-12 * zeta, -12 * Math.sin(a)]], color: '#d5d8dd', width: 0.8, dash: '2 3' }); }
+  for (const wn of [2, 4, 6]) grid.push({ pts: linspace(Math.PI / 2, 3 * Math.PI / 2, 80).map(a => [wn * Math.cos(a), wn * Math.sin(a)]), color: '#d5d8dd', width: 0.8, dash: '2 3' });
+  const cols = ['#2a78d6', '#e8930c', '#2da44e'];
+  put('rl', plot({ w: 380, h: 340, x: { min: -8, max: 2, label: 'reale' }, y: { min: -5, max: 5, label: 'immaginario' },
+    under: (X, Y) => `<rect x="${X(0)}" y="0" width="400" height="400" fill="#fdecec" opacity=".6"/><line x1="${X(0)}" x2="${X(0)}" y1="0" y2="400" stroke="#9aa1ad"/><line x1="0" x2="400" y1="${Y(0)}" y2="${Y(0)}" stroke="#9aa1ad"/>`,
+    series: [...grid, ...br.map((b, i) => ({ pts: b, color: cols[i], width: 2 }))],
+    over: (X, Y) => [[0.2, '0,2'], [0.4, '0,4'], [0.6, '0,6'], [0.8, '0,8']].map(([z, t]) => label(-4.7 * z, 4.7 * Math.sin(Math.acos(z)), 'ζ ' + t, X, Y, 'end', '#9aa1ad', -2)).join('')
+      + [0, -2, -4].map(p => cross(p, 0, '#1f2328', X, Y)).join('')
+      + [[0, Math.sqrt(8)], [0, -Math.sqrt(8)], [-6, 0]].map(([a, b]) => `<circle cx="${X(a)}" cy="${Y(b)}" r="4" fill="#e34948"/>`).join('')
+      + label(0, -3.6, 'instabile', X, Y, 'start', '#e34948', 6) }));
+}
+
+// ============================================================ 5 step response
+{
+  // x1' = x2, x2' = x3, x3' = -36 x1 - 11 x2 - 6 x3 + u, y = 30 x1
+  const f = (x, u) => [x[1], x[2], -36 * x[0] - 11 * x[1] - 6 * x[2] + u];
+  const dt = 0.005, N = 2400; let x = [0, 0, 0]; const t = [], y = [];
+  for (let i = 0; i <= N; i++) {
+    t.push(i * dt); y.push(30 * x[0]);
+    const k1 = f(x, 1), k2 = f(x.map((v, j) => v + dt / 2 * k1[j]), 1), k3 = f(x.map((v, j) => v + dt / 2 * k2[j]), 1), k4 = f(x.map((v, j) => v + dt * k3[j]), 1);
+    x = x.map((v, j) => v + dt / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]));
+  }
+  const yf = 30 / 36;
+  const tAt = lev => { for (let i = 1; i < y.length; i++) if (y[i] >= lev) return t[i - 1] + (lev - y[i - 1]) / (y[i] - y[i - 1]) * dt; return NaN; };
+  const tr = tAt(0.9 * yf) - tAt(0.1 * yf);
+  let ip = 0; y.forEach((v, i) => { if (v > y[ip]) ip = i; });
+  const os = (y[ip] - yf) / yf * 100;
+  let is = 0; for (let i = y.length - 1; i >= 0; i--) if (Math.abs(y[i] - yf) > 0.02 * yf) { is = i + 1; break; }
+  const ts = t[is];
+  put('step', plot({ w: 520, h: 280, x: { min: 0, max: 12, label: 'tempo (s)' }, y: { min: 0, max: 1.4, label: 'uscita' },
+    under: (X, Y) => `<rect x="${X(0)}" y="${Y(yf * 1.02)}" width="600" height="${Y(yf * 0.98) - Y(yf * 1.02)}" fill="#e8f5ec"/><line x1="0" x2="600" y1="${Y(yf)}" y2="${Y(yf)}" stroke="#2da44e" stroke-dasharray="4 3"/>`,
+    series: [{ pts: t.map((v, i) => [v, y[i]]), width: 2 }],
+    over: (X, Y) => `<circle cx="${X(t[ip])}" cy="${Y(y[ip])}" r="4" fill="#e34948"/>` + label(t[ip], y[ip], `picco ${fmt(+y[ip].toFixed(3))} · +${fmt(+os.toFixed(1))}%`, X, Y, 'start', '#e34948', 7, -4)
+      + `<line x1="${X(ts)}" x2="${X(ts)}" y1="${Y(yf)}" y2="${Y(0)}" stroke="#2da44e" stroke-dasharray="3 3"/>` + label(ts, 0.08, `assestamento ${fmt(+ts.toFixed(2))} s`, X, Y, 'start', '#2da44e', 4)
+      + `<line x1="${X(tAt(0.1 * yf))}" x2="${X(tAt(0.9 * yf))}" y1="${Y(0.9 * yf)}" y2="${Y(0.9 * yf)}" stroke="#8a4fe0" stroke-width="2"/>` + label(tAt(0.9 * yf), 0.9 * yf, `salita ${fmt(+tr.toFixed(2))} s`, X, Y, 'start', '#8a4fe0', 5, 4)
+      + label(11.8, yf, `finale ${fmt(+yf.toFixed(3))}`, X, Y, 'end', '#2da44e', 0, -5) }));
+}
+
+// ============================================================ 6 fields
+const fxy = (x, y) => x * Math.exp(-x * x - y * y);
+{
+  const step = 0.2, items = [];
+  for (let x = -2; x <= 2.001; x += step) for (let y = -1; y <= 1.001; y += step) { const e = Math.exp(-x * x - y * y); items.push([x, y, (1 - 2 * x * x) * e, -2 * x * y * e]); }
+  const mx = Math.max(...items.map(([, , u, v]) => Math.hypot(u, v)));
+  put('quiv', plot({ w: 400, h: 250, x: { min: -2.3, max: 2.3, label: 'x' }, y: { min: -1.3, max: 1.3, label: 'y' },
+    over: (X, Y) => items.map(([x, y, u, v]) => {
+      const L = Math.hypot(u, v), s = step * 0.95 / mx; const x1 = X(x + u * s), y1 = Y(y + v * s), x0 = X(x), y0 = Y(y);
+      const a = Math.atan2(y1 - y0, x1 - x0), hl = Math.min(5, Math.hypot(x1 - x0, y1 - y0) * 0.4), c = cmap(L / mx);
+      return `<path d="M${x0} ${y0}L${x1} ${y1}M${x1} ${y1}l${-hl * Math.cos(a - 0.5)} ${-hl * Math.sin(a - 0.5)}M${x1} ${y1}l${-hl * Math.cos(a + 0.5)} ${-hl * Math.sin(a + 0.5)}" stroke="${c}" stroke-width="1.3" fill="none"/>`;
+    }).join('') }));
+}
+/** Marching squares: segments of the level L on a grid (xs, ys, Z[j][i]). */
+function iso(xs, ys, Z, L) {
+  const seg = [];
+  for (let j = 0; j < ys.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
+    const v = [Z[j][i], Z[j][i + 1], Z[j + 1][i + 1], Z[j + 1][i]], P = [[xs[i], ys[j]], [xs[i + 1], ys[j]], [xs[i + 1], ys[j + 1]], [xs[i], ys[j + 1]]], cr = [];
+    for (let e = 0; e < 4; e++) { const a = v[e], b = v[(e + 1) % 4]; if ((a < L) !== (b < L)) { const t = (L - a) / (b - a), A = P[e], B = P[(e + 1) % 4]; cr.push([A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1])]); } }
+    if (cr.length === 2) seg.push(cr); else if (cr.length === 4) seg.push([cr[0], cr[1]], [cr[2], cr[3]]);
+  }
+  return seg;
+}
+{
+  const n = 60, xs = linspace(-2, 2, n), ys = linspace(-2, 2, n), Z = ys.map(y => xs.map(x => fxy(x, y)));
+  const zmin = -0.43, zmax = 0.43;
+  const cb = (X, Y) => { let s = ''; for (let k = 0; k < 40; k++) s += `<rect x="352" y="${12 + (39 - k) * 5.5}" width="12" height="5.6" fill="${cmap(k / 39)}"/>`; return s + `<rect x="352" y="12" width="12" height="220" fill="none" stroke="#c9cdd3"/><text x="368" y="19" font-size="9">${fmt(zmax)}</text><text x="368" y="125" font-size="9">0</text><text x="368" y="232" font-size="9">${fmt(zmin)}</text>`; };
+  put('cont', plot({ w: 390, h: 270, m: { r: 52 }, x: { min: -2, max: 2, label: 'x' }, y: { min: -2, max: 2, label: 'y' }, grid: false,
+    under: (X, Y) => { let s = ''; const dx = xs[1] - xs[0]; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) s += `<rect x="${X(xs[i] - dx / 2)}" y="${Y(ys[j] + dx / 2)}" width="${X(dx) - X(0) + 0.6}" height="${Y(0) - Y(dx) + 0.6}" fill="${cmap((Z[j][i] - zmin) / (zmax - zmin))}"/>`; return s; },
+    over: (X, Y) => { let s = ''; for (let L = -0.4; L <= 0.401; L += 0.05) { if (Math.abs(L) < 1e-9) continue; for (const [[a, b], [c, d]] of iso(xs, ys, Z, L)) s += `<line x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}" stroke="rgba(255,255,255,.75)" stroke-width="0.9"/>`; } return s; },
+    after: cb }));
+}
+{
+  // polar: 4-element array, spacing λ/2, gain in dB from −30 to 0
+  const N = 4, ang = linspace(0, 2 * Math.PI, 721);
+  const af = a => { const psi = Math.PI * Math.cos(a); const num = Math.sin(N * psi / 2), den = N * Math.sin(psi / 2); return Math.abs(den) < 1e-9 ? 1 : Math.abs(num / den); };
+  const rOf = a => Math.max(0, (20 * Math.log10(Math.max(af(a), 1e-4)) + 30) / 30);
+  const S = 300, c = S / 2, R0 = 125;
+  let s = `<svg width="${S}" height="${S}" font-family="Manrope,system-ui" font-size="9" fill="#8a909b">`;
+  for (const [k, t] of [[1, '0'], [2 / 3, '−10'], [1 / 3, '−20']]) s += `<circle cx="${c}" cy="${c}" r="${R0 * k}" fill="none" stroke="#e3e5e8"/><text x="${c + 3}" y="${c - R0 * k - 2}">${t} dB</text>`;
+  for (let d = 0; d < 360; d += 30) { const a = d / DEG; s += `<line x1="${c}" y1="${c}" x2="${c + R0 * Math.cos(a)}" y2="${c - R0 * Math.sin(a)}" stroke="#eceef1"/><text x="${c + (R0 + 11) * Math.cos(a)}" y="${c - (R0 + 11) * Math.sin(a) + 3}" text-anchor="middle">${d}°</text>`; }
+  s += `<path d="${ang.map((a, i) => (i ? 'L' : 'M') + (c + R0 * rOf(a) * Math.cos(a)).toFixed(1) + ' ' + (c - R0 * rOf(a) * Math.sin(a)).toFixed(1)).join('')}" fill="rgba(42,120,214,.12)" stroke="#2a78d6" stroke-width="1.8"/>`;
+  put('pol', s + '</svg>');
+}
+
+// ============================================================ 7 3D surface (canvas, painter's algorithm)
+{
+  const peaks = (x, y) => 3 * (1 - x) ** 2 * Math.exp(-x * x - (y + 1) ** 2) - 10 * (x / 5 - x ** 3 - y ** 5) * Math.exp(-x * x - y * y) - 1 / 3 * Math.exp(-((x + 1) ** 2) - y * y);
+  const n = 41, xs = linspace(-3, 3, n), ys = linspace(-3, 3, n), Z = ys.map(y => xs.map(x => peaks(x, y)));
+  const zmin = -6.6, zmax = 8.1, zs = 3 / Math.max(-zmin, zmax);
+  const cv = document.getElementById('s3'), g = cv.getContext('2d');
+  const dpr = window.devicePixelRatio || 1; cv.style.width = cv.width + 'px'; cv.style.height = cv.height + 'px'; cv.width *= dpr; cv.height *= dpr; g.scale(dpr, dpr);
+  const CW = 560, CH = 360;
+  let az = -37.5, el = 30, zoom = 1, mode = 'surf';
+  const proj = (x, y, z) => {
+    const a = az / DEG, e = el / DEG;
+    const xr = x * Math.cos(a) - y * Math.sin(a), yr = x * Math.sin(a) + y * Math.cos(a);
+    const u = xr, v = z * zs * Math.cos(e) + yr * Math.sin(e), depth = yr * Math.cos(e) - z * zs * Math.sin(e);
+    const k = 38 * zoom; return [CW / 2 - 30 + u * k, CH / 2 + 10 - v * k, depth];
+  };
+  const isoLevels = linspace(-6, 8, 15);
+  function draw() {
+    g.clearRect(0, 0, CW, CH);
+    // floor box
+    const zf = mode === 'surfc' ? zmin - 3 : zmin;
+    const corner = [[-3, -3], [3, -3], [3, 3], [-3, 3]].map(([x, y]) => proj(x, y, zf));
+    g.strokeStyle = '#d5d8dd'; g.lineWidth = 1; g.beginPath(); corner.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.stroke();
+    g.fillStyle = '#6b7280'; g.font = '10px Manrope, system-ui';
+    for (const t of [-3, 0, 3]) { const p = proj(t, -3.6, zf); g.fillText(String(t).replace('-', '−'), p[0] - 6, p[1] + 10); const q = proj(3.6, t, zf); g.fillText(String(t).replace('-', '−'), q[0], q[1] + 4); }
+    const px = proj(0, -4.4, zf), py = proj(4.4, 0, zf); g.fillStyle = '#374151'; g.fillText('x', px[0], px[1] + 12); g.fillText('y', py[0] + 4, py[1] + 4);
+    // z axis on the back-left corner
+    const back = corner.reduce((b, p, i) => (p[2] > corner[b][2] ? i : b), 0); const bc = [[-3, -3], [3, -3], [3, 3], [-3, 3]][back];
+    const zt = [-5, 0, 5].map(z => proj(bc[0], bc[1], z)); g.strokeStyle = '#c9cdd3'; g.beginPath(); g.moveTo(...proj(bc[0], bc[1], zmin).slice(0, 2)); g.lineTo(...proj(bc[0], bc[1], zmax).slice(0, 2)); g.stroke();
+    g.fillStyle = '#6b7280'; [-5, 0, 5].forEach((z, i) => g.fillText(String(z).replace('-', '−'), zt[i][0] - 16, zt[i][1] + 3));
+    if (mode === 'surfc') {
+      g.lineWidth = 1;
+      for (const L of isoLevels) { g.strokeStyle = cmap((L - zmin) / (zmax - zmin)); g.beginPath(); for (const [[a, b], [c, d]] of iso(xs, ys, Z, L)) { const p = proj(a, b, zf), q = proj(c, d, zf); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); } g.stroke(); }
+    }
+    if (mode === 'water') {
+      const rows = []; for (let j = 0; j < n; j += 2) rows.push(j);
+      rows.sort((a, b) => proj(0, ys[b], 0)[2] - proj(0, ys[a], 0)[2]);
+      for (const j of rows) {
+        g.beginPath(); xs.forEach((x, i) => { const p = proj(x, ys[j], Z[j][i]); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); });
+        const e1 = proj(3, ys[j], zmin), e0 = proj(-3, ys[j], zmin); g.lineTo(e1[0], e1[1]); g.lineTo(e0[0], e0[1]); g.closePath();
+        g.fillStyle = 'rgba(255,255,255,.92)'; g.fill(); g.strokeStyle = cmap(j / (n - 1)); g.lineWidth = 1.2; g.stroke();
+      }
+    } else {
+      const quads = [];
+      for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+        const P = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => proj(xs[a], ys[b], Z[b][a]));
+        const zavg = (Z[j][i] + Z[j][i + 1] + Z[j + 1][i + 1] + Z[j + 1][i]) / 4;
+        quads.push([P.reduce((s, p) => s + p[2], 0) / 4, P, zavg]);
+      }
+      quads.sort((a, b) => b[0] - a[0]);
+      g.lineWidth = 0.5;
+      for (const [, P, zavg] of quads) {
+        g.beginPath(); P.forEach((p, k) => (k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath();
+        const col = cmap((zavg - zmin) / (zmax - zmin));
+        if (mode === 'mesh') { g.fillStyle = '#fff'; g.fill(); g.strokeStyle = col; g.lineWidth = 0.9; g.stroke(); }
+        else { g.fillStyle = col; g.fill(); g.strokeStyle = 'rgba(0,0,0,.28)'; g.stroke(); }
+      }
+    }
+    // colorbar
+    for (let k = 0; k < 60; k++) { g.fillStyle = cmap(k / 59); g.fillRect(CW - 40, 40 + (59 - k) * 4.3, 12, 4.6); }
+    g.strokeStyle = '#c9cdd3'; g.strokeRect(CW - 40, 40, 12, 258); g.fillStyle = '#6b7280';
+    g.fillText(fmt(zmax), CW - 26, 46); g.fillText(fmt(zmin), CW - 26, 300);
+    document.getElementById('s3view').textContent = `azimut ${fmt(+az.toFixed(1))}° · elevazione ${fmt(+el.toFixed(1))}° · zoom ×${fmt(+zoom.toFixed(2))} — trascina per ruotare, rotella per lo zoom, doppio clic per la vista di partenza`;
+  }
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, az, el]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!drag) return; az = drag[2] - (e.clientX - drag[0]) * 0.5; el = Math.max(-5, Math.min(90, drag[3] + (e.clientY - drag[1]) * 0.4)); draw(); });
+  cv.addEventListener('pointerup', () => { drag = null; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.4, Math.min(3, zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); draw(); }, { passive: false });
+  cv.addEventListener('dblclick', () => { az = -37.5; el = 30; zoom = 1; draw(); });
+  cv.style.cursor = 'grab';
+  document.getElementById('s3tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m; document.querySelectorAll('#s3tabs button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  draw();
+  document.getElementById('cmaps').innerHTML = [['viridis', VIR, true], ['magma', MAGMA], ['turbo', TURBO], ['caldo-freddo', COOLWARM], ['grigi', GREYS]]
+    .map(([nm, st, on]) => `<div class="${on ? 'on' : ''}">${nm}<i style="background:linear-gradient(90deg,${st.join(',')})"></i></div>`).join('');
+}
+
+// ============================================================ 7b spectrogram of a synthetic voice
+{
+  const fs = 16000, dur = 1.8, N = Math.round(fs * dur), x = new Float64Array(N);
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+  const env = (t, a, b, r = 0.03) => (t < a || t > b ? 0 : Math.min(1, (t - a) / r, (b - t) / r));
+  const vowels = [[0.10, 0.45, 120, 145, [800, 1200, 2500]], [0.60, 0.95, 150, 115, [300, 2300, 3000]], [1.05, 1.45, 115, 95, [500, 900, 2400]]];
+  for (const [a, b, f0a, f0b, F] of vowels) {
+    let ph = 0; const i0 = Math.floor(a * fs), i1 = Math.ceil(b * fs);
+    const H = Array.from({ length: 70 }, (_, h) => h + 1);
+    const phs = H.map(() => 0);
+    for (let i = i0; i < i1; i++) {
+      const t = i / fs, u = (t - a) / (b - a), f0 = f0a + (f0b - f0a) * u + 6 * Math.sin(2 * Math.PI * 5 * t);
+      const e = env(t, a, b); let s = 0;
+      for (let k = 0; k < H.length; k++) {
+        const f = H[k] * f0; if (f > 7800) break;
+        phs[k] += 2 * Math.PI * f / fs;
+        const amp = F.reduce((acc, Fm, m) => acc + [1, 0.6, 0.25][m] / (1 + ((f - Fm) / (60 + Fm * 0.08)) ** 2), 0) / Math.sqrt(H[k]);
+        s += amp * Math.sin(phs[k]);
+      }
+      x[i] += 0.5 * e * s;
+    }
+  }
+  // fricatives: differenced noise (high frequencies)
+  let p1 = 0, p2 = 0;
+  for (let i = 0; i < N; i++) {
+    const t = i / fs, w = rnd(); const d1 = w - p1; const d2 = d1 - p2; p1 = w; p2 = d1;
+    x[i] += 0.25 * env(t, 0.45, 0.60, 0.02) * d2 + 0.18 * env(t, 1.47, 1.62, 0.02) * d1 + 0.002 * w;
+  }
+  // STFT: Hann 512, hop 128
+  const n = 512, hop = 128, win = Float64Array.from({ length: n }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / n));
+  function fft(re, im) {
+    const m = re.length;
+    for (let i = 1, j = 0; i < m; i++) { let bit = m >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+    for (let len = 2; len <= m; len <<= 1) { const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a);
+      for (let i = 0; i < m; i += len) { let cr = 1, ci = 0; for (let k = 0; k < len / 2; k++) { const ur = re[i + k], ui = im[i + k], vr = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci, vi = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr;
+        re[i + k] = ur + vr; im[i + k] = ui + vi; re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
+  }
+  const frames = [];
+  for (let s = 0; s + n <= N; s += hop) {
+    const re = new Float64Array(n), im = new Float64Array(n);
+    for (let i = 0; i < n; i++) re[i] = x[s + i] * win[i];
+    fft(re, im);
+    frames.push(Float64Array.from({ length: n / 2 + 1 }, (_, k) => 10 * Math.log10(re[k] * re[k] + im[k] * im[k] + 1e-20)));
+  }
+  const dbMax = Math.max(...frames.map(f => Math.max(...f)));
+  const cv = document.getElementById('spec'), g = cv.getContext('2d');
+  const dpr = window.devicePixelRatio || 1; cv.style.width = cv.width + 'px'; cv.style.height = cv.height + 'px'; cv.width *= dpr; cv.height *= dpr; g.scale(dpr, dpr);
+  const L = 52, Rm = 70, top0 = 8, wh = 70, gap = 12, sTop = top0 + wh + gap, sH = 270, PW = 640 - L - Rm;
+  const mel = f => 2595 * Math.log10(1 + f / 700), imel = m => 700 * (10 ** (m / 2595) - 1);
+  let scale = 'lin', range = 80;
+  const fAt = (u) => { // u 0 (bottom) … 1 (top)
+    if (scale === 'log') return 50 * (8000 / 50) ** u;
+    if (scale === 'mel') return imel(u * mel(8000));
+    return u * 8000;
+  };
+  const uOf = f => (scale === 'log' ? Math.log(f / 50) / Math.log(8000 / 50) : scale === 'mel' ? mel(f) / mel(8000) : f / 8000);
+  function draw() {
+    g.clearRect(0, 0, 640, 400); g.font = '10px Manrope, system-ui'; g.fillStyle = '#6b7280';
+    // waveform
+    g.strokeStyle = '#c9cdd3'; g.strokeRect(L, top0, PW, wh);
+    g.strokeStyle = '#2a78d6'; g.lineWidth = 1; g.beginPath();
+    const mx = Math.max(...x.map(Math.abs));
+    for (let p = 0; p < PW; p++) { const i0 = Math.floor(p / PW * N), i1 = Math.floor((p + 1) / PW * N); let lo = 0, hi = 0; for (let i = i0; i < i1; i++) { lo = Math.min(lo, x[i]); hi = Math.max(hi, x[i]); } g.moveTo(L + p + 0.5, top0 + wh / 2 - hi / mx * wh * 0.45); g.lineTo(L + p + 0.5, top0 + wh / 2 - lo / mx * wh * 0.45 + 0.5); }
+    g.stroke(); g.fillText('ampiezza', 2, top0 + wh / 2 + 3);
+    // spectrogram image
+    const img = g.createImageData(Math.round(PW * dpr), Math.round(sH * dpr));
+    for (let py = 0; py < img.height; py++) {
+      const f = fAt(1 - (py + 0.5) / img.height), bin = Math.min(n / 2, Math.round(f / (fs / n)));
+      for (let pxi = 0; pxi < img.width; pxi++) {
+        const fr = frames[Math.min(frames.length - 1, Math.floor(pxi / img.width * frames.length))];
+        const t = Math.max(0, Math.min(1, (fr[bin] - (dbMax - range)) / range));
+        const c = cmapRGB(t, MAGMA), o = (py * img.width + pxi) * 4;
+        img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
+      }
+    }
+    g.putImageData(img, L * dpr, sTop * dpr);
+    g.strokeStyle = '#c9cdd3'; g.strokeRect(L, sTop, PW, sH);
+    // frequency ticks
+    g.fillStyle = '#6b7280'; g.textAlign = 'right';
+    const fticks = scale === 'lin' ? [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000] : scale === 'log' ? [50, 100, 200, 500, 1000, 2000, 5000] : [0, 250, 500, 1000, 2000, 4000, 8000];
+    for (const f of fticks) { const y = sTop + sH * (1 - uOf(f)); g.fillText(si(f), L - 5, y + 3); g.strokeStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(L, y); g.lineTo(L + PW, y); g.stroke(); }
+    g.textAlign = 'center';
+    for (let t = 0; t <= dur + 1e-9; t += 0.2) { const px = L + t / dur * PW; g.fillText(fmt(+t.toFixed(1)), px, sTop + sH + 13); }
+    g.fillStyle = '#374151'; g.fillText('tempo (s)', L + PW / 2, sTop + sH + 27);
+    g.save(); g.translate(11, sTop + sH / 2); g.rotate(-Math.PI / 2); g.fillText('frequenza (Hz)', 0, 0); g.restore();
+    // colorbar
+    for (let k = 0; k < 100; k++) { const c = cmapRGB(k / 99, MAGMA); g.fillStyle = `rgb(${c})`; g.fillRect(640 - Rm + 14, sTop + sH - (k + 1) * sH / 100, 12, sH / 100 + 0.6); }
+    g.strokeStyle = '#c9cdd3'; g.strokeRect(640 - Rm + 14, sTop, 12, sH);
+    g.fillStyle = '#6b7280'; g.textAlign = 'left';
+    for (let d = 0; d >= -range; d -= 20) g.fillText(`${fmt(d)} dB`, 640 - Rm + 30, sTop + sH * (-d / range) + 3);
+    // labels of the sounds
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.textAlign = 'center';
+    for (const [t, s] of [[0.27, 'a'], [0.52, 's'], [0.77, 'i'], [1.25, 'o'], [1.54, 'sc']]) g.fillText(s, L + t / dur * PW, sTop + 14);
+  }
+  document.getElementById('spTabs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) { scale = b.dataset.s; document.querySelectorAll('#spTabs [data-s]').forEach(z => z.classList.toggle('on', z === b)); }
+    if (b.dataset.r) { range = +b.dataset.r; document.querySelectorAll('#spTabs [data-r]').forEach(z => z.classList.toggle('on', z === b)); }
+    draw();
+  });
+  draw();
+}
+</script>
+</body>
+</html>

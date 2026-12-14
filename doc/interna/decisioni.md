@@ -2853,3 +2853,29 @@ Un modulo non può chiedere una versione di lilOS (`lilos` c'è solo nei manifes
 **Alternative scartate.** Una componente in più in `logicstudio-charts`: si chiedeva un modulo, e un modulo a parte si installa e si aggiorna da solo. Tutto in SVG: con molti punti e lo zoom l'SVG rallenta. Le impostazioni di tutti gli stream in una proprietà di testo JSON: scomoda e senza controlli. Un massimo diverso per ogni verso: per vedere una parte ci sono i quadranti e lo zoom.
 
 **Quando ripensarla.** Se Linee e Tempo reale vogliono colore e spessore per serie: le loro porte aggiunte possono usare `grow.inputs.props` senza altro lavoro. Se servono scale di colori pronte (viridis…) o più di due colori: nuovi valori di `paint` e `from`/`to`, i progetti salvati restano validi. Se serve un grafico polare o di vettori: stesso modulo, componenti nuove.
+
+## D106. Logic Studio: i grafici scientifici (scale logaritmiche, controlli automatici e spettrogramma)
+
+**Contesto.** I grafici dell'SDK e di Logic Studio avevano solo assi lineari e nessun grafico per l'ingegneria: mancavano i diagrammi dei controlli automatici (Bode, Nyquist, Nichols, poli e zeri, luogo delle radici, risposta al gradino), lo spettrogramma di una voce (forma d'onda sopra, tempo × frequenza in dB sotto) e i grafici statistici più comuni (steli, barre di errore, box plot). Non c'erano nemmeno i blocchi che calcolano un sistema lineare.
+
+**Decisione.** Decisa il 14 dicembre 2026 (render `design/logic-studio-grafici-scientifici.html`, «vai con i consigli»): SDK 0.50.0, lilOS 1.66.0, moduli nuovi `logicstudio-control` 1.0.0 e `logicstudio-controlcharts` 1.0.0, `logicstudio-charts` 1.3.0, `logicstudio-cartesian` 1.1.0, `logicstudio-signals` 1.2.0, Logic Studio IDE 1.31.0, pacchetti di lingua 1.8.0. La decisione 1 del render (le immagini 3 e dello spettro) è ancora aperta.
+
+1. **Il lavoro è diviso** con la sessione dei grafici 3D e dei campi (superfici, campi vettoriali, polari, interpolazione, `fn.grid`, `fn.field`): qui le scale logaritmiche, i controlli automatici, lo spettrogramma e i grafici statistici. Le mappe di colori (`sdk/ui/charts/colormaps.js`: `COLORMAPS`, `colormap`, `colormapRGB`, `lutOf`, `drawColorbar`) sono comuni ai due lavori.
+2. **Due moduli nuovi**: `logicstudio-control` (blocchi `ctl.*`, categoria `control`, sottocategorie modelli, collegamenti, analisi, nel tempo) e `logicstudio-controlcharts` (componenti `ctlc.*`). Lo spettrogramma, gli steli, le barre di errore e il box plot vanno in `logicstudio-charts`; gli assi logaritmici in `logicstudio-charts` e nel Piano cartesiano.
+3. **Scala logaritmica** per asse: x e y in Linee, Dispersione e Piano cartesiano; y in Aree, Colonne, Barre, Istogramma, Steli, Barre di errore, Box plot. Tacche alle decadi, etichette con i prefissi SI (di serie) o 10ⁿ.
+4. **I valori ≤ 0 su un asse log non si disegnano** e una nota dice quanti sono; nelle colonne la base è una decade sotto il valore più piccolo.
+5. **I calcoli stanno nei blocchi**, i grafici disegnano quello che arriva: i blocchi `ctl.*` danno risposta in frequenza, margini, radici, luogo e risposta nel tempo; i grafici accettano anche la risposta di `sig.response` e calcolano i margini dai punti se non arrivano.
+6. **Sistemi SISO continui e discreti**, come funzione di trasferimento, zeri-poli-guadagno o spazio degli stati; ritardo esatto (`e^−sτ`, solo nella risposta in frequenza e nel tempo) o con Padé (in un anello). Discretizzazione ZOH, Tustin, poli e zeri corrispondenti.
+7. **La frequenza è in rad/s** di serie (Hz a scelta).
+8. **Bode è un grafico solo con due pannelli** (modulo sopra, fase sotto, la stessa frequenza, lo zoom solo su x), con l'opzione «solo modulo»; margini segnati.
+9. **Le griglie** (cerchi M di Nyquist, contorni M e N di Nichols, griglie s e z di poli e zeri) si accendono e spengono e i loro valori si cambiano.
+10. **Luogo delle radici**: un clic dà il guadagno k e i poli; un ingresso k segna i poli a quel guadagno.
+11. **Risposta nel tempo** con tempo di salita, picco e sovraelongazione, assestamento con la fascia scelta (2% di serie); i sistemi discreti a gradini.
+12. **La FFT dello spettrogramma resta in `sig.spectrogram`**, che ha un'uscita nuova `spectrogram` per il grafico. Il grafico: forma d'onda sopra (spegnibile), frequenze lineari, logaritmiche o mel, 80 dB mostrati sotto il massimo automatico, barra dei colori, colori magma; un modo in tempo reale che scorre sugli ultimi 10 s. L'immagine si disegna su un canvas (`ImageData`), ogni pixel prende la colonna più vicina (niente buchi con tempi irregolari).
+13. **Steli, barre di errore e box plot** in `logicstudio-charts` (baffi di Tukey a 1,5 IQR, quartili interpolati linearmente).
+
+I grafici nuovi sono tipi della libreria dell'SDK (`ui/charts/control.js`, `spectrogram.js`, `stats.js`, con assi e cornici comuni in `plane2d.js`): riusano riquadro, tabella, CSV, PNG, tema, tastiera e zoom. Un modulo non può chiedere una versione di lilOS: su un lilOS senza questi tipi le componenti dicono «Serve lilOS 1.66.0 o successivo».
+
+**Alternative scartate.** Calcolare i sistemi nei grafici: un grafico non deve sapere di funzioni di trasferimento, e i numeri servono anche ad altri blocchi. Bode come due grafici separati: si perde l'asse comune e lo zoom insieme. La FFT nel grafico dello spettrogramma: un doppione di `sig.spectrogram` e più lavoro nel browser. Una libreria esterna (Plotly e simili): pesante e fuori dallo stile dei grafici di lilOS.
+
+**Quando ripensarla.** Se servono sistemi MIMO: un `kind` nuovo per i sistemi e grafici a matrice, gli SISO restano validi. Se lo spettrogramma deve ascoltare un microfono dal vivo per ore: la FFT a blocchi nel browser, con un limite di colonne. Se i grafici scientifici crescono ancora: un modulo a parte come `logicstudio-controlcharts`.

@@ -12,6 +12,7 @@
 const L = (en, it) => ({ en, it });
 const COMMON = [{ name: 'enabled', type: 'bool', label: L('enabled', 'abilitato') }, { name: 'visible', type: 'bool', label: L('visible', 'visibile') }];
 const P = (key, type, en, it, extra = {}) => ({ key, type, label: L(en, it), ...extra });
+const O = (value, en, it) => ({ value, label: L(en, it) });
 const num = v => (typeof v === 'number' ? v : v === null || v === undefined || v === '' ? NaN : Number(String(v).replace(',', '.')));
 
 // ---------------------------------------------------------------- ports and props shared by the charts
@@ -32,6 +33,14 @@ const colorsProp = P('colors', 'select', 'Colours', 'Colori', { default: 'standa
 const toolsProp = P('tools', 'checkbox', 'Table view, PNG and CSV buttons', 'Pulsanti vista tabella, PNG e CSV', { default: true });
 
 const BASE = [titleProp, heightProp(), legendProp, unitProp, decimalsProp, minProp, maxProp, maxPointsProp, colorsProp, toolsProp];
+
+// log axes (SDK 0.50.0 / lilOS 1.66.0; an older SDK draws them linear): values ≤ 0 are left out
+const SCALES = [O('linear', 'Linear', 'Lineare'), O('log', 'Logarithmic', 'Logaritmica')];
+const xScaleProp = P('xScale', 'select', 'Scale of the x axis (numbers)', 'Scala dell\'asse x (numeri)', { default: 'linear', options: SCALES });
+const yScaleProp = P('yScale', 'select', 'Scale of the values', 'Scala dei valori', { default: 'linear', options: SCALES });
+const logLabelsProp = P('logLabels', 'select', 'Labels of the log axes', 'Etichette degli assi logaritmici', { default: 'si', options: [O('si', 'Prefixes (1k, 10k)', 'Prefissi (1k, 10k)'), O('pow', 'Powers (10³)', 'Potenze (10³)')] });
+const LOG_XY = [xScaleProp, yScaleProp, logLabelsProp];
+const LOG_Y = [yScaleProp, logLabelsProp];
 
 function def(type, icon, label, spec, render) {
   return {
@@ -54,6 +63,9 @@ function optionsOf(c, extra = {}) {
   if (Number.isInteger(num(p.decimals))) o.decimals = num(p.decimals);
   if (Number.isFinite(num(p.min))) o.min = num(p.min);
   if (Number.isFinite(num(p.max))) o.max = num(p.max);
+  if (p.xScale === 'log') o.xScale = 'log';
+  if (p.yScale === 'log') o.yScale = 'log';
+  if (p.logLabels === 'pow') o.logLabels = 'pow';
   return { ...o, ...extra };
 }
 
@@ -63,6 +75,20 @@ function mount(el, c, kind, extra, preview) {
   const lib = c.host?.charts ?? c.charts;
   if (!lib?.chart) { el.append(c.h('div', { class: 'lui-missing' }, c.icon('warning'), 'charts')); return null; }
   return lib.chart(el, { kind, series: c.design ? preview() : [], options: optionsOf(c, { ...extra, ...(c.design && { paused: true }) }) });
+}
+
+/** mount() for the kinds of SDK 0.50.0 (lilOS 1.66.0): an older SDK does not know them, a message instead. */
+function mountNew(el, c, kind, extra, preview) {
+  try { return mount(el, c, kind, extra, preview); } catch {
+    el.append(c.h('div', { class: 'lui-missing' }, c.icon('warning'), String(c.lang).startsWith('it') ? 'Serve lilOS 1.66.0 o successivo' : 'Needs lilOS 1.66.0 or later'));
+    return null;
+  }
+}
+/** «dati» replaces everything, «pulisci» empties. */
+function bindNew(c, ch) {
+  if (!ch || c.design) return;
+  c.on('data', v => ch.update(v));
+  c.on('clear', () => ch.clear());
 }
 
 /**
@@ -131,12 +157,37 @@ const PREVIEW = {
   heatmap: c => { const days = word(c, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], ['Lun', 'Mar', 'Mer', 'Gio', 'Ven']); return { rows: days, cols: ['8', '10', '12', '14', '16', '18'], values: days.map((_, r) => wave(6, 0.9, 6, 12, r)) }; },
   radar: c => { const ax = word(c, ['Speed', 'Cost', 'Quality', 'Safety', 'Comfort'], ['Velocità', 'Costo', 'Qualità', 'Sicurezza', 'Comfort']); return [{ name: 'A', data: ax.map((x, i) => ({ x, y: [8, 5, 7, 9, 6][i] })) }, { name: 'B', data: ax.map((x, i) => ({ x, y: [6, 8, 6, 7, 8][i] })) }]; },
   spark: () => wave(30, 0.4, 1.5, 21),
+  stem: () => Array.from({ length: 16 }, (_, i) => ({ x: i, y: Math.round(Math.exp(-i / 5) * Math.cos(i * 0.9) * 100) / 100 })),
+  errorbar: c => months(c).slice(0, 6).map((x, i) => ({ x, y: [12, 15, 14, 18, 21, 19][i], err: [1.5, 2, 1.2, 2.5, 1.8, 2.2][i] })),
+  box: c => Object.fromEntries(zones(c).slice(0, 3).map((name, k) => [name, Array.from({ length: 40 }, (_, i) => Math.round((20 + k * 4 + 6 * Math.sin(i * 1.7 + k) + 3 * Math.cos(i * 0.9) + (i === 7 ? 14 : 0)) * 10) / 10)])),
+  spectrogram: () => {
+    // a made-up voice: three «words» of harmonics of a gliding pitch, shaped by formants, and its signal
+    const T = 2, fs = 8000, nx = 120, ny = 128, words = [[0.15, 0.6], [0.8, 1.2], [1.35, 1.85]];
+    const voiced = t => words.some(([a, b]) => t >= a && t <= b);
+    const pitch = t => 110 + 40 * Math.sin(t * 3);
+    const formants = (t, f) => [700 + 200 * Math.sin(t * 5), 1200 + 500 * Math.cos(t * 4), 2600].reduce((a, F) => a + Math.exp(-(((f - F) / 180) ** 2)), 0.05);
+    const x = Array.from({ length: nx }, (_, i) => Math.round((i + 0.5) * T / nx * 1000) / 1000);
+    const y = Array.from({ length: ny }, (_, j) => Math.round(j * 4000 / (ny - 1)));
+    const z = y.map(f => x.map(t => {
+      if (!voiced(t)) return -85 + ((f * 7 + t * 1000) % 9);
+      const h = f / pitch(t), near = Math.abs(h - Math.round(h));
+      return Math.round((-70 + 55 * Math.exp(-((near / 0.12) ** 2)) * Math.min(1, formants(t, f)) + 10 * Math.log10(formants(t, f))) * 10) / 10;
+    }));
+    let ph = 0;
+    const samples = Array.from({ length: T * fs }, (_, k) => {
+      const t = k / fs;
+      ph += 2 * Math.PI * pitch(t) / fs;
+      if (!voiced(t)) return Math.round(0.01 * Math.sin(k * 12.9898) * 1000) / 1000;
+      return Math.round((0.5 * Math.sin(ph) + 0.3 * Math.sin(2 * ph) + 0.15 * Math.sin(5 * ph)) * 1000) / 1000;
+    });
+    return { x, y, z, signal: { fs, t0: 0, samples } };
+  },
 };
 
 // ---------------------------------------------------------------- the charts
 export const components = [
   def('charts.line', 'chart', L('Lines', 'Linee'), {
-    inputs: [DATA, ADD, CLEAR], outputs: [PICKED], props: BASE,
+    inputs: [DATA, ADD, CLEAR], outputs: [PICKED], props: [...BASE, ...LOG_XY],
     grow: { inputs: { type: 'any', name: 'user', max: 8, label: L('series', 'serie') } },
   }, (el, c) => {
     // with series ports the x axis is the time: their numbers arrive «now»
@@ -147,17 +198,17 @@ export const components = [
 
   def('charts.area', 'chart', L('Areas', 'Aree'), {
     inputs: [DATA, ADD, CLEAR], outputs: [PICKED],
-    props: [...BASE, P('stacked', 'select', 'Stacking', 'Impilate', { default: 'none', options: ['none', 'stacked', 'percent'] })],
+    props: [...BASE, P('stacked', 'select', 'Stacking', 'Impilate', { default: 'none', options: ['none', 'stacked', 'percent'] }), ...LOG_Y],
   }, (el, c) => bindData(c, mount(el, c, 'area', { stacked: c.props.stacked === 'stacked' || c.props.stacked === 'percent' ? c.props.stacked : false }, () => PREVIEW.area(c)))),
 
   def('charts.column', 'cols', L('Columns', 'Colonne'), {
     inputs: [DATA, ADD, CLEAR], outputs: [{ ...PICKED, label: L('picked column', 'colonna scelta') }],
-    props: [...BASE, P('stacked', 'checkbox', 'Stacked', 'Impilate', { default: false })],
+    props: [...BASE, P('stacked', 'checkbox', 'Stacked', 'Impilate', { default: false }), ...LOG_Y],
   }, (el, c) => bindData(c, mount(el, c, 'column', { stacked: !!c.props.stacked }, () => PREVIEW.column(c)))),
 
   def('charts.bar', 'rows', L('Bars', 'Barre'), {
     inputs: [DATA, ADD, CLEAR], outputs: [{ ...PICKED, label: L('picked bar', 'barra scelta') }],
-    props: [...BASE, P('stacked', 'checkbox', 'Stacked', 'Impilate', { default: false }), P('sort', 'select', 'Order', 'Ordine', { default: 'none', options: ['none', 'asc', 'desc'] })],
+    props: [...BASE, P('stacked', 'checkbox', 'Stacked', 'Impilate', { default: false }), P('sort', 'select', 'Order', 'Ordine', { default: 'none', options: ['none', 'asc', 'desc'] }), ...LOG_Y],
   }, (el, c) => bindData(c, mount(el, c, 'bar', { stacked: !!c.props.stacked, sort: c.props.sort }, () => PREVIEW.bar(c)))),
 
   def('charts.pie', 'gauge', L('Pie · Donut', 'Torta · Ciambella'), {
@@ -169,7 +220,7 @@ export const components = [
   }),
 
   def('charts.scatter', 'grid', L('Scatter', 'Dispersione'), {
-    inputs: [{ name: 'data', type: 'any', label: L('points {x, y}', 'punti {x, y}') }, ADD, CLEAR], outputs: [PICKED], props: BASE,
+    inputs: [{ name: 'data', type: 'any', label: L('points {x, y}', 'punti {x, y}') }, ADD, CLEAR], outputs: [PICKED], props: [...BASE, ...LOG_XY],
   }, (el, c) => bindData(c, mount(el, c, 'scatter', {}, () => PREVIEW.scatter(c)))),
 
   def('charts.histogram', 'cols', L('Histogram', 'Istogramma'), {
@@ -177,7 +228,7 @@ export const components = [
     outputs: [{ ...PICKED, label: L('picked class', 'classe scelta') }],
     props: [titleProp, heightProp(), legendProp, unitProp, decimalsProp, maxPointsProp, colorsProp, toolsProp,
       P('bins', 'number', 'Classes (0: automatic)', 'Classi (0: automatiche)', { default: 0, min: 0, max: 200 }),
-      P('binWidth', 'number', 'Width of a class (empty: from the classes)', 'Larghezza di una classe (vuoto: dalle classi)')],
+      P('binWidth', 'number', 'Width of a class (empty: from the classes)', 'Larghezza di una classe (vuoto: dalle classi)'), ...LOG_Y],
   }, (el, c) => {
     const ch = mount(el, c, 'histogram', { bins: num(c.props.bins) > 0 ? num(c.props.bins) : 'auto', ...(num(c.props.binWidth) > 0 && { binWidth: num(c.props.binWidth) }) }, () => PREVIEW.histogram(c));
     if (!ch || c.design) return;
@@ -228,6 +279,77 @@ export const components = [
     const ch = mount(el, c, 'heatmap', { rows: list(c.props.rows), cols: list(c.props.cols) }, () => PREVIEW.heatmap(c));
     if (ch && !c.design) c.on('grid', v => ch.update(v));
   }),
+
+  def('charts.spectrogram', 'wave', L('Spectrogram', 'Spettrogramma'), {
+    inputs: [
+      { name: 'spectrogram', type: 'object', label: L('spectrogram (Spectrogram STFT)', 'spettrogramma (Spettrogramma STFT)') },
+      { name: 'signal', type: 'any', label: L('signal (the waveform above)', 'segnale (la forma d\'onda sopra)') }, CLEAR,
+      { name: 'whole', type: 'pulse', label: L('whole view', 'vista intera'), hidden: true },
+    ],
+    outputs: [{ ...PICKED, label: L('picked point (time, frequency, dB)', 'punto scelto (tempo, frequenza, dB)') }],
+    props: [titleProp, heightProp(320), toolsProp,
+      P('freqScale', 'select', 'Frequency scale', 'Scala delle frequenze', { default: 'linear', options: [O('linear', 'Linear', 'Lineare'), O('log', 'Logarithmic', 'Logaritmica'), O('mel', 'Mel (as we hear)', 'Mel (come sentiamo)')] }),
+      P('range', 'number', 'Range shown (dB under the maximum)', 'Intervallo mostrato (dB sotto il massimo)', { default: 80, min: 10, max: 300 }),
+      P('max', 'number', 'Maximum (dB, empty: automatic)', 'Massimo (dB, vuoto: automatico)'),
+      P('colormap', 'select', 'Colours', 'Colori', { default: 'magma', options: [O('magma', 'Magma', 'Magma'), O('viridis', 'Viridis', 'Viridis'), O('cividis', 'Cividis', 'Cividis'), O('turbo', 'Turbo', 'Turbo'), O('coolwarm', 'Cool–warm', 'Freddo–caldo'), O('hot', 'Hot', 'Caldo'), O('gray', 'Grey', 'Grigio')] }),
+      P('colorbar', 'checkbox', 'Colour bar', 'Barra dei colori', { default: true }),
+      P('waveform', 'checkbox', 'Waveform above (when the signal is linked)', 'Forma d\'onda sopra (quando il segnale è collegato)', { default: true }),
+      P('fmin', 'number', 'Lowest frequency (Hz, empty: all)', 'Frequenza più bassa (Hz, vuoto: tutte)', { min: 0 }),
+      P('fmax', 'number', 'Highest frequency (Hz, empty: all)', 'Frequenza più alta (Hz, vuoto: tutte)', { min: 0 }),
+      P('live', 'checkbox', 'Real time: new columns at the right, scrolling', 'Tempo reale: le colonne nuove a destra, a scorrimento', { default: false }),
+      P('window', 'number', 'Time shown in real time (s)', 'Tempo mostrato in tempo reale (s)', { default: 10, min: 0.1, max: 3600, enabledWhen: { live: true } }),
+      P('zoom', 'checkbox', 'Zoom with the mouse', 'Zoom con il mouse', { default: true })],
+  }, (el, c) => {
+    const p = c.props;
+    const extra = {
+      freqScale: ['log', 'mel'].includes(p.freqScale) ? p.freqScale : 'linear', range: num(p.range) > 0 ? num(p.range) : 80,
+      colormap: p.colormap ?? 'magma', colorbar: p.colorbar !== false, waveform: p.waveform !== false, live: p.live === true && !c.design,
+      window: num(p.window) > 0 ? num(p.window) : 10, zoom: p.zoom !== false && !c.design,
+      ...(Number.isFinite(num(p.max)) && { max: num(p.max) }), ...(num(p.fmin) >= 0 && { fmin: num(p.fmin) }), ...(num(p.fmax) > 0 && { fmax: num(p.fmax) }),
+    };
+    let ch;
+    try { ch = mount(el, c, 'spectrogram', extra, () => PREVIEW.spectrogram(c)); } catch { ch = null; }
+    if (!ch) {
+      // an older lilOS: its SDK has no spectrogram (mount throws «unknown kind»)
+      if (!el.querySelector('.lui-missing')) el.append(c.h('div', { class: 'lui-missing' }, c.icon('warning'), String(c.lang).startsWith('it') ? 'Serve lilOS 1.66.0 o successivo' : 'Needs lilOS 1.66.0 or later'));
+      return;
+    }
+    if (c.design) return;
+    // whole mode: the last spectrogram with the last signal; real time: both grow at the right
+    let grid = null, signal = null;
+    const live = extra.live;
+    c.on('spectrogram', v => { if (v === null || v === undefined) return; if (live) ch.append(0, v); else { grid = v; ch.update({ ...(typeof v === 'string' ? JSON.parse(v) : v), signal }); } });
+    c.on('signal', v => {
+      if (v === null || v === undefined) return;
+      const sg = Array.isArray(v) ? { fs: 1000, t0: 0, samples: v } : v;
+      if (live) ch.append(0, sg); else { signal = sg; ch.update(grid ? { ...(typeof grid === 'string' ? JSON.parse(grid) : grid), signal } : sg); }
+    });
+    c.on('clear', () => { grid = null; signal = null; ch.update(null); });
+    c.on('whole', () => ch.resetView());
+  }),
+
+  def('charts.stem', 'chart', L('Stems', 'Steli'), {
+    inputs: [{ name: 'data', type: 'any', label: L('values or points {x, y}', 'valori o punti {x, y}') }, CLEAR], outputs: [PICKED],
+    props: [titleProp, heightProp(), legendProp, unitProp, decimalsProp, minProp, maxProp, colorsProp, toolsProp, ...LOG_Y,
+      P('base', 'number', 'Base of the stems', 'Base degli steli', { default: 0 }),
+      P('xLabel', 'text', 'Name of the x axis', 'Nome dell\'asse x', { default: '', translate: true })],
+  }, (el, c) => bindNew(c, mountNew(el, c, 'stem', { base: num(c.props.base) || 0, xLabel: c.props.xLabel ? c.t(c.props.xLabel) : '' }, () => PREVIEW.stem(c)))),
+
+  def('charts.errorbar', 'chart', L('Error bars', 'Barre d\'errore'), {
+    inputs: [{ name: 'data', type: 'any', label: L('points {x, y, err}', 'punti {x, y, err}') }, CLEAR], outputs: [PICKED],
+    props: [titleProp, heightProp(), legendProp, unitProp, decimalsProp, minProp, maxProp, colorsProp, toolsProp, ...LOG_Y,
+      P('line', 'checkbox', 'Join the points', 'Unisci i punti', { default: false }),
+      P('caps', 'checkbox', 'Caps at the ends', 'Trattini alle estremità', { default: true }),
+      P('xLabel', 'text', 'Name of the x axis', 'Nome dell\'asse x', { default: '', translate: true })],
+  }, (el, c) => bindNew(c, mountNew(el, c, 'errorbar', { line: c.props.line === true, caps: c.props.caps !== false, xLabel: c.props.xLabel ? c.t(c.props.xLabel) : '' }, () => PREVIEW.errorbar(c)))),
+
+  def('charts.box', 'cols', L('Box plot', 'Scatola (box plot)'), {
+    inputs: [{ name: 'data', type: 'any', label: L('groups of values (name → list)', 'gruppi di valori (nome → lista)') }, CLEAR], outputs: [{ ...PICKED, label: L('picked box', 'scatola scelta') }],
+    props: [titleProp, heightProp(240), legendProp, unitProp, decimalsProp, minProp, maxProp, colorsProp, toolsProp, ...LOG_Y,
+      P('whisker', 'number', 'Whiskers (IQR, 0: min and max)', 'Baffi (IQR, 0: minimo e massimo)', { default: 1.5, min: 0, max: 10 }),
+      P('mean', 'checkbox', 'Mark the mean', 'Segna la media', { default: false }),
+      P('points', 'checkbox', 'Show every value', 'Mostra ogni valore', { default: false })],
+  }, (el, c) => bindNew(c, mountNew(el, c, 'box', { whisker: num(c.props.whisker) >= 0 ? num(c.props.whisker) : 1.5, mean: c.props.mean === true, points: c.props.points === true }, () => PREVIEW.box(c)))),
 
   def('charts.radar', 'globe', L('Radar', 'Radar'), {
     inputs: [{ name: 'data', type: 'any', label: L('data (name → value)', 'dati (nome → valore)') }], outputs: [{ ...PICKED, label: L('picked axis', 'asse scelto') }],

@@ -2,7 +2,7 @@
 
 `sig.spectrogram` · Signals · [Signals](logicstudio-signals) · version 1
 
-Shows **how the spectrum changes over time**. The signal is cut into short overlapping windows, the spectrum of each is computed (short-time Fourier transform, STFT) and the result is a **grid in dB** ready for the [Heat map](charts.heatmap): time runs from left to right, frequency goes up from the bottom to the top. It is ideal for a voice, a rising whistle (chirp), a phone key.
+Shows **how the spectrum changes over time**. The signal is cut into short overlapping windows, the spectrum of each is computed (short-time Fourier transform, STFT) and the result is a **grid in dB** ready for the [Heat map](charts.heatmap) (or, with the **spectrogram** output, for the [Spectrogram](charts.spectrogram) chart): time runs from left to right, frequency goes up from the bottom to the top. It is ideal for a voice, a rising whistle (chirp), a phone key.
 
 ## Inputs
 
@@ -17,6 +17,7 @@ Shows **how the spectrum changes over time**. The signal is cut into short overl
 | **grid (dB) for Heat map** (`grid`) | object | `{ rows, cols, values }`. `rows` are the row names: the frequencies in Hz (as text, 4 significant digits), **from the highest to the lowest**. `cols` are the column names: the times in seconds (at the centre of each window). `values` is the list of rows, each with one value in dB per column. It links directly to the [Heat map](charts.heatmap). |
 | **times (s)** (`times`) | list | The time of the centre of each window, in seconds, as numbers. Hidden by default: show it with the eye in Properties. |
 | **frequencies (Hz)** (`frequencies`) | list | The frequencies from 0 to fs/2, **from the lowest to the highest**, as numbers. Hidden by default: show it with the eye in Properties. |
+| **spectrogram (for the Spectrogram chart)** (`spectrogram`) | object | `{ kind: 'spectrogram', x, y, z }` (from package 1.2.0). `x` are the times in seconds (as **times**), `y` the frequencies in Hz **from the lowest to the highest** (as **frequencies**), `z` the list of rows, **one per frequency, lowest first**, each with one dB value per time. It links to the **spectrogram** input of the [Spectrogram](charts.spectrogram) chart, which draws it with the axes in seconds and Hz. It does not carry the signal: for the waveform link the signal to the **signal** input of the chart too. |
 | **Exception** (`error`) | object | Missing or invalid signal, too long, invalid segment, grid too big. |
 
 ## Settings
@@ -60,7 +61,16 @@ There is no best choice in absolute terms: it depends on the signal. A steady to
 
 With a 100 Hz sine, 4096 samples at fs 1000 Hz and the default settings: 31 windows and 129 rows. The first row is `500`, the second `496.1`; the first column `0.128` s. In the map you see a bright horizontal line at 100 Hz.
 
-### 2. A rising whistle
+### 2. The same, in the Spectrogram chart
+
+```
+[Oscillator (waveform generator)] signal ──▶ signal [Spectrogram (STFT)] spectrogram (for the Spectrogram chart) ──▶ spectrogram [Spectrogram: Tone]
+[Oscillator (waveform generator)] signal ──▶ signal [Spectrogram: Tone]
+```
+
+The **spectrogram** output carries the times, the frequencies and the dB already in the order the chart wants (the low frequencies first). The [Spectrogram chart](charts.spectrogram) has the time in seconds and the frequency in Hz on its axes, the frequency scale linear, logarithmic or Mel, a colour bar in dB and, above, the waveform of the signal you linked to **signal**. It needs lilOS 1.66.0 and Charts 1.3.0.
+
+### 3. A rising whistle
 
 A [Chirp](sig.chirp) going from 50 to 400 Hz in a few seconds draws a rising diagonal in the map. With a segment of 128 samples the diagonal is sharper in time; with 512 it is sharper in frequency.
 
@@ -86,6 +96,7 @@ A [Chirp](sig.chirp) going from 50 to 400 Hz in a few seconds draws a rising dia
 ## See also
 
 - [Heat map](charts.heatmap) to draw the grid
+- [Spectrogram](charts.spectrogram) to draw it with the axes in seconds and Hz, with the waveform above
 - [FFT (np.fft.fft)](sig.fft) for the spectrum of a single block of samples
 - [Power spectral density (scipy.signal.welch)](sig.psd) for the average spectrum over time
 - [Chirp (scipy.signal.chirp)](sig.chirp) to try the block

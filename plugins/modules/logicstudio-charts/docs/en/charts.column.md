@@ -18,6 +18,8 @@ Vertical columns, one per category and per series: to compare quantities between
 | **Points kept per series** | 10 to 100000 | 1000 | How many values each series keeps (the administrator's limit also applies). |
 | **Colours** | `standard`, `blue` | `standard` | 8 different colours, or 6 shades of blue. |
 | **Table view, PNG and CSV buttons** | yes/no | yes | The three buttons at the top right. |
+| **Scale of the values** | Linear, Logarithmic | Linear | See "Logarithmic scale" below. |
+| **Labels of the log axes** | Prefixes (1k, 10k), Powers (10³) | Prefixes | How the numbers of the axes are written with the logarithmic scale. |
 | **Stacked** | yes/no | no | The columns of the series one on top of the other instead of side by side. |
 
 ## Ports of its object in the schema
@@ -76,6 +78,8 @@ More rules:
 | `values` | the values of the visible series: `{"2025": 12, "2026": 15}` (a series without a name is called "Value") |
 | `index` | the position of the category, from 0 |
 | `series`, `y` | only with a mouse click on a column: the series of that column and its value |
+
+**Logarithmic scale.** With **Scale of the values** on Logarithmic the value axis is logarithmic (there is no 0): the columns start from the bottom of the axis and a value ≤ 0 has no column. Only values above 0 are drawn: the others are not shown and a note at the top right says how many ("N values ≤ 0 not shown"). The axis covers whole decades (1, 10, 100…); **Minimum** and **Maximum**, if above 0, fix the ends. **Labels of the log axes** chooses how to write the numbers: Prefixes (1, 10, 100, 1k, 10k, 1M) or Powers (10⁰, 10³…). It needs lilOS 1.66.0 (Charts 1.3.0); on an older lilOS the axis stays linear. See [Charts](logicstudio-charts).
 
 ## Examples
 

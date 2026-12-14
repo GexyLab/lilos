@@ -2,7 +2,7 @@
 
 `sig.spectrogram` · Segnali · [Segnali](logicstudio-signals) · versione 1
 
-Mostra **come cambia lo spettro nel tempo**. Il segnale è tagliato in finestre brevi che si sovrappongono, di ognuna si calcola lo spettro (trasformata di Fourier a breve termine, STFT) e il risultato è una **griglia in dB** pronta per la [Mappa di calore](charts.heatmap): il tempo scorre da sinistra a destra, la frequenza sale dal basso verso l'alto. È ideale per una voce, un fischio che sale (chirp), un tasto del telefono.
+Mostra **come cambia lo spettro nel tempo**. Il segnale è tagliato in finestre brevi che si sovrappongono, di ognuna si calcola lo spettro (trasformata di Fourier a breve termine, STFT) e il risultato è una **griglia in dB** pronta per la [Mappa di calore](charts.heatmap) (o, con l'uscita **spettrogramma**, per il grafico [Spettrogramma](charts.spectrogram)): il tempo scorre da sinistra a destra, la frequenza sale dal basso verso l'alto. È ideale per una voce, un fischio che sale (chirp), un tasto del telefono.
 
 ## Ingressi
 
@@ -17,6 +17,7 @@ Mostra **come cambia lo spettro nel tempo**. Il segnale è tagliato in finestre 
 | **griglia (dB) per Mappa di calore** (`grid`) | oggetto | `{ rows, cols, values }`. `rows` sono i nomi delle righe: le frequenze in Hz (come testo, 4 cifre significative), **dalla più alta alla più bassa**. `cols` sono i nomi delle colonne: i tempi in secondi (al centro di ogni finestra). `values` è la lista delle righe, ognuna con un valore in dB per colonna. Si collega direttamente alla [Mappa di calore](charts.heatmap). |
 | **tempi (s)** (`times`) | lista | I tempi del centro di ogni finestra, in secondi, come numeri. Nascosta di serie: si mostra con l'occhio nelle Proprietà. |
 | **frequenze (Hz)** (`frequencies`) | lista | Le frequenze da 0 a fs/2, **dalla più bassa alla più alta**, come numeri. Nascosta di serie: si mostra con l'occhio nelle Proprietà. |
+| **spettrogramma (per il grafico Spettrogramma)** (`spectrogram`) | oggetto | `{ kind: 'spectrogram', x, y, z }` (dal pacchetto 1.2.0). `x` sono i tempi in secondi (come **tempi**), `y` le frequenze in Hz **dalla più bassa alla più alta** (come **frequenze**), `z` la lista delle righe, **una per frequenza, dalla più bassa**, ognuna con un valore in dB per tempo. Si collega all'ingresso **spettrogramma** del grafico [Spettrogramma](charts.spectrogram), che lo disegna con gli assi in secondi e in Hz. Non porta il segnale: per la forma d'onda collega il segnale anche all'ingresso **segnale** del grafico. |
 | **Exception** (`error`) | oggetto | Segnale mancante o non valido, troppo lungo, segmento non valido, griglia troppo grande. |
 
 ## Impostazioni
@@ -60,7 +61,16 @@ Non esiste una scelta migliore in assoluto: dipende dal segnale. Un tono stabile
 
 Con un seno di 100 Hz, 4096 campioni a fs 1000 Hz e le impostazioni predefinite: 31 finestre e 129 righe. La prima riga è `500`, la seconda `496.1`; la prima colonna `0.128` s. Nella mappa si vede una riga orizzontale accesa a 100 Hz.
 
-### 2. Un fischio che sale
+### 2. Lo stesso, nel grafico Spettrogramma
+
+```
+[Generatore (oscillatore)] segnale ──▶ segnale [Spettrogramma (STFT)] spettrogramma (per il grafico Spettrogramma) ──▶ spettrogramma [Spettrogramma: Tono]
+[Generatore (oscillatore)] segnale ──▶ segnale [Spettrogramma: Tono]
+```
+
+L'uscita **spettrogramma** porta i tempi, le frequenze e i dB già nell'ordine che il grafico vuole (le basse frequenze per prime). Il [grafico Spettrogramma](charts.spectrogram) ha il tempo in secondi e la frequenza in Hz sugli assi, la scala delle frequenze lineare, logaritmica o Mel, una barra dei colori in dB e, sopra, la forma d'onda del segnale che hai collegato a **segnale**. Richiede lilOS 1.66.0 e Grafici 1.3.0.
+
+### 3. Un fischio che sale
 
 Un [Chirp](sig.chirp) che va da 50 a 400 Hz in pochi secondi disegna nella mappa una diagonale che sale. Con un segmento di 128 campioni la diagonale è più netta nel tempo; con 512 è più netta in frequenza.
 
@@ -86,6 +96,7 @@ Un [Chirp](sig.chirp) che va da 50 a 400 Hz in pochi secondi disegna nella mappa
 ## Vedi anche
 
 - [Mappa di calore](charts.heatmap) per disegnare la griglia
+- [Spettrogramma](charts.spectrogram) per disegnarlo con gli assi in secondi e in Hz, con la forma d'onda sopra
 - [FFT (np.fft.fft)](sig.fft) per lo spettro di un solo blocco di campioni
 - [Densità spettrale (scipy.signal.welch)](sig.psd) per lo spettro medio nel tempo
 - [Chirp (scipy.signal.chirp)](sig.chirp) per provare il blocco

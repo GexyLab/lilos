@@ -1,0 +1,22 @@
+{
+  "name": "logicstudio-control",
+  "version": "1.0.0",
+  "description": "Logic Studio: i blocchi per i controlli automatici (funzioni di trasferimento, zeri e poli, spazio degli stati, serie, parallelo, retroazione, PID, ritardo, discretizzazione, risposta in frequenza, margini, poli, luogo delle radici, risposte al gradino, all'impulso e a un ingresso)",
+  "icon": {
+    "glyph": "chart",
+    "color": "#0f9d8a"
+  },
+  "kernel": "1",
+  "provides": [
+    "logicblock.control"
+  ],
+  "requires": [
+    "logicstudio"
+  ],
+  "dependencies": [
+    {
+      "module": "logicstudio-engine",
+      "reason": "Il motore che fa girare i blocchi"
+    }
+  ]
+}

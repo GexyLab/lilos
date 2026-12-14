@@ -6,9 +6,9 @@ The **cartesian plane** for the windows (`.lsui`) of your projects: points (x, y
 
 | Component | Type | What it is for |
 |---|---|---|
-| [Cartesian plane](cart.plane) | `cart.plane` | Points and lines on axes with 0 in the middle (or at the bottom left), locked or automatic scale, zoom with the mouse, up to 8 streams each with its own style. |
+| [Cartesian plane](cart.plane) | `cart.plane` | Points and lines on axes with 0 in the middle (or at the bottom left), locked or automatic scale, linear or logarithmic axes, zoom with the mouse, up to 8 streams each with its own style. |
 
-The drawing is done by lilOS's chart library (lilOS 1.65.0 or later): it follows the light or dark theme and the viewer's language, and it works from the keyboard too. On an older lilOS the chart says "Needs lilOS 1.65.0 or later".
+The drawing is done by lilOS's chart library (lilOS 1.65.0 or later): it follows the light or dark theme and the viewer's language, and it works from the keyboard too. On an older lilOS the chart says "Needs lilOS 1.65.0 or later". The **logarithmic axes** (Cartesian plane 1.1.0) need lilOS 1.66.0: on an older lilOS the axes are drawn linear.
 
 ## How to install it
 

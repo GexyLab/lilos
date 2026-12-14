@@ -74,7 +74,7 @@ Each one sends a frame at the start, or at each pulse on **generate** when it is
 | [FFT (np.fft.fft)](sig.fft) | The spectrum: one- or two-sided, as amplitude, RMS or raw, with window and zero-padding |
 | [IFFT (np.fft.ifft)](sig.ifft) | From the spectrum back to the signal |
 | [Power spectral density (scipy.signal.welch)](sig.psd) | The PSD with Welch's method: overlapping, averaged segments |
-| [Spectrogram (STFT)](sig.spectrogram) | The spectrum changing over time, for the Heat map |
+| [Spectrogram (STFT)](sig.spectrogram) | The spectrum changing over time, for the Heat map and for the Spectrogram chart |
 | [Peaks (find_peaks)](sig.peaks) | The peaks of a spectrum (or of a signal), with interpolated frequency |
 | [Goertzel (tones, DTMF)](sig.goertzel) | The amplitude of a few frequencies, and the phone keys (DTMF) |
 

@@ -6,9 +6,9 @@ Il **piano cartesiano** da mettere nelle finestre (`.lsui`) dei tuoi progetti: p
 
 | Componente | Tipo | A cosa serve |
 |---|---|---|
-| [Piano cartesiano](cart.plane) | `cart.plane` | Punti e linee su assi con lo 0 al centro (o in basso a sinistra), scala bloccata o automatica, zoom con il mouse, fino a 8 stream ognuno con il suo stile. |
+| [Piano cartesiano](cart.plane) | `cart.plane` | Punti e linee su assi con lo 0 al centro (o in basso a sinistra), scala bloccata o automatica, assi lineari o logaritmici, zoom con il mouse, fino a 8 stream ognuno con il suo stile. |
 
-Il disegno lo fa la libreria dei grafici di lilOS (lilOS 1.65.0 o successivo): segue il tema chiaro o scuro e la lingua di chi guarda, e si usa anche da tastiera. Su un lilOS più vecchio il grafico dice «Serve lilOS 1.65.0 o successivo».
+Il disegno lo fa la libreria dei grafici di lilOS (lilOS 1.65.0 o successivo): segue il tema chiaro o scuro e la lingua di chi guarda, e si usa anche da tastiera. Su un lilOS più vecchio il grafico dice «Serve lilOS 1.65.0 o successivo». Gli **assi logaritmici** (Piano cartesiano 1.1.0) richiedono lilOS 1.66.0: su un lilOS più vecchio gli assi sono disegnati lineari.
 
 ## Come si installa
 

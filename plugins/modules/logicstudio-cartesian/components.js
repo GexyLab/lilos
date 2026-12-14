@@ -8,6 +8,8 @@
  * automatic scale, zoom. Each stream is an added input port (grow, up to 8) with its own settings
  * (grow.inputs.props, kept on the port in the window: c.added.inputs[i].props): points, line,
  * colour (uniform, gradient on the value, gradient on the position).
+ * Each axis may be logarithmic (SDK 0.50.0 / lilOS 1.66.0; an older SDK draws it linear): only
+ * values > 0, on the first quadrant; with a locked scale the minimum of a log axis is minX / minY.
  */
 
 const L = (en, it) => ({ en, it });
@@ -53,6 +55,9 @@ function streamStyle(port) {
 const QUADRANTS = [O('4', 'All four (I–IV)', 'Tutti e quattro (I–IV)'), O('1', 'I (x ≥ 0, y ≥ 0)', 'I (x ≥ 0, y ≥ 0)'), O('12', 'I and II (y ≥ 0)', 'I e II (y ≥ 0)'),
   O('14', 'I and IV (x ≥ 0)', 'I e IV (x ≥ 0)'), O('auto', 'Automatic (from the points)', 'Automatici (dai punti)')];
 
+const SCALES = [O('linear', 'Linear', 'Lineare'), O('log', 'Logarithmic', 'Logaritmica')];
+const LOG_LABELS = [O('si', 'Prefixes (1k, 10k)', 'Prefissi (1k, 10k)'), O('pow', 'Powers (10³)', 'Potenze (10³)')];
+
 const PROPS = [
   P('label', 'text', 'Title', 'Titolo', { default: '', translate: true }),
   P('height', 'number', 'Height (px)', 'Altezza (px)', { default: 300, min: 60, max: 2000 }),
@@ -64,6 +69,11 @@ const PROPS = [
   P('maxY', 'number', 'Maximum y', 'Massimo y', { default: 10, min: 0, enabledWhen: { locked: true } }),
   P('outMarks', 'checkbox', 'Mark the points out of the scale', 'Segna i punti fuori scala', { default: false, enabledWhen: { locked: true } }),
   P('square', 'checkbox', 'Same scale on both axes (1:1)', 'Stessa scala sui due assi (1:1)', { default: false }),
+  P('xScale', 'select', 'Scale of the x axis', 'Scala dell\'asse x', { default: 'linear', options: SCALES }),
+  P('yScale', 'select', 'Scale of the y axis', 'Scala dell\'asse y', { default: 'linear', options: SCALES }),
+  P('minX', 'number', 'Minimum x (log axis)', 'Minimo x (asse logaritmico)', { min: 0, enabledWhen: { xScale: 'log' } }),
+  P('minY', 'number', 'Minimum y (log axis)', 'Minimo y (asse logaritmico)', { min: 0, enabledWhen: { yScale: 'log' } }),
+  P('logLabels', 'select', 'Labels of the log axes', 'Etichette degli assi logaritmici', { default: 'si', options: LOG_LABELS }),
   P('xLabel', 'text', 'Name of the x axis', 'Nome dell\'asse x', { default: 'x', translate: true }),
   P('xUnit', 'text', 'Unit of x', 'Unità di x', { default: '' }),
   P('yLabel', 'text', 'Name of the y axis', 'Nome dell\'asse y', { default: 'y', translate: true }),
@@ -85,10 +95,13 @@ function optionsOf(c, styles) {
     outMarks: p.locked === true && p.outMarks === true, square: p.square === true,
     xLabel: p.xLabel ? c.t(p.xLabel) : '', yLabel: p.yLabel ? c.t(p.yLabel) : '', xUnit: p.xUnit ?? '', unit: p.unit ?? '',
     grid: p.grid !== false, zoom: p.zoom !== false && !c.design, styles,
+    xScale: p.xScale === 'log' ? 'log' : 'linear', yScale: p.yScale === 'log' ? 'log' : 'linear', logLabels: p.logLabels === 'pow' ? 'pow' : 'si',
     maxPoints: Math.min(num(c.host?.chartPoints) > 0 ? num(c.host.chartPoints) : Infinity, num(p.maxPoints) > 0 ? num(p.maxPoints) : 1000),
     onPick: point => c.send('picked', point),
   };
   if (Number.isInteger(num(p.decimals))) o.decimals = num(p.decimals);
+  if (num(p.minX) > 0) o.minX = num(p.minX);
+  if (num(p.minY) > 0) o.minY = num(p.minY);
   return o;
 }
 

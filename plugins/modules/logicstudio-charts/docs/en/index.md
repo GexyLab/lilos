@@ -2,9 +2,11 @@
 
 `logicstudio-charts` · needs the engine (`logicstudio-engine`) and the [Standard UI components](logicstudio-ui) (`logicstudio-ui`)
 
-The **charts** you put in the windows (`.lsui`) of your projects: lines, areas, columns, bars, pie and donut, scatter, histogram, real time, steps, heat map, radar and sparkline. They are **UI components**, like buttons and fields: they sit in a window, and a schema talks to them through their **object** (see [UI component](core.component)).
+The **charts** you put in the windows (`.lsui`) of your projects: lines, areas, columns, bars, pie and donut, scatter, histogram, real time, steps, heat map, radar, sparkline, spectrogram, stems, error bars and box plot. They are **UI components**, like buttons and fields: they sit in a window, and a schema talks to them through their **object** (see [UI component](core.component)).
 
 The drawing is done by the lilOS chart library: charts follow the light or dark theme and the language of the viewer (comma or dot in numbers, month names), and you can use them from the keyboard too.
+
+From **Charts 1.3.0** there are also the **Spectrogram**, the **Stems**, the **Error bars**, the **Box plot** and the **logarithmic scale** (Lines, Areas, Columns, Bars, Scatter, Histogram). These new things need **lilOS 1.66.0** or later: on an older lilOS the four new charts say "Needs lilOS 1.66.0 or later" and the logarithmic axes are drawn linear.
 
 ## How to install
 
@@ -26,6 +28,10 @@ The package does **not** come with Logic Studio IDE: an administrator installs i
 | [Heat map](charts.heatmap) | `charts.heatmap` | A grid of coloured values, darker where the value is higher. |
 | [Radar](charts.radar) | `charts.radar` | Several qualities of one or more things, on axes spreading from the centre (3 to 12). |
 | [Sparkline](charts.spark) | `charts.spark` | A small line without axes and with the last value, to put in a row. |
+| [Spectrogram](charts.spectrogram) | `charts.spectrogram` | How the energy of a signal changes over time at each frequency, in colours (dB), with the waveform above; also in real time. |
+| [Stems](charts.stem) | `charts.stem` | A stalk for each value: discrete signals, response to an impulse. |
+| [Error bars](charts.errorbar) | `charts.errorbar` | Points with a bar saying how uncertain they are. |
+| [Box plot](charts.box) | `charts.box` | For each group of values: quartile box, median, whiskers and outliers. |
 
 ## How to use a chart
 
@@ -42,12 +48,12 @@ In the examples of these pages `[Lines: Sales]` is the object, in the schema, of
 
 | Port | Type | Where | What it does |
 |---|---|---|---|
-| **data** (`data`) | any | Lines, Areas, Columns, Bars, Pie, Scatter, Radar | Replaces **all** the data of the chart with the data received. |
+| **data** (`data`) | any | Lines, Areas, Columns, Bars, Pie, Scatter, Radar, Stems, Error bars, Box plot | Replaces **all** the data of the chart with the data received. |
 | **add point** (`add`) | any | Lines, Areas, Columns, Bars, Scatter | Adds a point at the end, without removing the others. |
 | **clear** (`clear`) | pulse | all except Pie, Heat map and Radar | Removes all the points (the series stay, empty). |
 | **enabled** (`enabled`) | yes/no | all | `false` makes the chart lighter and turns it off: no values box, no click, no keyboard, no buttons. `true` turns it on again. |
 | **visible** (`visible`) | yes/no | all | `false` hides it, `true` shows it. |
-| **picked point** (`picked`) | object | all except Sparkline | Comes out when the viewer clicks a point, a column, a slice, a cell... (or presses **Enter** on the chart). The name changes: **picked column**, **picked bar**, **picked slice**, **picked class**, **picked cell**, **picked axis**. |
+| **picked point** (`picked`) | object | all except Sparkline | Comes out when the viewer clicks a point, a column, a slice, a cell... (or presses **Enter** on the chart). The name changes: **picked column**, **picked bar**, **picked slice**, **picked class**, **picked cell**, **picked axis**, **picked box**. |
 | **Exception** (`error`) | object | all | Like every block; for charts nothing goes through it today. |
 
 ## What shape the data must have
@@ -114,6 +120,19 @@ If the chart must show the history also to those who open the window later, keep
 - **Values box**: when you move the mouse over the chart, a box with the values of the nearest point appears; a guide line marks the x.
 - **Tools** (property **Table view, PNG and CSV buttons**): three buttons at the top right: **Show as a table** (the same data in a table, at most 500 rows on screen: "Only the first 500 rows are shown."), **Save as PNG** (the image with title and legend, at double resolution) and **Save as CSV** (all rows; comma as separator, dot in decimals, ISO dates, UTF-8). The file is named like the chart title (or like the type, for example "Line chart.csv"). The table and the CSV also contain the series that are off.
 - **No data**: this is the text in the middle of an empty chart.
+
+## Logarithmic scale
+
+Lines, Areas, Columns, Bars, Scatter, Histogram, Stems, Error bars and Box plot have the **Scale of the values** property (Linear or Logarithmic); Lines and Scatter also have **Scale of the x axis (numbers)**. On a logarithmic scale equal steps are equal ratios (×10 for each decade): it is for values going from a few to very many, such as a gain or a power.
+
+- 0 and negative numbers have no place: **only values above 0** are drawn, and a note at the top right says how many were left out ("3 values ≤ 0 not shown").
+- The axis covers **whole decades** (1, 10, 100…); with less than two decades 2 and 5 get a label too. **Minimum** and **Maximum**, if above 0, fix the ends (in Stems, Error bars and Box plot they do not count).
+- Columns, Bars and Areas start from the **bottom of the axis**, because 0 does not exist.
+- The x axis is logarithmic only when the x are **numbers**: with dates or categories it does not count.
+- **Labels of the log axes**: **Prefixes** (the default: 1, 10, 100, 1k, 10k, 1M; from 0.001 to 999 in digits) or **Powers** (10⁰, 10³, 2·10³). Outside 10⁻¹² … 10¹⁵ they are always powers.
+- It needs lilOS 1.66.0; on an older lilOS the axis is linear.
+
+The [Cartesian plane](cart.plane) can have logarithmic axes too.
 
 ## Keyboard and screen readers
 

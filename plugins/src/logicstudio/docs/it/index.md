@@ -95,6 +95,7 @@ I blocchi e le componenti arrivano dai **pacchetti**, moduli del kernel che si i
 | [Integrali](logicstudio-integrals) (`logicstudio-integrals`) | Integrali definiti (anche impropri) e primitive, funzione integrale, valore medio, area tra curve, solidi di rotazione, lunghezza d'arco, integrali doppi e tripli, dati e segnali, equazioni differenziali. |
 | [Analisi numerica](logicstudio-numeric) (`logicstudio-numeric`) | Campionare una funzione, comporla, semplificarla, gradiente, massimi, minimi e flessi, successioni, serie Σ e Π, simulazione di equazioni differenziali in tempo reale, derivata di dati, interpolazione, regressione, numeri complessi. |
 | [Segnali](logicstudio-signals) (`logicstudio-signals`) | Teoria dei segnali: generatori (seno, quadra, rumore, chirp…), FFT e IFFT, densità spettrale, spettrogramma, filtri IIR, FIR e biquad con la loro risposta in frequenza, convoluzione e correlazione, misure (RMS, THD, SNR), modulazione AM, FM e PM. |
+| [Controlli automatici](logicstudio-control) (`logicstudio-control`) | Sistemi lineari continui e discreti: funzioni di trasferimento, zeri e poli, spazio degli stati, PID, serie, parallelo, retroazione, ritardo, discretizzazione, risposta in frequenza, margini di stabilità, luogo delle radici, risposte al gradino e all'impulso. |
 | [Blocchi di lilOS](logicstudio-lilos) (`logicstudio-lilos`) | Notifiche, leggere e scrivere i file della tua home, elencare cartelle, eventi verso le pagine di lilOS. |
 | [Rete](logicstudio-net) (`logicstudio-net`) | **HTTP** HTTP e HTTPS. |
 | [Hardware](logicstudio-hardware) (`logicstudio-hardware`) | I dispositivi del computer dove gira lilOS: porte seriali, USB, HID, webcam, audio, voce, MIDI, informazioni di sistema, stampanti, GPIO e I²C su Linux. Solo per chi ha il permesso. |
@@ -104,7 +105,9 @@ I blocchi e le componenti arrivano dai **pacchetti**, moduli del kernel che si i
 | [InfluxDB](logicstudio-influxdb) (`logicstudio-influxdb`) | Scrivi punti e interroga le serie temporali (Flux, InfluxQL, SQL). |
 | [Elasticsearch](logicstudio-elasticsearch) (`logicstudio-elasticsearch`) | Indicizza, leggi e cerca documenti in Elasticsearch e OpenSearch. |
 | [Componenti UI](logicstudio-ui) (`logicstudio-ui`) | Le componenti delle finestre: etichette, valori, indicatori, pulsanti, campi, tabelle, contenitori. |
-| [Grafici](logicstudio-charts) (`logicstudio-charts`) | 12 grafici per le finestre: linee, aree, colonne, barre, torta, tempo reale… |
+| [Grafici](logicstudio-charts) (`logicstudio-charts`) | 16 grafici per le finestre: linee, aree, colonne, barre, torta, tempo reale, spettrogramma, box plot…, con la scala logaritmica. |
+| [Grafici cartesiani](logicstudio-cartesian) (`logicstudio-cartesian`) | Il piano cartesiano: punti (x, y) su uno, due o quattro quadranti, assi lineari o logaritmici, zoom. |
+| [Grafici dei controlli](logicstudio-controlcharts) (`logicstudio-controlcharts`) | Diagramma di Bode, di Nyquist, carta di Nichols, mappa di poli e zeri, luogo delle radici, risposta nel tempo. |
 | [Logic Studio Engine](logicstudio-engine) (`logicstudio-engine`) | Il motore: fa girare prove e programmi attivi, con [limiti](logicstudio-engine/limits) e [permessi](logicstudio-engine/permissions). Si installa con l'IDE. |
 
 Se nella barra di stato leggi **Il motore non risponde**, il modulo `logicstudio-engine` non è installato o è fermo: la Home lo dice con **Il motore di Logic Studio (modulo logicstudio-engine) non è installato o non risponde.** e il pulsante **Apri l'AppStore**. Senza motore la scheda Blocchi è vuota e dice **Il motore di Logic Studio non risponde**; con il motore ma senza pacchetti dice **Nessun pacchetto installato**.

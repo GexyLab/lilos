@@ -6,9 +6,12 @@
  * The time-series kinds (line, area, live, step, spark) only need { points: [{ x, y }] } sorted
  * by x, so a faster renderer (canvas, WebGL) can take their place behind the same layout.
  */
-import { niceTicks, decimalsOf, timeTicks, formatNumber, formatTime, textWidth, fitText, nearest, lastAtOrBefore } from './scale.js';
+import { niceTicks, logTicks, formatLog, decimalsOf, timeTicks, formatNumber, formatTime, textWidth, fitText, nearest, lastAtOrBefore } from './scale.js';
 import { finite, boolState, toNumber } from './data.js';
 import { cartesian } from './cartesian.js';
+import { CONTROL_KINDS } from './control.js';
+import { SPECTROGRAM_KINDS } from './spectrogram.js';
+import { STATS_KINDS } from './stats.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 export function s(tag, attrs = {}, parent = null) {
@@ -57,19 +60,67 @@ function xLabels(ctx, items, y, minX = 0, maxX = ctx.w) {
  * The value axis on the left and the x axis below: grid, ticks, labels.
  * x: { type: 'cat', cats } | { type: 'num' | 'time', min, max }
  */
+/** Whether the value axis (y; x of the horizontal bars) and a numeric x axis are logarithmic. */
+export const yLogOf = opts => opts.yScale === 'log';
+export const xLogOf = opts => opts.xScale === 'log';
+
+/** The ticks of a value axis, linear or logarithmic: { min, max, step, ticks, minor, labels, log }. */
+export function valueTicks(ctx, lo, hi, count, { log = false, integer = false, fixedMin, fixedMax, room = false } = {}) {
+  if (log) {
+    const fixed = { fixedMin: fixedMin > 0 ? fixedMin : undefined, fixedMax: fixedMax > 0 ? fixedMax : undefined };
+    let lt = logTicks(lo, hi, count, fixed);
+    // bars grow from the bottom of the axis: the smallest one needs a decade below it to show
+    if (room && !(fixedMin > 0) && lt.min >= lo * 0.999) lt = logTicks(lo / 10, hi, count, fixed);
+    return { ...lt, log: true, labels: lt.ticks.map(v => formatLog(v, ctx.lang, ctx.opts.logLabels === 'pow' ? 'pow' : 'si')) };
+  }
+  const nt = niceTicks(lo, hi, count, { fixedMin, fixedMax, integer });
+  const dec = decimalsOf(nt.step);
+  return { ...nt, minor: [], log: false, labels: nt.ticks.map(v => formatNumber(v, ctx.lang, dec)) };
+}
+
+/** A map from a value to px along [a, b] for ticks t ({ min, max, log }): NaN where it has no place. */
+export function mapper(t, a, b) {
+  if (t.log) { const l0 = Math.log10(t.min), l1 = Math.log10(t.max); return v => (v > 0 ? a + (Math.log10(v) - l0) / ((l1 - l0) || 1) * (b - a) : NaN); }
+  return v => a + (v - t.min) / ((t.max - t.min) || 1) * (b - a);
+}
+/** The inverse of mapper: px → value. */
+export function unmapper(t, a, b) {
+  if (t.log) { const l0 = Math.log10(t.min), l1 = Math.log10(t.max); return px => 10 ** (l0 + (px - a) / ((b - a) || 1) * (l1 - l0)); }
+  return px => t.min + (px - a) / ((b - a) || 1) * (t.max - t.min);
+}
+
+/** The smallest and largest value > 0 of a list (for a log axis), or [NaN, NaN]. */
+export function positiveExtent(values) {
+  let lo = Infinity, hi = -Infinity;
+  for (const v of values) if (v > 0 && Number.isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  return lo <= hi ? [lo, hi] : [NaN, NaN];
+}
+
+/** «n values ≤ 0 not shown» in the top right corner, when a log axis had to leave some out. */
+export function nonPositiveNote(ctx, n, x = ctx.w - 14, y = 9) {
+  if (n > 0) s('text', { class: 'note', x, y, 'text-anchor': 'end', dy: '0.32em', text: nonPositiveText(ctx, n) }, ctx.g);
+}
+
+/** «1 value ≤ 0 not shown» or «n values ≤ 0 not shown». */
+export function nonPositiveText(ctx, n) {
+  return n === 1 ? ctx.t('nonPositiveOne') : ctx.t('nonPositive', { n: formatNumber(n, ctx.lang, 0) });
+}
+
 function axesXY(ctx, { yMin, yMax, includeZero = false, integer = false, x, top = null, clipLeft = 6 }) {
   const { w, h, opts, g, font } = ctx;
-  if (!finite(yMin) || !finite(yMax)) { yMin = 0; yMax = 1; }
-  if (includeZero) { yMin = Math.min(0, yMin); yMax = Math.max(0, yMax); }
+  const yLog = yLogOf(opts);
+  if (!finite(yMin) || !finite(yMax) || (yLog && !(yMax > 0))) { yMin = yLog ? 1 : 0; yMax = yLog ? 10 : 1; }
+  if (yLog && !(yMin > 0)) yMin = yMax / 10;
+  if (includeZero && !yLog) { yMin = Math.min(0, yMin); yMax = Math.max(0, yMax); }
   const y0 = top ?? (opts.unit ? 20 : 10), bottom = 24;
   const count = Math.max(2, Math.min(8, Math.floor((h - y0 - bottom) / 34)));
-  const yt = niceTicks(yMin, yMax, count, { fixedMin: toNumber(opts.min), fixedMax: toNumber(opts.max), integer });
-  const dec = decimalsOf(yt.step);
-  const labels = yt.ticks.map(v => formatNumber(v, ctx.lang, dec));
+  const yt = valueTicks(ctx, yMin, yMax, count, { log: yLog, integer, fixedMin: toNumber(opts.min), fixedMax: toNumber(opts.max), room: includeZero });
+  const labels = yt.labels;
   const left = Math.ceil(Math.max(0, ...labels.map(l => textWidth(l, font)))) + 14;
   const x0 = left, x1 = w - 14, y1 = h - bottom;
-  const sy = v => y1 - (v - yt.min) / ((yt.max - yt.min) || 1) * (y1 - y0);
+  const sy = mapper(yt, y1, y0);
   const grid = s('g', { class: 'grid' }, g);
+  for (const v of yt.minor) s('line', { class: 'minor', x1: x0, x2: x1, y1: crisp(sy(v)), y2: crisp(sy(v)) }, grid);
   const yl = s('g', { class: 'yl' }, g);
   yt.ticks.forEach((v, i) => {
     const y = crisp(sy(v));
@@ -77,16 +128,26 @@ function axesXY(ctx, { yMin, yMax, includeZero = false, integer = false, x, top 
     s('text', { x: x0 - 8, y, 'text-anchor': 'end', dy: '0.32em', text: labels[i] }, yl);
   });
   if (opts.unit) s('text', { x: x0 - 8, y: y0 - 11, class: 'unit', 'text-anchor': 'end', text: opts.unit }, g);
-  let sx, band = 0;
+  let sx, band = 0, fromX = null;
   if (x.type === 'cat') {
     const n = Math.max(1, x.cats.length);
     band = (x1 - x0) / n;
     sx = i => x0 + (i + 0.5) * band;
     const maxW = Math.max(band - 6, 40);
     xLabels(ctx, x.cats.map((c, i) => ({ x: sx(i), text: fitText(c, maxW, font) })), y1 + 16, 0, w);
+  } else if (x.log) {
+    // a logarithmic x: the range is already in whole decades (or as fixed)
+    const xt = { min: x.min, max: x.max, log: true };
+    const lt = valueTicks(ctx, x.min, x.max, Math.max(3, Math.floor((x1 - x0) / 70)), { log: true, fixedMin: x.min, fixedMax: x.max });
+    sx = mapper(xt, x0, x1);
+    fromX = unmapper(xt, x0, x1);
+    for (const v of lt.minor) s('line', { class: 'minor', x1: crisp(sx(v)), x2: crisp(sx(v)), y1: y0, y2: y1 }, grid);
+    for (const v of lt.ticks) if (v > x.min * (1 + 1e-9)) s('line', { x1: crisp(sx(v)), x2: crisp(sx(v)), y1: y0, y2: y1 }, grid);
+    xLabels(ctx, lt.ticks.map((v, i) => ({ x: sx(v), text: lt.labels[i] })), y1 + 16, 0, w);
   } else {
     const span = (x.max - x.min) || 1;
     sx = v => x0 + (v - x.min) / span * (x1 - x0);
+    fromX = px => x.min + (px - x0) / ((x1 - x0) || 1) * span;
     const n = Math.max(3, Math.floor((x1 - x0) / 80));
     if (x.type === 'time') {
       const tt = timeTicks(x.min, x.max, n);
@@ -98,18 +159,22 @@ function axesXY(ctx, { yMin, yMax, includeZero = false, integer = false, x, top 
     }
   }
   s('line', { class: 'base', x1: x0, x2: x1, y1: crisp(y1), y2: crisp(y1) }, g);
-  const zero = yt.min < 0 && yt.max > 0 ? sy(0) : null;
+  const zero = !yt.log && yt.min < 0 && yt.max > 0 ? sy(0) : null;
   if (zero !== null) s('line', { class: 'zero', x1: x0, x2: x1, y1: crisp(zero), y2: crisp(zero) }, g);
-  const base = yt.min >= 0 ? y1 : yt.max <= 0 ? y0 : sy(0);
+  // bars and areas grow from 0, or from the bottom of a logarithmic axis (it has no 0)
+  const base = yt.log || yt.min >= 0 ? y1 : yt.max <= 0 ? y0 : sy(0);
   // where the marks may go (the live line enters from the left edge)
   s('rect', { x: x0 - clipLeft, y: y0 - 6, width: Math.max(0, x1 - x0 + clipLeft + 6), height: Math.max(0, y1 - y0 + 12) }, s('clipPath', { id: ctx.clipId }, s('defs', {}, g)));
-  return { x0, x1, y0, y1, sx, sy, yt, band, base };
+  return { x0, x1, y0, y1, sx, sy, yt, band, base, fromX };
 }
+
+// a point has a place when both its px are finite (a log axis gives NaN to values ≤ 0)
+const placed = (p, X, Y) => finite(p.y) && Number.isFinite(X(p)) && Number.isFinite(Y(p));
 
 const pathOf = (pts, X, Y) => {
   let d = '', open = false;
   for (const p of pts) {
-    if (!finite(p.y)) { open = false; continue; }
+    if (!placed(p, X, Y)) { open = false; continue; }
     d += `${open ? 'L' : 'M'}${X(p).toFixed(1)} ${Y(p).toFixed(1)}`;
     open = true;
   }
@@ -122,7 +187,7 @@ const areaOf = (pts, X, Y, base) => {
     if (run.length) d += `M${X(run[0]).toFixed(1)} ${base.toFixed(1)}${run.map(p => `L${X(p).toFixed(1)} ${Y(p).toFixed(1)}`).join('')}L${X(run[run.length - 1]).toFixed(1)} ${base.toFixed(1)}Z`;
     run = [];
   };
-  for (const p of pts) { if (finite(p.y)) run.push(p); else flush(); }
+  for (const p of pts) { if (placed(p, X, Y)) run.push(p); else flush(); }
   flush();
   return d;
 };
@@ -135,16 +200,25 @@ function xy(ctx, mode) {
   if (!series.length) return empty(ctx);
   const type = model.xType;
   const xOf = type === 'cat' ? (p => model.catIndex.get(String(p.x))) : (p => p.x);
-  let xMin = Infinity, xMax = -Infinity;
-  for (const se of series) for (const p of se.points) { const x = xOf(p); if (finite(x) && finite(p.y)) { if (x < xMin) xMin = x; if (x > xMax) xMax = x; } }
+  // logarithmic axes: x only when it is a number (not a time or a category), y always
+  const xLog = type === 'num' && mode !== 'live' && xLogOf(opts), yLog = yLogOf(opts);
+  const okX = x => finite(x) && (!xLog || x > 0), okY = y => finite(y) && (!yLog || y > 0);
+  let xMin = Infinity, xMax = -Infinity, dropped = 0;
+  for (const se of series) for (const p of se.points) {
+    const x = xOf(p);
+    if (!finite(x) || !finite(p.y)) continue;
+    if (!okX(x) || !okY(p.y)) { dropped++; continue; }
+    if (x < xMin) xMin = x; if (x > xMax) xMax = x;
+  }
   const live = mode === 'live';
   if (live) {
     const win = Math.max(1, toNumber(opts.window) || 60) * 1000;
     xMax = opts.paused && finite(xMax) ? xMax : Date.now();
     xMin = xMax - win;
   }
-  if (!finite(xMin)) return empty(ctx);
+  if (!finite(xMin)) { if (dropped) nonPositiveNote(ctx, dropped); return empty(ctx); }
   if (type === 'cat') { xMin = 0; xMax = Math.max(0, model.categories.length - 1); }
+  if (xLog) { const lt = logTicks(xMin, xMax); xMin = lt.min; xMax = lt.max; }
   const inside = p => { const x = xOf(p); return x >= xMin && x <= xMax; };
   const stacked = mode === 'area' && !!opts.stacked && opts.stacked !== 'none';
   const percent = stacked && opts.stacked === 'percent';
@@ -162,15 +236,18 @@ function xy(ctx, mode) {
     });
     yMin = 0; yMax = percent ? 100 : Math.max(0, ...base);
   } else {
-    for (const se of series) for (const p of se.points) if (finite(p.y) && (!live || inside(p))) { if (p.y < yMin) yMin = p.y; if (p.y > yMax) yMax = p.y; }
+    for (const se of series) for (const p of se.points) if (okY(p.y) && okX(xOf(p)) && (!live || inside(p))) { if (p.y < yMin) yMin = p.y; if (p.y > yMax) yMax = p.y; }
   }
-  const ax = axesXY(ctx, { yMin, yMax, includeZero: mode === 'area', clipLeft: live ? 0 : 6, x: type === 'cat' ? { type, cats: model.categories } : { type, min: xMin, max: xMax } });
+  const ax = axesXY(ctx, { yMin, yMax, includeZero: mode === 'area', clipLeft: live ? 0 : 6, x: type === 'cat' ? { type, cats: model.categories } : { type, min: xMin, max: xMax, log: xLog } });
+  nonPositiveNote(ctx, dropped, ax.x1, Math.max(6, ax.y0 - 4));
   const X = type === 'cat' ? (p => ax.sx(xOf(p))) : (p => ax.sx(p.x));
   const marks = s('g', { 'clip-path': `url(#${ctx.clipId})` }, g);
   if (stacked) {
+    // a layer at 0 lies on the bottom of a logarithmic axis
+    const SY = v => (yLog && !(v > 0) ? ax.base : ax.sy(v));
     for (const { se, lo, hi } of layers) {
-      const up = xs.map((x, j) => `${ax.sx(x).toFixed(1)} ${ax.sy(hi[j]).toFixed(1)}`);
-      const down = xs.map((x, j) => `${ax.sx(x).toFixed(1)} ${ax.sy(lo[j]).toFixed(1)}`).reverse();
+      const up = xs.map((x, j) => `${ax.sx(x).toFixed(1)} ${SY(hi[j]).toFixed(1)}`);
+      const down = xs.map((x, j) => `${ax.sx(x).toFixed(1)} ${SY(lo[j]).toFixed(1)}`).reverse();
       s('path', { class: 'fill', d: `M${up.join('L')}L${down.join('L')}Z`, style: `fill:${se.color}` }, marks);
       s('path', { class: 'line', d: `M${up.join('L')}`, style: lineStyle(se) }, marks);
     }
@@ -181,19 +258,19 @@ function xy(ctx, mode) {
       s('path', { class: 'line', d: pathOf(pts, X, p => ax.sy(p.y)), style: lineStyle(se) }, marks);
       const n = pts.length;
       if (mode === 'line' && n && n * 14 < ax.x1 - ax.x0) {
-        for (const p of pts) if (finite(p.y)) s('circle', { class: 'dot', cx: X(p), cy: ax.sy(p.y), r: 3, style: `fill:${se.color}` }, marks);
+        for (const p of pts) if (placed(p, X, q => ax.sy(q.y))) s('circle', { class: 'dot', cx: X(p), cy: ax.sy(p.y), r: 3, style: `fill:${se.color}` }, marks);
       }
     }
   }
   // the x values a tooltip stops on
-  if (!stacked) xs = [...new Set(series.flatMap(se => se.points.filter(p => finite(p.y) && inside(p)).map(xOf)))].filter(finite).sort((a, b) => a - b);
+  if (!stacked) xs = [...new Set(series.flatMap(se => se.points.filter(p => okY(p.y) && okX(xOf(p)) && inside(p)).map(xOf)))].filter(finite).sort((a, b) => a - b);
   const span = xMax - xMin;
-  const tol = 3 * span / Math.max(1, ax.x1 - ax.x0);
   const valueAt = (se, x) => {
     if (type === 'cat') { for (let i = se.points.length - 1; i >= 0; i--) if (xOf(se.points[i]) === x) return se.points[i].y; return null; }
     const i = nearest(se.points, x, p => p.x);
     const p = se.points[i];
-    return p && Math.abs(p.x - x) <= tol ? p.y : null;
+    // the same x within 3 px (on a log axis too)
+    return p && okY(p.y) && Math.abs(ax.sx(p.x) - ax.sx(x)) <= 3 ? p.y : null;
   };
   const at = i => {
     const x = xs[i];
@@ -203,6 +280,7 @@ function xy(ctx, mode) {
       const v = stacked ? layers[k].map.get(x) ?? null : valueAt(se, x);
       if (!finite(v)) return;
       const y = stacked ? ax.sy(layers[k].hi[xs.indexOf(x)]) : ax.sy(v);
+      if (!Number.isFinite(y)) return;
       rows.push({ color: se.color, name: se.name, value: ctx.fmt(v) });
       dots.push({ x: cx, y, color: se.color, name: se.name, v });
       values[se.name || ctx.t('value')] = v;
@@ -218,8 +296,8 @@ function xy(ctx, mode) {
     size: xs.length, at,
     hit(mx) {
       if (mx < ax.x0 - 12 || mx > ax.x1 + 12 || !xs.length) return -1;
-      const v = type === 'cat' ? (mx - ax.x0) / ax.band - 0.5 : xMin + (mx - ax.x0) / (ax.x1 - ax.x0) * span;
-      return nearest(xs, v);
+      const v = type === 'cat' ? (mx - ax.x0) / ax.band - 0.5 : ax.fromX(mx);
+      return xLog ? nearest(xs, Math.log10(Math.max(v, 1e-300)), x => Math.log10(x)) : nearest(xs, v);
     },
   };
 }
@@ -261,9 +339,15 @@ function column(ctx) {
   if (!cats.length || !series.length) return empty(ctx);
   const vals = byCategory(ctx);
   const stacked = !!opts.stacked && opts.stacked !== 'none';
+  const yLog = yLogOf(opts);
+  // a logarithmic axis: bars only for values > 0, from the bottom of the axis
+  if (yLog) for (const a of vals) a.forEach((v, i) => { if (finite(v) && !(v > 0)) a[i] = NaN; });
+  const dropped = yLog ? vals.flat().filter(v => Number.isNaN(v)).length : 0;
   const flat = vals.flat().filter(finite);
-  const [yMin, yMax] = stacked ? stackedExtent(vals, cats.length) : [Math.min(0, ...flat), Math.max(0, ...flat)];
+  const [yMin, yMax] = yLog ? (stacked ? [Math.min(...flat), stackedExtent(vals, cats.length)[1]] : positiveExtent(flat)) : stacked ? stackedExtent(vals, cats.length) : [Math.min(0, ...flat), Math.max(0, ...flat)];
   const ax = axesXY(ctx, { yMin, yMax, includeZero: true, x: { type: 'cat', cats } });
+  nonPositiveNote(ctx, dropped, ax.x1, Math.max(6, ax.y0 - 4));
+  const SY = v => (yLog && !(v > 0) ? ax.base : ax.sy(v));
   const k = series.length;
   const inner = Math.min(ax.band * 0.72, stacked ? 64 : k * 40 + (k - 1) * 2);
   const bw = stacked ? inner : Math.max(1, (inner - 2 * (k - 1)) / k);
@@ -276,8 +360,8 @@ function column(ctx) {
       const v = vals[j][i];
       if (!finite(v)) return;
       let a, b;
-      if (stacked) { if (v >= 0) { a = ax.sy(pos); b = ax.sy(pos + v); pos += v; } else { a = ax.sy(neg); b = ax.sy(neg + v); neg += v; } }
-      else { a = ax.base; b = ax.sy(v); }
+      if (stacked) { if (v >= 0) { a = SY(pos); b = SY(pos + v); pos += v; } else { a = SY(neg); b = SY(neg + v); neg += v; } }
+      else { a = ax.base; b = SY(v); }
       let y = Math.min(a, b), hh = Math.abs(a - b);
       if (stacked && hh > 3) { y += 1; hh -= 2; }
       const x = stacked ? cx - inner / 2 : cx - inner / 2 + j * (bw + 2);
@@ -304,20 +388,26 @@ function bar(ctx) {
     const tot = i => vals.reduce((a, r) => a + (finite(r[i]) ? r[i] : 0), 0);
     order.sort((a, b) => (opts.sort === 'asc' ? tot(a) - tot(b) : tot(b) - tot(a)));
   }
+  // the value axis is horizontal here: «Scala asse y» (yScale) is still the one of the values
+  const vLog = yLogOf(opts);
+  if (vLog) for (const a of vals) a.forEach((v, i) => { if (finite(v) && !(v > 0)) a[i] = NaN; });
+  const dropped = vLog ? vals.flat().filter(v => Number.isNaN(v)).length : 0;
   const flat = vals.flat().filter(finite);
-  let [lo, hi] = stacked ? stackedExtent(vals, cats.length) : [Math.min(0, ...flat), Math.max(0, ...flat)];
+  let [lo, hi] = vLog ? (stacked ? [Math.min(...flat), stackedExtent(vals, cats.length)[1]] : positiveExtent(flat)) : stacked ? stackedExtent(vals, cats.length) : [Math.min(0, ...flat), Math.max(0, ...flat)];
   const showValues = series.length === 1;
   const valueW = showValues ? Math.max(0, ...flat.map(v => textWidth(ctx.fmt(v), font))) + 8 : 0;
   const labelW = Math.min(w * 0.38, Math.max(0, ...cats.map(c => textWidth(c, font))) + 12);
-  const x0 = Math.ceil(labelW), x1 = w - 14 - valueW, y0 = opts.unit ? 18 : 6, y1 = h - 24;
-  const xt = niceTicks(Math.min(0, lo), Math.max(0, hi), Math.max(3, Math.floor((x1 - x0) / 80)), { fixedMin: toNumber(opts.min), fixedMax: toNumber(opts.max) });
-  const sx = v => x0 + (v - xt.min) / ((xt.max - xt.min) || 1) * (x1 - x0);
+  const x0 = Math.ceil(labelW), x1 = w - 14 - valueW, y0 = opts.unit || dropped ? 18 : 6, y1 = h - 24;
+  const xt = valueTicks(ctx, vLog ? lo : Math.min(0, lo), vLog ? hi : Math.max(0, hi), Math.max(3, Math.floor((x1 - x0) / 80)), { log: vLog, fixedMin: toNumber(opts.min), fixedMax: toNumber(opts.max), room: true });
+  const sxRaw = mapper(xt, x0, x1);
+  const sx = v => (vLog && !(v > 0) ? x0 : sxRaw(v));
   const grid = s('g', { class: 'grid' }, g);
-  const d = decimalsOf(xt.step);
+  for (const v of xt.minor) s('line', { class: 'minor', x1: crisp(sx(v)), x2: crisp(sx(v)), y1: y0, y2: y1 }, grid);
   xt.ticks.forEach(v => { if (v !== xt.min) s('line', { x1: crisp(sx(v)), x2: crisp(sx(v)), y1: y0, y2: y1 }, grid); });
-  xLabels(ctx, xt.ticks.map(v => ({ x: sx(v), text: formatNumber(v, ctx.lang, d) })), y1 + 16, 0, w);
+  xLabels(ctx, xt.ticks.map((v, i) => ({ x: sx(v), text: xt.labels[i] })), y1 + 16, 0, w);
   if (opts.unit) s('text', { x: x1, y: y0 - 7, class: 'unit', 'text-anchor': 'end', text: opts.unit }, g);
-  const zx = sx(Math.max(xt.min, Math.min(xt.max, 0)));
+  nonPositiveNote(ctx, dropped, opts.unit ? x1 - textWidth(opts.unit, font) - 12 : x1, y0 - 9);
+  const zx = vLog ? x0 : sx(Math.max(xt.min, Math.min(xt.max, 0)));
   s('line', { class: 'base', x1: crisp(zx), x2: crisp(zx), y1: y0, y2: y1 }, g);
   const band = (y1 - y0) / cats.length;
   const k = series.length;
@@ -424,18 +514,22 @@ function pie(ctx) {
 }
 
 function scatter(ctx) {
-  const { model, series, g } = ctx;
-  const all = series.flatMap(se => se.points.filter(p => finite(p.y) && finite(p.x)).map(p => ({ p, se })));
-  if (!all.length) return empty(ctx);
+  const { model, series, g, opts } = ctx;
+  const type = model.xType === 'time' ? 'time' : 'num';
+  const xLog = type === 'num' && xLogOf(opts), yLog = yLogOf(opts);
+  const both = series.flatMap(se => se.points.filter(p => finite(p.y) && finite(p.x)).map(p => ({ p, se })));
+  const all = both.filter(({ p }) => (!xLog || p.x > 0) && (!yLog || p.y > 0));
+  const dropped = both.length - all.length;
+  if (!all.length) { nonPositiveNote(ctx, dropped); return empty(ctx); }
   let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
   for (const { p } of all) { xMin = Math.min(xMin, p.x); xMax = Math.max(xMax, p.x); yMin = Math.min(yMin, p.y); yMax = Math.max(yMax, p.y); }
-  const type = model.xType === 'time' ? 'time' : 'num';
-  // a little room around the points, so that none sits on an edge
-  const px = (xMax - xMin) * 0.04 || 1, py = (yMax - yMin) * 0.04 || 1;
-  yMin -= py; yMax += py;
-  if (type === 'num') { const nt = niceTicks(xMin - px, xMax + px, 6); xMin = nt.min; xMax = nt.max; }
+  // a little room around the points, so that none sits on an edge (a ratio on a log axis)
+  if (yLog) { yMin /= 1.15; yMax *= 1.15; } else { const py = (yMax - yMin) * 0.04 || 1; yMin -= py; yMax += py; }
+  if (xLog) { const lt = logTicks(xMin / 1.15, xMax * 1.15); xMin = lt.min; xMax = lt.max; }
+  else if (type === 'num') { const px = (xMax - xMin) * 0.04 || 1; const nt = niceTicks(xMin - px, xMax + px, 6); xMin = nt.min; xMax = nt.max; }
   else if (xMin === xMax) { xMin -= M; xMax += M; }
-  const ax = axesXY(ctx, { yMin, yMax, x: { type, min: xMin, max: xMax } });
+  const ax = axesXY(ctx, { yMin, yMax, x: { type, min: xMin, max: xMax, log: xLog } });
+  nonPositiveNote(ctx, dropped, ax.x1, Math.max(6, ax.y0 - 4));
   const marks = s('g', { class: 'points' }, g);
   all.sort((a, b) => a.p.x - b.p.x);
   for (const it of all) {
@@ -496,7 +590,8 @@ function histogram(ctx) {
   const counts = per.map(v => countBins(v, b));
   const hi = Math.max(1, ...counts.flat());
   const xMax = b.lo + b.n * b.step;
-  const ax = axesXY(ctx, { yMin: 0, yMax: hi, includeZero: true, integer: true, x: { type: 'num', min: b.lo, max: xMax } });
+  // counts on a log axis: the axis starts a decade under 1, so that a class of 1 shows
+  const ax = axesXY(ctx, { yMin: yLogOf(opts) ? 0.1 : 0, yMax: hi, includeZero: true, integer: true, x: { type: 'num', min: b.lo, max: xMax } });
   const k = series.length;
   const marks = s('g', { class: 'bars' }, g);
   const tops = new Array(b.n).fill(ax.base);
@@ -752,4 +847,7 @@ export const KINDS = {
   radar,
   spark,
   cartesian,
+  ...CONTROL_KINDS,
+  ...SPECTROGRAM_KINDS,
+  ...STATS_KINDS,
 };

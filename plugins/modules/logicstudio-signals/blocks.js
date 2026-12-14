@@ -858,7 +858,11 @@ export const blocks = [
   {
     type: 'sig.spectrogram', version: 1, category: 'signal', icon: 'grid', label: L('Spectrogram (STFT)', 'Spettrogramma (STFT)'),
     inputs: [SIG_IN],
-    outputs: [{ name: 'grid', type: 'object', label: L('grid (dB) for Heat map', 'griglia (dB) per Mappa di calore') }, { name: 'times', type: 'list', label: L('times (s)', 'tempi (s)'), hidden: true }, { name: 'frequencies', type: 'list', label: L('frequencies (Hz)', 'frequenze (Hz)'), hidden: true }],
+    outputs: [
+      { name: 'grid', type: 'object', label: L('grid (dB) for Heat map', 'griglia (dB) per Mappa di calore') }, { name: 'times', type: 'list', label: L('times (s)', 'tempi (s)'), hidden: true }, { name: 'frequencies', type: 'list', label: L('frequencies (Hz)', 'frequenze (Hz)'), hidden: true },
+      // for the Spettrogramma chart (version 1.2.0): times, frequencies and dB, low frequencies first
+      { name: 'spectrogram', type: 'object', label: L('spectrogram (for the Spectrogram chart)', 'spettrogramma (per il grafico Spettrogramma)') },
+    ],
     config: [
       { key: 'segment', type: 'number', default: 256, min: 2, label: L('Segment (samples)', 'Segmento (campioni)') },
       { key: 'overlap', type: 'number', default: 50, min: 0, max: 99, label: L('Overlap (%)', 'Sovrapposizione (%)') },
@@ -892,7 +896,10 @@ export const blocks = [
       // rows: highest frequency first, so that low frequencies sit at the bottom of the map
       const values = [];
       for (let j = bins - 1; j >= 0; j--) values.push(cols.map(c => Math.round(Math.max(floor, c[j]) * 100) / 100));
-      return { grid: { rows: freqs.map(fmtLabel).reverse(), cols: times.map(fmtLabel), values }, times, frequencies: freqs };
+      return {
+        grid: { rows: freqs.map(fmtLabel).reverse(), cols: times.map(fmtLabel), values }, times, frequencies: freqs,
+        spectrogram: { kind: 'spectrogram', x: times, y: freqs, z: [...values].reverse() },
+      };
     },
   },
   {

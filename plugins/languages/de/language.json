@@ -3,6 +3,6 @@
   "language": "de",
   "name": "Deutsch",
   "englishName": "German",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "lilos": ">=1.35.0"
 }

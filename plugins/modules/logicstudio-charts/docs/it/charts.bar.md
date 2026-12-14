@@ -18,6 +18,8 @@ Barre orizzontali, una riga per categoria: come [Colonne](charts.column), ma gir
 | **Punti tenuti per serie** | da 10 a 100000 | 1000 | Quanti valori tiene ogni serie (vale anche il limite dell'amministratore). |
 | **Colori** | `standard`, `blue` | `standard` | 8 colori diversi, oppure 6 toni di blu. |
 | **Pulsanti vista tabella, PNG e CSV** | sì/no | sì | I tre pulsanti in alto a destra. |
+| **Scala dei valori** | Lineare, Logaritmica | Lineare | La scala dell'asse dei valori, che qui è orizzontale. Vedi «Scala logaritmica» sotto. |
+| **Etichette degli assi logaritmici** | Prefissi (1k, 10k), Potenze (10³) | Prefissi | Come sono scritti i numeri degli assi con la scala logaritmica. |
 | **Impilate** | sì/no | no | Le barre delle serie una dopo l'altra sulla stessa riga invece che una sotto l'altra. |
 | **Ordine** | `none`, `asc`, `desc` | `none` | `none`: l'ordine dei dati; `asc`: dal totale più piccolo (in alto) al più grande; `desc`: dal più grande al più piccolo. |
 
@@ -49,6 +51,8 @@ Dati, **aggiungi punto** e **barra scelta** funzionano come in [Colonne](charts.
 - **I nomi delle categorie** occupano al massimo poco più di un terzo della larghezza; quelli più lunghi sono accorciati con «…».
 - **Impilate**: per ogni riga le parti positive si mettono in fila verso destra, quelle negative verso sinistra.
 - In **barra scelta** `index` è la posizione della categoria nei dati (non la riga in cui la vedi dopo l'ordinamento).
+
+**Scala logaritmica.** Con **Scala dei valori** su Logaritmica l'asse dei valori (quello orizzontale) è logaritmico (non c'è lo 0): le barre partono dal lato sinistro dell'asse e un valore ≤ 0 non ha barra. Si disegnano solo i valori maggiori di 0: gli altri non si vedono e una nota in alto a destra dice quanti sono («N valori ≤ 0 non mostrati»). L'asse copre decadi intere (1, 10, 100…); **Minimo** e **Massimo**, se sono maggiori di 0, fissano gli estremi. **Etichette degli assi logaritmici** sceglie come scrivere i numeri: Prefissi (1, 10, 100, 1k, 10k, 1M) o Potenze (10⁰, 10³…). Serve lilOS 1.66.0 (Grafici 1.3.0); su un lilOS più vecchio l'asse resta lineare. Vedi [Grafici](logicstudio-charts).
 
 ## Esempi
 

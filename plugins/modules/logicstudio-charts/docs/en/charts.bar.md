@@ -18,6 +18,8 @@ Horizontal bars, one row per category: like [Columns](charts.column), but turned
 | **Points kept per series** | 10 to 100000 | 1000 | How many values each series keeps (the administrator's limit also applies). |
 | **Colours** | `standard`, `blue` | `standard` | 8 different colours, or 6 shades of blue. |
 | **Table view, PNG and CSV buttons** | yes/no | yes | The three buttons at the top right. |
+| **Scale of the values** | Linear, Logarithmic | Linear | The scale of the value axis, which here is horizontal. See "Logarithmic scale" below. |
+| **Labels of the log axes** | Prefixes (1k, 10k), Powers (10³) | Prefixes | How the numbers of the axes are written with the logarithmic scale. |
 | **Stacked** | yes/no | no | The bars of the series one after the other on the same row instead of one under the other. |
 | **Order** | `none`, `asc`, `desc` | `none` | `none`: the order of the data; `asc`: from the smallest total (at the top) to the largest; `desc`: from the largest to the smallest. |
 
@@ -49,6 +51,8 @@ Data, **add point** and **picked bar** work as in [Columns](charts.column): the 
 - **The names of the categories** take at most a little more than a third of the width; longer ones are shortened with "…".
 - **Stacked**: for each row the positive parts are put in a line towards the right, the negative ones towards the left.
 - In **picked bar** `index` is the position of the category in the data (not the row where you see it after sorting).
+
+**Logarithmic scale.** With **Scale of the values** on Logarithmic the value axis (the horizontal one) is logarithmic (there is no 0): the bars start from the left side of the axis and a value ≤ 0 has no bar. Only values above 0 are drawn: the others are not shown and a note at the top right says how many ("N values ≤ 0 not shown"). The axis covers whole decades (1, 10, 100…); **Minimum** and **Maximum**, if above 0, fix the ends. **Labels of the log axes** chooses how to write the numbers: Prefixes (1, 10, 100, 1k, 10k, 1M) or Powers (10⁰, 10³…). It needs lilOS 1.66.0 (Charts 1.3.0); on an older lilOS the axis stays linear. See [Charts](logicstudio-charts).
 
 ## Examples
 

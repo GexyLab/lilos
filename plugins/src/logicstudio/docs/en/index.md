@@ -95,6 +95,7 @@ Blocks and components come from **packages**, kernel modules that you install fr
 | [Integrals](logicstudio-integrals) (`logicstudio-integrals`) | Definite integrals (improper too) and antiderivatives, integral function, mean value, area between curves, solids of revolution, arc length, double and triple integrals, data and signals, differential equations. |
 | [Numerical analysis](logicstudio-numeric) (`logicstudio-numeric`) | Sampling a function, composing it, simplifying it, gradient, maxima, minima and inflections, sequences, Σ and Π series, real-time simulation of differential equations, derivative of data, interpolation, regression, complex numbers. |
 | [Signals](logicstudio-signals) (`logicstudio-signals`) | Signal theory: generators (sine, square, noise, chirp…), FFT and IFFT, power spectral density, spectrogram, IIR, FIR and biquad filters with their frequency response, convolution and correlation, measures (RMS, THD, SNR), AM, FM and PM modulation. |
+| [Automatic control](logicstudio-control) (`logicstudio-control`) | Continuous and discrete linear systems: transfer functions, zeros and poles, state space, PID, series, parallel, feedback, delay, discretisation, frequency response, stability margins, root locus, step and impulse responses. |
 | [lilOS blocks](logicstudio-lilos) (`logicstudio-lilos`) | Notifications, reading and writing the files of your home, listing folders, events towards lilOS pages. |
 | [Network](logicstudio-net) (`logicstudio-net`) | **HTTP request** over HTTP and HTTPS. |
 | [Hardware](logicstudio-hardware) (`logicstudio-hardware`) | The devices of the computer lilOS runs on: serial ports, USB, HID, webcam, audio, voice, MIDI, system information, printers, GPIO and I²C on Linux. Only for who has the permission. |
@@ -104,7 +105,9 @@ Blocks and components come from **packages**, kernel modules that you install fr
 | [InfluxDB](logicstudio-influxdb) (`logicstudio-influxdb`) | Write points and query time series (Flux, InfluxQL, SQL). |
 | [Elasticsearch](logicstudio-elasticsearch) (`logicstudio-elasticsearch`) | Index, read and search documents in Elasticsearch and OpenSearch. |
 | [UI components](logicstudio-ui) (`logicstudio-ui`) | The components of the windows: labels, values, gauges, buttons, fields, tables, containers. |
-| [Charts](logicstudio-charts) (`logicstudio-charts`) | 12 charts for the windows: lines, areas, columns, bars, pie, real time… |
+| [Charts](logicstudio-charts) (`logicstudio-charts`) | 16 charts for the windows: lines, areas, columns, bars, pie, real time, spectrogram, box plot…, with logarithmic scales. |
+| [Cartesian charts](logicstudio-cartesian) (`logicstudio-cartesian`) | The Cartesian plane: (x, y) points on one, two or four quadrants, linear or logarithmic axes, zoom. |
+| [Control charts](logicstudio-controlcharts) (`logicstudio-controlcharts`) | Bode diagram, Nyquist diagram, Nichols chart, pole-zero map, root locus, time response. |
 | [Logic Studio Engine](logicstudio-engine) (`logicstudio-engine`) | The engine: it runs tests and active programs, with [limits](logicstudio-engine/limits) and [permissions](logicstudio-engine/permissions). Installs with the IDE. |
 
 If in the status bar you read **The engine does not answer**, the `logicstudio-engine` module is not installed or is stopped: the Home says so with **The engine of Logic Studio (module logicstudio-engine) is not installed or does not answer.** and the **Open the AppStore** button. Without the engine the Blocks tab is empty and says **The engine of Logic Studio does not answer**; with the engine but no packages it says **No package installed**.
