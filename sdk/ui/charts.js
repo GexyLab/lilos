@@ -651,7 +651,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   const valuesAt = x => {
     if (layout?.valuesAt) return layout.valuesAt(x);
     const px = pxAtX(x), pl = layout?.plot, tg = Number.isFinite(px) && pl ? (hitAt(px, (pl.t + pl.b) / 2) ?? nearestByX(px)) : null;
-    return tg?.pick?.values ?? (tg?.pick && 'y' in tg.pick ? { [tg.pick.series ?? t('value')]: tg.pick.y } : {});
+    return tg?.pick?.values ?? (tg?.pick && 'y' in tg.pick ? { [tg.pick.series || t('value')]: tg.pick.y } : {});
   };
   const xOut = x => (isTime() ? new Date(x).toISOString() : x);
   function placeCursor(x) {
@@ -683,6 +683,8 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     }
     diffBox.hidden = marks.length !== 2 || !opts.cursors;
     if (diffBox.hidden) return;
+    // inside the plot box, never over the labels of the value axes
+    if (pl) { diffBox.style.left = `${Math.round(pl.l) + 6}px`; diffBox.style.top = `${Math.round(pl.t) + 4}px`; }
     const d = difference(), num = v => formatNumber(v, opts.lang, Math.abs(v) < 1 ? 4 : 3);
     const rows = [h('b', {}, t('difference'))];
     rows.push(h('div', {}, `Δx ${num(d.dx)}${isTime() ? ' s' : ''}${d.dx ? ` · 1/Δx ${num(1 / d.dx)}${isTime() ? ' Hz' : ''}` : ''}`));
