@@ -1,8 +1,8 @@
 /**
- * Code shared by the kernel modules. A module is installed alone (only its own folder, as
- * modules/<name>_<version>), so it cannot import from a sibling: the shared sources live in
- * modules/_shared/ (not a module: the catalog does not list it) and each module gets a copy of what
- * it uses in its own lib/shared/.
+ * Code shared by the kernel modules and the Logic Studio modules (logicstudio-modules/). A module
+ * is installed alone (only its own folder, as modules/<name>_<version>), so it cannot import from a
+ * sibling: the shared sources live in modules/_shared/ (not a module: the catalog does not list it)
+ * and each module gets a copy of what it uses in its own lib/shared/.
  *
  * What a module uses is what its code imports from lib/shared/ ('./lib/shared/http.js',
  * '../shared/xml.js'…), plus what those files import in turn: nothing to declare elsewhere. A copy
@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MODULES = join(root, 'modules');
 const SHARED = join(MODULES, '_shared');
+const LS_MODULES = join(root, 'logicstudio-modules');
 const HEADER = name => `// Copy of modules/_shared/${name} (scripts/module-libs.mjs): edit it there, then npm run sync:modules\n`;
 
 const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.name === 'node_modules' ? [] : e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
@@ -42,9 +43,12 @@ function closure(names) {
 /** Each module that uses shared code → { dir, wanted: Set of file names }. */
 function plan() {
   const out = [];
-  for (const name of readdirSync(MODULES)) {
-    const dir = join(MODULES, name);
-    if (name.startsWith('_') || !existsSync(join(dir, 'module.json'))) continue;
+  const folders = [
+    ...readdirSync(MODULES).map(name => ({ name, dir: join(MODULES, name), manifest: 'module.json' })),
+    ...(existsSync(LS_MODULES) ? readdirSync(LS_MODULES).map(name => ({ name: `logicstudio-modules/${name}`, dir: join(LS_MODULES, name), manifest: 'lsmodule.json' })) : []),
+  ];
+  for (const { name, dir, manifest } of folders) {
+    if (name.startsWith('_') || !existsSync(join(dir, manifest))) continue;
     const libDir = join(dir, 'lib', 'shared');
     const used = new Set();
     for (const file of walk(dir).filter(f => /\.(js|mjs)$/.test(f) && !f.startsWith(libDir + sep))) {
@@ -78,7 +82,7 @@ export function checkModuleLibs() {
 
 function sync() {
   for (const { name, libDir, wanted } of plan()) {
-    for (const file of present(libDir)) if (!wanted.has(file)) { rmSync(join(libDir, file)); console.log(`modules/${name}: tolto ${file}`); }
+    for (const file of present(libDir)) if (!wanted.has(file)) { rmSync(join(libDir, file)); console.log(`${name}: tolto ${file}`); }
     if (!wanted.size) {
       if (existsSync(libDir) && !readdirSync(libDir).length) rmSync(libDir, { recursive: true });
       continue;
@@ -88,7 +92,7 @@ function sync() {
       const copy = join(libDir, file);
       if (existsSync(copy) && readFileSync(copy, 'utf8') === expected(file)) continue;
       writeFileSync(copy, expected(file));
-      console.log(`modules/${name}: ${file}`);
+      console.log(`${name}: ${file}`);
     }
   }
 }

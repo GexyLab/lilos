@@ -54,7 +54,8 @@
   "signature": "मैनिफ़ेस्ट: हस्ताक्षर मान्य नहीं है",
   "tooLarge": "मैनिफ़ेस्ट: बहुत बड़ा है",
   "entry.shape": "मैनिफ़ेस्ट: प्रवेश बिंदु {entry}: नाम या संरचना मान्य नहीं है",
-  "entry.kind": "मैनिफ़ेस्ट: प्रवेश बिंदु {entry}: kind \"window\", \"background\" या \"service\" होना चाहिए",
+  "entry.kind": "मैनिफ़ेस्ट: प्रवेश बिंदु {entry}: kind \"window\", \"background\", \"service\" या \"panel\" होना चाहिए",
+  "entry.panelSystem": "मैनिफ़ेस्ट: प्रवेश बिंदु {entry}: केवल सिस्टम ऐप्स में panel होता है",
   "entry.file": "मैनिफ़ेस्ट: प्रवेश बिंदु {entry}: फ़ाइल पैकेज में नहीं है या .js नहीं है",
   "entry.label": "मैनिफ़ेस्ट: प्रवेश बिंदु {entry}: label मान्य नहीं है",
   "entry.window": "मैनिफ़ेस्ट: प्रवेश बिंदु {entry}: विंडो का आकार मान्य नहीं है",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: reason मान्य नहीं है",
   "moduleDep.modulesOnly": "module.json: dependencies: मॉड्यूल केवल मॉड्यूल पर निर्भर होता है",
   "fileMissing": "फ़ाइल {path} मौजूद नहीं है",
-  "fileHash": "फ़ाइल {path} मैनिफ़ेस्ट वाली फ़ाइल से भिन्न है (हैश)"
+  "fileHash": "फ़ाइल {path} मैनिफ़ेस्ट वाली फ़ाइल से भिन्न है (हैश)",
+  "controlPanel": "मैनिफ़ेस्ट: controlPanel मान्य नहीं ({ entry: \"panel\" प्रकार का एक प्रवेश बिंदु, admin?: true })"
 }

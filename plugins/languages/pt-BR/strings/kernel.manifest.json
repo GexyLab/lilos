@@ -54,7 +54,8 @@
   "signature": "Manifesto: assinatura inválida",
   "tooLarge": "Manifesto: grande demais",
   "entry.shape": "Manifesto: ponto de entrada {entry}: nome ou forma inválidos",
-  "entry.kind": "Manifesto: ponto de entrada {entry}: kind deve ser \"window\", \"background\" ou \"service\"",
+  "entry.kind": "Manifesto: ponto de entrada {entry}: kind deve ser \"window\", \"background\", \"service\" ou \"panel\"",
+  "entry.panelSystem": "Manifesto: ponto de entrada {entry}: só os apps do sistema têm um painel",
   "entry.file": "Manifesto: ponto de entrada {entry}: arquivo fora do pacote ou que não é .js",
   "entry.label": "Manifesto: ponto de entrada {entry}: rótulo inválido",
   "entry.window": "Manifesto: ponto de entrada {entry}: tamanho da janela inválido",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: reason inválido",
   "moduleDep.modulesOnly": "module.json: dependencies: um módulo depende somente de módulos",
   "fileMissing": "Falta o arquivo {path}",
-  "fileHash": "O arquivo {path} é diferente do indicado no manifesto (hash)"
+  "fileHash": "O arquivo {path} é diferente do indicado no manifesto (hash)",
+  "controlPanel": "Manifesto: controlPanel inválido ({ entry: um ponto de entrada do tipo \"panel\", admin?: true })"
 }

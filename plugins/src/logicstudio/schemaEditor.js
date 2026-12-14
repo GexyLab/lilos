@@ -1,4 +1,6 @@
-import { h, LogicCanvas, openMenu, messageBox, portsOf, typesMatch, linkKey } from '@lilos/sdk';
+import { h, openMenu, messageBox } from '@lilos/sdk';
+import { LogicCanvas } from './lib/ui/LogicCanvas.js';
+import { portsOf, typesMatch, linkKey } from './lib/model.js';
 import { DRAG_TYPE } from './paletteItems.js';
 import { blockDocAddress } from './docs.js';
 import { clipboard } from './clipboard.js';

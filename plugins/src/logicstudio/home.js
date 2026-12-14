@@ -1,5 +1,6 @@
-import { h, icon, fs, logic, actionButton, messageBox } from '@lilos/sdk';
-import * as system from '@lilos/system';   // logicHost: lilOS ≥ 1.37.0
+import { h, icon, fs, actionButton, messageBox } from '@lilos/sdk';
+import { logic } from './lib/engine.js';
+import { programWindows } from './lib/host.js';
 import { launch } from '@lilos/system';
 import { recent } from './LogicStudioApp.js';
 import { openStudioSettings } from './settings.js';
@@ -62,8 +63,9 @@ export class Home {
           h('td', {}, h('span', { class: `ls-st ${p.status}` }, t(`state.${p.status}`))),
           h('td', {}, p.started ? i18n.date(p.started, { dateStyle: 'short', timeStyle: 'short' }) : '—'),
           h('td', { class: 'acts' },
-            p.status === 'running' && p.windows?.length && system.logicHost ? h('button', { type: 'button', class: 'ls-link-btn', onclick: () => system.logicHost.openMain(p.id) }, t('home.openWindow')) : null,
+            p.status === 'running' && p.windows?.length ? h('button', { type: 'button', class: 'ls-link-btn', onclick: () => programWindows.openMain(p.id) }, t('home.openWindow')) : null,
             p.source?.path && fs.resolve(p.source.path) ? h('button', { type: 'button', class: 'ls-link-btn', onclick: () => this.#studio.open(fs.resolve(p.source.path).id) }, t('home.openProject')) : null,
+            p.kind === 'active' ? h('button', { type: 'button', class: 'ls-link-btn', title: t('home.restartHint'), onclick: () => logic.restart(p.id).catch(err => messageBox(this.#studio.win, { icon: 'error', title: t('home.restartFailed'), text: err.message })).finally(() => this.refresh()) }, t('home.restart')) : null,
             p.status === 'running' || p.status === 'starting'
               ? h('button', { type: 'button', class: 'ls-link-btn', onclick: () => this.#stop(p) }, t('home.stop'))
               : h('button', { type: 'button', class: 'ls-link-btn danger', onclick: () => logic.forget(p.id).then(() => this.refresh()) }, t('home.forget')))))));

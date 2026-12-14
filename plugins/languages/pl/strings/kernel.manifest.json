@@ -54,7 +54,8 @@
   "signature": "Manifest: nieprawidłowy podpis",
   "tooLarge": "Manifest: za duży",
   "entry.shape": "Manifest: punkt wejścia {entry}: nieprawidłowa nazwa lub struktura",
-  "entry.kind": "Manifest: punkt wejścia {entry}: kind musi mieć wartość \"window\", \"background\" lub \"service\"",
+  "entry.kind": "Manifest: punkt wejścia {entry}: kind musi mieć wartość \"window\", \"background\", \"service\" lub \"panel\"",
+  "entry.panelSystem": "Manifest: punkt wejścia {entry}: tylko aplikacje systemowe mają panel",
   "entry.file": "Manifest: punkt wejścia {entry}: pliku nie ma w pakiecie lub nie jest to .js",
   "entry.label": "Manifest: punkt wejścia {entry}: nieprawidłowa etykieta",
   "entry.window": "Manifest: punkt wejścia {entry}: nieprawidłowy rozmiar okna",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: nieprawidłowe reason",
   "moduleDep.modulesOnly": "module.json: dependencies: moduł zależy tylko od modułów",
   "fileMissing": "Brak pliku {path}",
-  "fileHash": "Plik {path} różni się od tego w manifeście (skrót)"
+  "fileHash": "Plik {path} różni się od tego w manifeście (skrót)",
+  "controlPanel": "Manifest: nieprawidłowy controlPanel ({ entry: punkt wejścia rodzaju \"panel\", admin?: true })"
 }

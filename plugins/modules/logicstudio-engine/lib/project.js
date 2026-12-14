@@ -90,7 +90,7 @@ export function buildSpec(documents, registry, limits) {
       if (!plain(raw) || !ID.test(String(raw.id ?? ''))) bad(`Lo schema ${name} ha un blocco senza id valido`, { schema: name });
       if (byId.has(raw.id)) bad(`Due blocchi con lo stesso id (${raw.id}) nello schema ${name}`, { schema: name, block: raw.id });
       const def = registry.blockDef(String(raw.type ?? ''));
-      if (!def) bad(`Il blocco ${raw.label ?? raw.id} (${raw.type}) non c'è: manca il suo pacchetto`, { schema: name, block: raw.id });
+      if (!def) bad(`Il blocco ${raw.label ?? raw.id} (${raw.type}) non c'è: manca il suo modulo`, { schema: name, block: raw.id });
       let config = plain(raw.config) ? raw.config : {};
       // Saved by an older version of the block: its definition brings the settings up to date
       const upgrade = Number.isInteger(raw.v) && raw.v < def.version ? registry.upgrade?.(def.type) : null;
@@ -114,7 +114,7 @@ export function buildSpec(documents, registry, limits) {
         if (proxies.has(key)) bad(`La componente ${config.window} › ${config.component} ha già il suo oggetto in questo schema: ${name}/${proxies.get(key)}`, { schema: name, block: raw.id });
         proxies.set(key, raw.id);
         const cdef = registry.componentDef(comp.type);
-        if (!cdef) bad(`La componente ${config.component} (${comp.type}) non c'è: manca il suo pacchetto`, { window: config.window });
+        if (!cdef) bad(`La componente ${config.component} (${comp.type}) non c'è: manca il suo modulo`, { window: config.window });
         inputs = new Set([...cdef.inputs.map(p => p.name), ...comp.added.inputs.map(p => p.id)]);
         outputs = new Set([...cdef.outputs.map(p => p.name), ...comp.added.outputs.map(p => p.id), 'error']);
       }

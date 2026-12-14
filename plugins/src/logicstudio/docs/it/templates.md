@@ -76,7 +76,7 @@ Ogni template si può usare anche da **I miei template** → **Usa**, con l'edit
 Mettendo un template, Logic Studio lo adatta al progetto e lo dice in una notifica:
 
 - **console** che il progetto non ha: i blocchi scrivono nella **principale**;
-- **pacchetti non installati**: i loro blocchi restano, tratteggiati, finché non li installi;
+- **moduli non installati**: i loro blocchi restano, tratteggiati, finché non li installi;
 - **pulsanti** che aprono una finestra che il progetto non ha: non fanno niente (azione **Niente**);
 - **immagini**: vanno in `risorse/`; se c'è già un file uguale si usa quello, se c'è un file diverso con lo stesso nome prendono un nome nuovo. Uno schema aperto da solo, fuori da un progetto, non ha `risorse/`: le immagini non vengono copiate;
 - i **testi tradotti** delle componenti si aggiungono a quelli del progetto.
@@ -89,7 +89,7 @@ Valgono i limiti di sempre: se uno schema supererebbe il massimo di blocchi, o u
 
 - a sinistra i filtri: **Tutti**, ogni tipo (Parti di schema, Schemi, Finestre, Parti di finestra, Progetti) e ogni categoria;
 - al centro le schede con l'anteprima;
-- a destra il template scelto: tipo, pacchetti che usa, data, file, descrizione, e i comandi **Usa**, **Rinomina**, **Descrizione…**, **Categoria…** ed **Elimina** (il file va nel cestino; anche con **Canc**);
+- a destra il template scelto: tipo, moduli che usa, data, file, descrizione, e i comandi **Usa**, **Rinomina**, **Descrizione…**, **Categoria…** ed **Elimina** (il file va nel cestino; anche con **Canc**);
 - in alto **Importa…** (aggiunge un file `.lstpl` scelto nella home) e **Apri la cartella** (nel File Manager).
 
 Lo stesso menu è sul tasto destro di una scheda e di un template nella palette.

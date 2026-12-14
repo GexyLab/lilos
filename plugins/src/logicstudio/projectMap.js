@@ -1,4 +1,6 @@
-import { h, icon, LogicCanvas, LogicSchema, LOGIC_FORMATS, actionButton } from '@lilos/sdk';
+import { h, icon, actionButton } from '@lilos/sdk';
+import { LogicCanvas } from './lib/ui/LogicCanvas.js';
+import { LogicSchema, LOGIC_FORMATS } from './lib/model.js';
 import { t, i18n } from './i18n.js';
 import { projectType } from './projectTypes.js';
 

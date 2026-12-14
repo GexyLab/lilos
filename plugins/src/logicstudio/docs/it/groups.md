@@ -102,7 +102,7 @@ Comprimere o aprire un gruppo non cambia come gira il programma: è solo il dise
 
 ## Thread a parte
 
-Tasto destro → **Esegui in un thread a parte**, oppure la casella nelle Proprietà. Il motore fa girare i blocchi del gruppo in un **thread suo**, separato dal resto del programma: un blocco lento o un calcolo lungo del gruppo non rallenta gli altri blocchi. I valori che attraversano il bordo del gruppo passano tra i due thread; console, finestre, azioni dei pacchetti e valori dal vivo funzionano come sempre.
+Tasto destro → **Esegui in un thread a parte**, oppure la casella nelle Proprietà. Il motore fa girare i blocchi del gruppo in un **thread suo**, separato dal resto del programma: un blocco lento o un calcolo lungo del gruppo non rallenta gli altri blocchi. I valori che attraversano il bordo del gruppo passano tra i due thread; console, finestre, azioni dei moduli e valori dal vivo funzionano come sempre.
 
 Regole e limiti:
 

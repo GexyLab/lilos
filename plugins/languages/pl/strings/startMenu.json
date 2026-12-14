@@ -75,7 +75,5 @@
   "moveDown": "Przenieś w dół",
   "onDesk": "Już jest na pulpicie",
   "showOnDesk": "Pokaż na pulpicie",
-  "backOnDesk": "„{name}” wrócił na pulpit",
-  "projects": "Projekty",
-  "projectHint": "Uruchomiony projekt Logic Studio: jego okno główne"
+  "backOnDesk": "„{name}” wrócił na pulpit"
 }

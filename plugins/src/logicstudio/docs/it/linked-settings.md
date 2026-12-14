@@ -15,7 +15,7 @@ Per tornare a un'impostazione fissa premi di nuovo **Collega**, oppure **Scolleg
 
 ### Impostazioni che hanno già un ingresso
 
-Alcuni blocchi hanno già un ingresso che fa la stessa cosa dell'impostazione: per esempio **porta** di [SerialPort (porta seriale COM)](logicstudio-hardware/hw.serial), che prende il posto di **Porta**. Per queste impostazioni **Collega** non aggiunge un ingresso nuovo: mostra quello che c'è già (se era nascosto) e, premuto di nuovo, lo nasconde. Sotto l'impostazione una riga dice quale ingresso la imposta. Quello che fa quell'ingresso lo dice la pagina del blocco.
+Alcuni blocchi hanno già un ingresso che fa la stessa cosa dell'impostazione: per esempio **porta** di [SerialPort (porta seriale COM)](hardware/hw.serial), che prende il posto di **Porta**. Per queste impostazioni **Collega** non aggiunge un ingresso nuovo: mostra quello che c'è già (se era nascosto) e, premuto di nuovo, lo nasconde. Sotto l'impostazione una riga dice quale ingresso la imposta. Quello che fa quell'ingresso lo dice la pagina del blocco.
 
 ### Impostazioni che non si collegano
 

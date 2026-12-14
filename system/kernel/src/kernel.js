@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { EventEmitter } from 'node:events';
 import { join } from 'node:path';
-import { loadConfig, DATA_DIR, MODULES_DIR, MODULES_DATA_DIR, RELEASE_DIR, SYSTEM_VERSION } from './config.js';
+import { loadConfig, configFile, DATA_DIR, MODULES_DIR, MODULES_DATA_DIR, RELEASE_DIR, SYSTEM_VERSION } from './config.js';
 import { resolveModules, startModule, openSecretSettings, REQUIRED_MODULES } from './modules.js';
 import { Secrets } from './net/secrets.js';
 import { Router, send, readJson, drainBody, cookies, checkOrigin, checkHost, checkSocketOrigin } from './http.js';
@@ -134,7 +134,13 @@ export class Kernel {
     if (!config.modules.some(m => m)) log.warn('Nessun modulo nella configurazione');
     // Development: the official repository read from the one npm run dev:update fills
     useDevRepository(config.devRepository);
+    // …and by the modules that read it themselves (the Logic Studio engine, for its modules)
+    if (config.devRepository) process.env.LILOS_DEV_REPOSITORY = config.devRepository;
+    else delete process.env.LILOS_DEV_REPOSITORY;
     if (config.devRepository) log.info(`Repository ufficiale letto da ${config.devRepository} (sviluppo, npm run dev:update)`);
+    // The kernel's configuration file, for the modules that must keep away from its databases (the
+    // Logic Studio database blocks, whose data folders are not where a kernel module's are)
+    process.env.LILOS_KERNEL_CONFIG = configFile();
     const route = (method, path, handler) => this.router.add(method, path, ctx => handler({ ...ctx, principal: ctx.principal ?? fail('unauthorized', t('signIn')) }));
     const emit = (owner, event, data) => this.events.emit('user', { owner, event, data });
     // A module's WebSocket: signed-in users only; the module takes the connection with accept()

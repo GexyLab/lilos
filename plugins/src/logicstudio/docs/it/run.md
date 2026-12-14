@@ -50,7 +50,7 @@ La scheda **Problemi** nel pannello in basso elenca quello che ha impedito alla 
 
 | Messaggio | Gravità | Quando |
 |---|---|---|
-| Il blocco add1 (net.request) viene da un pacchetto che non è installato | errore | Un blocco di un pacchetto mancante. |
+| Il blocco add1 (net.request) viene da un modulo che non è installato | errore | Un blocco di un modulo mancante. |
 | Il blocco component1 rappresenta una componente della finestra «Vecchia», che non c'è | errore | L'oggetto punta a una finestra che non c'è. |
 | Il blocco component1 rappresenta la componente «button3», che non c'è | errore | L'oggetto punta a una componente che non c'è. |
 | Una porta di schema non ha nome | errore | Un Ingresso o un'Uscita di schema con **Nome della porta** vuoto. |
@@ -71,7 +71,7 @@ Il motore ricontrolla tutto e si ferma al **primo** problema. Alcuni messaggi:
 | Troppe componenti nella finestra Principale: al massimo 200 | Più componenti del limite (contenitori compresi). |
 | Troppi collegamenti tra gli schemi: al massimo 200 | Più collegamenti nella mappa del limite. |
 | Troppe console: al massimo 10 | Più console del limite. |
-| Il blocco … (…) non c'è: manca il suo pacchetto | Un blocco di un pacchetto mancante. |
+| Il blocco … (…) non c'è: manca il suo modulo | Un blocco di un modulo mancante. |
 | Due blocchi con lo stesso id (add1) nello schema main | Un file modificato a mano. |
 | Lo schema main: il blocco add1 non ha l'ingresso c | Un collegamento verso una porta che non c'è più. |
 | Lo schema main ha un collegamento verso un blocco che non c'è | Un file modificato a mano. |
@@ -133,7 +133,7 @@ La sezione **I miei programmi** della Home elenca le tue prove, i programmi atti
 |---|---|
 | **Programma** | Il nome, sotto il file da cui viene e, se si è fermato per un errore, l'errore. |
 | **Tipo** | **Prova**, **Attivo** o **App (non installata)**. |
-| **Stato** | **Si avvia**, **In esecuzione**, **Fermo**, **Fermo per un errore**, **Aspetta un pacchetto**. |
+| **Stato** | **Si avvia**, **In esecuzione**, **Fermo**, **Fermo per un errore**, **Aspetta un modulo**. |
 | **Da** | Data e ora di partenza. |
 
 E i pulsanti:
@@ -143,11 +143,11 @@ E i pulsanti:
 | **Apri la finestra** | In esecuzione, con finestre | Apre la finestra main del programma. |
 | **Apri il progetto** | Il file del progetto esiste | Apre il progetto nell'IDE. |
 | **Ferma** | In esecuzione o si avvia | Ferma il programma. Per un programma attivo chiede **Fermare «Nome»?** — «Non riparte con lilOS finché non lo attivi di nuovo.» |
-| **Togli** | Fermo, fermo per un errore o in attesa di un pacchetto | Lo toglie dall'elenco (un programma attivo tolto viene dimenticato e non riparte più). |
+| **Togli** | Fermo, fermo per un errore o in attesa di un modulo | Lo toglie dall'elenco (un programma attivo tolto viene dimenticato e non riparte più). |
 
 Un programma attivo fermato resta nell'elenco come **Fermo**, anche dopo un riavvio, finché non lo togli. Prove e app finite spariscono da sole dopo un minuto.
 
-**Aspetta un pacchetto** vuol dire che il programma usa un blocco di un pacchetto che non è (più) installato: riparte da solo quando il pacchetto torna.
+**Aspetta un modulo** vuol dire che il programma usa un blocco di un modulo che non è (più) installato: riparte da solo quando il modulo torna.
 
 Se un programma attivo si ferma per un errore, ricevi una **notifica** con il motivo.
 
@@ -171,13 +171,13 @@ La finestra **Impostazioni di Logic Studio** si apre con **File → Impostazioni
 | Scheda | Chi la vede | Cosa c'è |
 |---|---|---|
 | **Il mio uso** | Tutti | Quanto usano i tuoi programmi delle tue quote; i tuoi programmi, con **Ferma** e **Togli** |
-| **Pacchetti** | Tutti | I pacchetti di blocchi e componenti installati, con quanti blocchi e componenti danno |
+| **Moduli** | Tutti | I moduli di blocchi e componenti installati, con quanti blocchi e componenti danno |
 | **Blocchi e componenti** | Tutti | Dove sono i blocchi e le componenti: **In una finestra, come icone** (di serie, da Logic Studio IDE 1.25.0; prima era **Nel pannello a sinistra**) o **Nel pannello a sinistra**; per la finestra la **Dimensione delle icone**, **Nome sotto l'icona**, **Sempre in primo piano**, **Apri da sola** e il pulsante **Apri**. Vale per te, in tutti i progetti, e cambia subito: vedi [I blocchi in una finestra, come icone](ide/schemas) |
 | **Pannelli** | Tutti | **Apri i pannelli quando servono** (acceso di serie, da Logic Studio IDE 1.25.0): Proprietà e le console partono chiusi; Proprietà si apre quando selezioni qualcosa, le console quando arriva una riga. Spento, i pannelli restano come li lasci. Domande e problemi aprono sempre le console. |
 | **Schemi** | Tutti | Da Logic Studio IDE 1.27.0. **Valori sulle porte** e **Valori sui collegamenti** (accesi di serie; tutti e due spenti: valori nascosti, il motore non li manda), **Direzione dei collegamenti** (frecce, accesa di serie) e **Colori dei tipi**, uno per tipo, con **Ripristina i colori**. Vale per te, in tutti i progetti, e cambia subito; i tre interruttori sono anche in **Visualizza → Collegamenti**. Vedi [Collegamenti e tipi delle porte](ide/links) |
 I numeri si rileggono ogni volta che cambi scheda.
 
-Quello che gli amministratori decidono per tutti sta nel **Pannello di controllo → Logic Studio** (Pannello di controllo 1.27.0; da Logic Studio IDE 1.21.0 alla 1.25.x era in questa finestra, gruppo **Amministrazione**). Un amministratore lo apre anche da qui: scheda **Il mio uso**, sezione **Amministrazione**, **Apri il Pannello di controllo**. Logic Studio IDE 1.26.0 chiede il Pannello di controllo 1.27.0: l'AppStore aggiorna i due insieme.
+Quello che gli amministratori decidono per tutti sta nel **Pannello di controllo → Logic Studio** (Pannello di controllo 1.27.0; da Logic Studio IDE 1.21.0 alla 1.25.x era in questa finestra, gruppo **Amministrazione**). Un amministratore lo apre anche da qui: scheda **Il mio uso**, sezione **Amministrazione**, **Apri il Pannello di controllo**. Logic Studio IDE 1.26.0 chiede il Pannello di controllo 1.27.0: il Marketplace aggiorna i due insieme.
 
 | Scheda del Pannello di controllo | Cosa c'è |
 |---|---|

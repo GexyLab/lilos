@@ -160,7 +160,7 @@ A component of a window **is not linked directly**: you link its **object** in a
 ## Limits
 
 - At most **600** links per schema (default). The IDE counts them in the status bar («links 30 / 600») but does not stop you: beyond the limit the test says «Troppi collegamenti nello schema main: al massimo 600» ("Too many links in the schema main: at most 600").
-- A link to a port that the block no longer has (for example after updating a package) stops the test with «Lo schema main: il blocco add1 non ha l'ingresso c» ("The schema main: the block add1 does not have the input c").
+- A link to a port that the block no longer has (for example after updating a module) stops the test with «Lo schema main: il blocco add1 non ha l'ingresso c» ("The schema main: the block add1 does not have the input c").
 
 ## Examples
 
@@ -171,7 +171,7 @@ A component of a window **is not linked directly**: you link its **object** in a
                       value ──▶ a [Compare (== != < >): a > b, b = 30] if true ──▶ send [Notify]
 ```
 
-Every number typed in the field goes both to the console and to **Compare**. When it is above 30, a notification is sent (a block of the [lilOS blocks](logicstudio-lilos) package).
+Every number typed in the field goes both to the console and to **Compare**. When it is above 30, a notification is sent (a block of the [lilOS blocks](lilos) module).
 
 ### 2. Several values on one input
 

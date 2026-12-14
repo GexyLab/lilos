@@ -27,7 +27,7 @@ In the drawn title bar, next to the title, labels recall how the window opens: *
 
 ## The components
 
-The **Components** tab lists the components of the installed packages, divided into **Text and values**, **Commands**, **Containers**, **Charts** and **Drawing** (collapsible with a click on the name, like the [blocks](ide/schemas)), with a search (**Search…**). The base components are in [UI components](logicstudio-ui), the charts in [Charts](logicstudio-charts); **Drawing** has [Styled text](core.uiText) and [Shape](core.uiShape), from the [Core blocks](logicstudio-core). Colour properties are chosen with the small square or typed (`#rrggbb`, a name); long-text properties have a multi-line field. If in the settings you chose the blocks **in a window, as icons**, the components are there too: the window becomes **Components** when the open tab is a window (see [Blocks in a window, as icons](ide/schemas)).
+The **Components** tab lists the components of the installed modules, divided into **Text and values**, **Commands**, **Containers**, **Charts** and **Drawing** (collapsible with a click on the name, like the [blocks](ide/schemas)), with a search (**Search…**). The base components are in [UI components](ui), the charts in [Charts](charts); **Drawing** has [Styled text](core.uiText) and [Shape](core.uiShape), from the [Core blocks](core). Colour properties are chosen with the small square or typed (`#rrggbb`, a name); long-text properties have a multi-line field. If in the settings you chose the blocks **in a window, as icons**, the components are there too: the window becomes **Components** when the open tab is a window (see [Blocks in a window, as icons](ide/schemas)).
 
 ### Adding
 
@@ -151,7 +151,7 @@ The texts you write in the properties (labels, button texts, tab names) are show
 
 When the window is full, **At most 200 components per window** appears. The number in the status bar counts only the components with ports, not the containers: the window can be full even if the bar says less than 200.
 
-A component of a package that is not installed shows as a box with its type and a warning sign; when you select it the Properties say «This component (charts.line) comes from a package that is not installed.»
+A component of a module that is not installed shows as a box with its type and a warning sign; when you select it the Properties say «This component (charts.line) comes from a module that is not installed.»
 
 ## Examples
 
@@ -198,7 +198,7 @@ When the project runs, while **Conferma** is open the window **Principale** does
 ## See also
 
 - [The object of a component](ide/components)
-- [UI components](logicstudio-ui)
-- [Charts](logicstudio-charts)
+- [UI components](ui)
+- [Charts](charts)
 - [Project options](ide/projects)
 - [Templates, cut, copy and paste](ide/templates)

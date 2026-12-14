@@ -22,6 +22,7 @@
   "otherHint": "Dijalankan oleh sistem dan oleh aplikasi lain",
   "window": "Jendela",
   "background": "Di latar belakang",
+  "panel": "Tab Panel Kontrol",
   "permissions": "Izin",
   "noPermissions": "Tanpa izin",
   "noPermissionsHint": "Aplikasi hanya menggunakan datanya sendiri dan file yang Anda buka dengannya",

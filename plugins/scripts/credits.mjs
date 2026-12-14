@@ -12,8 +12,13 @@
  * Licenses, copyright and sites come from node_modules: run `npm ci` in the root and in every
  * module with a package-lock.json first.
  *
- *   npm run credits            writes src/settings/credits.json
- *   npm run check:credits      stops if credits.json misses a library or lists one no longer used
+ * The Logic Studio modules (logicstudio-modules/<name>/) are not lilOS's: each one lists the
+ * libraries of its own package-lock.json in its own credits.json ({ libraries: [{ name, version,
+ * license, copyright, url, via?, optional? }] }), which the build puts in the module's lsmodule.json
+ * and Logic Studio shows.
+ *
+ *   npm run credits            writes src/settings/credits.json and logicstudio-modules/<name>/credits.json
+ *   npm run check:credits      stops if a credits.json misses a library or lists one no longer used
  *                              (only the lockfiles are read: no node_modules needed; the build
  *                              runs it too)
  */
@@ -23,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(root, 'src', 'settings', 'credits.json');
+const LS_MODULES = join(root, 'logicstudio-modules');
 
 /** Web fonts: added by hand, the check stops on a family missing here. */
 const FONTS = {
@@ -307,6 +313,41 @@ function build() {
   return { libraries: out, names: userNames(new Set(out.flatMap(e => e.usedBy).filter(u => u !== 'lilos'))) };
 }
 
+/** The Logic Studio modules with dependencies, by name. */
+function lsModules() {
+  if (!existsSync(LS_MODULES)) return [];
+  return readdirSync(LS_MODULES).filter(name => existsSync(join(LS_MODULES, name, 'package.json'))
+    && Object.keys(readJson(join(LS_MODULES, name, 'package.json')).dependencies ?? {}).length);
+}
+
+/** The libraries of a Logic Studio module's lockfile: [{ path, name, version, via, optional, lockLicense }]. */
+function collectLs(name) {
+  const dir = join(LS_MODULES, name);
+  if (!existsSync(join(dir, 'package-lock.json'))) throw new Error(`logicstudio-modules/${name}: manca package-lock.json`);
+  return lockPackages(join(dir, 'package-lock.json'), Object.keys(readJson(join(dir, 'package.json')).dependencies));
+}
+
+const lsIdentity = e => JSON.stringify([e.name, e.version ?? '', [...(e.via ?? [])].sort()]);
+
+/** A Logic Studio module's credits.json, from its node_modules. */
+function buildLs(name) {
+  const dir = join(LS_MODULES, name);
+  const out = collectLs(name).map(e => {
+    const at = join(dir, e.path);
+    const info = e.optional && !existsSync(join(at, 'package.json')) ? otherPlatform(at, e) : packageInfo(at, e.lockLicense);
+    const via = e.via.has(e.name) ? [] : [...e.via].sort();
+    return { name: e.name, version: e.version ?? '', license: info.license, copyright: info.copyright, url: info.url, ...(via.length && { via }), ...(e.optional && { optional: true }) };
+  });
+  out.sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
+  return { libraries: out };
+}
+
+/** The credits a Logic Studio module's build puts in its lsmodule.json (none without dependencies). */
+export function lsModuleCredits(name) {
+  const file = join(LS_MODULES, name, 'credits.json');
+  return lsModules().includes(name) ? readJson(file).libraries : [];
+}
+
 /** Stops if credits.json does not list exactly what collect() finds. */
 export function checkCredits() {
   if (!existsSync(OUT)) throw new Error('src/settings/credits.json manca: esegui npm run credits');
@@ -316,6 +357,17 @@ export function checkCredits() {
   const extra = [...listed].filter(i => !wanted.has(i)).map(i => JSON.parse(i).slice(1, 3).join(' '));
   if (missing.length || extra.length) {
     throw new Error(`riconoscimenti non aggiornati (esegui npm run credits):${missing.length ? ` mancano ${missing.join(', ')};` : ''}${extra.length ? ` non più usati ${extra.join(', ')}` : ''}`);
+  }
+  for (const name of lsModules()) {
+    const file = join(LS_MODULES, name, 'credits.json');
+    if (!existsSync(file)) throw new Error(`logicstudio-modules/${name}/credits.json manca: esegui npm run credits`);
+    const have = new Set(readJson(file).libraries.map(lsIdentity));
+    const want = new Set(collectLs(name).map(e => lsIdentity({ ...e, via: e.via.has(e.name) ? [] : e.via })));
+    const lacking = [...want].filter(i => !have.has(i)).map(i => JSON.parse(i).slice(0, 2).join(' '));
+    const over = [...have].filter(i => !want.has(i)).map(i => JSON.parse(i).slice(0, 2).join(' '));
+    if (lacking.length || over.length) {
+      throw new Error(`riconoscimenti di logicstudio-modules/${name} non aggiornati (esegui npm run credits):${lacking.length ? ` mancano ${lacking.join(', ')};` : ''}${over.length ? ` non più usati ${over.join(', ')}` : ''}`);
+    }
   }
 }
 
@@ -327,5 +379,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const credits = build();
     writeFileSync(OUT, `${JSON.stringify(credits, null, 2)}\n`);
     console.log(`credits.json: ${credits.libraries.length} voci`);
+    for (const name of lsModules()) {
+      const own = buildLs(name);
+      writeFileSync(join(LS_MODULES, name, 'credits.json'), `${JSON.stringify(own, null, 2)}\n`);
+      console.log(`logicstudio-modules/${name}/credits.json: ${own.libraries.length} voci`);
+    }
   }
 }

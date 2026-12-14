@@ -54,7 +54,8 @@
   "signature": "マニフェスト：署名が無効です",
   "tooLarge": "マニフェスト：大きすぎます",
   "entry.shape": "マニフェスト：エントリポイント {entry}：名前または構造が無効です",
-  "entry.kind": "マニフェスト：エントリポイント {entry}：kind は \"window\"、\"background\"、\"service\" のいずれかである必要があります",
+  "entry.kind": "マニフェスト：エントリポイント {entry}：kind は \"window\"、\"background\"、\"service\"、\"panel\" のいずれかである必要があります",
+  "entry.panelSystem": "マニフェスト：エントリポイント {entry}：panel を持てるのはシステムアプリだけです",
   "entry.file": "マニフェスト：エントリポイント {entry}：ファイルがパッケージにないか .js ではありません",
   "entry.label": "マニフェスト：エントリポイント {entry}：label が無効です",
   "entry.window": "マニフェスト：エントリポイント {entry}：ウィンドウのサイズが無効です",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json：dependencies：{key}：reason が無効です",
   "moduleDep.modulesOnly": "module.json：dependencies：モジュールはモジュールにのみ依存できます",
   "fileMissing": "ファイル {path} がありません",
-  "fileHash": "ファイル {path} がマニフェストのものと異なります（ハッシュ）"
+  "fileHash": "ファイル {path} がマニフェストのものと異なります（ハッシュ）",
+  "controlPanel": "マニフェスト：controlPanel が無効です（{ entry: 種類 \"panel\" のエントリポイント, admin?: true }）"
 }

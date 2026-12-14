@@ -4,7 +4,7 @@
 
 The Logic Studio **engine**. It is what runs your schemas and your projects: the IDE draws them, the engine executes them. It runs inside the lilOS kernel, that is on the computer where lilOS is installed, not in the browser page.
 
-The engine brings no blocks: blocks and UI components come from **packages**, other kernel modules that introduce themselves to the engine when they start.
+The engine brings no blocks: blocks and UI components come from **Logic Studio modules**, which the engine installs and loads by itself, for everybody or for one user only, from the **Marketplace** of the IDE (with no AppStore and no kernel restart). The engine carries the **Base blocks** module (`core`) with it.
 
 ## What it does
 
@@ -14,7 +14,8 @@ The engine brings no blocks: blocks and UI components come from **packages**, ot
 - Checks the **quotas** of each user and the **limits** for everybody.
 - **Encrypts the passwords** you type in the Properties of a block (for example a database's): the schema keeps only the encrypted text, bound to you and to this lilOS, and only the kernel opens it when the block connects. On another lilOS, or in a schema copied from another user, the password must be typed again.
 - Does in the kernel, **as you**, the things the blocks ask for that touch your data or the world outside: reading a file, sending a notification, making a web request.
-- Serves the IDE the catalog of the installed blocks and components and the documentation of the packages (these pages).
+- Installs, updates and removes the Logic Studio modules, from the sources (git repositories) an administrator has turned on.
+- Serves the IDE the catalog of the installed blocks and components and the documentation of the modules (these pages).
 
 ## One thread for each user
 
@@ -63,37 +64,37 @@ When the lilOS computer restarts, or an administrator restarts the kernel:
 
 A program that starts again begins **from scratch**: the blocks start from the beginning, the start values are sent again, the consoles are empty, the windows no longer have the last values. What a block remembered (for example the count of the [Increment (++)](core.increment) block) is lost.
 
-If an active program is missing a package (for example it was uninstalled), the program stays **Waiting for a package** and starts again by itself as soon as the package comes back.
+If an active program is missing a module (for example it was uninstalled), the program stays **Waiting for a module** and starts again by itself as soon as the module comes back.
 
-## Installed packages
+## Installed modules
 
-The blocks and components you see in the IDE are those of the packages installed in this lilOS. The list is in **Logic Studio → Settings → Packages**, with how many blocks and components each one brings.
+The blocks and components you see in the IDE are those of the modules installed in this lilOS. The list is in **Logic Studio → Settings → Modules**, with how many blocks and components each one brings.
 
-| Package | What it brings |
+| Module | What it brings |
 |---|---|
-| [Base blocks](logicstudio-core) | Values, logic, math, text, objects, time, console, schema ports, the object of the UI components |
-| [Lists and matrices](logicstudio-collections) | Blocks for lists and matrices |
-| [Constants](logicstudio-constants) | Mathematical, physical (CODATA 2022), astronomical and Earth constants |
-| [Quantities and units](logicstudio-units) | Conversions between units of measure, SI prefixes, reading and writing measures |
-| [Solid geometry](logicstudio-solid) | Volumes and areas of solids, regular polyhedra, mass from the material, points, vectors and planes in space |
-| [Plane geometry](logicstudio-plane) | 2D points, distances, lines and intersections, circles, polygons, conics, transformations of the plane, drawing in SVG |
-| [Trigonometry](logicstudio-trig) | Trigonometric, inverse and hyperbolic functions, angles, triangles, polar coordinates, waves |
-| [Functions and derivatives](logicstudio-functions) | Expressions like `3x^2 + sin(x)`, equations, polynomials, exponentials and logarithms, derivatives, limits, study of a function |
-| [Integrals](logicstudio-integrals) | Definite integrals and antiderivatives, areas, volumes of revolution, data and signals, differential equations |
-| [Numerical analysis](logicstudio-numeric) | Sampling and studying a function, sequences and series, simulation of differential equations, interpolation, regression, complex numbers |
-| [Signals](logicstudio-signals) | Signal theory: generators, FFT, spectra, IIR and FIR filters, correlation, measures, modulation |
-| [lilOS blocks](logicstudio-lilos) | Notifications, files of your home, events to lilOS |
-| [Network blocks](logicstudio-net) | The HTTP request (fetch) block |
-| [Hardware](logicstudio-hardware) | Serial ports, USB, HID, webcam, audio, MIDI, system information, printers, GPIO and I²C of the computer lilOS runs on, only for who has the permission |
-| [Database blocks (SQL)](logicstudio-db) | PostgreSQL, MySQL and MariaDB, SQL Server, SQLite, Oracle, ClickHouse |
-| [MongoDB blocks](logicstudio-mongodb) | MongoDB documents: find, insert, update, aggregate, watch |
-| [Redis blocks](logicstudio-redis) | Redis keys, hashes, lists and channels |
-| [InfluxDB blocks](logicstudio-influxdb) | InfluxDB time series: write points, Flux, InfluxQL and SQL queries |
-| [Elasticsearch blocks](logicstudio-elasticsearch) | Elasticsearch and OpenSearch documents and searches |
-| [Standard UI components](logicstudio-ui) | Labels, buttons, fields, containers… for the windows |
-| [Charts](logicstudio-charts) | The charts as UI components |
+| [Base blocks](core) | Values, logic, math, text, objects, time, console, schema ports, the object of the UI components |
+| [Lists and matrices](collections) | Blocks for lists and matrices |
+| [Constants](constants) | Mathematical, physical (CODATA 2022), astronomical and Earth constants |
+| [Quantities and units](units) | Conversions between units of measure, SI prefixes, reading and writing measures |
+| [Solid geometry](solid) | Volumes and areas of solids, regular polyhedra, mass from the material, points, vectors and planes in space |
+| [Plane geometry](plane) | 2D points, distances, lines and intersections, circles, polygons, conics, transformations of the plane, drawing in SVG |
+| [Trigonometry](trig) | Trigonometric, inverse and hyperbolic functions, angles, triangles, polar coordinates, waves |
+| [Functions and derivatives](functions) | Expressions like `3x^2 + sin(x)`, equations, polynomials, exponentials and logarithms, derivatives, limits, study of a function |
+| [Integrals](integrals) | Definite integrals and antiderivatives, areas, volumes of revolution, data and signals, differential equations |
+| [Numerical analysis](numeric) | Sampling and studying a function, sequences and series, simulation of differential equations, interpolation, regression, complex numbers |
+| [Signals](signals) | Signal theory: generators, FFT, spectra, IIR and FIR filters, correlation, measures, modulation |
+| [lilOS blocks](lilos) | Notifications, files of your home, events to lilOS |
+| [Network blocks](net) | The HTTP request (fetch) block |
+| [Hardware](hardware) | Serial ports, USB, HID, webcam, audio, MIDI, system information, printers, GPIO and I²C of the computer lilOS runs on, only for who has the permission |
+| [Database blocks (SQL)](db) | PostgreSQL, MySQL and MariaDB, SQL Server, SQLite, Oracle, ClickHouse |
+| [MongoDB blocks](mongodb) | MongoDB documents: find, insert, update, aggregate, watch |
+| [Redis blocks](redis) | Redis keys, hashes, lists and channels |
+| [InfluxDB blocks](influxdb) | InfluxDB time series: write points, Flux, InfluxQL and SQL queries |
+| [Elasticsearch blocks](elasticsearch) | Elasticsearch and OpenSearch documents and searches |
+| [Standard UI components](ui) | Labels, buttons, fields, containers… for the windows |
+| [Charts](charts) | The charts as UI components |
 
-An administrator installs packages from the **AppStore**, **Kernel** tab. The engine and the base blocks arrive by themselves when Logic Studio IDE is installed. Anyone can write a new package: see [Writing a package](logicstudio-engine/packages).
+Every user installs modules **for themselves**, and an administrator **for everybody**, from the **Marketplace** of the IDE (see [Marketplace and modules](ide/marketplace)); updates are made by hand. The engine and the base blocks arrive by themselves when Logic Studio IDE is installed. The old kernel modules (`logicstudio-core`…) installed from the AppStore keep working until an administrator replaces them in **Control Panel → Logic Studio → Modules**. Anyone can write a new module: see [Writing a module](logicstudio-engine/modules).
 
 ## Where it keeps data
 
@@ -127,5 +128,5 @@ You have two active programs: «Promemoria» (running) and «Backup» (which you
 - [Programs](logicstudio-engine/programs): start, states, consoles, questions, log, stopping.
 - [Limits and quotas](logicstudio-engine/limits): all the values, the messages, how to change them.
 - [Permissions](logicstudio-engine/permissions): who sees what, the administrators, the apps.
-- [Writing a package](logicstudio-engine/packages): new blocks and components.
+- [Writing a module](logicstudio-engine/modules): new blocks and components.
 - [Test and activate](ide/run) and [The consoles](ide/consoles) in the IDE guide.

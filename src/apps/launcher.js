@@ -84,12 +84,16 @@ export function connectLauncher(wm) {
   locale.on('change', defineLaunch);
 
   const loading = new Set();
-  // Secondary windows belong to the app that opens them (an update closes them with it)
-  const windowOpener = owner => (win, key = null, { main = false, at = null } = {}) => {
+  // Secondary windows belong to the app that opens them (an update closes them with it).
+  // group: a dialog (win.modal) of the app blocks only the windows of its group (by default all
+  // the app's); maximized: it opens maximized
+  const windowOpener = owner => (win, key = null, { main = false, at = null, group = null, maximized = false } = {}) => {
     const open = key && wm.get(key);
     if (open) { wm.show(open); return open; }
     const where = at && Number.isFinite(at.x) && Number.isFinite(at.y) ? { at: wm.canvas.toWorld(at.x, at.y) } : { center: scope.center(win), bounds: scope.bounds() };
-    return wm.open(win, { key, owner, ...(main && { app: owner }), ...where });
+    const opened = wm.open(win, { key, owner, ...(main && { app: owner }), ...(typeof group === 'string' && group && { group: `${owner}:${group}` }), ...where });
+    if (maximized) wm.toggleMaximize(win);
+    return opened;
   };
 
   // A window entry point other than main: system apps export it by name, installed apps get it as `entry`.

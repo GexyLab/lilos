@@ -150,8 +150,8 @@ A complete example, with a block with a label, a start value, an added port, a S
 | `name` | The name given to the schema when it was created. In a project the name written in the `.lsproj` counts; for a schema alone, this one. |
 | `blocks` | The blocks, in the order in which they start. |
 | `blocks[].id` | The id of the block, unique in the schema. The IDE makes it from the type and a number: `add1`, `consolewrite2`. |
-| `blocks[].type` | The type: `package.name` (`core.add`, `net.request`). |
-| `blocks[].v` | The version of the block when it was put. If the package has a newer one and knows how to upgrade the settings, the engine upgrades them when it starts. |
+| `blocks[].type` | The type: `prefix.name` (`core.add`, `net.request`); the prefix is the module's. |
+| `blocks[].v` | The version of the block when it was put. If the module has a newer one and knows how to upgrade the settings, the engine upgrades them when it starts. |
 | `blocks[].x`, `y` | The position on the sheet, in pixels. |
 | `blocks[].label` | The label (optional, at most 80 characters). |
 | `blocks[].mirror` | `true` for a mirrored block (inputs on the right, outputs on the left); only the drawing, the engine ignores it. A normal block does not have it. |
@@ -197,7 +197,7 @@ What happens with an old or damaged file:
 | A block without a valid `id` or with a repeated `id` | Leaves it out, with its links. | «Lo schema main ha un blocco senza id valido» ("The schema main has a block without a valid id") / «Due blocchi con lo stesso id (add1) nello schema main» ("Two blocks with the same id (add1) in the schema main") |
 | A link to a block that is not there | Leaves it out. | «Lo schema main ha un collegamento verso un blocco che non c'è» ("The schema main has a link to a block that is not there") |
 | A link to a port that is not there | Keeps it (it is not seen). | «Lo schema main: il blocco add1 non ha l'ingresso c» ("The schema main: the block add1 does not have the input c") |
-| A block of a package that is not installed | Shows it dashed. | «Il blocco add1 (net.request) non c'è: manca il suo pacchetto» ("The block add1 (net.request) is not there: its package is missing") |
+| A block of a module that is not installed | Shows it dashed. | «Il blocco add1 (net.request) non c'è: manca il suo modulo» ("The block add1 (net.request) is not there: its module is missing") |
 | `x`, `y`, `v` not numbers | Sets them to 0 (and `v` to 1). | — |
 | `config`, `ports` not objects | Empties them. | Empties them. |
 | Start values of ports that the block does not have | Keeps them. | Ignores them. |
@@ -286,19 +286,18 @@ The manifest `lilos.json` that **Make app…** writes:
   "icon": { "glyph": "chart", "color": "#2da44e" },
   "publisher": { "id": "local", "name": "Ada" },
   "sdk": "2",
-  "lilos": ">=1.37.0",
+  "lilos": ">=1.69.0",
   "entrypoints": {
     "main": { "kind": "window" },
     "w1": { "kind": "window", "label": "Grafico della serra", "logicWindow": "Grafico", "logicKind": "file" }
   },
   "dependencies": [
-    { "module": "logicstudio-engine", "reason": "Runs the project of the app" },
-    { "module": "logicstudio-core", "version": ">=1.0.0", "reason": "Blocks or components of the project" },
-    { "module": "logicstudio-ui", "version": ">=1.0.0", "reason": "Blocks or components of the project" }
+    { "app": "logicstudio", "version": ">=2.0.0", "reason": "Runs the project of the app and opens its windows" },
+    { "module": "logicstudio-engine", "version": ">=2.0.0", "reason": "Runs the project of the app" }
   ],
   "permissions": [],
   "contributes": { "fileTypes": ["csv"] },
-  "logicstudio": { "project": "project/Serra.lsproj", "runs": "open" }
+  "logicstudio": { "project": "project/Serra.lsproj", "runs": "open", "modules": [{ "name": "core", "version": ">=2.0.0" }, { "name": "ui", "version": ">=2.0.0" }] }
 }
 ```
 
@@ -315,7 +314,7 @@ A template saved with **Save as template…** (see [Templates](ide/templates)). 
   "name": "Thermostat",
   "description": "Reads the temperature and switches the heating",
   "saved": "2026-12-14T10:30:00.000Z",
-  "uses": { "logicstudio-core": "1.9.0" },
+  "uses": { "core": "2.0.0" },
   "preview": "data:image/svg+xml;utf8,…",
   "content": { "blocks": [ … ], "links": [ … ], "groups": [ … ], "origin": { "x": 40, "y": 60 } },
   "consoles": [ { "id": "main", "name": "Main" } ],
@@ -328,7 +327,7 @@ A template saved with **Save as template…** (see [Templates](ide/templates)). 
 |---|---|
 | `kind` | `fragment` (part of a schema), `schema`, `window`, `windowPart` (part of a window) or `project`. |
 | `name`, `description` | Up to 80 and 500 characters. |
-| `uses` | The packages of the blocks and components, with the version they had. |
+| `uses` | The modules of the blocks and components, with the version they had. |
 | `preview` | A small SVG drawing (160 × 100), only as a `data:image/svg+xml` address. |
 | `content` | `fragment` and `schema`: `{ blocks, links, groups, origin }`, the blocks as in a `.lsch` and `origin` their top-left corner. `window`: a whole `.lsui`. `windowPart`: one component as in `root` of a `.lsui`, with its `children`. `project`: `{ project, schemas, windows }`, the `.lsproj` and the schemas and windows by their path (`schemi/main.lsch`, `ui/Main.lsui`). |
 | `consoles` | The consoles the blocks write to, to find them by name in the project that uses the template. |

@@ -2,7 +2,7 @@
 
 Il comando **`lilos`**: il Terminale di lilOS in un terminale del tuo computer. Funziona con un lilOS senza UI (dove è l'unico modo di usarlo) e con uno con la UI, anche su un altro computer. Richiede lilOS 1.34.0 o successivo.
 
-Non è un secondo kernel: è un **client** del kernel acceso, che parla con la sua API come la pagina. Ha quindi gli stessi permessi dell'utente che accede, passa dal Cestino e dagli stessi eventi (le pagine aperte vedono subito ciò che fai da qui), e può parlare con un server lontano. Non fornisce servizi e non ha rotte: il kernel lo carica e basta; il codice parte dalla riga di comando.
+Non è un secondo kernel: è un **client** del kernel acceso, che parla con la sua API come la pagina. Ha quindi gli stessi permessi dell'utente che accede, passa dal Cestino e dagli stessi eventi (le pagine aperte vedono subito ciò che fai da qui), e può parlare con un server lontano. Non ha rotte; dalla 1.2.0 fornisce un solo servizio, `terminal-cli`, con cui gli altri moduli del kernel aggiungono i propri comandi (vedi più sotto). Il codice del comando parte dalla riga di comando.
 
 ## Per chi usa lilOS
 
@@ -44,7 +44,7 @@ appstore restart
 
 Una lingua si scrive `lang:de`, `lang:pt-BR`. Moduli, repository e `system` sono per gli amministratori; le lingue per tutti (valgono per tutti). Prima di installare mostra il piano con le dipendenze e chiede conferma (`-y` la dà); un modulo non firmato si conferma a parte, o con `--allow-unsigned`. I moduli nuovi partono al riavvio del kernel, che il comando propone e aspetta. L'ultimo modulo dei file non si può togliere. `appstore system` aggiorna lilOS stesso; se la versione nuova non parte, lilOS torna da solo alla precedente.
 
-**`logic`** (dalla 1.1.0, serve il modulo `logicstudio-engine` 1.6.0): i programmi di Logic Studio.
+**`logic`**: i programmi di Logic Studio. Dalla 1.2.0 non è più dentro terminal-cli: lo aggiunge il motore `logicstudio-engine` (2.0.0 o successivo) quando parte, quindi c'è solo dove il motore è installato. Fino alla 1.1.0 era un comando di questo modulo.
 
 ```
 logic run [-q] [--active] [--name NOME] FILE [ARGOMENTI…]
@@ -66,7 +66,8 @@ logic stop ID
 
 ## Per chi scrive codice
 
-- `index.js`: `init()` vuoto e il comando `sh`, che importa `cli.js` solo quando gira (il kernel non carica la shell).
-- `cli.js`: argomenti, accesso, shell interattiva o riga; `lib/` ha il client HTTP (`client.js`), l'accesso (`login.js`), la riga interattiva (`repl.js`), la shell (`shell.js`, `commands.js`, `home.js`), `appstore.js`, `eula.js`, `logic.js` (il comando `logic`, sull'API del motore), `io.js`, `ask.js` e i testi (`strings.js`; `locales.json`, `en` e `it`).
+- `index.js`: `init()` fornisce il servizio `terminal-cli`; il comando `sh` importa `cli.js` solo quando gira (il kernel non carica la shell) e gli passa l'elenco dei comandi aggiunti.
+- Il servizio `terminal-cli` (1.2.0): un altro modulo del kernel che lo ha tra i suoi `uses` chiama, alla sua partenza, `ctx.service('terminal-cli')?.command({ module, name, file })`. `name` è il comando (lettere minuscole, cifre, `-`), `file` il percorso assoluto di un `.js` del modulo: il suo export di default, chiamato con `{ ShellError, Interrupt, ApiError, fs, i18n }`, restituisce il comando `{ name, usage, summary, help, run(ctx) }` come quelli del Terminale. L'elenco sta in `commands.json` nella cartella dei dati del modulo, perché `lilos` gira in un processo suo, senza gli altri moduli: lì `lib/commands.js` importa quei file. Un comando aggiunto non sostituisce mai uno che c'è già; un file che non c'è più (modulo tolto) viene saltato.
+- `cli.js`: argomenti, accesso, shell interattiva o riga; `lib/` ha il client HTTP (`client.js`), l'accesso (`login.js`), la riga interattiva (`repl.js`), la shell (`shell.js`, `commands.js`, `home.js`), `appstore.js`, `eula.js`, `io.js`, `ask.js` e i testi (`strings.js`; `locales.json`, `en` e `it`).
 - La shell è quella del Terminale (`plugins/src/terminal`). `build.json` sostituisce i suoi `@lilos/sdk` e `@lilos/system` con `lib/sdk.js` e `lib/system.js`: la home e i file passano per l'API. Con `build.json` (non copiato nel pacchetto) `plugins/scripts/build.mjs` impacchetta tutto in un file.
 - Riferimento: [API](../../../doc/sviluppatore/api.md#terminal-cli). Decisione: [D86](../../../doc/interna/decisioni.md#d86-lilos-senza-ui-e-il-comando-lilos).

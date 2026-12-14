@@ -47,7 +47,7 @@
  * line, area, scatter, live, stem and step zoom too: wheel and drag the x, Shift+drag x and y, the
  * wheel over a value axis that axis only; ch.viewX / ch.setViewX({ min, max } | null) and
  * ch.cursors / ch.setCursors([a, b]) read and set the x view and the cursors. The colours are the CSS variables --lui-chart-1…8 of .lui-chart
- * (sdk/styles/logic.css, light and dark), always in the same order: a series keeps its colour when
+ * (sdk/styles/charts.css, light and dark), always in the same order: a series keeps its colour when
  * others are hidden.
  */
 import { h } from '../core/dom.js';

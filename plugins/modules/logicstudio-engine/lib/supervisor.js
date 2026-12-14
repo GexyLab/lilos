@@ -19,7 +19,7 @@ import { globalLimits, quotaOf, runtimeLimits } from './limits.js';
  *
  * program: { id, owner, user, kind, name, source, documents, args, spec, status, error, started, consoles,
  *            watchers: Set<fn>, ui: Map('window:component.port' → value), result }
- * status: 'starting' | 'running' | 'stopped' | 'failed' | 'waiting' (a package it needs is missing)
+ * status: 'starting' | 'running' | 'stopped' | 'failed' | 'waiting' (a module it needs is missing)
  */
 
 const STOP_WAIT_MS = 3000;
@@ -33,13 +33,18 @@ const own = (obj, key) => !!obj && Object.hasOwn(obj, key);
 const OOM = 'ERR_WORKER_OUT_OF_MEMORY';
 
 export class Supervisor {
-  #ctx; #registry; #store; #logs; #workerFile; #secrets;
+  #ctx; #registry; #store; #logs; #workerFile; #secrets; #notify;
   #users = new Map();      // userId → { worker, ready: Promise, programs: Set<id>, memoryMb, pending: Map, net: [] }
   #programs = new Map();
   #quotas;                 // jsonStore: { users: { id: overrides } }
   #leaseTimer = null;      // checks the runs from the command line (kind 'cli')
 
-  constructor({ ctx, registry, store, quotas, logs, secrets = null, workerFile }) {
+  /**
+   * notify(program, kind, data): what the owner is told by a notification ('failed' { error }: an
+   * active program stopped on an error; 'ask' { console }: a program no one watches asks for something).
+   */
+  constructor({ ctx, registry, store, quotas, logs, secrets = null, workerFile, notify = () => {} }) {
+    this.#notify = notify;
     this.#secrets = secrets;
     this.#ctx = ctx;
     this.#workerFile = workerFile;   // worker.js, next to index.js (also once bundled)
@@ -89,7 +94,7 @@ export class Supervisor {
     }
     let spec;
     try {
-      spec = buildSpec(documents, this.#registry, limits);
+      spec = buildSpec(documents, this.#registry.view(user.id), limits);
     } catch (err) {
       if (err instanceof ProjectError) this.#ctx.fail('invalid', err.message, { details: { where: err.where } });
       throw err;
@@ -117,7 +122,7 @@ export class Supervisor {
       u.programs.add(program.id);
       // Packages registered after the worker started (a module that came later): loaded first
       if (u.registryVersion !== this.#registry.version) {
-        await u.call({ t: 'load', files: this.#registry.blockFiles() }, 'loaded', 15_000);
+        await u.call({ t: 'load', files: this.#registry.view(user.id).blockFiles() }, 'loaded', 15_000);
         u.registryVersion = this.#registry.version;
       }
       u.worker.postMessage({ t: 'start', id: program.id, spec: { ...spec, args: argv, limits: runtimeLimits(limits, quota) }, lang, watch });
@@ -170,6 +175,19 @@ export class Supervisor {
     return true;
   }
 
+  /**
+   * Starts an active program again, with its documents and arguments (Riavvia ora): it takes the
+   * modules as they are now (a module updated meanwhile). A stopped one starts too.
+   */
+  async restart(id) {
+    const program = this.#programs.get(id);
+    if (!program || program.kind !== 'active' || !program.documents) this.#ctx.fail('not_found', 'Programma attivo non trovato');
+    const saved = { id: program.id, user: program.user, name: program.name, source: program.source, documents: program.documents, lang: program.lang, args: program.args ?? [] };
+    if (program.status === 'running' || program.status === 'starting') await this.stop(id);
+    this.#programs.delete(id);
+    return this.start(saved.user, { ...saved, kind: 'active', restart: true });
+  }
+
   /** Forgets a stopped program (and an active one's saved copy). */
   async remove(id) {
     const program = this.#programs.get(id);
@@ -186,7 +204,7 @@ export class Supervisor {
     this.#throttle(p);
     const b = own(p.spec.schemas, schema) ? p.spec.schemas[schema].blocks.find(x => x.id === block) : null;
     if (!b) this.#ctx.fail('not_found', 'Blocco sconosciuto');
-    const def = this.#registry.blockDef(b.type);
+    const def = this.#registry.view(p.owner).blockDef(b.type);
     const ports = def?.role === 'component' ? null : new Set([...(def?.inputs ?? []).map(x => x.name), ...b.added.inputs.map(x => x.id), ...(def?.role === 'schemaIn' ? ['value'] : [])]);
     if (ports && !ports.has(port)) this.#ctx.fail('invalid', 'Porta sconosciuta');
     this.#users.get(p.owner)?.worker.postMessage({ t: 'input', id, schema, block, port, value: clone(value) });
@@ -206,7 +224,7 @@ export class Supervisor {
     const comp = own(p.spec.windows, window) && own(p.spec.windows[window].components, component) ? p.spec.windows[window].components[component] : null;
     if (!comp) this.#ctx.fail('not_found', 'Componente sconosciuta');
     // Only what the component sends (its outputs, its added outputs)
-    const def = this.#registry.componentDef(comp.type);
+    const def = this.#registry.view(p.owner).componentDef(comp.type);
     const outs = new Set([...(def?.outputs ?? []).map(x => x.name), ...comp.added.outputs.map(x => x.id)]);
     if (!outs.has(port)) this.#ctx.fail('invalid', 'Porta sconosciuta');
     if (p.spec.options.syncCopies) this.#remember(p, window, component, port, value);
@@ -348,7 +366,7 @@ export class Supervisor {
       u.programs.delete(program.id);
       if (!u.programs.size) this.#endWorker(program.owner);
     }
-    if (program.kind === 'active' && status === 'failed') this.#ctx.emit(program.owner, 'logicstudio.failed', { id: program.id, name: program.name, error: reason });
+    if (program.kind === 'active' && status === 'failed') this.#notify(program, 'failed', { error: reason });
     if (program.kind === 'active') this.#save().catch(() => {});
     // A test or an app's run is forgotten after a while: whoever ran it has read how it ended
     if (program.kind !== 'active') setTimeout(() => { if (this.#programs.get(program.id) === program) this.#programs.delete(program.id); }, 60_000).unref?.();
@@ -383,7 +401,7 @@ export class Supervisor {
       }),
     };
     const wake = (key, value) => { const fn = waiters.get(key); if (fn) { waiters.delete(key); fn(value); } };
-    const files = () => this.#registry.blockFiles();
+    const files = () => this.#registry.view(userId).blockFiles();
     u.ready = new Promise((resolve, reject) => {
       worker.once('error', reject);
       const boot = msg => {
@@ -448,9 +466,9 @@ export class Supervisor {
         else if (op === 'clear') program.consoles.clear(data.console);
         else if (op === 'read') {
           const asked = (program.asked ??= new Map());
-          if (program.kind !== 'test' && program.kind !== 'cli' && program.watchers.size === 0 && program.spec.consoles.outside !== 'hidden' && Date.now() - (asked.get(data.console) ?? 0) > 30_000) {
+          if (program.kind !== 'test' && program.kind !== 'cli' && program.watchers.size === 0 && program.spec.consoles.outside !== 'hidden' && program.spec.consoles.notify !== false && Date.now() - (asked.get(data.console) ?? 0) > 30_000) {
             asked.set(data.console, Date.now());
-            this.#ctx.emit(program.owner, 'logicstudio.ask', { id: program.id, name: program.name, console: data.console });
+            this.#notify(program, 'ask', { console: data.console });
           }
           const answer = await program.consoles.read(data.console, data);
           u.worker.postMessage({ t: 'reply', rid: msg.rid, ok: true, value: answer });
@@ -489,7 +507,7 @@ export class Supervisor {
   /** An action of a package, made here as the program's user (broker). */
   async #action(program, key, args) {
     if (!program || (program.status !== 'running' && program.status !== 'starting')) throw new Error('Il programma non è in esecuzione');
-    const fn = this.#registry.action(String(key));
+    const fn = this.#registry.view(program.owner).action(String(key));
     if (!fn) throw new Error(`Azione sconosciuta: ${key}`);
     const tools = {
       program: { id: program.id, name: program.name, kind: program.kind },

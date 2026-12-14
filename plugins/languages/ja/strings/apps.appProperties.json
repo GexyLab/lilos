@@ -22,6 +22,7 @@
   "otherHint": "システムや他のアプリから起動されます",
   "window": "ウィンドウ",
   "background": "バックグラウンド",
+  "panel": "コントロールパネルのタブ",
   "permissions": "アクセス許可",
   "noPermissions": "アクセス許可なし",
   "noPermissionsHint": "このアプリは自身のデータと、このアプリで開いたファイルだけを使用します",

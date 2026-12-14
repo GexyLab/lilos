@@ -17,7 +17,7 @@ A program from the command line counts as an active program for the quotas and l
 
 ## From the command line
 
-The `lilos` command (kernel module `terminal-cli`, from 1.1.0) runs a program from a terminal of the computer, like a script:
+The `lilos` command (kernel module `terminal-cli`, from 1.2.0: the engine itself registers the `logic` command) runs a program from a terminal of the computer, like a script:
 
 ```
 lilos logic run [-q] [--active] [--name NAME] FILE [ARGUMENTS…]
@@ -51,7 +51,7 @@ When you press **Test** or **Activate**, the IDE sends the engine the documents 
 The engine takes these steps, in order. If one fails, the program does not start and the IDE shows the message in the **Problems** tab.
 
 1. **Your quotas.** It checks that you have room for another test or another active program, and that lilOS does not already have too many active programs in all. See [Limits and quotas](logicstudio-engine/limits).
-2. **The documents.** It checks the whole project again: that every block comes from an installed package, that every link goes from an output that exists to an input that exists, that every component object points to a component of its window, that the limits (blocks, links, schemas, windows…) are respected. The message says where the problem is, for example «Il blocco b3 (esempio.media) non c'è: manca il suo pacchetto» ("The block b3 (esempio.media) is not there: its package is missing") (in place of b3 there is the label you gave the block, or its id).
+2. **The documents.** It checks the whole project again: that every block comes from an installed module, that every link goes from an output that exists to an input that exists, that every component object points to a component of its window, that the limits (blocks, links, schemas, windows…) are respected. The message says where the problem is, for example «Il blocco b3 (esempio.media) non c'è: manca il suo pacchetto» ("The block b3 (esempio.media) is not there: its module is missing") (in place of b3 there is the label you gave the block, or its id).
 3. **Saving.** An active program is saved in the engine, with a copy of the project. At most 2 MB of project: beyond that, «Progetto troppo grande per un programma attivo (al massimo 2 MB)» ("Project too big for an active program (at most 2 MB)").
 4. **The worker.** If you do not have a worker yet (the thread where your programs run), the engine opens it. Here the memory of everybody counts: if it is not enough, the program stops at once with the message «Logic Studio usa già … MB: al massimo … MB per tutti» ("Logic Studio already uses … MB: at most … MB for everybody").
 5. **Starting the blocks.** In the worker the program starts like this:
@@ -73,7 +73,7 @@ From here on the program goes on by itself: every value that arrives at an input
 | **Running** | It runs |
 | **Stopped** | It has stopped: you (or an administrator) stopped it, the time of a test ran out, an [Exit](core.exit) block closed it, or the command line that started it is gone |
 | **Stopped by an error** | It stopped by itself because of a problem; the message is under the name |
-| **Waiting for a package** | An active program that cannot start again because a package is missing: it starts again by itself when the package comes back |
+| **Waiting for a module** | An active program that cannot start again because a module is missing: it starts again by itself when the module comes back |
 
 You see your programs in two places:
 
@@ -90,7 +90,7 @@ You see your programs in two places:
 | Il motore si è fermato: … (The engine stopped: …) | Your worker closed for another reason. Here too all your programs stop |
 | Il motore non risponde (The engine does not answer) | The worker did not answer in time while loading the blocks |
 | Logic Studio usa già … MB: al massimo … MB per tutti (Logic Studio already uses … MB: at most … MB for everybody) | There was no memory to open your worker |
-| Blocco sconosciuto: … (Unknown block: …) | The worker does not know a block of the project (a package that arrived half way) |
+| Blocco sconosciuto: … (Unknown block: …) | The worker does not know a block of the project (a module that arrived half way) |
 | Gruppo 1: memoria finita nel thread del gruppo (Group 1: memory is out in the thread of the group) | The thread of its own of a group ran out of memory (half of your quota) |
 | Gruppo 1: il thread del gruppo si è fermato (…) (Group 1: the thread of the group stopped (…)) | The thread of its own of a group closed for another reason |
 
@@ -115,11 +115,11 @@ If you press **Activate** on a project that already has an active program (even 
 
 ## When the kernel restarts
 
-The engine saves the active programs. A few seconds after the kernel has restarted (and every time a new package arrives):
+The engine saves the active programs. A few seconds after the kernel has restarted (and every time a new module arrives):
 
 - the active programs that were **running** start again, with the same name;
 - those that are **stopped** (even those stopped by an error) stay stopped;
-- those that are missing a package go to **Waiting for a package**, with the message of the problem, and try again every time a package introduces itself.
+- those that are missing a module go to **Waiting for a module**, with the message of the problem, and try again every time a module introduces itself.
 
 Quotas are not checked again when a program starts again; limits (blocks, links…) are: if an administrator lowered them and the project no longer fits, the program stays waiting with the message of the limit.
 

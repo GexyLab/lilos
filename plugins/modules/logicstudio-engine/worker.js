@@ -52,16 +52,24 @@ function answered(msg) {
   else p.reject(new Error(msg.error ?? 'Errore'));
 }
 
+/**
+ * Loads the packages the user sees, all of them each time: a module updated (a new version, in a
+ * folder of its own) or removed replaces what was there. Programs already running keep the
+ * definitions they started with; the next ones use these.
+ */
 async function load(list) {
   files = list;
+  const next = new Map();
   for (const { name, file } of list) {
     try {
       const mod = await import(file);
-      for (const def of mod.blocks ?? []) if (def?.type && !defs.has(def.type)) defs.set(def.type, def);
+      for (const def of mod.blocks ?? []) if (def?.type && !next.has(def.type)) next.set(def.type, def);
     } catch (err) {
       post({ t: 'log', level: 'warn', text: `Pacchetto ${name}: i blocchi non si caricano: ${err.message}` });
     }
   }
+  defs.clear();
+  for (const [type, def] of next) defs.set(type, def);
 }
 
 function flush(entry, id) {

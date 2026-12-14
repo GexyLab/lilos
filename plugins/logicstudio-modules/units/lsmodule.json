@@ -1,0 +1,29 @@
+{
+  "name": "units",
+  "version": "2.0.0",
+  "label": {
+    "en": "Quantities and units",
+    "it": "Grandezze e unità"
+  },
+  "description": {
+    "en": "Blocks for quantities and units: length, mass, temperature, pressure, energy, data… with SI prefixes, reading and writing measures",
+    "it": "I blocchi per grandezze e unità di misura (lunghezza, massa, temperatura, pressione, energia, dati… e prefissi SI, lettura e scrittura di misure)"
+  },
+  "icon": {
+    "glyph": "gauge",
+    "color": "#e8743b"
+  },
+  "category": "math",
+  "publisher": {
+    "id": "gexylab",
+    "name": "GexyLab"
+  },
+  "engine": ">=2.0.0",
+  "dependencies": [],
+  "replaces": [
+    "logicstudio-units"
+  ],
+  "blocks": "blocks.js",
+  "docs": "docs",
+  "capabilities": []
+}

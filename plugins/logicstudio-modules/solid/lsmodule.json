@@ -1,0 +1,29 @@
+{
+  "name": "solid",
+  "version": "2.0.0",
+  "label": {
+    "en": "Solid geometry",
+    "it": "Geometria solida"
+  },
+  "description": {
+    "en": "Blocks of solid geometry (cube, prism, pyramid, cylinder, cone, sphere, regular polyhedra, mass from the material) and of analytic geometry in space",
+    "it": "I blocchi di geometria solida (cubo, prisma, piramide, cilindro, cono, sfera e sue parti, poliedri regolari, massa dal materiale) e di geometria analitica nello spazio (punti, vettori, piani, coordinate, trasformazioni)"
+  },
+  "icon": {
+    "glyph": "cube",
+    "color": "#c97b2a"
+  },
+  "category": "math",
+  "publisher": {
+    "id": "gexylab",
+    "name": "GexyLab"
+  },
+  "engine": ">=2.0.0",
+  "dependencies": [],
+  "replaces": [
+    "logicstudio-solid"
+  ],
+  "blocks": "blocks.js",
+  "docs": "docs",
+  "capabilities": []
+}

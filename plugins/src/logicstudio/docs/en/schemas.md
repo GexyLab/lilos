@@ -38,18 +38,18 @@ The blocks of the **Drawing** category, [Text · Comment](core.drawText) and [Sh
 
 ## Putting blocks
 
-The **Blocks** tab on the left lists the blocks of the installed packages, divided by category, in alphabetical order. With the mouse over a block you see its type and the package (for example `core.add · logicstudio-core 1.0.0`).
+The **Blocks** tab on the left lists the blocks of the installed modules, divided by category, in alphabetical order. With the mouse over a block you see its type and the module (for example `core.add · core 1.0.0`).
 
 - **Search…** at the top filters by name or by type (`add`, `core.add`). If it finds nothing: **Nothing found**.
 - **A click on the name of a category** collapses it (▸) or expands it again (▾); next to it is how many blocks it has. Collapsed categories stay so the next time too. **Right click** on the name: **Collapse** / **Expand**, **Collapse all**, **Expand all**. While searching, the categories with results are all open: those you collapse there open again when you change the search.
-- Categories with **many blocks** are split into **subcategories**, with a smaller title: for example **Signals** into Generation, Frequency, Filters…, **Databases** into SQL databases, MongoDB, Redis, InfluxDB and Elasticsearch, **Geometry** into plane, solids and space. A subcategory too collapses and expands with a click on its title, and stays so the next time; **right click** on the title: **Collapse** / **Expand**, **Collapse the groups of this category**, **Expand the groups of this category**. The blocks of a package that does not give a subcategory go under **Others**, at the end. While searching only the subcategories with results are shown.
+- Categories with **many blocks** are split into **subcategories**, with a smaller title: for example **Signals** into Generation, Frequency, Filters…, **Databases** into SQL databases, MongoDB, Redis, InfluxDB and Elasticsearch, **Geometry** into plane, solids and space. A subcategory too collapses and expands with a click on its title, and stays so the next time; **right click** on the title: **Collapse** / **Expand**, **Collapse the groups of this category**, **Expand the groups of this category**. The blocks of a module that does not give a subcategory go under **Others**, at the end. While searching only the subcategories with results are shown.
 - **One click** on a block puts it in the middle of the view and selects it. Repeated clicks put the blocks a little lower and to the right of each other, never one on top of the other.
 - **Dragging** the block onto the sheet puts it where you drop it.
 - The blocks of the palette are off when the open tab is not a schema (Home, Map).
 - The object of a component is not in the palette: it is made from the window (see [The object of a component](ide/components)).
-- **Obsolete** blocks are not in the palette: a package keeps them so that saved schemas that use them keep working, but it has replaced them with other blocks. If a schema has one, its **Properties** show the notice **Obsolete block** and say what to use instead (for example [Type cast](core.convert) is replaced by the five Cast blocks, one per conversion).
+- **Obsolete** blocks are not in the palette: a module keeps them so that saved schemas that use them keep working, but it has replaced them with other blocks. If a schema has one, its **Properties** show the notice **Obsolete block** and say what to use instead (for example [Type cast](core.convert) is replaced by the five Cast blocks, one per conversion).
 
-A new block has the default settings of its package and an id made of its type and a number (`add1`, `value2`, `consolewrite1`).
+A new block has the default settings of its module and an id made of its type and a number (`add1`, `value2`, `consolewrite1`).
 
 ### Blocks in a window, as icons
 
@@ -176,7 +176,7 @@ The panel on the right shows what you selected.
 
 From the top:
 
-1. **The head**: icon and name of the block, and its description if the package has one.
+1. **The head**: icon and name of the block, and its description if the module has one.
 2. **Label**: a name of yours, at most 80 characters; empty means the name of the block. It is not there for the schema ports (their title is the name of the port) nor for the object of a component (you can still use **Label…** from the menu).
 3. **UI component**: only for the object of a component (**Window** and **Component**). See [The object of a component](ide/components).
 4. **Settings**: those of the block. Some appear only with certain choices (for example **Corner radius** of **Shape** only with **Rounded rectangle**). The kinds of control:
@@ -199,7 +199,7 @@ From the top:
    - the input of a linked setting has **Unlink**, and its **starts it** is off by default;
    - under each input: **starts it** and the **at start** field (it is not there for inputs of type pulse). See [How a block works](ide/blocks);
    - **Add input** / **Add output** and **Added: 2 of 16**, only for the blocks that allow it.
-7. **Block**: type, version and package, for example `core.add v1 · logicstudio-core 1.0.0`.
+7. **Block**: type, version and module, for example `core.add v1 · core 1.0.0`.
 
 Ports are added and removed **only here**, never on the block. Removing a linked port asks **Remove the port «c»?** — «It has 2 links, which are removed too. Ctrl+Z puts them back.»
 
@@ -216,11 +216,11 @@ The **at start** field reads what you type as JSON, and if it is not JSON it kee
 | `{"nome": "Ada"}` | an object |
 | (empty) | no start value |
 
-## Blocks of packages that are not there
+## Blocks of modules that are not there
 
-A block whose package is not installed stays in the schema but is **dashed**, without ports, with its type as title and **The package is missing** under it. Its links stay in the file but are not seen. The Properties say: «This block (net.request) comes from a package that is not installed. Install it from the AppStore, or remove the block.» with **Remove the block**. As long as it is there, the test does not start: in the Problems appears «The block … (net.request) comes from a package that is not installed».
+A block whose module is not installed stays in the schema but is **dashed**, without ports, with its type as title and **The module is missing** under it. Its links stay in the file but are not seen. The Properties say: «This block (net.request) comes from a module that is not installed. Install it from the Marketplace, or remove the block.» with **Remove the block**. As long as it is there, the test does not start: in the Problems appears «The block … (net.request) comes from a module that is not installed».
 
-When the package is installed, reopen the IDE: the block goes back to normal with its settings.
+When the module is installed, reopen the IDE: the block goes back to normal with its settings.
 
 ## Schema ports
 
@@ -295,5 +295,5 @@ In the schema **display**:
 
 - [Links and port types](ide/links)
 - [How a block works](ide/blocks)
-- [Base blocks](logicstudio-core)
+- [Base blocks](core)
 - [Keyboard shortcuts](ide/shortcuts)

@@ -1,6 +1,7 @@
-import { Window, h, icon, fs, logic, messageBox, actionButton, resizeHandle, storage, setLogicTypeColors } from '@lilos/sdk';
+import { Window, h, icon, fs, messageBox, actionButton, resizeHandle, storage } from '@lilos/sdk';
+import { logic } from './lib/engine.js';
+import { setLogicTypeColors } from './lib/ui/LogicCanvas.js';
 import { pickFile } from '@lilos/system';
-import * as system from '@lilos/system';   // logicHost: lilOS ≥ 1.37.0
 import { TabBar } from '../shared/TabBar.js';
 import { Workspace } from './workspace.js';
 import { Explorer } from './explorer.js';
@@ -22,7 +23,13 @@ import { templateDef, openTemplateFile } from './templateUi.js';
 import { askNewProject } from './newProject.js';
 import { clipboard } from './clipboard.js';
 import { t, i18n } from './i18n.js';
+import { programWindows } from './lib/host.js';
+import { openMarket as openMarketWindow, checkUpdates, offerMissing } from './market.js';
+import './lib/ui/logic.css';
 import './logicstudio.css';
+
+// The entry point `panel`: the tab of the Control Panel (manifest contributes.controlPanel)
+export { panel } from './panel.js';
 
 /**
  * Logic Studio IDE: projects of Logic Studio (schemas of logic blocks, windows made of
@@ -39,26 +46,45 @@ import './logicstudio.css';
  *   bottom   the consoles of the running test, Problemi (bottom.js)
  *
  * args.file: a .lsproj or .lsch to open (also from «Apri con»); a .lstpl (a template) asks to add
- * it to the user's templates (templates.js, templateUi.js).
+ * it to the user's templates (templates.js, templateUi.js); a .lsapp (an app made from a project)
+ * runs without the IDE's window (lib/host.js).
+ * args.open (the engine's notifications): 'console' { id, console } and 'program' { id } open a
+ * program's console or main window without the IDE's window; 'market' opens the IDE with the
+ * Marketplace.
  */
 export default function createMain({ args, openWindow } = {}) {
-  // An app made from a project (.lsapp): lilOS runs it, the IDE does not open
-  if (args?.file && isApp(args.file)) {
-    system.logicHost?.runApp(args.file);
-    const win = new Window({ title: t('app.name'), icon: 'blocks', width: 280, height: 120 });
-    setTimeout(() => win.emit('close'), 0);
-    return win;
-  }
+  programWindows.use(openWindow);
+  // Only a program's windows: the IDE does not open
+  if (withoutIde(args)) return runOnly(args);
   const studio = new Studio(openWindow);
   if (args?.file && fs.exists(args.file)) studio.open(args.file);
+  if (args?.open === 'market') studio.openMarket?.();
   studio.win.on('launch', a => {
-    if (a?.file && isApp(a.file)) system.logicHost?.runApp(a.file);
+    if (withoutIde(a)) runOnly(a, { keep: true });
+    else if (a?.open === 'market') studio.openMarket?.();
     else if (a?.file && fs.exists(a.file)) studio.open(a.file);
   });
   return studio.win;
 }
 
+const withoutIde = a => !!(a && ((a.file && isApp(a.file)) || a.open === 'console' || a.open === 'program'));
+
+/**
+ * What opens without the IDE: an app made from a project, a program's console or main window.
+ * The launcher wants a window: an empty one that closes at once (not with keep, from 'launch').
+ */
+function runOnly(a, { keep = false } = {}) {
+  if (a.file && isApp(a.file)) programWindows.runApp(a.file);
+  else if (a.open === 'console' && typeof a.id === 'string') programWindows.openConsole(a.id, typeof a.console === 'string' ? a.console : null);
+  else if (a.open === 'program' && typeof a.id === 'string') programWindows.openMain(a.id);
+  if (keep) return null;
+  const win = new Window({ title: t('app.name'), icon: 'blocks', width: 280, height: 120 });
+  setTimeout(() => win.emit('close'), 0);
+  return win;
+}
+
 let studios = 0;   // each IDE window has its own window of Blocchi
+let updatesAsked = false;   // the engine is asked for updates once, at the first IDE window
 
 const isApp = id => fs.get(id)?.name.toLowerCase().endsWith('.lsapp');
 const isTemplate = id => fs.get(id)?.name.toLowerCase().endsWith('.lstpl');
@@ -86,7 +112,7 @@ class Studio {
     templates.on('change', onTemplates);
     clipboard.on('change', onClipboard);
     this.win.on('destroy', () => {
-      this.#abort.abort(); detach(); this.runner?.stop(); this.closePalette(); for (const tab of this.tabs) tab.bar?.destroy();
+      this.#abort.abort(); detach(); this.runner?.stop(); this.closePalette(); this.market?.win.emit('close'); for (const tab of this.tabs) tab.bar?.destroy();
       templates.off('change', onTemplates); clipboard.off('change', onClipboard);
     });
 
@@ -142,7 +168,11 @@ class Studio {
     this.#keys();
     this.loadCatalog();
     templates.refresh();
+    if (!updatesAsked) { updatesAsked = true; checkUpdates(); }
   }
+
+  /** The Marketplace of this IDE window (market.js). */
+  openMarket() { return openMarketWindow(this); }
 
   // ------------------------------------------------------------------ catalog and status
 
@@ -239,6 +269,13 @@ class Studio {
       recent.add(target);
     } catch (err) {
       await messageBox(this.win, { icon: 'error', title: t('open.failed'), text: err.message });
+      return;
+    }
+    // Blocks or components no installed module has: the Marketplace offers the modules that have them
+    try {
+      if (await offerMissing(this.win, await this.ws.documents())) await this.loadCatalog();
+    } catch (err) {
+      console.warn('[logicstudio] missing modules:', err);
     }
   }
 

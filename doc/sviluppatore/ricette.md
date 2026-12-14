@@ -36,7 +36,7 @@ Procedure passo per passo per le modifiche più comuni. Per i dettagli delle fun
 - [Aggiungere un modulo al kernel](#aggiungere-un-modulo-al-kernel)
 - [Aggiungere un protocollo di rete](#aggiungere-un-protocollo-di-rete)
 - [Aggiungere un protocollo di NetTest](#aggiungere-un-protocollo-di-nettest)
-- [Scrivere un pacchetto di blocchi per Logic Studio](#scrivere-un-pacchetto-di-blocchi-per-logic-studio)
+- [Scrivere un modulo di Logic Studio](#scrivere-un-modulo-di-logic-studio)
 - [Fare richieste di rete dalla tua app](#fare-richieste-di-rete-dalla-tua-app)
 - [Pubblicare un modulo del kernel come pacchetto](#pubblicare-un-modulo-del-kernel-come-pacchetto)
 - [Far dipendere un'app da un modulo del kernel](#far-dipendere-unapp-da-un-modulo-del-kernel)
@@ -1352,26 +1352,29 @@ const port = await lilos.kernel.channel('eco', '/eco');
 - Il limite di un messaggio lo decidi tu con `accept({ maxMessage })` (predefinito 1 MiB); `kernel.module(...).channel` accetta fino a 16 MiB, `kernel.channel` ha di suo 1 MiB (`maxText`, `maxBytes`).
 - Quando il socket si chiude, chi ha il canale riceve `{"t":"gone","code":…}`.
 
-## Scrivere un pacchetto di blocchi per Logic Studio
+## Scrivere un modulo di Logic Studio
 
-Un **pacchetto** porta blocchi (e, se vuoi, Componenti UI per le finestre) a Logic Studio ([D88](../interna/decisioni.md#d88-logic-studio-motore-pacchetti-ide-finestre-dei-progetti), lilOS ≥ 1.37.0). È un modulo del kernel come gli altri; i contratti completi sono in [API → Logic Studio: il motore e i pacchetti](api.md#logic-studio-il-motore-e-i-pacchetti). Qui un pacchetto con un blocco che somma, uno che chiede qualcosa al kernel e una componente.
+Un **modulo** porta blocchi (e, se vuoi, Componenti UI per le finestre) a Logic Studio ([D88](../interna/decisioni.md#d88-logic-studio-motore-pacchetti-ide-finestre-dei-progetti); dalla 1.69.0 e dal motore 2.0.0 sono moduli di Logic Studio e non più moduli del kernel, [D110](../interna/decisioni.md#d110-lilos-staccato-da-logic-studio-moduli-e-marketplace-di-logic-studio)). Non va nel `config.json` del kernel né nell'AppStore: lo installa il motore dal Marketplace di Logic Studio. I contratti completi sono in [API → Logic Studio: il motore e i moduli](api.md#logic-studio-il-motore-e-i-moduli). Qui un modulo con un blocco che somma, uno che chiede qualcosa al kernel e una componente.
 
-1. Crea la cartella del modulo, per esempio `plugins/modules/logicstudio-esempio/`, con un `module.json`. Deve **richiedere** il servizio `logicstudio` e dipendere dal motore e dai blocchi di base (così l'AppStore li installa insieme):
+1. Crea la cartella `plugins/logicstudio-modules/esempio/` con un `lsmodule.json` (il nome è minuscolo, cifre e trattini, fino a 41 caratteri, senza il prefisso `logicstudio-`):
 
    ```json
    {
-     "name": "logicstudio-esempio", "version": "1.0.0",
-     "description": "Logic Studio: blocchi di esempio", "kernel": "1",
-     "provides": ["logicblock.esempio"], "requires": ["logicstudio"],
-     "dependencies": [
-       { "module": "logicstudio-engine", "reason": "Il motore che fa girare i blocchi" },
-       { "module": "logicstudio-core", "reason": "I blocchi di base, che servono insieme a questi" }
-     ]
+     "name": "esempio", "version": "1.0.0",
+     "label": { "en": "Example blocks", "it": "Blocchi di esempio" },
+     "description": { "en": "A block that adds, one that greets", "it": "Un blocco che somma, uno che saluta" },
+     "icon": { "glyph": "blocks", "color": "#2da44e" },
+     "category": "other",
+     "publisher": { "id": "acme", "name": "Acme" },
+     "engine": ">=2.0.0",
+     "dependencies": [{ "module": "core", "version": ">=2.0.0", "reason": { "en": "The base blocks", "it": "I blocchi di base" } }],
+     "blocks": "blocks.js", "components": "components.js", "docs": "docs", "server": "server.js",
+     "capabilities": []
    }
    ```
 
-   Il nome comincia per `logicstudio-` per convenzione, ma il motore non lo guarda: quello che conta è registrarsi.
-2. Scrivi `index.js`: nel suo `init()` il pacchetto si **registra**. Le azioni sono funzioni che girano nel kernel come l'utente (il passo 5):
+   Campi (li controlla `lib/lsmodule.js` del motore): `name`, `version` (`x.y.z`) e `label` (con almeno `en`) sono obbligatori; `description` ha al massimo 300 caratteri per lingua; `category` è una tra `base`, `math`, `signals`, `ui`, `charts`, `data`, `net`, `lilos`, `hardware`, `other` (dove lo elenca il Marketplace); `engine` è l'intervallo di motori con cui funziona (`>=2.0.0`); `dependencies` (fino a 20) sono altri moduli di Logic Studio, che il Marketplace installa insieme; `replaces` i vecchi moduli del kernel di cui prende il posto; `blocks`, `components`, `docs`, `server` sono percorsi nella cartella del modulo; `capabilities` tra `net`, `files`, `notifications`, `events`, `hardware`, `processes` (si vedono prima di installare; per `server.js` decidono anche i servizi del kernel che può chiedere: `files` → `fs`, `notifications` → `notifications`); `settings` e `defaultConfig` sono le impostazioni degli amministratori (come in `module.json`). `types`, `blockCount`, `componentCount` e `credits` li scrive la build.
+2. Scrivi `server.js` **solo se** il modulo ha azioni, rotte o impostazioni da leggere; senza, il motore registra da sé `blocks`, `components` e `docs`. Ha la forma di un modulo del kernel, `{ init(ctx), stop() }`, e nell'`init()` si **registra** (le azioni sono funzioni che girano nel kernel come l'utente, il passo 5):
 
    ```js
    import { join } from 'node:path';
@@ -1380,11 +1383,9 @@ Un **pacchetto** porta blocchi (e, se vuoi, Componenti UI per le finestre) a Log
 
    export default {
      async init(ctx) {
-       ctx.provide('logicblock.esempio', { api: 1 });
        handle = await ctx.service('logicstudio').register({
-         name: ctx.name, version: ctx.version,
-         label: { en: 'Example blocks', it: 'Blocchi di esempio' },
          blocks: join(ctx.dir, 'blocks.js'),
+         components: join(ctx.dir, 'components.js'),
          docs: join(ctx.dir, 'docs'),   // la documentazione, vedi il passo 6
          actions: {
            'esempio.saluta': async (user, args) => ({ testo: `Ciao ${user.name}${args?.punto ? '.' : '!'}` }),
@@ -1394,7 +1395,9 @@ Un **pacchetto** porta blocchi (e, se vuoi, Componenti UI per le finestre) a Log
      async stop() { handle?.unregister(); },
    };
    ```
-3. Scrivi `blocks.js`: esporta `blocks`. Non deve fare niente all'`import` (il kernel lo importa solo per leggere le definizioni; poi lo carica ogni utente nel suo thread). Ogni testo visibile è `{ en, it }`:
+
+   Nome e versione sono quelli di `lsmodule.json`. Il `ctx` ha anche `config` (le impostazioni), `dataDir` (cartella dati che resta tra le versioni), `route(metodo, percorso, gestore)` (risponde a `/api/modules/logicstudio-engine/m/esempio/<percorso>`), `log`, `emit`, `jsonStore` e `fail`.
+3. Scrivi `blocks.js`: esporta `blocks`. Non deve fare niente all'`import` (il motore lo importa solo per leggere le definizioni; poi lo carica ogni utente nel suo thread). Ogni testo visibile è `{ en, it }`:
 
    ```js
    const L = (en, it) => ({ en, it });
@@ -1424,10 +1427,10 @@ Un **pacchetto** porta blocchi (e, se vuoi, Componenti UI per le finestre) a Log
    ];
    ```
 
-   Regole delle definizioni: `type` è `pacchetto.nome` (`[a-z][a-z0-9]*\.[a-zA-Z][a-zA-Z0-9]{0,40}`), `version` un intero da 1 che si alza quando il comportamento cambia; le porte hanno `name` `[a-zA-Z][a-zA-Z0-9]{0,30}`, mai `error` (esiste già, è l'uscita Exception) e `type` tra `number`, `bool`, `text`, `object`, `list`, `matrix`, `point`, `shape`, `function` (ultimi tre dal motore 1.5.0), `any`, `pulse`. `run` ritorna un oggetto con le uscite (un impulso è `true`), o niente; un errore lanciato esce da `error`. Una porta con `hidden: true` non si disegna finché l'utente non la mostra (porte che servono di rado); `b.linked(porta)` dice se a un ingresso è collegato qualcosa. `start`, `stop`, `step` (per `execution: 'loop'`), `b.send`, `b.setTimeout`, `b.memory()` e `b.linked()` sono nell'API. Un blocco non modifica i valori che riceve.
+   Regole delle definizioni: `type` è `prefisso.nome` (`[a-z][a-z0-9]*\.[a-zA-Z][a-zA-Z0-9]{0,40}`), `version` un intero da 1 che si alza quando il comportamento cambia; le porte hanno `name` `[a-zA-Z][a-zA-Z0-9]{0,30}`, mai `error` (esiste già, è l'uscita Exception) e `type` tra `number`, `bool`, `text`, `object`, `list`, `matrix`, `point`, `shape`, `function` (ultimi tre dal motore 1.5.0), `any`, `pulse`. `run` ritorna un oggetto con le uscite (un impulso è `true`), o niente; un errore lanciato esce da `error`. Una porta con `hidden: true` non si disegna finché l'utente non la mostra (porte che servono di rado); `b.linked(porta)` dice se a un ingresso è collegato qualcosa. `start`, `stop`, `step` (per `execution: 'loop'`), `b.send`, `b.setTimeout`, `b.memory()` e `b.linked()` sono nell'API. Un blocco non modifica i valori che riceve.
 
    **Impulsi e gruppi** (motore 1.4.0, SDK 0.28.0). Una porta `pulse` manda `true` e torna subito a `false`: ritorna `{ fatto: true }` e basta, non serve rimandare `false`. In `run(inputs, b)` un ingresso `pulse` vale `true` solo nell'esecuzione che ha avviato (poi torna `false`, senza far ripartire il blocco); un ingresso `pulse` non parte mai con `false`. Se il tuo blocco deve fare qualcosa quando parte un gruppo, non serve codice: l'utente collega la porta Run del gruppo a un ingresso `pulse` del blocco, e `start(b)` del blocco gira quando il gruppo parte (e di nuovo a ogni impulso su Run, dopo `stop(b)`). Per questo `stop(b)` deve pulire tutto quello che `start(b)` ha acceso, e lo stato duraturo va nella `memory()` (che il gruppo azzera). Un blocco in un gruppo con «thread a parte» gira in un altro `worker_thread`: non tenere stato in variabili di modulo condivise con blocchi di altri gruppi.
-4. Se vuoi **componenti** per le finestre, aggiungi `components.js` (e `components: join(ctx.dir, 'components.js')` in `register`). Non importa niente: `render(el, c)` riceve in `c` tutto quello che serve.
+4. Se vuoi **componenti** per le finestre, aggiungi `components.js` (e `"components": "components.js"` in `lsmodule.json`). Non importa niente: `render(el, c)` riceve in `c` tutto quello che serve.
 
    ```js
    const L = (en, it) => ({ en, it });
@@ -1446,13 +1449,13 @@ Un **pacchetto** porta blocchi (e, se vuoi, Componenti UI per le finestre) a Log
    }];
    ```
 
-   Ogni componente ha anche gli ingressi `enabled` e `visible`: li gestisce `LogicUI`, non `render`. Nell'editor delle finestre `c.design` è vero: mostra dati finti e non reagire.
+   Ogni componente ha anche gli ingressi `enabled` e `visible`: li gestisce `LogicUI` (il disegno delle finestre, nell'app Logic Studio), non `render`. Nell'editor delle finestre `c.design` è vero: mostra dati finti e non reagire.
 
-   Nelle `config` dei blocchi e nelle `props` delle componenti, oltre a `text`, `number`, `select` e `checkbox`, l'IDE (dalla 1.13.0) conosce `textarea` (testo su più righe) e `color` (selettore e testo; vuoto = colore del tema). Una IDE più vecchia mostra un campo di testo. Le `options` di un `select` possono essere `{ value, label: { en, it } }` anche nelle `props`. Un blocco con `role: 'drawing'` non ha porte e non viene eseguito (è un testo o una forma sul foglio): guarda `core.drawText` e `core.drawShape` in `plugins/modules/logicstudio-core/blocks.js`; filtra sempre i colori che arrivano da dati prima di metterli in uno stile (vedi `colorOf` in `components.js`).
-5. Se un blocco deve toccare qualcosa fuori dal suo thread (file, notifiche, rete), **non lo fa il blocco**: chiama un'azione con `b.call('pacchetto.nome', args)`. L'azione è una funzione `async (user, args, tools)` che il kernel esegue **come l'utente**: passa `user` ai servizi (`ctx.service('fs')` dentro la funzione, non in `init`), mai il principale del kernel; `args` e il risultato sono JSON. Per la rete chiama `tools.countNet()` prima di ogni richiesta: conta nella quota dell'utente. Un errore con un messaggio chiaro, per l'utente, esce dall'uscita `error` del blocco.
-6. Scrivi la documentazione, in italiano e in inglese (dal motore 1.1.0, SDK 0.25.0). Nella cartella del modulo crea `docs/it/` e `docs/en/` (`docs` è già in `register` nel passo 2). Per ogni lingua:
+   Nelle `config` dei blocchi e nelle `props` delle componenti, oltre a `text`, `number`, `select` e `checkbox`, l'IDE (dalla 1.13.0) conosce `textarea` (testo su più righe) e `color` (selettore e testo; vuoto = colore del tema). Una IDE più vecchia mostra un campo di testo. Le `options` di un `select` possono essere `{ value, label: { en, it } }` anche nelle `props`. Un blocco con `role: 'drawing'` non ha porte e non viene eseguito (è un testo o una forma sul foglio): guarda `core.drawText` e `core.drawShape` in `plugins/logicstudio-modules/core/blocks.js`; filtra sempre i colori che arrivano da dati prima di metterli in uno stile (vedi `colorOf` in `components.js`).
+5. Se un blocco deve toccare qualcosa fuori dal suo thread (file, notifiche, rete), **non lo fa il blocco**: chiama un'azione con `b.call('modulo.nome', args)`. L'azione è una funzione `async (user, args, tools)`, registrata dal `server.js` (passo 2), che il kernel esegue **come l'utente**: passa `user` ai servizi (`ctx.service('fs')` dentro la funzione, non in `init`), mai il principale del kernel; `args` e il risultato sono JSON. Per la rete chiama `tools.countNet()` prima di ogni richiesta: conta nella quota dell'utente. Un errore con un messaggio chiaro, per l'utente, esce dall'uscita `error` del blocco.
+6. Scrivi la documentazione, in italiano e in inglese (la documentazione viaggia con il modulo, [D90](../interna/decisioni.md#d90-logic-studio-la-documentazione-viaggia-con-i-pacchetti)). Nella cartella del modulo crea `docs/it/` e `docs/en/` (`"docs": "docs"` in `lsmodule.json`). Per ogni lingua:
 
-   - `index.md`: la pagina del pacchetto (che cosa porta, l'elenco dei blocchi e delle componenti);
+   - `index.md`: la pagina del modulo (che cosa porta, l'elenco dei blocchi e delle componenti);
    - una pagina per **ogni blocco e ogni componente**, con il tipo come nome del file: `esempio.somma.md`, `esempio.contatore.md`. È la pagina che si apre con **F1** o con **Documentazione** sul blocco;
    - se serve, altre pagine con nomi come `come-iniziare.md` (`[a-z][a-z0-9-]{0,40}`).
 
@@ -1461,14 +1464,15 @@ Un **pacchetto** porta blocchi (e, se vuoi, Componenti UI per le finestre) a Log
    ```md
    # Somma tre
 
-   Somma due numeri e quelli che aggiungi. Vedi anche [Contatore](esempio.contatore) e [tutti i blocchi](logicstudio-esempio).
+   Somma due numeri e quelli che aggiungi. Vedi anche [Contatore](esempio.contatore) e [tutti i blocchi](esempio).
    ```
 
-   `[Contatore](esempio.contatore)` apre la pagina di un tipo, `[testo](logicstudio-esempio)` la pagina `index` di un pacchetto, `[testo](logicstudio-esempio/come-iniziare)` un'altra pagina, `[testo](ide/projects)` la guida dell'IDE; un indirizzo `https://…` si apre in una nuova scheda. Niente HTML e niente immagini. Una pagina può pesare al massimo 512 KB; se manca nella lingua di chi legge, si vede in inglese e poi in italiano. Il motore legge l'elenco delle pagine una volta per versione del pacchetto: se aggiungi una pagina, alza `version`. Il Markdown si disegna con [`markdown()`](api.md#sdkuimarkdownjs); formato e regole complete: [API → register()](api.md#scrivere-un-pacchetto-di-blocchi-e-componenti).
-7. Provalo. Metti il modulo in `config.json` (o installalo dall'AppStore) e riavvia il kernel: nel log compare `Logic Studio: pacchetto logicstudio-esempio 1.0.0 (2 blocchi, 1 componenti)`; un blocco scartato è segnalato lì, con il motivo. Nell'IDE i blocchi sono nella scheda **Blocchi**, le componenti nella scheda **Componenti** di una finestra; con **F1** su un blocco selezionato si apre la sua pagina della documentazione (o «Pagina non trovata», se l'hai dimenticata). Poi un test: un programma con i tuoi blocchi, `Prova`, e guarda i valori sui collegamenti.
-8. Per pubblicarlo, vale [Pubblicare un modulo del kernel come pacchetto](#pubblicare-un-modulo-del-kernel-come-pacchetto) (nel repository ufficiale, aggiungi `modules/logicstudio-esempio` al `catalog.json` dei plugin). Scrivi un `README.md` per l'AppStore e tieni `en` e `it` in tutte le etichette: i pacchetti di lingua traducono lilOS e l'SDK, non i pacchetti.
+   `[Contatore](esempio.contatore)` apre la pagina di un tipo, `[testo](esempio)` la pagina `index` di un modulo, `[testo](esempio/come-iniziare)` un'altra pagina, `[testo](ide/projects)` la guida dell'IDE; un indirizzo `https://…` si apre in una nuova scheda. Niente HTML e niente immagini. Una pagina può pesare al massimo 512 KB; se manca nella lingua di chi legge, si vede in inglese e poi in italiano. Il motore legge l'elenco delle pagine una volta per versione del modulo: se aggiungi una pagina, alza `version`. Il Markdown si disegna con [`markdown()`](api.md#sdkuimarkdownjs). Nei testi di Logic Studio i collegamenti tra le porte sono «collegamenti» (in inglese «links»), mai «fili».
+7. Se il modulo usa librerie npm (un driver, per esempio), mettile in un `package.json` con il suo `package-lock.json` nella cartella del modulo e lancia `npm run credits`: scrive `credits.json` (le librerie con licenza e copyright), che la build copia nell'`lsmodule.json` e che Logic Studio mostra in **Pannello di controllo → Logic Studio → Riconoscimenti**. `npm run check:credits` (e la build) si fermano se `credits.json` non è aggiornato. Un modulo senza un `package.json` con dipendenze non ha bisogno di `credits.json`.
+8. Provalo. Aggiungi il nome del modulo a `plugins/logicstudio-modules/catalog.json` (`modules`), costruiscilo con `npm run build -- lsmodule/esempio` (`plugins/scripts/build.mjs`, `buildLsModule`: impacchetta e minimizza ogni `.js` della cartella, copia il resto e scrive `types`, `blockCount`, `componentCount` e `credits` nel manifesto, in `plugins/build/logicstudio-modules/esempio/`) e mettilo in una fonte: la cartella `logicstudio-modules/` del repository ufficiale (lo fa `npm run publish:repo -- <repository> lsmodule/esempio`) o un tuo repository git con la stessa forma (`catalog.json` e una cartella per modulo, con tag `vX.Y.Z`). Nel Marketplace di Logic Studio aggiungi la fonte (se non è quella di GexyLab) e installa il modulo; nel log del kernel compare `Logic Studio: modulo esempio 1.0.0 installato`, un blocco scartato è segnalato lì con il motivo. Nell'IDE i blocchi sono nella finestra dei blocchi, le componenti in quella delle componenti di una finestra; con **F1** su un blocco selezionato si apre la sua pagina (o «Pagina non trovata», se l'hai dimenticata). Poi un test: un programma con i tuoi blocchi, `Prova`, e guarda i valori sui collegamenti.
+9. Per pubblicarlo nel repository ufficiale (solo lì: i moduli di Logic Studio non vanno nel repository community), vale lo stesso giro di build, changelog e tag di [Pubblicare un modulo del kernel come pacchetto](#pubblicare-un-modulo-del-kernel-come-pacchetto) (con `npm run publish:repo -- <repository> lsmodule/esempio`); scrivi un `README.md` e tieni `en` e `it` in tutte le etichette: i pacchetti di lingua traducono lilOS e l'SDK, non i moduli.
 
-**Da sapere.** Un blocco che usa `node:fs`, `fetch` o altro per conto suo salta le regole dell'utente (permessi, quote, rete): il codice dei blocchi non è isolato perché lo installa un amministratore, quindi tocca a chi lo scrive. Un pacchetto che arriva dopo che il thread di un utente è partito è visto dai programmi che partono dopo (il motore rilegge i blocchi a ogni avvio di programma se i pacchetti sono cambiati), ma una versione nuova di un blocco già caricato la vede solo il thread successivo. Un programma attivo che usa un blocco di un pacchetto che manca resta in attesa (`waiting`) e riparte quando il pacchetto si registra.
+**Da sapere.** Un blocco che usa `node:fs`, `fetch` o altro per conto suo salta le regole dell'utente (permessi, quote, rete): il codice dei blocchi non è isolato perché lo installa un amministratore (o l'utente stesso, «per me»), quindi tocca a chi lo scrive. Un modulo che arriva dopo che il thread di un utente è partito è visto dai programmi che partono dopo (il motore rilegge i blocchi a ogni avvio di programma se i moduli sono cambiati), ma una versione nuova di un blocco già caricato la vede solo il thread successivo; un programma attivo la prende quando riparte («Riavvia ora» nella Home dell'IDE). Un programma attivo che usa un blocco di un modulo che manca resta in attesa (`waiting`) e riparte quando il modulo si registra. Un progetto che usa blocchi di moduli che l'utente non ha, quando lo apre, riceve la finestra «Moduli mancanti per questo progetto», che propone di installarli.
 
 ## Far dipendere un'app da un modulo del kernel
 

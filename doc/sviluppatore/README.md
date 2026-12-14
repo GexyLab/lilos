@@ -136,14 +136,11 @@ sdk/                    @lilos/sdk (vedi sdk/README.md)
     automation.js       automazioni: catalogo delle azioni, registrazione dei passi e gestori per rifarli
     schedule.js         pianificazione: operazioni a una data e ora o ripetute, fatte dal kernel (client delle rotte /api/schedule…); `schedule.rules` e `describe`
     scheduleRules.js    le regole della pianificazione: controllo, volte, fusi e ora legale, cron, parole, RRULE; importa solo `strings.js` per i suoi testi (gira anche nel kernel)
-    logic.js            Logic Studio: client del motore (`logic`, `LiveProgram`): programmi, console, Componenti UI dei pacchetti, quote
-    logicModel.js       i documenti di Logic Studio (`LogicSchema`, `LogicWindow`, `LogicProject`), `portsOf`, `typesMatch`
     db.js               contenuto dei file: dal kernel, con una copia in IndexedDB (interno)
     fileTypes.js        nome ed estensione; tipo, colore ed etichetta dall'estensione
   ui/                   componenti riutilizzabili
     icons.js            simboli SVG e logo
     charts.js           grafici in SVG senza dipendenze (`chart`); le parti in `charts/` (dati, scale, tipi, esportazione)
-    logic/              Logic Studio: `LogicCanvas` (lo schema), `LogicConsole.js` (console e domande), `LogicUI.js` (le finestre dei progetti), `format.js`
     ContextMenu.js      menu a comparsa
     toast.js            vecchio nome di una notifica da lilOS (`notifications.send`)
     avatar.js           iniziali dell'utente
@@ -247,6 +244,7 @@ src/
     registry.js         elenco delle app installate (nessuna è integrata), quali sono visibili nel workspace attuale, launch()
     launcher.js         da app:launch a finestre: carica l'app e la apre (una finestra per app e punto d'ingresso)
     entrypoints.js      punti d'ingresso delle app: callEntrypoint, connectEntrypoint, entrypointsOf
+    controlPanels.js    le schede che le app di sistema aggiungono al Pannello di controllo (contributes.controlPanel): controlPanels, loadControlPanel
     startup.js          app che si aprono da sole all'ingresso (eventi system:ready e user:login)
     services.js         client dei servizi delle app nel kernel (services) e connectServices(): avvisi dei servizi
     appProperties.js    finestra "Proprietà…" di un'app: schede Generale, Permessi, Sicurezza
@@ -304,8 +302,6 @@ src/
     library.js          l'elenco dei file .automata: voce Automazioni nel menu dei file, scorciatoie, avvio
     apps.js             le azioni dichiarate dalle app (contributes.automation) nel catalogo
   schedule/
-  logic/
-    host.js             `logicHost`: apre le finestre e le console dei progetti di Logic Studio in esecuzione, la scheda Progetti del menu applicazioni, `runApp` per le app fatte da un progetto
     runner.js           connectSchedule(): le corse della Pianificazione che girano nel browser (aprire app e file, automazioni) e la finestra Operazioni in attesa
   host/                 desktop.js: lilOS dentro il programma lilOS (numero sull'icona, notifiche del sistema, scelta dei dispositivi, link lilos://, chiavette USB in Rete); non fa niente in un browser
   taskbar/
@@ -393,7 +389,7 @@ Durante un trascinamento lo spostamento dello schermo va diviso per lo zoom: `mo
 
 Il canvas ascolta `pointerdown` **in fase di cattura**. Avvia uno spostamento della vista, e blocca l'evento, quando:
 
-- si preme il tasto centrale ovunque, tranne sugli elementi con `data-pan="native"` (o loro discendenti), che tengono il tasto centrale per sé (lilOS 1.38.2: la tela `LogicCanvas` dell'SDK e la finestra di Logic Studio);
+- si preme il tasto centrale ovunque, tranne sugli elementi con `data-pan="native"` (o loro discendenti), che tengono il tasto centrale per sé (lilOS 1.38.2: la tela `LogicCanvas` e la finestra di Logic Studio, che dalla 1.69.0 sono dell'app);
 - è premuto Spazio;
 - su uno schermo touch, un dito si appoggia su un punto vuoto.
 
@@ -462,12 +458,12 @@ L'app **Pianificazione** (`plugins/src/scheduler`) è la finestra; l'SDK ha `sch
 
 ### Logic Studio
 
-Programmi fatti di blocchi collegati tra loro, che girano nel kernel anche a lilOS chiuso ([D88](../interna/decisioni.md#d88-logic-studio-motore-pacchetti-ide-finestre-dei-progetti), lilOS 1.37.0).
+Programmi fatti di blocchi collegati tra loro, che girano nel kernel anche a lilOS chiuso ([D88](../interna/decisioni.md#d88-logic-studio-motore-pacchetti-ide-finestre-dei-progetti), lilOS 1.37.0). **Dalla 1.69.0 lilOS è staccato da Logic Studio** ([D110](../interna/decisioni.md#d110-lilos-staccato-da-logic-studio-moduli-e-marketplace-di-logic-studio)): lilOS non ne conosce né il codice né i formati, e l'SDK non esporta più niente di Logic Studio (restano i grafici, `ui/charts.js`). Logic Studio andrà in un repository privato, GexyLab/LogicStudio4Lilos; la sua build sta nel repository ufficiale.
 
-- **Il motore** è il modulo `logicstudio-engine` (`plugins/modules/logicstudio-engine/`, servizio `logicstudio`): `index.js` (API HTTP e WebSocket), `worker.js` (un `worker_thread` per utente) e `lib/` (`runtime.js` il flusso dei dati, `supervisor.js` programmi, worker e quote, `project.js` il controllo dei documenti, `registry.js` i pacchetti, `consoles.js`, `limits.js`, `logs.js`). Il thread principale è il *broker*: esegue come l'utente tutto ciò che un blocco chiede al kernel.
-- **I pacchetti** sono altri moduli (`logicstudio-core`, `-collections`, `-lilos`, `-net` con i blocchi; `-ui`, `-charts` con le componenti) che si registrano con `ctx.service('logicstudio').register(...)`. Ricetta: [Scrivere un pacchetto di blocchi per Logic Studio](ricette.md#scrivere-un-pacchetto-di-blocchi-per-logic-studio); contratti: [API → Logic Studio](api.md#logic-studio-il-motore-e-i-pacchetti).
-- **L'IDE** è l'app `logicstudio` (`plugins/src/logicstudio/`): `LogicStudioApp.js` (finestra, schede, barra), `workspace.js` (il progetto aperto), `schemaEditor.js`, `windowEditor.js`, `projectMap.js`, `inspector.js` (le proprietà: le porte si aggiungono solo lì), `fields.js` (i campi delle impostazioni, anche `textarea` e `color`), `bottom.js` (console e problemi), `run.js` (Prova e Attiva), `options.js` (le opzioni del progetto), `settings.js` (la finestra **Impostazioni di Logic Studio**: il mio uso, pacchetti, blocchi e componenti, pannelli; prima dell'IDE 1.21.0 era una scheda del Pannello di controllo). Le schede degli amministratori (limiti, quote, programmi in esecuzione, hardware) sono nel Pannello di controllo, `plugins/src/settings/logicstudio.js` (dal Pannello di controllo 1.27.0; dall'IDE 1.21.0 alla 1.25.x erano nella finestra), `createApp.js`, `home.js`.
-- **Nell'SDK**: il client e i documenti (`core/logic.js`, `core/logicModel.js`), il disegno (`ui/logic/`) e i grafici (`ui/charts.js`), tutti riusabili da altre app ([API](api.md#sdkcorelogicjs-e-sdkcorelogicmodeljs-logic-studio)). **In lilOS**, `src/logic/host.js` apre le finestre dei progetti senza l'IDE.
+- **Il motore** è il modulo del kernel `logicstudio-engine` (`plugins/modules/logicstudio-engine/`, servizio `logicstudio`, 2.0.0): `index.js` (API HTTP e WebSocket, Marketplace), `worker.js` (un `worker_thread` per utente), `cli.js` (il comando `lilos logic`, registrato nel servizio `terminal-cli`) e `lib/` (`runtime.js` il flusso dei dati, `supervisor.js` programmi, worker e quote, `project.js` il controllo dei documenti, `registry.js` i blocchi e le componenti registrati, `modules.js` i moduli installati, `sources.js` le fonti, `lsmodule.js` il manifesto dei moduli, `consoles.js`, `limits.js`, `logs.js`, `secrets.js`, `settings.js`). Il thread principale è il *broker*: esegue come l'utente tutto ciò che un blocco chiede al kernel.
+- **I moduli** di blocchi e componenti non sono più moduli del kernel: sono cartelle `plugins/logicstudio-modules/<nome>/` (`lsmodule.json`, `blocks.js`, `components.js`, `docs/`, `server.js`, `credits.json`), con il nome corto (`core`, `charts`, `db`…). Li costruisce `scripts/build.mjs` (`buildLsModule`) in `build/logicstudio-modules/` e li pubblica `publish:repo` nella cartella `logicstudio-modules/` del repository ufficiale, che **solo il motore legge** (non è nel catalogo dell'AppStore); il motore li installa da sé, dal Marketplace, «per me» o «per tutti». Ricetta: [Scrivere un modulo di Logic Studio](ricette.md#scrivere-un-modulo-di-logic-studio); contratti: [API → Logic Studio](api.md#logic-studio-il-motore-e-i-moduli).
+- **L'app** è `logicstudio` (`plugins/src/logicstudio/`): `LogicStudioApp.js` (finestra, schede, barra), `workspace.js` (il progetto aperto), `schemaEditor.js`, `windowEditor.js`, `projectMap.js`, `inspector.js` (le proprietà: le porte si aggiungono solo lì), `fields.js` (i campi delle impostazioni, anche `textarea` e `color`), `bottom.js` (console e problemi), `run.js` (Prova e Attiva), `options.js` (le opzioni del progetto), `settings.js` (la finestra **Impostazioni di Logic Studio**: il mio uso, moduli, blocchi e componenti, pannelli), `market.js` (il Marketplace), `panel.js` (la scheda di Logic Studio nel Pannello di controllo: limiti, quote, programmi in esecuzione, hardware, moduli, riconoscimenti; solo amministratori), `createApp.js`, `home.js`. Il suo codice «da libreria» sta in `lib/`: `engine.js` (il client del motore, `logic`), `model.js` (gli schemi, le finestre, i progetti), `host.js` (`programWindows`: le finestre e le console dei programmi in esecuzione, e `runApp` per le app fatte da un progetto) e `ui/` (`LogicCanvas`, `LogicConsole`, `LogicUI`, `format`, `shapes`, `logic.css`). Non è API: era nell'SDK fino alla 0.52.x.
+- **Nel sistema** restano solo le estensioni generiche che servono a Logic Studio e a chiunque altro: la scheda nel Pannello di controllo (`contributes.controlPanel`, punto d'ingresso `panel`), le opzioni `group` e `maximized` di `openWindow` e il servizio `terminal-cli`, vedi [API](api.md).
 - **Formati**: `lilos-lsproj/1`, `lilos-lsch/1`, `lilos-lsui/1`, `lilos-lsapp/1` (JSON).
 
 ### Le app di sistema e il repository ufficiale
@@ -483,6 +479,7 @@ I sorgenti di File Manager, Editor, Pannello di controllo, AppStore, Pianificazi
 1. Modifica `plugins/src/<app>/`. Ogni app ha un `app.json` (il modello del manifesto), un `locales.json` (le traduzioni) e un `README.md` (il testo che l'AppStore mostra nei dettagli del pacchetto). Il codice condiviso è in `plugins/src/shared/`: `FindBar`, `TabBar`, `fieldsForm`, `paramsForm`, `kvTable` (tabella di righe nome e valore che l'utente modifica, con le stringhe `shared.kv.*`; la usa NetTest), `highlight.js` e `highlight.css` (l'evidenziatore di sintassi, già dell'Editor, ora anche di NetTest), `inlineRename`, `trustPrompt`, `preview` e altri.
 2. `npm install` (una volta, in `plugins/`), poi `npm run build` (o `npm run build -- editor` per una sola app; `app/scheduler` o `module/scheduler` quando un nome è sia di un'app sia di un modulo). Il build scrive in `plugins/build/` (ignorato da git): `build/apps/<id>/` con `lilos.json` (gli hash di ogni file), `dist/`, `locales.json` e `README.md`. Le app sono già minificate, in un solo `dist/index.js` tranne ciò che si carica a richiesta (worker, wasm, grammatiche dell'Editor). `--no-minify` lascia il codice leggibile.
 3. **I moduli del kernel** (`plugins/modules/<nome>/`) si costruiscono con lo stesso comando in `build/modules/<nome>/`: il codice (`index.js` e ciò che importa, per esempio `lib/`) è unito e minificato in `index.js`; un `.js` in cima non raggiunto (il `runner.js` di `services-isolate`, avviato come processo a sé) è unito a parte; gli altri file (`module.json`, `README.md`, `package.json`, `package-lock.json`, `schema.sql`, `LICENSE`…) sono copiati così come sono. I pacchetti npm e quelli `node:` restano `import`: il kernel fa `npm ci`. `--no-merge` lascia il modulo com'è.
+   **I moduli di Logic Studio** (`plugins/logicstudio-modules/<nome>/`, con `lsmodule.json` invece di `module.json`) si costruiscono con `npm run build -- lsmodule/<nome>` in `build/logicstudio-modules/<nome>/` (`buildLsModule`): ogni `.js` in cima (`blocks.js`, `components.js`, `server.js`, un worker) è unito e minificato a parte con ciò che importa, il resto (`docs/`, `README.md`, `package.json`…) è copiato, e il manifesto riceve `types`, `blockCount`, `componentCount` e `credits` (dal `credits.json` del modulo, `npm run credits`). Non sono moduli del kernel: vanno solo nel repository ufficiale, nella cartella `logicstudio-modules/`, e li legge solo il motore di Logic Studio ([Logic Studio](#logic-studio)).
 4. Per rilasciare: alza `version` in `plugins/src/<app>/app.json` (o in `plugins/modules/<nome>/module.json`), fai commit su `development` e metti il tag annotato `app/<id>/vX.Y.Z` (o `module/<nome>/vX.Y.Z`).
 5. Per **pubblicare**, in `plugins/`: `npm run publish:repo -- <copia del repository ufficiale>`. Senza nomi pubblica ciò che ha una versione diversa da quella del repository (o che manca); con i nomi solo quelli. Copia `build/apps` e `build/modules`, aggiorna `catalog.json` e stampa «vecchia → nuova» versione, da mettere nelle note di rilascio. Commit, push e tag del repository di destinazione si fanno a mano. Passaggi completi: [processo](../interna/processo.md#rilascio).
 

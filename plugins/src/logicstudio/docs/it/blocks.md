@@ -1,6 +1,6 @@
 # Come funziona un blocco
 
-Questa è la pagina di riferimento su **come gira un blocco**. Vale per tutti i blocchi di tutti i pacchetti: le pagine dei singoli blocchi dicono solo cosa fa ognuno.
+Questa è la pagina di riferimento su **come gira un blocco**. Vale per tutti i blocchi di tutti i moduli: le pagine dei singoli blocchi dicono solo cosa fa ognuno.
 
 In breve: i valori arrivano sugli **ingressi**; quando arriva un valore su un ingresso che **lo avvia**, il blocco lavora con **l'ultimo valore di ogni ingresso** e manda i risultati dalle **uscite** lungo i collegamenti.
 
@@ -53,7 +53,7 @@ Quando un programma parte (prova, programma attivo o app), il motore:
 
 1. chiama la partenza di ogni blocco che ne ha una, nell'ordine dei blocchi nel file: per esempio **Costante · Variabile** con niente collegato a **invia** manda il suo valore, **All'avvio** manda un impulso, **Intervallo** con **Parte da solo** accende il suo orologio, **Incrementa** e **Decrementa** si mettono al valore **Parte da**;
 2. dà a ogni ingresso il suo **valore iniziale**;
-3. avvia i blocchi che girano in continuazione (se un pacchetto ne ha).
+3. avvia i blocchi che girano in continuazione (se un modulo ne ha).
 
 I valori mandati in questa fase arrivano ai blocchi solo quando tutti hanno fatto la loro partenza: un blocco non lavora mai prima della sua partenza (per esempio un **Incrementa** non conta prima di essersi messo a **Parte da**). Poi viaggiano come tutti gli altri: un blocco che riceve due valori all'avvio lavora due volte.
 

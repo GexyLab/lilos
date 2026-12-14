@@ -54,7 +54,8 @@
   "signature": "Манифест: недопустимая подпись",
   "tooLarge": "Манифест: слишком большой",
   "entry.shape": "Манифест: точка входа {entry}: недопустимое имя или структура",
-  "entry.kind": "Манифест: точка входа {entry}: kind должен быть \"window\", \"background\" или \"service\"",
+  "entry.kind": "Манифест: точка входа {entry}: kind должен быть \"window\", \"background\", \"service\" или \"panel\"",
+  "entry.panelSystem": "Манифест: точка входа {entry}: панель есть только у системных приложений",
   "entry.file": "Манифест: точка входа {entry}: файла нет в пакете или он не .js",
   "entry.label": "Манифест: точка входа {entry}: недопустимый label",
   "entry.window": "Манифест: точка входа {entry}: недопустимый размер окна",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: недопустимый reason",
   "moduleDep.modulesOnly": "module.json: dependencies: модуль зависит только от модулей",
   "fileMissing": "Отсутствует файл {path}",
-  "fileHash": "Файл {path} отличается от указанного в манифесте (хеш)"
+  "fileHash": "Файл {path} отличается от указанного в манифесте (хеш)",
+  "controlPanel": "Манифест: недопустимый controlPanel ({ entry: точка входа вида \"panel\", admin?: true })"
 }

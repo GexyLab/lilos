@@ -102,7 +102,7 @@ Collapsing or opening a group does not change how the program runs: it is only t
 
 ## A thread of its own
 
-Right click → **Run in a thread of its own**, or the box in the Properties. The engine runs the blocks of the group in a **thread of their own**, apart from the rest of the program: a slow block or a long calculation of the group does not slow down the other blocks. The values that cross the edge of the group pass between the two threads; consoles, windows, package actions and live values work as always.
+Right click → **Run in a thread of its own**, or the box in the Properties. The engine runs the blocks of the group in a **thread of their own**, apart from the rest of the program: a slow block or a long calculation of the group does not slow down the other blocks. The values that cross the edge of the group pass between the two threads; consoles, windows, module actions and live values work as always.
 
 Rules and limits:
 

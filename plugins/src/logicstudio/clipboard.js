@@ -1,4 +1,5 @@
-import { Emitter, LOGIC_FORMATS } from '@lilos/sdk';
+import { Emitter } from '@lilos/sdk';
+import { LOGIC_FORMATS } from './lib/model.js';
 
 /**
  * The clipboard of Logic Studio: one for every IDE window of the page, so what is copied in a

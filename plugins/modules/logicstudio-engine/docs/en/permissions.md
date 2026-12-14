@@ -56,17 +56,17 @@ Blocks do not touch anything by themselves. They run in your worker, which does 
 
 - with your permissions on files: what you cannot open, the program does not open;
 - within your quotas: the space of your home, the sizes of files, the network requests per minute;
-- with the rules of the package that provides that block.
+- with the rules of the module that provides that block.
 
 For example:
 
 | Blocks | What they can do, and what not |
 |---|---|
-| [lilOS blocks](logicstudio-lilos) | Only the files of **your home** (`~/…`). Never the `.config` folder, never the files whose content is protected by an app (like FileCrypt). At most 5 MB read or written at a time |
-| [HTTP request (fetch)](net.request) | Only public internet addresses. This computer and the local network only if an administrator allows it in the settings of the `logicstudio-net` module. Each request counts in your network quota |
+| [lilOS blocks](lilos) | Only the files of **your home** (`~/…`). Never the `.config` folder, never the files whose content is protected by an app (like FileCrypt). At most 5 MB read or written at a time |
+| [HTTP request (fetch)](net.request) | Only public internet addresses. This computer and the local network only if an administrator allows it in the settings of the `net` module. Each request counts in your network quota |
 | [Notify](lilos.notify) | Only to you, on behalf of the program |
 | [Emit (event to lilOS)](lilos.event) | Only to your lilOS pages |
-| [Hardware](logicstudio-hardware) | The devices of the **computer that runs lilOS** (serial ports, USB, HID, webcams, audio, MIDI, system information, printers, GPIO and I²C), not those of the computer you look at lilOS from in the browser. Only if the **class** of the device is allowed to you (see below) |
+| [Hardware](hardware) | The devices of the **computer that runs lilOS** (serial ports, USB, HID, webcams, audio, MIDI, system information, printers, GPIO and I²C), not those of the computer you look at lilOS from in the browser. Only if the **class** of the device is allowed to you (see below) |
 
 ### The permissions of the hardware
 
@@ -77,11 +77,11 @@ The Hardware blocks have one permission for each class of devices: `serial`, `us
 
 Without the permission the block comes out of the **Exception** port with «Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware)» (the message is always in Italian). If the permission is taken away while a device is open, the device closes at the next read. An open device belongs to **one program at a time** (and to one user): another program does not see it. Each user can open at most 16.
 
-In the same tab, **Found on this computer** says which libraries of the package and which programs of the system (like `ffmpeg`) are there; **Look again** looks for them once more. The permissions are kept in the data of the `logicstudio-hardware` module.
+In the same tab, **Found on this computer** says which libraries of the module and which programs of the system (like `ffmpeg`) are there; **Look again** looks for them once more. The permissions are kept in the data of the `hardware` module.
 
 An active program works as you **even when you have not signed in**: with lilOS closed, after you signed out, after a restart. The engine remembers who you were when you activated it. If you no longer want it to work in your name, stop it.
 
-> The code of the blocks is not locked in a cage: packages are installed by an administrator, and a badly written package could do more than it says. Install only packages you trust. See [Writing a package](logicstudio-engine/packages).
+> The code of the blocks is not locked in a cage: modules are installed by an administrator (or by a user, for themselves, from the Marketplace), and a badly written module could do more than it says. Install only modules you trust. See [Writing a module](logicstudio-engine/modules).
 
 ## The apps
 
@@ -127,7 +127,7 @@ Before starting it, lilOS looks at the blocks of the project. If there are block
 | the network ([HTTP request (fetch)](net.request)) | make requests on the internet |
 | notifications ([Notify](lilos.notify)) | send you notifications |
 | events ([Emit (event to lilOS)](lilos.event)) | send events to lilOS |
-| the [Hardware](logicstudio-hardware) blocks | use the hardware of the computer that runs lilOS (serial ports, USB, webcam, audio…) |
+| the [Hardware](hardware) blocks | use the hardware of the computer that runs lilOS (serial ports, USB, webcam, audio…) |
 
 …it opens a window with the list, the folder the app comes from and the buttons **Run** and **Cancel**. Run the app only if you trust whoever made it.
 
@@ -157,4 +157,4 @@ Marta's active program «Serra» asks in the console «Accendo l'irrigazione?» 
 - [Limits and quotas](logicstudio-engine/limits)
 - [Programs](logicstudio-engine/programs)
 - [Make app](ide/create-app)
-- [lilOS blocks](logicstudio-lilos) and [Network blocks](logicstudio-net)
+- [lilOS blocks](lilos) and [Network blocks](net)

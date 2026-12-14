@@ -54,7 +54,8 @@
   "signature": "البيان: توقيع غير صالح",
   "tooLarge": "البيان: كبير جدًا",
   "entry.shape": "البيان: نقطة الدخول {entry}: الاسم أو الشكل غير صالح",
-  "entry.kind": "البيان: نقطة الدخول {entry}: يجب أن تكون قيمة kind \"window\" أو \"background\" أو \"service\"",
+  "entry.kind": "البيان: نقطة الدخول {entry}: يجب أن تكون قيمة kind \"window\" أو \"background\" أو \"service\" أو \"panel\"",
+  "entry.panelSystem": "البيان: نقطة الدخول {entry}: لوحة فقط لتطبيقات النظام",
   "entry.file": "البيان: نقطة الدخول {entry}: الملف ليس في الحزمة أو ليس .js",
   "entry.label": "البيان: نقطة الدخول {entry}: التسمية غير صالحة",
   "entry.window": "البيان: نقطة الدخول {entry}: حجم النافذة غير صالح",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: قيمة reason غير صالحة",
   "moduleDep.modulesOnly": "module.json: dependencies: الوحدة تعتمد على وحدات فقط",
   "fileMissing": "الملف {path} مفقود",
-  "fileHash": "الملف {path} يختلف عن الملف الموجود في البيان (hash)"
+  "fileHash": "الملف {path} يختلف عن الملف الموجود في البيان (hash)",
+  "controlPanel": "البيان: controlPanel غير صالح ({ entry: نقطة دخول من النوع \"panel\"، admin?: true })"
 }

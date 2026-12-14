@@ -38,18 +38,18 @@ I blocchi della categoria **Disegno**, [Testo · Commento](core.drawText) e [For
 
 ## Mettere i blocchi
 
-La scheda **Blocchi** a sinistra elenca i blocchi dei pacchetti installati, divisi per categoria, in ordine alfabetico. Passando il mouse su un blocco vedi il suo tipo e il pacchetto (per esempio `core.add · logicstudio-core 1.0.0`).
+La scheda **Blocchi** a sinistra elenca i blocchi dei moduli installati, divisi per categoria, in ordine alfabetico. Passando il mouse su un blocco vedi il suo tipo e il modulo (per esempio `core.add · core 1.0.0`).
 
 - **Cerca…** in alto filtra per nome o per tipo (`somma`, `core.add`, `add`). Se non trova niente: **Non c'è niente**.
 - **Un clic sul nome di una categoria** la comprime (▸) o la espande di nuovo (▾); accanto c'è quanti blocchi ha. Le categorie compresse restano tali anche alla prossima apertura. **Tasto destro** sul nome: **Comprimi** / **Espandi**, **Comprimi tutte**, **Espandi tutte**. Mentre cerchi, le categorie con risultati sono tutte aperte: quelle che comprimi lì tornano aperte quando cambi la ricerca.
-- Le categorie con **molti blocchi** sono divise in **sottocategorie**, con un titolo più piccolo: per esempio **Segnali** in Generazione, Frequenza, Filtri…, **Database** in Database SQL, MongoDB, Redis, InfluxDB ed Elasticsearch, **Geometria** in piano, solidi e spazio. Anche una sottocategoria si comprime e si espande con un clic sul titolo, e resta così alla prossima apertura; **tasto destro** sul titolo: **Comprimi** / **Espandi**, **Comprimi i gruppi di questa categoria**, **Espandi i gruppi di questa categoria**. I blocchi di un pacchetto che non dice la sottocategoria vanno in **Altri**, in fondo. Durante una ricerca si vedono solo le sottocategorie con risultati.
+- Le categorie con **molti blocchi** sono divise in **sottocategorie**, con un titolo più piccolo: per esempio **Segnali** in Generazione, Frequenza, Filtri…, **Database** in Database SQL, MongoDB, Redis, InfluxDB ed Elasticsearch, **Geometria** in piano, solidi e spazio. Anche una sottocategoria si comprime e si espande con un clic sul titolo, e resta così alla prossima apertura; **tasto destro** sul titolo: **Comprimi** / **Espandi**, **Comprimi i gruppi di questa categoria**, **Espandi i gruppi di questa categoria**. I blocchi di un modulo che non dice la sottocategoria vanno in **Altri**, in fondo. Durante una ricerca si vedono solo le sottocategorie con risultati.
 - **Un clic** su un blocco lo mette al centro della vista e lo seleziona. Clic ripetuti mettono i blocchi uno un po' più in basso a destra dell'altro, mai uno sopra l'altro.
 - **Trascinando** il blocco sul foglio lo metti dove lo lasci.
 - I blocchi della palette sono spenti quando la scheda aperta non è uno schema (Home, Mappa).
 - L'oggetto di una componente non è nella palette: si crea dalla finestra (vedi [L'oggetto di una componente](ide/components)).
-- I blocchi **obsoleti** non sono nella palette: un pacchetto li tiene perché gli schemi salvati che li usano continuino a funzionare, ma li ha sostituiti con altri blocchi. Se uno schema ne ha uno, le sue **Proprietà** mostrano l'avviso **Blocco obsoleto** e dicono cosa usare al suo posto (per esempio [Cast (converti tipo)](core.convert) è sostituito dai cinque blocchi Cast, uno per conversione).
+- I blocchi **obsoleti** non sono nella palette: un modulo li tiene perché gli schemi salvati che li usano continuino a funzionare, ma li ha sostituiti con altri blocchi. Se uno schema ne ha uno, le sue **Proprietà** mostrano l'avviso **Blocco obsoleto** e dicono cosa usare al suo posto (per esempio [Cast (converti tipo)](core.convert) è sostituito dai cinque blocchi Cast, uno per conversione).
 
-Un blocco nuovo ha le impostazioni di serie del suo pacchetto e un id fatto dal suo tipo e da un numero (`add1`, `value2`, `consolewrite1`).
+Un blocco nuovo ha le impostazioni di serie del suo modulo e un id fatto dal suo tipo e da un numero (`add1`, `value2`, `consolewrite1`).
 
 ### I blocchi in una finestra, come icone
 
@@ -176,7 +176,7 @@ Il pannello a destra mostra quello che hai selezionato.
 
 Dall'alto:
 
-1. **La testa**: icona e nome del blocco, e la sua descrizione se il pacchetto ne ha una.
+1. **La testa**: icona e nome del blocco, e la sua descrizione se il modulo ne ha una.
 2. **Etichetta**: un nome tuo, al massimo 80 caratteri; vuoto vuol dire il nome del blocco. Non c'è per le porte di schema (il loro titolo è il nome della porta) né per l'oggetto di una componente (puoi comunque usare **Etichetta…** dal menu).
 3. **Componente UI**: solo per l'oggetto di una componente (**Finestra** e **Componente**). Vedi [L'oggetto di una componente](ide/components).
 4. **Impostazioni**: quelle del blocco. Alcune compaiono solo con certe scelte (per esempio **Raggio degli angoli** di **Forma** solo con **Rettangolo arrotondato**). I tipi di controllo:
@@ -199,7 +199,7 @@ Dall'alto:
    - l'ingresso di un'impostazione collegata ha **Scollega**, e il suo **lo avvia** è spento di serie;
    - sotto ogni ingresso: **lo avvia** e il campo **iniziale** (non c'è per gli ingressi di tipo impulso). Vedi [Come funziona un blocco](ide/blocks);
    - **Aggiungi ingresso** / **Aggiungi uscita** e **Aggiunte: 2 di 16**, solo per i blocchi che lo permettono.
-7. **Blocco**: tipo, versione e pacchetto, per esempio `core.add v1 · logicstudio-core 1.0.0`.
+7. **Blocco**: tipo, versione e modulo, per esempio `core.add v1 · core 1.0.0`.
 
 Le porte si aggiungono e si tolgono **solo qui**, mai sul blocco. Togliere una porta collegata chiede **Togliere la porta «c»?** — «Ha 2 collegamenti, che vengono tolti. Ctrl+Z li rimette.»
 
@@ -216,11 +216,11 @@ Il campo **iniziale** legge quello che scrivi come JSON, e se non è JSON lo tie
 | `{"nome": "Ada"}` | un oggetto |
 | (vuoto) | nessun valore iniziale |
 
-## Blocchi di pacchetti che non ci sono
+## Blocchi di moduli che non ci sono
 
-Un blocco il cui pacchetto non è installato resta nello schema ma è **tratteggiato**, senza porte, con il suo tipo come titolo e **Manca il pacchetto** sotto. I suoi collegamenti restano nel file ma non si vedono. Le Proprietà dicono: «Questo blocco (net.request) viene da un pacchetto che non è installato. Installalo dall'AppStore, o togli il blocco.» con **Elimina il blocco**. Finché c'è, la prova non parte: nei Problemi compare «Il blocco … (net.request) viene da un pacchetto che non è installato».
+Un blocco il cui modulo non è installato resta nello schema ma è **tratteggiato**, senza porte, con il suo tipo come titolo e **Manca il modulo** sotto. I suoi collegamenti restano nel file ma non si vedono. Le Proprietà dicono: «Questo blocco (net.request) viene da un modulo che non è installato. Installalo dalil Marketplace, o togli il blocco.» con **Elimina il blocco**. Finché c'è, la prova non parte: nei Problemi compare «Il blocco … (net.request) viene da un modulo che non è installato».
 
-Quando il pacchetto viene installato, riapri l'IDE: il blocco torna normale con le sue impostazioni.
+Quando il modulo viene installato, riapri l'IDE: il blocco torna normale con le sue impostazioni.
 
 ## Porte di schema
 
@@ -295,5 +295,5 @@ Nello schema **display**:
 
 - [Collegamenti e tipi delle porte](ide/links)
 - [Come funziona un blocco](ide/blocks)
-- [Blocchi di base](logicstudio-core)
+- [Blocchi di base](core)
 - [Scorciatoie da tastiera](ide/shortcuts)

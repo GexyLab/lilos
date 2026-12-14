@@ -1,4 +1,5 @@
-import { fs, Emitter, notifications, LogicSchema, LogicProject, LOGIC_FORMATS, LOGIC_EXTENSIONS } from '@lilos/sdk';
+import { fs, Emitter, notifications } from '@lilos/sdk';
+import { LogicSchema, LogicProject, LOGIC_FORMATS, LOGIC_EXTENSIONS } from './lib/model.js';
 import { t } from './i18n.js';
 import { projectType } from './projectTypes.js';
 

@@ -1,4 +1,6 @@
-import { logic, messageBox, LogicConsoles, fs, storage } from '@lilos/sdk';
+import { messageBox, fs, storage } from '@lilos/sdk';
+import { logic } from './lib/engine.js';
+import { LogicConsoles } from './lib/ui/LogicConsole.js';
 import { t, i18n } from './i18n.js';
 
 /**

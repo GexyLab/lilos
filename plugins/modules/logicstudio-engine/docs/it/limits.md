@@ -13,7 +13,7 @@ Vedi i tuoi numeri in **Logic Studio → Impostazioni → Il mio uso** e nella H
 
 | Quota | Di serie | Si può mettere | Cosa conta |
 |---|---|---|---|
-| Programmi attivi | 10 | 0–1000 | I tuoi programmi attivi e le tue app in esecuzione (anche quelli che aspettano un pacchetto) |
+| Programmi attivi | 10 | 0–1000 | I tuoi programmi attivi e le tue app in esecuzione (anche quelli che aspettano un modulo) |
 | Prove insieme | 2 | 0–100 | Le tue prove in corso nello stesso momento |
 | CPU | 25 % | 1–100 | La parte di ogni secondo che i blocchi di un programma possono passare a lavorare. Vale per ogni programma, non per tutti i tuoi programmi insieme, e conta anche il tempo che un blocco passa ad aspettare (un file, la rete) |
 | Memoria | 128 MB | 16–8192 | La memoria del tuo worker, cioè di tutti i tuoi programmi insieme |
@@ -68,7 +68,7 @@ Con una quota di programmi attivi a 0, un utente non può attivare programmi né
 | Console per progetto | 10 | 1–50 |
 | Righe al secondo per console | 50 | 1–10000 |
 | Punti tenuti per serie dei grafici | 1000 | 10–100000 |
-| Campioni per segnale, al massimo (pacchetto [Segnali](logicstudio-signals)) | 65536 | 1024–1048576 |
+| Campioni per segnale, al massimo (modulo [Segnali](signals)) | 65536 | 1024–1048576 |
 
 ### Cosa succede quando superi un limite
 
@@ -141,7 +141,7 @@ Scheda **Quote**:
 | Cosa cambi | Da quando conta |
 |---|---|
 | Programmi attivi, prove, programmi attivi di tutti | Dal prossimo programma che parte (quelli già in esecuzione non si fermano) |
-| Blocchi, collegamenti, schemi, finestre, componenti, porte aggiunte, console | Dal prossimo programma che parte, **e** dal prossimo riavvio dei programmi attivi: un programma attivo che non ci sta più resta **Aspetta un pacchetto** con il messaggio del limite |
+| Blocchi, collegamenti, schemi, finestre, componenti, porte aggiunte, console | Dal prossimo programma che parte, **e** dal prossimo riavvio dei programmi attivi: un programma attivo che non ci sta più resta **Aspetta un modulo** con il messaggio del limite |
 | Esecuzioni in 10 secondi, tempo di un blocco, durata della prova, righe al secondo, CPU | Dal prossimo programma che parte |
 | Memoria di un utente | Dalla prossima volta che si apre il suo worker (cioè dopo che si sono fermati tutti i suoi programmi) |
 | Memoria per tutti | Dal prossimo worker che si apre |
@@ -158,7 +158,7 @@ Marta tiene sei progetti di domotica sempre accesi e ne vuole dieci in più. L'a
 
 Un progetto fa una [HTTP (fetch)](net.request) a un servizio che a volte impiega 45 secondi. Ci sono due tempi massimi, e vale il più corto:
 
-- quello della richiesta, nelle impostazioni del modulo `logicstudio-net` (**Tempo massimo di una richiesta**, 20 secondi di serie): dopo 20 secondi il blocco manda su **Exception** «Nessuna risposta da … in 20 secondi»;
+- quello della richiesta, nelle impostazioni del modulo `net` (**Tempo massimo di una richiesta**, 20 secondi di serie): dopo 20 secondi il blocco manda su **Exception** «Nessuna risposta da … in 20 secondi»;
 - quello di ogni blocco, qui (**Tempo massimo di un blocco**, 30 secondi di serie): «HTTP (fetch) ha impiegato più di 30 s».
 
 Per aspettare 45 secondi, l'amministratore porta il primo a 60 secondi (nelle impostazioni del modulo) e il secondo a 60 secondi (scheda **Limiti**); poi tu attivi di nuovo il progetto, perché il tempo di un blocco vale per i programmi che partono dopo. Oppure colleghi **Exception** a un blocco che riprova più tardi.

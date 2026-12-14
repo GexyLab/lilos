@@ -1,6 +1,6 @@
 # Logic Studio IDE
 
-`logicstudio` · app di lilOS · richiede lilOS 1.40.0 o successivo
+`logicstudio` · app di lilOS · richiede lilOS 1.69.0 o successivo
 
 Logic Studio serve a costruire piccoli programmi **senza scrivere codice**. Metti dei **blocchi** su un foglio (lo **schema**) e li **colleghi** tra loro: i valori passano lungo i collegamenti e ogni blocco ci fa qualcosa. Un blocco somma due numeri, uno aspetta un secondo, uno scrive una riga in una console, uno ti manda una notifica. Con le **finestre** (pulsanti, campi, indicatori, grafici) il programma ha anche un'interfaccia, e può diventare un'app.
 
@@ -20,7 +20,7 @@ L'IDE è il posto dove disegni e provi. Chi fa girare i programmi è il **motore
 | Console | Un posto dove il programma scrive righe e fa domande. |
 | Prova | Il progetto che gira per qualche minuto, così com'è negli editor. |
 | Programma attivo | Il progetto salvato che gira finché non lo fermi, anche a lilOS chiuso. |
-| Pacchetto | Un modulo del kernel che porta blocchi o componenti. |
+| Modulo | Porta blocchi o componenti; si installa dal **Marketplace** di Logic Studio. |
 
 ## Com'è fatta la finestra dell'IDE
 
@@ -34,7 +34,7 @@ L'IDE è il posto dove disegni e provi. Chi fa girare i programmi è il **motore
 │              ├────────────────────────────────────┤                  │
 │              │ ★ Principale │ + │ Problemi        │                  │  console e Problemi
 ├──────────────┴────────────────────────────────────┴──────────────────┤
-│ Logic Studio Engine · 7 pacchetti   Blocchi 4 / 200 …   Progetto Serra │  barra di stato
+│ Logic Studio Engine · 7 moduli      Blocchi 4 / 200 …   Progetto Serra │  barra di stato
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -54,7 +54,7 @@ L'IDE è il posto dove disegni e provi. Chi fa girare i programmi è il **motore
 - Dalla 1.28.0 le **Proprietà** aggiungono, rinominano e tolgono le porte aggiuntive delle componenti che le prevedono (le serie di **Tempo reale** e **Linee**, gli stati di **Gradini**), sia nell'editor della finestra sia sull'oggetto nello schema: vedi [L'oggetto di una componente](ide/components).
 - Dalla 1.29.0 blocchi e componenti si **tagliano, copiano e incollano** (Ctrl+X, Ctrl+C, Ctrl+V), anche tra progetti, e una parte di schema, uno schema, una finestra, una parte di finestra o un progetto intero si salvano come **template** da usare di nuovo (palette, **Parti da** in Nuovo progetto / Nuovo schema / Nuova finestra, **I miei template**): vedi [Template, taglia, copia e incolla](ide/templates).
 - **In basso** una scheda per ogni console del progetto e la scheda **Problemi**.
-- **In fondo** la barra di stato: se il motore risponde e quanti pacchetti ha, i numeri dell'editor aperto (blocchi e collegamenti, componenti, zoom), il tempo della prova in corso, il nome del progetto.
+- **In fondo** la barra di stato: se il motore risponde e quanti moduli ha, i numeri dell'editor aperto (blocchi e collegamenti, componenti, zoom), il tempo della prova in corso, il nome del progetto.
 
 I due pannelli laterali si allargano e si stringono trascinando la barra tra loro e il foglio (da 170 a 480 pixel; un doppio clic sulla barra li rimette come all'inizio). La larghezza resta per le volte successive.
 
@@ -72,46 +72,47 @@ I due pannelli laterali si allargano e si stringono trascinando la barra tra lor
 | [L'oggetto di una componente](ide/components) | Come uno schema parla con una componente di una finestra. |
 | [Console](ide/consoles) | Scrivere e chiedere; il pannello in basso; cosa fanno le console fuori dall'IDE. |
 | [Prova e programmi attivi](ide/run) | Provare, vedere i valori dal vivo, i Problemi, attivare, fermare, i limiti. |
+| [Marketplace e moduli](ide/marketplace) | Installare, aggiornare e togliere i moduli di blocchi e componenti, per te o per tutti; le fonti; i moduli mancanti di un progetto. |
 | [Fare un'app](ide/create-app) | **Crea app…**: un'app di lilOS fatta dal progetto. |
 | [Template, taglia, copia e incolla](ide/templates) | Gli appunti di blocchi e componenti; salvare, usare e gestire i template. |
 | [Formati dei file](ide/formats) | `.lsproj`, `.lsch`, `.lsui`, `.lsapp`, `.lstpl` in JSON, con esempi completi. |
 | [Scorciatoie da tastiera](ide/shortcuts) | Tutti i tasti dell'IDE in una pagina. |
 | [La documentazione](ide/docs) | Come si apre e si usa questa documentazione. |
 
-## I pacchetti
+## I moduli
 
-I blocchi e le componenti arrivano dai **pacchetti**, moduli del kernel che si installano dall'**AppStore → Kernel**. Il motore e i blocchi di base si installano da soli con l'IDE, perché l'IDE ne ha bisogno; gli altri li aggiunge un amministratore quando servono. Ogni pacchetto ha la sua pagina con l'elenco dei suoi blocchi o delle sue componenti.
+I blocchi e le componenti arrivano dai **moduli di Logic Studio**, che si installano dal [Marketplace](ide/marketplace) dell'IDE: ogni utente per sé, un amministratore anche per tutti. Il motore (`logicstudio-engine`) è l'unico modulo del kernel: si installa con l'IDE dall'AppStore e porta con sé i blocchi di base. Ogni modulo ha la sua pagina con l'elenco dei suoi blocchi o delle sue componenti.
 
-| Pacchetto | Cosa porta |
+| Modulo | Cosa porta |
 |---|---|
-| [Blocchi di base](logicstudio-core) (`logicstudio-core`) | Valori, logica, matematica, testo, oggetti, tempo, le due console, le porte di schema, l'oggetto delle Componenti UI. Si installa con l'IDE. |
-| [Liste e matrici](logicstudio-collections) (`logicstudio-collections`) | Blocchi per liste (ordina, filtra, per ogni elemento…) e matrici (prodotto, trasposta, determinante…). |
-| [Costanti](logicstudio-constants) (`logicstudio-constants`) | Le costanti fondamentali, un blocco per ognuna: matematiche (π, e, sezione aurea…), fisiche CODATA 2022 (c, h, G, masse delle particelle…) con unità e incertezza, astronomiche e della Terra. |
-| [Grandezze e unità](logicstudio-units) (`logicstudio-units`) | Conversioni tra unità di misura (lunghezza, massa, temperatura, pressione, energia, dati…), prefissi SI, leggere e scrivere misure come `12,5 km`. |
-| [Geometria solida](logicstudio-solid) (`logicstudio-solid`) | Volumi, aree, diagonali e raggi di cubo, prisma, piramide, cilindro, cono, sfera e sue parti, poliedri regolari; massa da volume e materiale; punti, vettori, piani e coordinate nello spazio. |
-| [Geometria piana](logicstudio-plane) (`logicstudio-plane`) | Punti 2D, distanze, rette (parallele, perpendicolari, bisettrici), intersezioni, cerchi, poligoni anche regolari, coniche, punto dentro una figura, ingombro e inviluppo convesso, trasformazioni e matrici 3×3, disegno in SVG. |
-| [Trigonometria](logicstudio-trig) (`logicstudio-trig`) | Seno, coseno, tangente e le loro inverse, funzioni iperboliche, angoli in gradi, radianti, gradi centesimali e giri, gradi primi secondi, triangoli rettangoli e qualsiasi, coordinate polari, onde. |
-| [Funzioni e derivate](logicstudio-functions) (`logicstudio-functions`) | Funzioni scritte come testo (`3x^2 + 2sin(x)`): calcolarle, tabelle di valori, equazioni, polinomi e radici, esponenziali e logaritmi, derivate simboliche e numeriche, tangente, limiti, Taylor, studio di funzione. |
-| [Integrali](logicstudio-integrals) (`logicstudio-integrals`) | Integrali definiti (anche impropri) e primitive, funzione integrale, valore medio, area tra curve, solidi di rotazione, lunghezza d'arco, integrali doppi e tripli, dati e segnali, equazioni differenziali. |
-| [Analisi numerica](logicstudio-numeric) (`logicstudio-numeric`) | Campionare una funzione, comporla, semplificarla, gradiente, massimi, minimi e flessi, successioni, serie Σ e Π, simulazione di equazioni differenziali in tempo reale, derivata di dati, interpolazione, regressione, numeri complessi. |
-| [Segnali](logicstudio-signals) (`logicstudio-signals`) | Teoria dei segnali: generatori (seno, quadra, rumore, chirp…), FFT e IFFT, densità spettrale, spettrogramma, filtri IIR, FIR e biquad con la loro risposta in frequenza, convoluzione e correlazione, misure (RMS, THD, SNR), modulazione AM, FM e PM. |
-| [Controlli automatici](logicstudio-control) (`logicstudio-control`) | Sistemi lineari continui e discreti: funzioni di trasferimento, zeri e poli, spazio degli stati, PID, serie, parallelo, retroazione, ritardo, discretizzazione, risposta in frequenza, margini di stabilità, luogo delle radici, risposte al gradino e all'impulso. |
-| [Blocchi di lilOS](logicstudio-lilos) (`logicstudio-lilos`) | Notifiche, leggere e scrivere i file della tua home, elencare cartelle, eventi verso le pagine di lilOS. |
-| [Rete](logicstudio-net) (`logicstudio-net`) | **HTTP** HTTP e HTTPS. |
-| [Hardware](logicstudio-hardware) (`logicstudio-hardware`) | I dispositivi del computer dove gira lilOS: porte seriali, USB, HID, webcam, audio, voce, MIDI, informazioni di sistema, stampanti, GPIO e I²C su Linux. Solo per chi ha il permesso. |
-| [Database (SQL)](logicstudio-db) (`logicstudio-db`) | PostgreSQL, MySQL e MariaDB, SQL Server, SQLite, Oracle, ClickHouse: query con parametri, tabelle senza SQL, transazioni, cursori. |
-| [MongoDB](logicstudio-mongodb) (`logicstudio-mongodb`) | Trova, inserisci, aggiorna, elimina, aggrega e osserva i documenti di MongoDB. |
-| [Redis](logicstudio-redis) (`logicstudio-redis`) | Chiavi, contatori, hash, liste e canali di Redis. |
-| [InfluxDB](logicstudio-influxdb) (`logicstudio-influxdb`) | Scrivi punti e interroga le serie temporali (Flux, InfluxQL, SQL). |
-| [Elasticsearch](logicstudio-elasticsearch) (`logicstudio-elasticsearch`) | Indicizza, leggi e cerca documenti in Elasticsearch e OpenSearch. |
-| [Componenti UI](logicstudio-ui) (`logicstudio-ui`) | Le componenti delle finestre: etichette, valori, indicatori, pulsanti, campi, tabelle, contenitori. |
-| [Grafici](logicstudio-charts) (`logicstudio-charts`) | 16 grafici per le finestre: linee, aree, colonne, barre, torta, tempo reale, spettrogramma, box plot…, con la scala logaritmica. |
-| [Grafici cartesiani](logicstudio-cartesian) (`logicstudio-cartesian`) | Il piano cartesiano: punti (x, y) su uno, due o quattro quadranti, assi lineari o logaritmici, zoom; curve di livello, mappa di colori, campo vettoriale, linee di campo, grafico polare. |
-| [Grafici dei controlli](logicstudio-controlcharts) (`logicstudio-controlcharts`) | Diagramma di Bode, di Nyquist, carta di Nichols, mappa di poli e zeri, luogo delle radici, risposta nel tempo. |
-| [Grafici 3D](logicstudio-plot3d) (`logicstudio-plot3d`) | Superficie 3D, barre 3D, linea 3D, cascata, da girare con il mouse. |
+| [Blocchi di base](core) (`core`) | Valori, logica, matematica, testo, oggetti, tempo, le due console, le porte di schema, l'oggetto delle Componenti UI. C'è sempre: lo porta il motore. |
+| [Liste e matrici](collections) (`collections`) | Blocchi per liste (ordina, filtra, per ogni elemento…) e matrici (prodotto, trasposta, determinante…). |
+| [Costanti](constants) (`constants`) | Le costanti fondamentali, un blocco per ognuna: matematiche (π, e, sezione aurea…), fisiche CODATA 2022 (c, h, G, masse delle particelle…) con unità e incertezza, astronomiche e della Terra. |
+| [Grandezze e unità](units) (`units`) | Conversioni tra unità di misura (lunghezza, massa, temperatura, pressione, energia, dati…), prefissi SI, leggere e scrivere misure come `12,5 km`. |
+| [Geometria solida](solid) (`solid`) | Volumi, aree, diagonali e raggi di cubo, prisma, piramide, cilindro, cono, sfera e sue parti, poliedri regolari; massa da volume e materiale; punti, vettori, piani e coordinate nello spazio. |
+| [Geometria piana](plane) (`plane`) | Punti 2D, distanze, rette (parallele, perpendicolari, bisettrici), intersezioni, cerchi, poligoni anche regolari, coniche, punto dentro una figura, ingombro e inviluppo convesso, trasformazioni e matrici 3×3, disegno in SVG. |
+| [Trigonometria](trig) (`trig`) | Seno, coseno, tangente e le loro inverse, funzioni iperboliche, angoli in gradi, radianti, gradi centesimali e giri, gradi primi secondi, triangoli rettangoli e qualsiasi, coordinate polari, onde. |
+| [Funzioni e derivate](functions) (`functions`) | Funzioni scritte come testo (`3x^2 + 2sin(x)`): calcolarle, tabelle di valori, equazioni, polinomi e radici, esponenziali e logaritmi, derivate simboliche e numeriche, tangente, limiti, Taylor, studio di funzione. |
+| [Integrali](integrals) (`integrals`) | Integrali definiti (anche impropri) e primitive, funzione integrale, valore medio, area tra curve, solidi di rotazione, lunghezza d'arco, integrali doppi e tripli, dati e segnali, equazioni differenziali. |
+| [Analisi numerica](numeric) (`numeric`) | Campionare una funzione, comporla, semplificarla, gradiente, massimi, minimi e flessi, successioni, serie Σ e Π, simulazione di equazioni differenziali in tempo reale, derivata di dati, interpolazione, regressione, numeri complessi. |
+| [Segnali](signals) (`signals`) | Teoria dei segnali: generatori (seno, quadra, rumore, chirp…), FFT e IFFT, densità spettrale, spettrogramma, filtri IIR, FIR e biquad con la loro risposta in frequenza, convoluzione e correlazione, misure (RMS, THD, SNR), modulazione AM, FM e PM. |
+| [Controlli automatici](control) (`control`) | Sistemi lineari continui e discreti: funzioni di trasferimento, zeri e poli, spazio degli stati, PID, serie, parallelo, retroazione, ritardo, discretizzazione, risposta in frequenza, margini di stabilità, luogo delle radici, risposte al gradino e all'impulso. |
+| [Blocchi di lilOS](lilos) (`lilos`) | Notifiche, leggere e scrivere i file della tua home, elencare cartelle, eventi verso le pagine di lilOS. |
+| [Rete](net) (`net`) | **HTTP** HTTP e HTTPS. |
+| [Hardware](hardware) (`hardware`) | I dispositivi del computer dove gira lilOS: porte seriali, USB, HID, webcam, audio, voce, MIDI, informazioni di sistema, stampanti, GPIO e I²C su Linux. Solo per chi ha il permesso. |
+| [Database (SQL)](db) (`db`) | PostgreSQL, MySQL e MariaDB, SQL Server, SQLite, Oracle, ClickHouse: query con parametri, tabelle senza SQL, transazioni, cursori. |
+| [MongoDB](mongodb) (`mongodb`) | Trova, inserisci, aggiorna, elimina, aggrega e osserva i documenti di MongoDB. |
+| [Redis](redis) (`redis`) | Chiavi, contatori, hash, liste e canali di Redis. |
+| [InfluxDB](influxdb) (`influxdb`) | Scrivi punti e interroga le serie temporali (Flux, InfluxQL, SQL). |
+| [Elasticsearch](elasticsearch) (`elasticsearch`) | Indicizza, leggi e cerca documenti in Elasticsearch e OpenSearch. |
+| [Componenti UI](ui) (`ui`) | Le componenti delle finestre: etichette, valori, indicatori, pulsanti, campi, tabelle, contenitori. |
+| [Grafici](charts) (`charts`) | 16 grafici per le finestre: linee, aree, colonne, barre, torta, tempo reale, spettrogramma, box plot…, con la scala logaritmica. |
+| [Grafici cartesiani](cartesian) (`cartesian`) | Il piano cartesiano: punti (x, y) su uno, due o quattro quadranti, assi lineari o logaritmici, zoom; curve di livello, mappa di colori, campo vettoriale, linee di campo, grafico polare. |
+| [Grafici dei controlli](controlcharts) (`controlcharts`) | Diagramma di Bode, di Nyquist, carta di Nichols, mappa di poli e zeri, luogo delle radici, risposta nel tempo. |
+| [Grafici 3D](plot3d) (`plot3d`) | Superficie 3D, barre 3D, linea 3D, cascata, da girare con il mouse. |
 | [Logic Studio Engine](logicstudio-engine) (`logicstudio-engine`) | Il motore: fa girare prove e programmi attivi, con [limiti](logicstudio-engine/limits) e [permessi](logicstudio-engine/permissions). Si installa con l'IDE. |
 
-Se nella barra di stato leggi **Il motore non risponde**, il modulo `logicstudio-engine` non è installato o è fermo: la Home lo dice con **Il motore di Logic Studio (modulo logicstudio-engine) non è installato o non risponde.** e il pulsante **Apri l'AppStore**. Senza motore la scheda Blocchi è vuota e dice **Il motore di Logic Studio non risponde**; con il motore ma senza pacchetti dice **Nessun pacchetto installato**.
+Se nella barra di stato leggi **Il motore non risponde**, il modulo `logicstudio-engine` non è installato o è fermo: la Home lo dice con **Il motore di Logic Studio (modulo logicstudio-engine) non è installato o non risponde.** e il pulsante **Apri l'AppStore**. Senza motore la scheda Blocchi è vuota e dice **Il motore di Logic Studio non risponde**; con il motore ma senza moduli dice **Nessun modulo installato**.
 
 ## Il primo programma in 5 minuti
 
@@ -178,5 +179,5 @@ Per capire perché il contatore parte da 1 e cosa succede quando due valori arri
 ## Vedi anche
 
 - [Come funziona un blocco](ide/blocks)
-- [Blocchi di base](logicstudio-core)
+- [Blocchi di base](core)
 - [Logic Studio Engine](logicstudio-engine)

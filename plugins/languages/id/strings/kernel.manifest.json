@@ -54,7 +54,8 @@
   "signature": "Manifes: tanda tangan tidak valid",
   "tooLarge": "Manifes: terlalu besar",
   "entry.shape": "Manifes: titik masuk {entry}: nama atau bentuk tidak valid",
-  "entry.kind": "Manifes: titik masuk {entry}: kind harus \"window\", \"background\", atau \"service\"",
+  "entry.kind": "Manifes: titik masuk {entry}: kind harus \"window\", \"background\", \"service\", atau \"panel\"",
+  "entry.panelSystem": "Manifes: titik masuk {entry}: hanya aplikasi sistem yang memiliki panel",
   "entry.file": "Manifes: titik masuk {entry}: file tidak ada di paket atau bukan .js",
   "entry.label": "Manifes: titik masuk {entry}: label tidak valid",
   "entry.window": "Manifes: titik masuk {entry}: ukuran jendela tidak valid",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: reason tidak valid",
   "moduleDep.modulesOnly": "module.json: dependencies: modul hanya bergantung pada modul",
   "fileMissing": "File {path} tidak ada",
-  "fileHash": "File {path} berbeda dari yang ada di manifes (hash)"
+  "fileHash": "File {path} berbeda dari yang ada di manifes (hash)",
+  "controlPanel": "Manifes: controlPanel tidak valid ({ entry: titik masuk dengan jenis \"panel\", admin?: true })"
 }

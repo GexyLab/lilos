@@ -54,7 +54,8 @@
   "signature": "Manifest: ongeldige handtekening",
   "tooLarge": "Manifest: te groot",
   "entry.shape": "Manifest: ingangspunt {entry}: naam of vorm ongeldig",
-  "entry.kind": "Manifest: ingangspunt {entry}: kind moet \"window\", \"background\" of \"service\" zijn",
+  "entry.kind": "Manifest: ingangspunt {entry}: kind moet \"window\", \"background\", \"service\" of \"panel\" zijn",
+  "entry.panelSystem": "Manifest: ingangspunt {entry}: alleen systeem-apps hebben een paneel",
   "entry.file": "Manifest: ingangspunt {entry}: bestand niet in het pakket of geen .js",
   "entry.label": "Manifest: ingangspunt {entry}: ongeldig label",
   "entry.window": "Manifest: ingangspunt {entry}: ongeldige venstergrootte",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: ongeldige reason",
   "moduleDep.modulesOnly": "module.json: dependencies: een module is alleen afhankelijk van modules",
   "fileMissing": "Bestand {path} ontbreekt",
-  "fileHash": "Het bestand {path} wijkt af van dat in het manifest (hash)"
+  "fileHash": "Het bestand {path} wijkt af van dat in het manifest (hash)",
+  "controlPanel": "Manifest: controlPanel ongeldig ({ entry: een ingangspunt van het soort \"panel\", admin?: true })"
 }

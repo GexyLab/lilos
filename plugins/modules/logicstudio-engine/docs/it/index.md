@@ -4,7 +4,7 @@
 
 Il **motore** di Logic Studio. È lui che fa girare i tuoi schemi e i tuoi progetti: l'IDE li disegna, il motore li esegue. Gira dentro il kernel di lilOS, cioè sul computer dove è installato lilOS, non nella pagina del browser.
 
-Il motore non porta blocchi: i blocchi e le Componenti UI arrivano dai **pacchetti**, altri moduli del kernel che si presentano al motore quando partono.
+Il motore non porta blocchi: i blocchi e le Componenti UI arrivano dai **moduli di Logic Studio**, che il motore installa e carica da sé, per tutti o per un solo utente, dal **Marketplace** dell'IDE (senza AppStore e senza riavviare il kernel). Il modulo **Blocchi di base** (`core`) il motore lo porta con sé.
 
 ## Cosa fa
 
@@ -14,7 +14,8 @@ Il motore non porta blocchi: i blocchi e le Componenti UI arrivano dai **pacchet
 - Controlla le **quote** di ogni utente e i **limiti** per tutti.
 - **Cifra le password** che scrivi nelle Proprietà di un blocco (per esempio quella di un database): lo schema tiene solo il testo cifrato, legato a te e a questo lilOS, e solo il kernel lo apre quando il blocco si connette. Su un altro lilOS, o in uno schema copiato da un altro utente, la password va scritta di nuovo.
 - Fa nel kernel, **come te**, le cose che i blocchi chiedono e che toccano i tuoi dati o il mondo fuori: leggere un file, mandare una notifica, fare una richiesta web.
-- Serve all'IDE il catalogo dei blocchi e delle componenti installati e la documentazione dei pacchetti (queste pagine).
+- Installa, aggiorna e toglie i moduli di Logic Studio, dalle fonti (repository git) che un amministratore ha acceso.
+- Serve all'IDE il catalogo dei blocchi e delle componenti installati e la documentazione dei moduli (queste pagine).
 
 ## Un thread per ogni utente
 
@@ -63,37 +64,37 @@ Quando il computer di lilOS si riavvia, o un amministratore riavvia il kernel:
 
 Un programma che riparte comincia **da capo**: i blocchi ripartono dall'inizio, i valori iniziali vengono mandati di nuovo, le console sono vuote, le finestre non hanno più gli ultimi valori. Quello che un blocco ricordava (per esempio il conteggio del blocco [Incrementa (++)](core.increment)) è perso.
 
-Se a un programma attivo manca un pacchetto (per esempio è stato disinstallato), il programma resta **Aspetta un pacchetto** e riparte da solo appena il pacchetto torna.
+Se a un programma attivo manca un modulo (per esempio è stato disinstallato), il programma resta **Aspetta un modulo** e riparte da solo appena il modulo torna.
 
-## I pacchetti installati
+## I moduli installati
 
-I blocchi e le componenti che vedi nell'IDE sono quelli dei pacchetti installati in questo lilOS. L'elenco è in **Logic Studio → Impostazioni → Pacchetti**, con quanti blocchi e componenti porta ognuno.
+I blocchi e le componenti che vedi nell'IDE sono quelli dei moduli installati in questo lilOS. L'elenco è in **Logic Studio → Impostazioni → Moduli**, con quanti blocchi e componenti porta ognuno.
 
-| Pacchetto | Cosa porta |
+| Modulo | Cosa porta |
 |---|---|
-| [Blocchi di base](logicstudio-core) | Valori, logica, matematica, testo, oggetti, tempo, console, porte di schema, l'oggetto delle Componenti UI |
-| [Liste e matrici](logicstudio-collections) | Blocchi per liste e matrici |
-| [Costanti](logicstudio-constants) | Costanti matematiche, fisiche (CODATA 2022), astronomiche e della Terra |
-| [Grandezze e unità](logicstudio-units) | Conversioni tra unità di misura, prefissi SI, leggere e scrivere misure |
-| [Geometria solida](logicstudio-solid) | Volumi e aree dei solidi, poliedri regolari, massa dal materiale, punti, vettori e piani nello spazio |
-| [Geometria piana](logicstudio-plane) | Punti 2D, distanze, rette e intersezioni, cerchi, poligoni, coniche, trasformazioni del piano, disegno in SVG |
-| [Trigonometria](logicstudio-trig) | Funzioni trigonometriche, inverse e iperboliche, angoli, triangoli, coordinate polari, onde |
-| [Funzioni e derivate](logicstudio-functions) | Espressioni come `3x^2 + sin(x)`, equazioni, polinomi, esponenziali e logaritmi, derivate, limiti, studio di funzione |
-| [Integrali](logicstudio-integrals) | Integrali definiti e primitive, aree, volumi di rotazione, dati e segnali, equazioni differenziali |
-| [Analisi numerica](logicstudio-numeric) | Campionare e studiare una funzione, successioni e serie, simulazione di equazioni differenziali, interpolazione, regressione, numeri complessi |
-| [Segnali](logicstudio-signals) | Teoria dei segnali: generatori, FFT, spettri, filtri IIR e FIR, correlazione, misure, modulazione |
-| [Blocchi di lilOS](logicstudio-lilos) | Notifiche, file della tua home, eventi a lilOS |
-| [Blocchi di rete](logicstudio-net) | Il blocco HTTP (fetch) |
-| [Hardware](logicstudio-hardware) | Porte seriali, USB, HID, webcam, audio, MIDI, informazioni di sistema, stampanti, GPIO e I²C del computer dove gira lilOS, solo per chi ha il permesso |
-| [Blocchi database (SQL)](logicstudio-db) | PostgreSQL, MySQL e MariaDB, SQL Server, SQLite, Oracle, ClickHouse |
-| [Blocchi MongoDB](logicstudio-mongodb) | Documenti di MongoDB: trova, inserisci, aggiorna, aggrega, osserva |
-| [Blocchi Redis](logicstudio-redis) | Chiavi, hash, liste e canali di Redis |
-| [Blocchi InfluxDB](logicstudio-influxdb) | Serie temporali di InfluxDB: scrivi punti, query Flux, InfluxQL e SQL |
-| [Blocchi Elasticsearch](logicstudio-elasticsearch) | Documenti e ricerche di Elasticsearch e OpenSearch |
-| [Componenti UI standard](logicstudio-ui) | Etichette, pulsanti, campi, contenitori… per le finestre |
-| [Grafici](logicstudio-charts) | I grafici come Componenti UI |
+| [Blocchi di base](core) | Valori, logica, matematica, testo, oggetti, tempo, console, porte di schema, l'oggetto delle Componenti UI |
+| [Liste e matrici](collections) | Blocchi per liste e matrici |
+| [Costanti](constants) | Costanti matematiche, fisiche (CODATA 2022), astronomiche e della Terra |
+| [Grandezze e unità](units) | Conversioni tra unità di misura, prefissi SI, leggere e scrivere misure |
+| [Geometria solida](solid) | Volumi e aree dei solidi, poliedri regolari, massa dal materiale, punti, vettori e piani nello spazio |
+| [Geometria piana](plane) | Punti 2D, distanze, rette e intersezioni, cerchi, poligoni, coniche, trasformazioni del piano, disegno in SVG |
+| [Trigonometria](trig) | Funzioni trigonometriche, inverse e iperboliche, angoli, triangoli, coordinate polari, onde |
+| [Funzioni e derivate](functions) | Espressioni come `3x^2 + sin(x)`, equazioni, polinomi, esponenziali e logaritmi, derivate, limiti, studio di funzione |
+| [Integrali](integrals) | Integrali definiti e primitive, aree, volumi di rotazione, dati e segnali, equazioni differenziali |
+| [Analisi numerica](numeric) | Campionare e studiare una funzione, successioni e serie, simulazione di equazioni differenziali, interpolazione, regressione, numeri complessi |
+| [Segnali](signals) | Teoria dei segnali: generatori, FFT, spettri, filtri IIR e FIR, correlazione, misure, modulazione |
+| [Blocchi di lilOS](lilos) | Notifiche, file della tua home, eventi a lilOS |
+| [Blocchi di rete](net) | Il blocco HTTP (fetch) |
+| [Hardware](hardware) | Porte seriali, USB, HID, webcam, audio, MIDI, informazioni di sistema, stampanti, GPIO e I²C del computer dove gira lilOS, solo per chi ha il permesso |
+| [Blocchi database (SQL)](db) | PostgreSQL, MySQL e MariaDB, SQL Server, SQLite, Oracle, ClickHouse |
+| [Blocchi MongoDB](mongodb) | Documenti di MongoDB: trova, inserisci, aggiorna, aggrega, osserva |
+| [Blocchi Redis](redis) | Chiavi, hash, liste e canali di Redis |
+| [Blocchi InfluxDB](influxdb) | Serie temporali di InfluxDB: scrivi punti, query Flux, InfluxQL e SQL |
+| [Blocchi Elasticsearch](elasticsearch) | Documenti e ricerche di Elasticsearch e OpenSearch |
+| [Componenti UI standard](ui) | Etichette, pulsanti, campi, contenitori… per le finestre |
+| [Grafici](charts) | I grafici come Componenti UI |
 
-Un amministratore installa i pacchetti dall'**AppStore**, scheda **Kernel**. Il motore e i blocchi di base arrivano da soli quando si installa Logic Studio IDE. Chiunque può scrivere un pacchetto nuovo: vedi [Scrivere un pacchetto](logicstudio-engine/packages).
+Ogni utente installa i moduli **per sé**, e un amministratore **per tutti**, dal **Marketplace** dell'IDE (vedi [Marketplace e moduli](ide/marketplace)); gli aggiornamenti si fanno a mano. Il motore e i blocchi di base arrivano da soli quando si installa Logic Studio IDE. I vecchi moduli del kernel (`logicstudio-core`…) installati dall'AppStore continuano a funzionare finché un amministratore non li sostituisce in **Pannello di controllo → Logic Studio → Moduli**. Chiunque può scrivere un modulo nuovo: vedi [Scrivere un modulo](logicstudio-engine/packages).
 
 ## Dove tiene i dati
 
@@ -127,5 +128,5 @@ Hai due programmi attivi: «Promemoria» (in esecuzione) e «Backup» (che avevi
 - [I programmi](logicstudio-engine/programs): avvio, stati, console, domande, registro, arresto.
 - [Limiti e quote](logicstudio-engine/limits): tutti i valori, i messaggi, come si cambiano.
 - [Permessi](logicstudio-engine/permissions): chi vede cosa, gli amministratori, le app.
-- [Scrivere un pacchetto](logicstudio-engine/packages): blocchi e componenti nuovi.
+- [Scrivere un modulo](logicstudio-engine/packages): blocchi e componenti nuovi.
 - [Provare e attivare](ide/run) e [Le console](ide/consoles) nella guida dell'IDE.

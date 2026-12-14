@@ -1,0 +1,29 @@
+{
+  "name": "collections",
+  "version": "2.0.0",
+  "label": {
+    "en": "Lists and matrices",
+    "it": "Liste e matrici"
+  },
+  "description": {
+    "en": "Blocks for lists and matrices: items, sort, filter, sum, loops over a list, matrix product and determinant…",
+    "it": "I blocchi per liste e matrici (elementi, ordina, filtra, somma, cicli su una lista, prodotto e determinante di matrici…)"
+  },
+  "icon": {
+    "glyph": "list",
+    "color": "#2f81f7"
+  },
+  "category": "base",
+  "publisher": {
+    "id": "gexylab",
+    "name": "GexyLab"
+  },
+  "engine": ">=2.0.0",
+  "dependencies": [],
+  "replaces": [
+    "logicstudio-collections"
+  ],
+  "blocks": "blocks.js",
+  "docs": "docs",
+  "capabilities": []
+}

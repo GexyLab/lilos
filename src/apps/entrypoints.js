@@ -22,6 +22,7 @@ const { t } = locale.define('lilos:apps.entrypoints', {
  *   background   no window: runs in the background (background.js) and answers with what its
  *                lilos.handle() function returns
  *   service      no window, in the kernel (services.js): the same, through the kernel
+ *   panel        a tab of the Control Panel (controlPanels.js): never started from here
  */
 export const entrypointsOf = app => (app?.package ? entrypoints(app.text ?? app.package.manifest) : { main: { kind: 'window' } });
 
@@ -30,7 +31,7 @@ function find(appId, entry) {
   if (!app?.load) throw new Error(t('notInstalled', { id: appId }));
   if (!isInstalled(appId)) throw new Error(t('hidden', { app: app.name }));
   const ep = typeof entry === 'string' && Object.hasOwn(entrypointsOf(app), entry) ? entrypointsOf(app)[entry] : null;
-  if (!ep) throw new Error(t('noEntry', { app: app.name, entry: String(entry).slice(0, 40) }));
+  if (!ep || ep.kind === 'panel') throw new Error(t('noEntry', { app: app.name, entry: String(entry).slice(0, 40) }));
   return { app, ep };
 }
 

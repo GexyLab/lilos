@@ -1,4 +1,5 @@
-import { storage, LOGIC_TYPE_COLORS } from '@lilos/sdk';
+import { storage } from '@lilos/sdk';
+import { LOGIC_TYPE_COLORS } from './lib/ui/LogicCanvas.js';
 
 /**
  * The preferences of the person using Logic Studio (per user, every project): Impostazioni di

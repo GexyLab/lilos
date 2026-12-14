@@ -76,7 +76,7 @@ Every template can also be used from **My templates** → **Use**, with the righ
 When it places a template, Logic Studio fits it to the project and says so in a notification:
 
 - **consoles** the project does not have: the blocks write to the **Main** one;
-- **packages not installed**: their blocks stay, dashed, until you install them;
+- **modules not installed**: their blocks stay, dashed, until you install them;
 - **buttons** that open a window the project does not have: they do nothing (action **Nothing**);
 - **images**: they go to `risorse/`; if an identical file is already there it is used, if a different file has the same name they get a new name. A schema opened on its own, outside a project, has no `risorse/`: the images are not copied;
 - the components' **translated texts** are added to the project's ones.
@@ -89,7 +89,7 @@ The usual limits apply: if a schema would go over the maximum number of blocks, 
 
 - on the left the filters: **All**, every kind (Parts of schemas, Schemas, Windows, Parts of windows, Projects) and every category;
 - in the middle the cards with the preview;
-- on the right the chosen template: kind, packages it uses, date, file, description, and the commands **Use**, **Rename**, **Description…**, **Category…** and **Delete** (the file goes to the trash; also with **Del**);
+- on the right the chosen template: kind, modules it uses, date, file, description, and the commands **Use**, **Rename**, **Description…**, **Category…** and **Delete** (the file goes to the trash; also with **Del**);
 - at the top **Import…** (adds a `.lstpl` file chosen in the home) and **Open the folder** (in the File Manager).
 
 The same menu is on the right click of a card and of a template in the palette.

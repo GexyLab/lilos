@@ -19,22 +19,24 @@
  * `alone` (in APPS): entry points in a file of their own (`file` in the manifest), each one module
  * with all it imports in dist/<name>.js, so the other files do not carry what only they need.
  *
- * Kernel modules: build/modules/<name>/, see buildModule. Language packs: build/languages/<language>/,
+ * Kernel modules: build/modules/<name>/, see buildModule. Logic Studio modules:
+ * build/logicstudio-modules/<name>/, see buildLsModule. Language packs: build/languages/<language>/,
  * see scripts/languages.mjs.
  *
- *   npm run build [-- <app, module or language/<language>>…] [--no-minify] [--no-merge]
+ *   npm run build [-- <app, module, lsmodule/<name> or language/<language>>…] [--no-minify] [--no-merge]
  *
- * With no names it builds every app, module and language pack of catalog.json; a name both an app
- * and a module have needs app/ or module/ before it (scheduler); a language pack always has
- * language/ before it (language/it). --no-merge copies the modules' code as it is.
+ * With no names it builds every app, module and language pack of catalog.json and every Logic
+ * Studio module of logicstudio-modules/; a name both an app and a module have needs app/ or module/
+ * before it (scheduler); a Logic Studio module always has lsmodule/ before it (lsmodule/core), a
+ * language pack language/ (language/it). --no-merge copies the modules' code as it is.
  */
 import { build } from 'vite';
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, sep, resolve as resolvePath } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { appConfig } from '../vite.config.js';
-import { checkCredits } from './credits.mjs';
+import { checkCredits, lsModuleCredits } from './credits.mjs';
 import { checkModuleLibs } from './module-libs.mjs';
 import { sharedTable, checkSharedTable, withShared } from './shared-locales.mjs';
 import { LANGUAGES, buildLanguage } from './languages.mjs';
@@ -62,6 +64,14 @@ export const APPS = [
 
 /** The kernel modules of the catalog, by name. */
 export const MODULES = JSON.parse(readFileSync('catalog.json', 'utf8')).modules.map(path => path.split('/').pop());
+
+/** The Logic Studio modules (logicstudio-modules/<name>/lsmodule.json), by name. */
+export const LS_MODULES = existsSync('logicstudio-modules')
+  ? readdirSync('logicstudio-modules').filter(name => existsSync(join('logicstudio-modules', name, 'lsmodule.json'))).sort()
+  : [];
+
+/** The Logic Studio modules the engine carries in its package (seed/), installed for everybody at its start. */
+export const LS_SEED = ['core'];
 
 /** Every language without `extends` has every key of English, and none that English lacks. */
 function checkLocales(id, table) {
@@ -181,13 +191,78 @@ export async function buildModule(name, { minify = true, merge = true } = {}) {
     cpSync(file, join(out, relative(src, file)));
   }
   const { version } = JSON.parse(readFileSync(join(src, 'module.json'), 'utf8'));
+  // The engine of Logic Studio carries the modules of LS_SEED, built (see ModuleHost.#seed)
+  if (name === 'logicstudio-engine') {
+    for (const seed of LS_SEED) {
+      await buildLsModule(seed, { minify, merge });
+      cpSync(join('build', 'logicstudio-modules', seed), join(out, 'seed', seed), { recursive: true });
+    }
+    writeFileSync(join(out, 'seed', 'seed.json'), `${JSON.stringify({ modules: LS_SEED }, null, 2)}\n`);
+  }
   console.log(`modulo ${name} ${version}: ${walk(out).length} file`);
 }
 
 /**
- * Names as the tags of lilOS's repository give them, 'app/<id>', 'module/<name>' and
- * 'language/<language>', or bare when only an app or only a module has that name:
- * [{ kind: 'app' | 'module' | 'language', name }].
+ * A Logic Studio module's package in build/logicstudio-modules/<name>: every top-level .js
+ * (blocks.js, components.js, server.js, a worker such as sqlite-worker.js) bundled and minified
+ * apart with what it imports (lib/), since the engine loads each one by itself (blocks.js in the
+ * user's worker, components.js in the IDE, server.js in the kernel); every other file (README.md,
+ * docs/, package.json and its lockfile…) copied as it is. lsmodule.json gets what the build knows:
+ * `types` (the prefixes of its blocks and components), `blockCount`, `componentCount` and `credits`
+ * (logicstudio-modules/<name>/credits.json, see scripts/credits.mjs, which is not copied).
+ */
+export async function buildLsModule(name, { minify = true, merge = true } = {}) {
+  const src = resolvePath('logicstudio-modules', name);
+  const out = resolvePath('build', 'logicstudio-modules', name);
+  rmSync(out, { recursive: true, force: true });
+  const manifest = JSON.parse(readFileSync(join(src, 'lsmodule.json'), 'utf8'));
+  const reached = new Set([join(src, 'lsmodule.json'), join(src, 'credits.json')]);
+  const entries = readdirSync(src).filter(f => f.endsWith('.js')).sort();
+  if (merge) {
+    for (const f of entries) {
+      const [output] = [await build({
+        configFile: false, logLevel: 'warn', publicDir: false,
+        build: {
+          outDir: out, emptyOutDir: false, target: 'node22', minify, ssr: join(src, f), copyPublicDir: false,
+          rollupOptions: {
+            external: id => !id.startsWith('.') && !isAbsolute(id),   // node: modules and npm packages
+            output: { format: 'es', entryFileNames: f, codeSplitting: false },
+          },
+        },
+      })].flat();
+      for (const chunk of output.output) for (const id of chunk.moduleIds ?? []) reached.add(resolvePath(id));
+    }
+  }
+  for (const file of walk(src)) {
+    if (reached.has(file)) continue;
+    mkdirSync(dirname(join(out, relative(src, file))), { recursive: true });
+    cpSync(file, join(out, relative(src, file)));
+  }
+  // Types and counts from the sources (the same blocks the bundles hold)
+  const types = new Set();
+  const listOf = async (file, key) => {
+    if (!file) return [];
+    const mod = await import(pathToFileURL(join(src, file)).href);
+    return Array.isArray(mod[key]) ? mod[key] : [];
+  };
+  const blocks = await listOf(manifest.blocks, 'blocks');
+  const components = await listOf(manifest.components, 'components');
+  for (const { type } of [...blocks, ...components]) if (typeof type === 'string' && type.includes('.')) types.add(type.split('.')[0]);
+  const built = {
+    ...manifest,
+    types: [...types].sort(),
+    blockCount: blocks.length,
+    componentCount: components.length,
+    credits: lsModuleCredits(name).map(({ name: n, version, license, copyright, url }) => ({ name: n, version, license, copyright, url })),
+  };
+  writeFileSync(join(out, 'lsmodule.json'), `${JSON.stringify(built, null, 2)}\n`);
+  console.log(`modulo Logic Studio ${name} ${manifest.version}: ${walk(out).length} file, ${blocks.length} blocchi, ${components.length} componenti`);
+}
+
+/**
+ * Names as the tags of lilOS's repository give them, 'app/<id>', 'module/<name>',
+ * 'lsmodule/<name>' and 'language/<language>', or bare when only an app or only a module has that
+ * name: [{ kind: 'app' | 'module' | 'lsmodule' | 'language', name }].
  */
 export function packagesOf(names) {
   return names.map(full => {
@@ -195,6 +270,11 @@ export function packagesOf(names) {
     if (pack) {
       if (!LANGUAGES.includes(pack[1])) throw new Error(`Lingua non presente nel catalogo: ${pack[1]}`);
       return { kind: 'language', name: pack[1] };
+    }
+    const ls = /^lsmodule\/(.+)$/.exec(full);
+    if (ls) {
+      if (!LS_MODULES.includes(ls[1])) throw new Error(`Modulo di Logic Studio inesistente: ${ls[1]}`);
+      return { kind: 'lsmodule', name: ls[1] };
     }
     const [, prefix, name] = /^(?:(app|module)\/)?(.+)$/.exec(full);
     const kinds = [APPS.some(a => a.id === name) && 'app', MODULES.includes(name) && 'module'].filter(k => k && (!prefix || k === prefix));
@@ -204,22 +284,25 @@ export function packagesOf(names) {
   });
 }
 
-/** Builds the named apps, modules and language packs (all of them with none); returns what it built. */
+/** Builds the named apps, modules, Logic Studio modules and language packs (all of them with none); returns what it built. */
 export async function buildAll(names = [], { minify = true, merge = true } = {}) {
   const chosen = packagesOf(names);
   const apps = APPS.map(a => a.id).filter(id => !names.length || chosen.some(p => p.kind === 'app' && p.name === id));
   const modules = MODULES.filter(n => !names.length || chosen.some(p => p.kind === 'module' && p.name === n));
   const languages = LANGUAGES.filter(l => !names.length || chosen.some(p => p.kind === 'language' && p.name === l));
-  if (apps.length) checkCredits();
+  const lsModules = LS_MODULES.filter(n => !names.length || chosen.some(p => p.kind === 'lsmodule' && p.name === n));
+  if (apps.length || lsModules.length) checkCredits();
   const stale = checkModuleLibs();
   if (stale.length) throw new Error(`codice condiviso dei moduli non allineato (npm run sync:modules): ${stale.join('; ')}`);
   const shared = sharedTable();
   const sharedErrors = checkSharedTable(shared);
   if (sharedErrors.length) throw new Error(`src/shared/locales.json: ${sharedErrors.join('; ')}`);
   for (const id of apps) await buildApp(id, { minify, shared });
+  // Before the engine, which carries the seed ones
+  for (const name of lsModules) await buildLsModule(name, { minify, merge });
   for (const name of modules) await buildModule(name, { minify, merge });
   for (const language of languages) buildLanguage(language);
-  return { apps, modules, languages };
+  return { apps, modules, lsModules, languages };
 }
 
 if (process.argv[1] && resolvePath(process.argv[1]) === fileURLToPath(import.meta.url)) {

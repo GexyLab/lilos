@@ -22,6 +22,7 @@
   "otherHint": "Uruchamiany przez system i inne aplikacje",
   "window": "Okno",
   "background": "W tle",
+  "panel": "Karta Panelu sterowania",
   "permissions": "Uprawnienia",
   "noPermissions": "Brak uprawnień",
   "noPermissionsHint": "Aplikacja używa tylko własnych danych i plików, które w niej otwierasz",

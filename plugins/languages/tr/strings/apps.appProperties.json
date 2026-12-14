@@ -22,6 +22,7 @@
   "otherHint": "Sistem ve diğer uygulamalar tarafından başlatılır",
   "window": "Pencere",
   "background": "Arka planda",
+  "panel": "Denetim Masası sekmesi",
   "permissions": "İzinler",
   "noPermissions": "İzin yok",
   "noPermissionsHint": "Uygulama yalnızca kendi verilerini ve onunla açtığınız dosyaları kullanır",

@@ -54,7 +54,8 @@
   "signature": "Manifesto: firma non valida",
   "tooLarge": "Manifesto: troppo grande",
   "entry.shape": "Manifesto: punto d’ingresso {entry}: nome o forma non validi",
-  "entry.kind": "Manifesto: punto d’ingresso {entry}: kind deve essere \"window\", \"background\" o \"service\"",
+  "entry.kind": "Manifesto: punto d’ingresso {entry}: kind deve essere \"window\", \"background\", \"service\" o \"panel\"",
+  "entry.panelSystem": "Manifesto: punto d’ingresso {entry}: solo le app di sistema hanno un pannello",
   "entry.file": "Manifesto: punto d’ingresso {entry}: file non nel pacchetto o non .js",
   "entry.label": "Manifesto: punto d’ingresso {entry}: etichetta non valida",
   "entry.window": "Manifesto: punto d’ingresso {entry}: dimensioni della finestra non valide",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: reason non valido",
   "moduleDep.modulesOnly": "module.json: dependencies: un modulo dipende solo da moduli",
   "fileMissing": "Manca il file {path}",
-  "fileHash": "Il file {path} è diverso da quello del manifesto (hash)"
+  "fileHash": "Il file {path} è diverso da quello del manifesto (hash)",
+  "controlPanel": "Manifesto: controlPanel non valido ({ entry: un punto d’ingresso di tipo \"panel\", admin?: true })"
 }

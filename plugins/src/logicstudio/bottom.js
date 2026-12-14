@@ -1,4 +1,5 @@
-import { h, icon, Window, messageBox, LogicConsoleView, storage } from '@lilos/sdk';
+import { h, icon, Window, messageBox, storage } from '@lilos/sdk';
+import { LogicConsoleView } from './lib/ui/LogicConsole.js';
 import { prefs } from './prefs.js';
 import { t } from './i18n.js';
 

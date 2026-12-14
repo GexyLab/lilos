@@ -28,6 +28,7 @@ import { defineStrings } from '../strings.js';
  *       sync: { kind: 'service', label?: 'Sincronizza' },   in the kernel, also with lilOS closed (needs 'background')
  *       unlock: { kind: 'window', window?: { width, height } },
  *       today: { kind: 'window', params?: { view: { type: 'choice', label: 'Vista', options: [{ value, label }] } } },
+ *       panel: { kind: 'panel' },             system apps: a tab of the Control Panel (contributes.controlPanel)
  *     },                                      each one is the export with its name of `file` (`entry` by default);
  *                                             sdk '1' may only describe `main` (its params) and services
  *     files: { 'dist/index.js': 'sha256-<base64>', … },     every file of the package, with its hash
@@ -38,7 +39,9 @@ import { defineStrings } from '../strings.js';
  *                    widgets: [{ id, name, width, height, resizable, fileType? }], settings: [...],
  *                    (fileType: files of that type, one of fileTypes, show on the desk as the widget)
  *                    pipes: [pipe], events: [event], actions: [action], menus: [menu], badge: { glyph, label },
- *                    automation: [automation] },
+ *                    automation: [automation], controlPanel: { entry: 'panel', admin?: true } },
+ *                    (controlPanel: the app's tab in the Control Panel, made by that entry point of
+ *                    kind 'panel'; admin: shown to administrators only)
  *     install: [op], update: [{ from: '<1.2.0', ops: [op] }], uninstall: [op],
  *     lilos?: '>=1.8.0' | '>=1.8.0 <2.0.0',   the versions of lilOS the app works with (one or two bounds):
  *                                             not installed elsewhere, and lilOS is not updated past them
@@ -138,13 +141,15 @@ const { t } = defineStrings('lilos:kernel.manifest', { en: { strings: {
   menuGlyph: 'Manifest: menu {id}: glyph not valid',
   actionsMenus: 'Manifest: actions need the ui.menus permission',
   badge: 'Manifest: badge not valid ({ glyph, label })',
+  controlPanel: 'Manifest: controlPanel not valid ({ entry: an entry point of kind "panel", admin?: true })',
   updateFrom: 'Manifest: update: "from" not valid',
   restartOnUpdate: 'Manifest: restartOnUpdate: true or a range of versions such as "<2.0.0"',
   scale: 'Manifest: scale: only "self"',
   signature: 'Manifest: signature not valid',
   tooLarge: 'Manifest: too large',
   'entry.shape': 'Manifest: entry point {entry}: name or shape not valid',
-  'entry.kind': 'Manifest: entry point {entry}: kind must be "window", "background" or "service"',
+  'entry.kind': 'Manifest: entry point {entry}: kind must be "window", "background", "service" or "panel"',
+  'entry.panelSystem': 'Manifest: entry point {entry}: only system apps have a panel',
   'entry.file': 'Manifest: entry point {entry}: file not in the package or not .js',
   'entry.label': 'Manifest: entry point {entry}: label not valid',
   'entry.window': 'Manifest: entry point {entry}: window size not valid',
@@ -469,7 +474,8 @@ export function checkManifest(raw) {
     for (const [name, ep] of Object.entries(e)) {
       const wrong = (key, params) => bad(`entry.${key}`, { entry: name.slice(0, 40), ...params });
       if (!ENTRY.test(name) || !ep || typeof ep !== 'object' || Array.isArray(ep)) wrong('shape');
-      if (!['window', 'background', 'service'].includes(ep.kind)) wrong('kind');
+      if (!['window', 'background', 'service', 'panel'].includes(ep.kind)) wrong('kind');
+      if (ep.kind === 'panel' && m.system !== true) wrong('panelSystem');
       if (ep.file !== undefined && (!files[ep.file] || !/\.m?js$/.test(ep.file))) wrong('file');
       if (ep.label !== undefined && !str(ep.label, 60)) wrong('label');
       if (ep.window !== undefined && (ep.kind !== 'window' || !windowSize(ep.window))) wrong('window');
@@ -580,6 +586,10 @@ export function checkManifest(raw) {
     if (a.params !== undefined) checkParams(a.params, wrong, AUTOMATION_TYPES);
   }
   if (c.badge !== undefined && (!c.badge || !GLYPH.test(c.badge.glyph ?? '') || !str(c.badge.label, 40))) bad('badge');
+  if (c.controlPanel !== undefined) {
+    const cp = c.controlPanel;
+    if (!cp || typeof cp !== 'object' || Array.isArray(cp) || eps[cp.entry]?.kind !== 'panel' || (cp.admin !== undefined && typeof cp.admin !== 'boolean')) bad('controlPanel');
+  }
 
   checkOps(m.install, permissions, 'install', files);
   checkOps(m.uninstall, permissions, 'uninstall', files);

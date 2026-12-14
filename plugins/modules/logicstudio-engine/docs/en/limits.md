@@ -13,7 +13,7 @@ See your numbers in **Logic Studio → Settings → My use** and in the Home of 
 
 | Quota | Default | Allowed range | What it counts |
 |---|---|---|---|
-| Active programs | 10 | 0–1000 | Your active programs and your running apps (even those waiting for a package) |
+| Active programs | 10 | 0–1000 | Your active programs and your running apps (even those waiting for a module) |
 | Tests running together | 2 | 0–100 | Your tests running at the same moment |
 | CPU | 25 % | 1–100 | The part of each second that the blocks of a program may spend working. It holds for each program, not for all your programs together, and it also counts the time a block spends waiting (for a file, the network) |
 | Memory | 128 MB | 16–8192 | The memory of your worker, that is of all your programs together |
@@ -68,7 +68,7 @@ With the quota of active programs at 0, a user cannot activate programs or open 
 | Consoles per project | 10 | 1–50 |
 | Console lines per second | 50 | 1–10000 |
 | Points kept per chart series | 1000 | 10–100000 |
-| Samples per signal, at most ([Signals](logicstudio-signals) package) | 65536 | 1024–1048576 |
+| Samples per signal, at most ([Signals](signals) module) | 65536 | 1024–1048576 |
 
 ### What happens when you go over a limit
 
@@ -141,7 +141,7 @@ Only an administrator sees **Control Panel → Logic Studio**, with the **Limits
 | What you change | From when it counts |
 |---|---|
 | Active programs, tests, active programs of everybody | From the next program that starts (those already running do not stop) |
-| Blocks, links, schemas, windows, components, added ports, consoles | From the next program that starts, **and** from the next restart of active programs: an active program that no longer fits stays **Waiting for a package** with the message of the limit |
+| Blocks, links, schemas, windows, components, added ports, consoles | From the next program that starts, **and** from the next restart of active programs: an active program that no longer fits stays **Waiting for a module** with the message of the limit |
 | Runs in 10 seconds, time of a block, length of the test, lines per second, CPU | From the next program that starts |
 | Memory of a user | From the next time their worker opens (that is, after all their programs have stopped) |
 | Memory for everybody | From the next worker that opens |
@@ -158,7 +158,7 @@ Marta keeps six home-automation projects always on and wants ten more. The admin
 
 A project makes a [HTTP request (fetch)](net.request) to a service that sometimes takes 45 seconds. There are two time limits, and the shorter one holds:
 
-- the one of the request, in the settings of the `logicstudio-net` module (**Time limit of a request (seconds)**, 20 seconds by default): after 20 seconds the block sends on **Exception** «Nessuna risposta da … in 20 secondi» ("No answer from … in 20 seconds");
+- the one of the request, in the settings of the `net` module (**Time limit of a request (seconds)**, 20 seconds by default): after 20 seconds the block sends on **Exception** «Nessuna risposta da … in 20 secondi» ("No answer from … in 20 seconds");
 - the one of each block, here (**Time a block may take (seconds)**, 30 seconds by default): «HTTP (fetch) ha impiegato più di 30 s» ("HTTP request (fetch) took more than 30 s").
 
 To wait 45 seconds, the administrator raises the first to 60 seconds (in the settings of the module) and the second to 60 seconds (**Limits** tab); then you activate the project again, because the time of a block holds for programs that start afterwards. Or you link **Exception** to a block that tries again later.

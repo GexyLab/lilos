@@ -16,8 +16,6 @@ export { apps, repositories, kernelModules, packages, systemReleases, languagePa
 export { notifications } from './core/notifications.js';
 export { kernelSettings, DEFAULT_FILE_LIMITS } from './core/kernelSettings.js';
 export { schedule } from './core/schedule.js';
-export { logic, LiveProgram } from './core/logic.js';
-export { LogicSchema, LogicWindow, LogicProject, LOGIC_FORMATS, LOGIC_EXTENSIONS, LOGIC_WINDOW_STATES, PORT_TYPES, GROUP_RUN, portsOf, portHidden, typesMatch, linkKey, SETTING_PORT, linkableSettings, linkedSettings, settingPortLabel } from './core/logicModel.js';
 export { settings } from './core/settings.js';
 export { shortcuts, comboFromEvent } from './core/shortcuts.js';
 export { menus } from './core/menus.js';
@@ -46,10 +44,6 @@ export { resizeHandle } from './ui/resizeHandle.js';
 export { shortcutField } from './ui/shortcutField.js';
 export { selectionGesture } from './ui/selectionGesture.js';
 export { toast } from './ui/toast.js';
-export { LogicCanvas, LOGIC_TYPE_COLORS, LOGIC_PAGE_CLIPBOARD, setLogicTypeColors } from './ui/logic/LogicCanvas.js';
-export { LogicConsoles, LogicConsoleView } from './ui/logic/LogicConsole.js';
-export { LogicUI, COMMON_INPUTS } from './ui/logic/LogicUI.js';
-export { formatLogicValue } from './ui/logic/format.js';
 export { chart, CHART_KINDS } from './ui/charts.js';
 export { markdown } from './ui/markdown.js';
 

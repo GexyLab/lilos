@@ -6,7 +6,7 @@ Consoles live in the **engine**, not in the IDE: an active program goes on writi
 
 ## The console blocks
 
-They are in the [Base blocks](logicstudio-core) package, category **Console**.
+They are in the [Base blocks](core) module, category **Console**.
 
 ### Print (console.log)
 
@@ -134,7 +134,7 @@ The lines of tests never go to the log. There is one log per user, with all your
 
 ## A console in a window
 
-The **Console** component ([UI components](logicstudio-ui) package) shows a console of the project inside a window, with the **Console** and **Height (px)** properties. The questions of that console can be answered there.
+The **Console** component ([UI components](ui) module) shows a console of the project inside a window, with the **Console** and **Height (px)** properties. The questions of that console can be answered there.
 
 ## Examples
 

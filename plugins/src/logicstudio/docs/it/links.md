@@ -160,7 +160,7 @@ Una componente di una finestra **non si collega direttamente**: si collega il su
 ## Limiti
 
 - Al massimo **600** collegamenti per schema (di serie). L'IDE li conta nella barra di stato («collegamenti 30 / 600») ma non ti ferma: oltre il limite la prova dice «Troppi collegamenti nello schema main: al massimo 600».
-- Un collegamento verso una porta che il blocco non ha più (per esempio dopo aver aggiornato un pacchetto) ferma la prova con «Lo schema main: il blocco add1 non ha l'ingresso c».
+- Un collegamento verso una porta che il blocco non ha più (per esempio dopo aver aggiornato un modulo) ferma la prova con «Lo schema main: il blocco add1 non ha l'ingresso c».
 
 ## Esempi
 
@@ -171,7 +171,7 @@ Una componente di una finestra **non si collega direttamente**: si collega il su
                         valore ──▶ a [Confronto (== ≠ < >): a > b, b = 30] se vero ──▶ invia [Notify]
 ```
 
-Ogni numero scritto nel campo va sia in console sia al **Confronto**. Quando è sopra 30, parte una notifica (blocco del pacchetto [Blocchi di lilOS](logicstudio-lilos)).
+Ogni numero scritto nel campo va sia in console sia al **Confronto**. Quando è sopra 30, parte una notifica (blocco del modulo [Blocchi di lilOS](lilos)).
 
 ### 2. Più valori su un ingresso
 

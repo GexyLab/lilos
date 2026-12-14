@@ -54,7 +54,8 @@
   "signature": "매니페스트: 잘못된 서명",
   "tooLarge": "매니페스트: 너무 큼",
   "entry.shape": "매니페스트: 진입점 {entry}: 이름 또는 형식이 잘못되었습니다",
-  "entry.kind": "매니페스트: 진입점 {entry}: kind는 \"window\", \"background\" 또는 \"service\"여야 합니다",
+  "entry.kind": "매니페스트: 진입점 {entry}: kind는 \"window\", \"background\", \"service\" 또는 \"panel\"여야 합니다",
+  "entry.panelSystem": "매니페스트: 진입점 {entry}: 시스템 앱만 panel을 가질 수 있습니다",
   "entry.file": "매니페스트: 진입점 {entry}: 파일이 패키지에 없거나 .js가 아닙니다",
   "entry.label": "매니페스트: 진입점 {entry}: 잘못된 label",
   "entry.window": "매니페스트: 진입점 {entry}: 잘못된 창 크기",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: 잘못된 reason",
   "moduleDep.modulesOnly": "module.json: dependencies: 모듈은 모듈에만 종속될 수 있습니다",
   "fileMissing": "{path} 파일이 없습니다",
-  "fileHash": "{path} 파일이 매니페스트의 파일과 다릅니다(해시)"
+  "fileHash": "{path} 파일이 매니페스트의 파일과 다릅니다(해시)",
+  "controlPanel": "매니페스트: controlPanel이 올바르지 않습니다 ({ entry: 종류가 \"panel\"인 진입점, admin?: true })"
 }

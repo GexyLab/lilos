@@ -22,6 +22,7 @@
   "otherHint": "Iniciados pelo sistema e por outros apps",
   "window": "Janela",
   "background": "Em segundo plano",
+  "panel": "Aba do Painel de controle",
   "permissions": "Permissões",
   "noPermissions": "Nenhuma permissão",
   "noPermissionsHint": "O app usa apenas os próprios dados e os arquivos que você abre com ele",

@@ -1,4 +1,5 @@
-import { h, icon, fs, openMenu, messageBox, LogicWindow } from '@lilos/sdk';
+import { h, icon, fs, openMenu, messageBox } from '@lilos/sdk';
+import { LogicWindow } from './lib/model.js';
 import { openFile } from '@lilos/system';
 import { templates, templateFragment, adaptFragment, adaptComponent, tell } from './templates.js';
 import { startOptions, saveAsTemplate } from './templateUi.js';

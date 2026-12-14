@@ -1,5 +1,7 @@
 import { SettingsWindow, h, kernel, actionButton } from '@lilos/sdk';
 import * as sdk from '@lilos/sdk';
+import { logic as engine } from './lib/engine.js';
+import { LOGIC_TYPE_COLORS } from './lib/ui/LogicCanvas.js';
 import { launch } from '@lilos/system';
 import { t, i18n } from './i18n.js';
 import { prefs } from './prefs.js';
@@ -19,7 +21,7 @@ import { prefs } from './prefs.js';
  */
 const state = { status: null, programs: null, catalog: null, error: '', loading: false };
 const isAdmin = () => kernel.user?.role === 'admin';
-const logic = () => sdk.logic;
+const logic = () => engine;
 
 function reloadLogicStudio() {
   Object.assign(state, { status: null, programs: null, catalog: null, error: '' });
@@ -81,7 +83,7 @@ function mineSections(rerender) {
   ];
 }
 
-function packageSections(rerender) {
+function packageSections(studio, rerender) {
   if (!ready(rerender)) return waiting();
   const lang = i18n.lang;
   const label = l => (l && typeof l === 'object' ? l[lang] ?? l.en : String(l ?? ''));
@@ -91,7 +93,7 @@ function packageSections(rerender) {
       label: `${label(p.label)} · ${p.name} ${p.version}`,
       description: t('settings.packages.counts', { blocks: p.blocks.length, components: p.components.length }),
     })),
-  }, { rows: [{ label: t('settings.packages.more'), description: t('settings.packages.moreHint') }] }];
+  }, { rows: [{ label: t('settings.packages.more'), description: t('settings.packages.moreHint'), control: () => actionButton({ label: t('mk.title'), onClick: () => studio.openMarket() }) }] }];
 }
 
 /** Blocchi e componenti: a preference of the person, saved at once; the IDE follows (studio.applyPrefs). */
@@ -152,7 +154,7 @@ function schemaSections(studio, rerender) {
     label: t(label), description: t(hint),
     control: () => sdk.toggle({ value: p[key], label: t(label), onChange: v => set({ [key]: v }) }),
   });
-  const colors = { ...sdk.LOGIC_TYPE_COLORS, ...p.typeColors };
+  const colors = { ...LOGIC_TYPE_COLORS, ...p.typeColors };
   const changed = Object.keys(p.typeColors).length > 0;
   return [
     {
@@ -167,13 +169,13 @@ function schemaSections(studio, rerender) {
     {
       title: t('settings.schemas.colors'),
       rows: [
-        ...Object.keys(sdk.LOGIC_TYPE_COLORS).map(type => ({
+        ...Object.keys(LOGIC_TYPE_COLORS).map(type => ({
           label: t(`settings.schemas.type.${type}`),
           control: () => sdk.textField({
             type: 'color', value: colors[type], label: t(`settings.schemas.type.${type}`), className: 'ls-set-color',
             onChange: v => {
               const next = { ...p.typeColors };
-              if (String(v).toLowerCase() === sdk.LOGIC_TYPE_COLORS[type]) delete next[type]; else next[type] = String(v).toLowerCase();
+              if (String(v).toLowerCase() === LOGIC_TYPE_COLORS[type]) delete next[type]; else next[type] = String(v).toLowerCase();
               set({ typeColors: next });
             },
           }),
@@ -194,7 +196,7 @@ export function openStudioSettings(studio, tab) {
       title: t('settings.title'), icon: 'slider', width: 900, height: 580,
       tabs: [
         { id: 'mine', icon: 'user', get label() { return t('settings.mine.label'); }, get description() { return t('settings.mine.description'); }, sections: () => mineSections(rerender) },
-        { id: 'packages', icon: 'blocks', get label() { return t('settings.packages.label'); }, get description() { return t('settings.packages.description'); }, sections: () => packageSections(rerender) },
+        { id: 'packages', icon: 'blocks', get label() { return t('settings.packages.label'); }, get description() { return t('settings.packages.description'); }, sections: () => packageSections(studio, rerender) },
         { id: 'palette', icon: 'grid', get label() { return t('settings.palette.label'); }, get description() { return t('settings.palette.description'); }, sections: () => paletteSections(studio, rerender) },
         { id: 'panels', icon: 'sidebar', get label() { return t('settings.panels.label'); }, get description() { return t('settings.panels.description'); }, sections: () => panelSections(rerender) },
         { id: 'schemas', icon: 'link', get label() { return t('settings.schemas.label'); }, get description() { return t('settings.schemas.description'); }, sections: () => schemaSections(studio, rerender) },

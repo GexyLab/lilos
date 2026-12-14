@@ -4,6 +4,7 @@ import manifest from './module.json';
 import { ApiError, Client, Unreachable, savedSession } from './lib/client.js';
 import { StdinReader, LineReader, StreamWriter } from './lib/io.js';
 import { SignInFailed, signIn, signOut } from './lib/login.js';
+import { addCommands } from './lib/commands.js';
 import { Repl } from './lib/repl.js';
 import { CliShell } from './lib/shell.js';
 import { i18n, setLanguage, t } from './lib/strings.js';
@@ -68,7 +69,7 @@ class TailWriter extends StreamWriter {
   }
 }
 
-export async function main({ argv = [], kernel = {}, prompt } = {}) {
+export async function main({ argv = [], kernel = {}, prompt, added = {} } = {}) {
   const parsed = parseArgs(argv[0] === '--' ? argv.slice(1) : argv);
   if (parsed.error) {
     process.stderr.write(`lilos: ${parsed.error}\n${t('cli.seeHelp')}\n`);
@@ -119,6 +120,8 @@ export async function main({ argv = [], kernel = {}, prompt } = {}) {
     columns: () => (process.stdout.isTTY ? process.stdout.columns || 80 : 1),
     history: { list: () => [], clear: () => {} },
   };
+  // The commands other kernel modules added (index.js, service terminal-cli)
+  await addCommands(added);
   const cli = new CliShell({ client, user: auth.user, host });
   let code = 0;
   try {

@@ -98,6 +98,7 @@ function fileGroups(studio) {
     ] },
     { label: t('app.name'), icon: 'slider', items: [
       { label: t('home.settings'), icon: 'slider', size: 'large', tip: t('tb.settings'), action: () => openStudioSettings(studio) },
+      { label: t('mk.title'), icon: 'download', tone: 'green', size: 'large', tip: t('tb.market'), action: () => studio.openMarket() },
     ] },
     { label: t('bar.tab'), icon: 'tabs', items: [
       { label: t('bar.closeTab'), icon: 'x', tone: 'red', size: 'large', action: () => studio.active && studio.closeTab(studio.active) },

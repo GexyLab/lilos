@@ -1,0 +1,29 @@
+{
+  "name": "control",
+  "version": "2.0.0",
+  "label": {
+    "en": "Automatic control",
+    "it": "Controlli automatici"
+  },
+  "description": {
+    "en": "Blocks for automatic control: transfer functions, zeros and poles, state space, series, parallel, feedback, PID, delay, discretization, frequency response, margins, root locus, step and impulse responses",
+    "it": "I blocchi per i controlli automatici (funzioni di trasferimento, zeri e poli, spazio degli stati, serie, parallelo, retroazione, PID, ritardo, discretizzazione, risposta in frequenza, margini, poli, luogo delle radici, risposte al gradino, all'impulso e a un ingresso)"
+  },
+  "icon": {
+    "glyph": "chart",
+    "color": "#0f9d8a"
+  },
+  "category": "signals",
+  "publisher": {
+    "id": "gexylab",
+    "name": "GexyLab"
+  },
+  "engine": ">=2.0.0",
+  "dependencies": [],
+  "replaces": [
+    "logicstudio-control"
+  ],
+  "blocks": "blocks.js",
+  "docs": "docs",
+  "capabilities": []
+}

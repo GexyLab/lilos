@@ -5,12 +5,19 @@ import { Supervisor, publicProgram } from './lib/supervisor.js';
 import { Logs } from './lib/logs.js';
 import { cleanOverrides, globalLimits, QUOTA } from './lib/limits.js';
 import { Secrets } from './lib/secrets.js';
+import { ModuleHost } from './lib/modules.js';
+import { clearCheckouts } from './lib/sources.js';
 
 /**
  * Logic Studio Engine: runs the schemas and projects of Logic Studio (logic blocks, dataflow) for
  * every user, in a worker per user, with quotas per user and limits for all (module settings).
- * The blocks and the Componenti UI come from other kernel modules, the packages, which require the
- * service 'logicstudio' and register themselves (lib/registry.js).
+ * The blocks and the Componenti UI come from the Logic Studio modules, which the engine itself
+ * installs from its sources, for everybody or for one user, and loads (lib/modules.js, since
+ * 2.0.0): the Marketplace of the IDE. The kernel modules of before 2.0.0 (logicstudio-core…) still
+ * register through the service 'logicstudio' until a module replaces them (lib/registry.js).
+ * Each user sees the modules for everybody plus their own (Registry.view).
+ * At its start it adds the command `logic` to the command lilos (cli.js, through the service of
+ * terminal-cli ≥ 1.2.0, when that module is there).
  *
  * API (/api/modules/logicstudio-engine…, signed-in users; apps with the permission
  * kernel:logicstudio-engine):
@@ -25,6 +32,7 @@ import { Secrets } from './lib/secrets.js';
  *   POST   /programs                     { kind: 'test'|'active'|'app', name, documents, source, lang } → program
  *   GET    /programs/:id
  *   DELETE /programs/:id[?forget=1]      stops it (forget: removes it from the list too)
+ *   POST   /programs/:id/restart         (owner) an active program stopped and started again: the modules as they are now
  *   POST   /programs/:id/input           { schema, block, port, value }
  *   POST   /programs/:id/component       { window, component, port, value }
  *   GET    /programs/:id/ui              the last values sent to its windows
@@ -36,24 +44,43 @@ import { Secrets } from './lib/secrets.js';
  *   WS     /live/:id                     a program live: status, values, states, ui, consoles; in: values { on }
  *                                        (this connection wants the values or not: on by default), input,
  *                                        component, answer, cancel
+ *
+ * The Marketplace (lib/modules.js):
+ *   GET    /market[?fresh=1]             { admin, sources, errors, problems, checkedAt, modules } (fresh: reads the sources again)
+ *   GET    /market/updates[?fresh=1]     the updates I can make; a notification tells each new version once
+ *   GET    /market/plan?name=&scope=     what installing it means: { scope, steps: [{ name, version, source, reason }] }
+ *   POST   /market/install               { name, scope: 'me'|'all', source?, config? } (all: admins; config: settings to start with)
+ *   POST   /market/update                { name, scope }
+ *   POST   /market/remove                { name, scope }
+ *   POST   /market/request               { name } a user asks the administrators to install it for everybody
+ *   POST   /market/sources               (admins) { url, path?, name? }   PUT /market/sources/:id { enabled?, name? }   DELETE /market/sources/:id
+ *   GET    /admin/modules                (admins) every module installed with its state, and the kernel modules of before
+ *   GET    /admin/module-settings        (admins) the settings of the modules for everybody
+ *   PUT    /admin/module-settings/:name  (admins) { key: value, … }
+ *   *      /m/:module/…                  the HTTP routes of a module's server.js (ctx.route)
  */
 
 const MAX_DOCUMENTS = 8 << 20;
 const MAX_VALUE = 256 * 1024;
 const ID = /^[\w-]{1,64}$/;
 
-let supervisor, registry, restoreTimer;
+let supervisor, registry, restoreTimer, host;
 
 export default {
   async init(ctx) {
     await mkdir(ctx.dataDir, { recursive: true });
+    // The database blocks keep away from the kernel's databases (lib/shared/dbcore.js): the kernel
+    // names its config.json (LILOS_KERNEL_CONFIG); with an older kernel it is two folders above this one's data
+    process.env.LILOS_KERNEL_CONFIG ??= join(ctx.dataDir, '..', '..', 'config.json');
     registry = new Registry(ctx.log);
     const store = ctx.jsonStore(join(ctx.dataDir, 'active.json'), { clean: d => ({ programs: Array.isArray(d?.programs) ? d.programs : [] }) });
     const quotas = ctx.jsonStore(join(ctx.dataDir, 'quotas.json'), { clean: d => ({ users: d?.users && typeof d.users === 'object' ? d.users : {} }) });
     await Promise.all([store.read(), quotas.read()]);
     const logs = new Logs(ctx.dataDir);
     const secrets = new Secrets(ctx.dataDir);
-    supervisor = new Supervisor({ ctx, registry, store, quotas, logs, secrets, workerFile: join(ctx.dir, 'worker.js') });
+    // What the owner of a program is told (the notifications service, when there is one): in the program's language
+    let notifyProgram = () => {};
+    supervisor = new Supervisor({ ctx, registry, store, quotas, logs, secrets, workerFile: join(ctx.dir, 'worker.js'), notify: (p, kind, data) => notifyProgram(p, kind, data) });
 
     // A package that arrives may be what a saved program was waiting for
     const restoreSoon = (ms = 500) => {
@@ -61,15 +88,26 @@ export default {
       restoreTimer = setTimeout(() => supervisor.restore().catch(err => ctx.log.warn(`Logic Studio: programmi attivi non ripartiti: ${err.message}`)), ms);
     };
 
+    // The kernel modules of before 2.0.0 (logicstudio-core…) register here, for everybody
     ctx.provide('logicstudio', {
-      api: 1,
+      api: 2,
       async register(info) {
-        const handle = await registry.register(info);
+        const handle = await registry.register({ ...info, scope: 'all', legacy: true, replaces: [] });
         restoreSoon();
         return handle;
       },
-      catalog: () => registry.catalog(),
+      catalog: () => registry.view(null).catalog(),
     });
+
+    host = new ModuleHost(ctx, registry, () => restoreSoon());
+    await host.start();
+
+    // lilos logic: the command of the command lilos (terminal-cli ≥ 1.2.0 imports cli.js in its own process)
+    try {
+      ctx.service('terminal-cli')?.command?.({ module: 'logicstudio-engine', name: 'logic', file: join(ctx.dir, 'cli.js') });
+    } catch (err) {
+      ctx.log.warn(`Logic Studio: comando lilos logic non registrato: ${err.message}`);
+    }
 
     const user = principal => (principal?.kind === 'user' && ID.test(principal.id ?? '') ? principal : ctx.fail('forbidden', 'Serve un utente'));
     const isAdmin = principal => principal?.role === 'admin';
@@ -84,11 +122,14 @@ export default {
     };
     const who = p => ({ id: p.id, username: p.username ?? p.id, name: p.name ?? p.username ?? p.id, role: p.role ?? 'user' });
 
-    ctx.route('GET', '/catalog', ({ principal }) => { user(principal); return registry.catalog(); });
+    const view = principal => registry.view(user(principal).id);
+    const admin = principal => (isAdmin(user(principal)) ? principal : ctx.fail('forbidden', 'Solo un amministratore'));
+    const failWith = e => ctx.fail(e.code ?? 'invalid', e.message);
+
+    ctx.route('GET', '/catalog', ({ principal }) => view(principal).catalog());
 
     ctx.route('GET', '/components/:pack', ({ principal, params, res }) => {
-      user(principal);
-      const pack = registry.pack(params.pack);
+      const pack = view(principal).pack(params.pack);
       if (!pack?.componentsCode) ctx.fail('not_found', 'Pacchetto senza componenti');
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
       res.end(pack.componentsCode);
@@ -97,13 +138,11 @@ export default {
     // The documentation: the packages' docs/ folders, and the engine's own (pages logicstudio-engine/…)
     const engineDocs = () => ({ name: ctx.name, version: ctx.version, label: { en: 'Logic Studio Engine', it: 'Logic Studio Engine' }, dir: join(ctx.dir, 'docs') });
     ctx.route('GET', '/docs/:lang', async ({ principal, params }) => {
-      user(principal);
-      return registry.docIndex(params.lang, [engineDocs()]);
+      return view(principal).docIndex(params.lang, [engineDocs()]);
     });
     ctx.route('GET', '/docs/:pack/:page/:lang', async ({ principal, params }) => {
-      user(principal);
       // a type comes as core:add (the SDK's module paths have no dots)
-      return (await registry.doc(params.pack, String(params.page).replace(':', '.'), params.lang, engineDocs())) ?? ctx.fail('not_found', 'Pagina della documentazione non trovata');
+      return (await view(principal).doc(params.pack, String(params.page).replace(':', '.'), params.lang, engineDocs())) ?? ctx.fail('not_found', 'Pagina della documentazione non trovata');
     });
 
     // A secret setting of a block (a password): the schema keeps it sealed, only the kernel opens it
@@ -137,6 +176,13 @@ export default {
       const p = mine(user(principal), params.id);
       if (p.owner === principal.id) supervisor.touch(p.id);
       return publicProgram(p);
+    });
+
+    // Riavvia ora: an active program of mine starts again (with the modules as they are now)
+    ctx.route('POST', '/programs/:id/restart', async ({ principal, params }) => {
+      const p = mine(user(principal), params.id);
+      if (p.owner !== principal.id) ctx.fail('forbidden', 'Solo chi lo possiede lo riavvia');
+      return publicProgram(await supervisor.restart(p.id));
     });
 
     ctx.route('DELETE', '/programs/:id', async ({ principal, params, query }) => {
@@ -228,6 +274,126 @@ export default {
       ws.on('close', off);
     });
 
+    // ---------------------------------------------------------------- the Marketplace
+    const cleanName = v => (/^[a-z][a-z0-9-]{0,40}$/.test(v ?? '') ? v : ctx.fail('invalid', 'Nome del modulo non valido'));
+    const scopeOf = v => (v === 'all' || v === 'me' ? v : ctx.fail('invalid', 'Per chi: "me" o "all"'));
+    const notifications = () => { try { return ctx.service('notifications'); } catch { return null; } };
+    const tell = async (userId, level, text, args = { open: 'market' }) => {
+      try { await notifications()?.send(userId, { from: { app: 'logicstudio', name: 'Logic Studio' }, level, text, action: { entry: 'main', args } }); } catch { /* no notifications: nothing to tell */ }
+    };
+    const labelOf = (m, lang = 'it') => m?.label?.[lang] ?? m?.label?.en ?? m?.name;
+    const say = (lang, en, it) => (String(lang ?? '').startsWith('it') ? it : en);
+    notifyProgram = (p, kind, data) => {
+      if (kind === 'failed') {
+        tell(p.owner, 'error', say(p.lang, `${p.name} stopped: ${data.error}`, `${p.name} si è fermato: ${data.error}`), { open: 'program', id: p.id });
+      } else if (kind === 'ask') {
+        const c = p.spec?.consoles?.list?.find(x => x.id === data.console);
+        const name = c?.name ?? data.console;
+        const mainOnly = p.spec?.consoles?.outside === 'main';
+        tell(p.owner, 'info', say(p.lang, `${p.name}: the console ${name} asks for something`, `${p.name}: la console ${name} chiede qualcosa`), { open: 'console', id: p.id, console: mainOnly ? null : data.console });
+      }
+    };
+
+    ctx.route('GET', '/market', async ({ principal, query }) => {
+      try { return await host.market(user(principal), { fresh: query.get('fresh') === '1' }); } catch (e) { failWith(e); }
+    });
+
+    ctx.route('GET', '/market/updates', async ({ principal, query }) => {
+      const p = user(principal);
+      let list;
+      try { list = await host.updates(p, { fresh: query.get('fresh') === '1' }); } catch (e) { failWith(e); }
+      // A notification for each version not told yet
+      const told = host.noticed(p.id);
+      const fresh = list.filter(u => told[u.name] !== u.latest);
+      if (fresh.length) {
+        // In the language of the IDE that asked (?lang=)
+        const lang = query.get('lang');
+        const names = fresh.map(u => labelOf(u, say(lang, 'en', 'it'))).slice(0, 5).join(', ');
+        const more = fresh.length > 5 ? '…' : '';
+        await tell(p.id, 'info', fresh.length === 1
+          ? say(lang, `Logic Studio: a new version of ${names} is available`, `Logic Studio: c'è una versione nuova di ${names}`)
+          : say(lang, `Logic Studio: new versions of ${fresh.length} modules are available (${names}${more})`, `Logic Studio: ci sono versioni nuove di ${fresh.length} moduli (${names}${more})`));
+        await host.notice(p.id, Object.fromEntries(fresh.map(u => [u.name, u.latest])));
+      }
+      return list;
+    });
+
+    ctx.route('GET', '/market/plan', async ({ principal, query }) => {
+      try {
+        const { steps, scope } = await host.plan(user(principal), { name: cleanName(query.get('name')), scope: scopeOf(query.get('scope')), source: query.get('source') || null });
+        return { scope, steps };
+      } catch (e) { failWith(e); }
+    });
+
+    ctx.route('POST', '/market/install', async ({ principal, json }) => {
+      const p = user(principal);
+      const b = await json(64 << 10);
+      const config = b?.config && typeof b.config === 'object' && isAdmin(p) ? b.config : null;
+      try { return await host.install(p, { name: cleanName(b?.name), scope: scopeOf(b?.scope), source: typeof b?.source === 'string' ? b.source : null, config }); } catch (e) { failWith(e); }
+    });
+
+    ctx.route('POST', '/market/update', async ({ principal, json }) => {
+      const b = await json();
+      try { return await host.update(user(principal), { name: cleanName(b?.name), scope: scopeOf(b?.scope) }); } catch (e) { failWith(e); }
+    });
+
+    ctx.route('POST', '/market/remove', async ({ principal, json }) => {
+      const b = await json();
+      try { return await host.remove(user(principal), { name: cleanName(b?.name), scope: scopeOf(b?.scope) }); } catch (e) { failWith(e); }
+    });
+
+    // Someone who is not an administrator asks for a module for everybody: each administrator gets a notification
+    ctx.route('POST', '/market/request', async ({ principal, json }) => {
+      const p = user(principal);
+      const b = await json();
+      const name = cleanName(b?.name);
+      let users = [];
+      try { users = await ctx.service('users').list(); } catch { ctx.fail('unavailable', 'Non trovo gli amministratori'); }
+      const admins = users.filter(u => u.role === 'admin' && u.id !== p.id);
+      if (!admins.length) ctx.fail('unavailable', 'Non ci sono amministratori a cui chiederlo');
+      const who = p.name ?? p.username ?? p.id;
+      // In the language of the one who asks (b.lang)
+      for (const a of admins) await tell(a.id, 'info', say(b?.lang, `${who} asks to install the Logic Studio module «${name}» for everybody`, `${who} chiede di installare per tutti il modulo di Logic Studio «${name}»`), { open: 'market', module: name });
+      return { asked: admins.length };
+    });
+
+    ctx.route('POST', '/market/sources', async ({ principal, json }) => {
+      const p = admin(principal);
+      const b = await json();
+      try { return await host.addSource({ url: b?.url, path: b?.path, name: b?.name }, p); } catch (e) { failWith(e); }
+    });
+    ctx.route('PUT', '/market/sources/:id', async ({ principal, params, json }) => {
+      admin(principal);
+      const b = await json();
+      try { await host.changeSource(params.id, { enabled: b?.enabled, name: b?.name }); } catch (e) { failWith(e); }
+    });
+    ctx.route('DELETE', '/market/sources/:id', async ({ principal, params }) => {
+      admin(principal);
+      try { await host.removeSource(params.id); } catch (e) { failWith(e); }
+    });
+
+    ctx.route('GET', '/admin/modules', ({ principal }) => {
+      admin(principal);
+      return { modules: host.status(), legacy: registry.legacy() };
+    });
+    ctx.route('GET', '/admin/module-settings', ({ principal }) => { admin(principal); return host.settings(); });
+    ctx.route('PUT', '/admin/module-settings/:name', async ({ principal, params, json }) => {
+      admin(principal);
+      try { return await host.setSettings(cleanName(params.name), await json()); } catch (e) { failWith(e); }
+    });
+
+    // The HTTP routes of the modules' server.js: /m/<module>/<up to 4 parts>
+    const dispatch = method => async req => {
+      const { principal, params } = req;
+      user(principal);
+      const rest = ['a', 'b', 'c', 'd'].map(k => params[k]).filter(v => v !== undefined);
+      const found = host.route(method, String(params.module), rest, principal) ?? ctx.fail('not_found', 'Percorso sconosciuto');
+      return found.handler({ ...req, params: found.params });
+    };
+    for (const method of ['GET', 'POST', 'PUT', 'DELETE']) {
+      for (const path of ['/m/:module/:a', '/m/:module/:a/:b', '/m/:module/:a/:b/:c', '/m/:module/:a/:b/:c/:d']) ctx.route(method, path, dispatch(method));
+    }
+
     ctx.onConfig(() => ctx.log.info('Logic Studio: limiti aggiornati (valgono per i programmi che partono da ora)'));
     restoreSoon(3000);
   },
@@ -235,5 +401,7 @@ export default {
   async stop() {
     clearTimeout(restoreTimer);
     await supervisor?.shutdown();
+    await host?.stop();
+    clearCheckouts();
   },
 };

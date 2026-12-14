@@ -22,6 +22,7 @@
   "otherHint": "Lo avviano il sistema e le altre app",
   "window": "Finestra",
   "background": "In background",
+  "panel": "Scheda del Pannello di controllo",
   "permissions": "Permessi",
   "noPermissions": "Nessun permesso",
   "noPermissionsHint": "L’app usa solo i propri dati e i file che apri con lei",

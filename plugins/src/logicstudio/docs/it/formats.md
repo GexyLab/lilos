@@ -150,8 +150,8 @@ Un esempio completo, con un blocco con etichetta, un valore iniziale, una porta 
 | `name` | Il nome dato allo schema quando è stato creato. Nel progetto conta il nome scritto nel `.lsproj`; per uno schema da solo, questo. |
 | `blocks` | I blocchi, nell'ordine in cui partono. |
 | `blocks[].id` | L'id del blocco, unico nello schema. L'IDE lo fa con il tipo e un numero: `add1`, `consolewrite2`. |
-| `blocks[].type` | Il tipo: `pacchetto.nome` (`core.add`, `net.request`). |
-| `blocks[].v` | La versione del blocco quando è stato messo. Se il pacchetto ne ha una più nuova e sa aggiornare le impostazioni, il motore le aggiorna quando parte. |
+| `blocks[].type` | Il tipo: `prefisso.nome` (`core.add`, `net.request`); il prefisso è quello del modulo. |
+| `blocks[].v` | La versione del blocco quando è stato messo. Se il modulo ne ha una più nuova e sa aggiornare le impostazioni, il motore le aggiorna quando parte. |
 | `blocks[].x`, `y` | La posizione sul foglio, in pixel. |
 | `blocks[].label` | L'etichetta (facoltativa, al massimo 80 caratteri). |
 | `blocks[].mirror` | `true` per un blocco specchiato (ingressi a destra, uscite a sinistra); solo il disegno, il motore lo ignora. Un blocco normale non ce l'ha. |
@@ -197,7 +197,7 @@ Cosa succede con un file vecchio o rovinato:
 | Un blocco senza `id` valido o con un `id` ripetuto | Lo lascia fuori, con i suoi collegamenti. | «Lo schema main ha un blocco senza id valido» / «Due blocchi con lo stesso id (add1) nello schema main» |
 | Un collegamento verso un blocco che non c'è | Lo lascia fuori. | «Lo schema main ha un collegamento verso un blocco che non c'è» |
 | Un collegamento verso una porta che non c'è | Lo tiene (non si vede). | «Lo schema main: il blocco add1 non ha l'ingresso c» |
-| Un blocco di un pacchetto non installato | Lo mostra tratteggiato. | «Il blocco add1 (net.request) non c'è: manca il suo pacchetto» |
+| Un blocco di un modulo non installato | Lo mostra tratteggiato. | «Il blocco add1 (net.request) non c'è: manca il suo modulo» |
 | `x`, `y`, `v` non numerici | Li mette a 0 (e `v` a 1). | — |
 | `config`, `ports` non oggetti | Li svuota. | Li svuota. |
 | Valori iniziali di porte che il blocco non ha | Li tiene. | Li ignora. |
@@ -286,19 +286,18 @@ Il manifesto `lilos.json` che scrive **Crea app…**:
   "icon": { "glyph": "chart", "color": "#2da44e" },
   "publisher": { "id": "local", "name": "Ada" },
   "sdk": "2",
-  "lilos": ">=1.37.0",
+  "lilos": ">=1.69.0",
   "entrypoints": {
     "main": { "kind": "window" },
     "w1": { "kind": "window", "label": "Grafico della serra", "logicWindow": "Grafico", "logicKind": "file" }
   },
   "dependencies": [
-    { "module": "logicstudio-engine", "reason": "Runs the project of the app" },
-    { "module": "logicstudio-core", "version": ">=1.0.0", "reason": "Blocks or components of the project" },
-    { "module": "logicstudio-ui", "version": ">=1.0.0", "reason": "Blocks or components of the project" }
+    { "app": "logicstudio", "version": ">=2.0.0", "reason": "Runs the project of the app and opens its windows" },
+    { "module": "logicstudio-engine", "version": ">=2.0.0", "reason": "Runs the project of the app" }
   ],
   "permissions": [],
   "contributes": { "fileTypes": ["csv"] },
-  "logicstudio": { "project": "project/Serra.lsproj", "runs": "open" }
+  "logicstudio": { "project": "project/Serra.lsproj", "runs": "open", "modules": [{ "name": "core", "version": ">=2.0.0" }, { "name": "ui", "version": ">=2.0.0" }] }
 }
 ```
 
@@ -315,7 +314,7 @@ Un template salvato con **Salva come template…** (vedi [Template](ide/template
   "name": "Termostato",
   "description": "Legge la temperatura e accende il riscaldamento",
   "saved": "2026-12-14T10:30:00.000Z",
-  "uses": { "logicstudio-core": "1.9.0" },
+  "uses": { "core": "2.0.0" },
   "preview": "data:image/svg+xml;utf8,…",
   "content": { "blocks": [ … ], "links": [ … ], "groups": [ … ], "origin": { "x": 40, "y": 60 } },
   "consoles": [ { "id": "main", "name": "Principale" } ],
@@ -328,7 +327,7 @@ Un template salvato con **Salva come template…** (vedi [Template](ide/template
 |---|---|
 | `kind` | `fragment` (parte di schema), `schema`, `window`, `windowPart` (parte di finestra) o `project`. |
 | `name`, `description` | Fino a 80 e 500 caratteri. |
-| `uses` | I pacchetti dei blocchi e delle componenti, con la versione che avevano. |
+| `uses` | I moduli dei blocchi e delle componenti, con la versione che avevano. |
 | `preview` | Un piccolo disegno SVG (160 × 100), solo come indirizzo `data:image/svg+xml`. |
 | `content` | `fragment` e `schema`: `{ blocks, links, groups, origin }`, i blocchi come in un `.lsch` e `origin` il loro angolo in alto a sinistra. `window`: un `.lsui` intero. `windowPart`: una componente come in `root` di un `.lsui`, con i suoi `children`. `project`: `{ project, schemas, windows }`, il `.lsproj` e gli schemi e le finestre per percorso (`schemi/main.lsch`, `ui/Main.lsui`). |
 | `consoles` | Le console in cui scrivono i blocchi, per ritrovarle per nome nel progetto che usa il template. |

@@ -1,0 +1,29 @@
+{
+  "name": "functions",
+  "version": "2.0.0",
+  "label": {
+    "en": "Functions and derivatives",
+    "it": "Funzioni e derivate"
+  },
+  "description": {
+    "en": "Blocks for algebraic, exponential and logarithmic functions and differential calculus: expressions, equations, polynomials, symbolic and numerical derivatives, limits, Taylor, function study",
+    "it": "I blocchi per le funzioni algebriche, esponenziali e logaritmiche e il calcolo differenziale (espressioni come 3x^2 + sin(x), equazioni, polinomi, derivate simboliche e numeriche, tangente, limiti, Taylor, studio di funzione, griglie z = f(x, y) e campi vettoriali)"
+  },
+  "icon": {
+    "glyph": "function",
+    "color": "#6366f1"
+  },
+  "category": "math",
+  "publisher": {
+    "id": "gexylab",
+    "name": "GexyLab"
+  },
+  "engine": ">=2.0.0",
+  "dependencies": [],
+  "replaces": [
+    "logicstudio-functions"
+  ],
+  "blocks": "blocks.js",
+  "docs": "docs",
+  "capabilities": []
+}

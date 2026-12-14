@@ -1,7 +1,7 @@
 {
   "name": "logicstudio-engine",
-  "version": "1.13.1",
-  "description": "Logic Studio Engine: fa girare gli schemi e i progetti di Logic Studio (blocchi logici) per ogni utente, con quote e limiti",
+  "version": "2.0.0",
+  "description": "Logic Studio Engine: fa girare gli schemi e i progetti di Logic Studio per ogni utente, con quote e limiti, e installa da sé i moduli di Logic Studio (Marketplace), per tutti o per un utente",
   "icon": {
     "glyph": "chip",
     "color": "#2da44e"
@@ -11,6 +11,12 @@
     "logicstudio"
   ],
   "requires": [],
+  "uses": [
+    "fs",
+    "notifications",
+    "users",
+    "terminal-cli"
+  ],
   "data": [],
   "defaultConfig": {
     "totalActive": 200,
@@ -210,8 +216,8 @@
       "max": 1048576,
       "default": 65536,
       "label": {
-        "en": "Samples per signal, at most (Signals package)",
-        "it": "Campioni per segnale, al massimo (pacchetto Segnali)"
+        "en": "Samples per signal, at most (Signals module)",
+        "it": "Campioni per segnale, al massimo (modulo Segnali)"
       }
     },
     {

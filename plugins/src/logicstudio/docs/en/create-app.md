@@ -1,6 +1,6 @@
 # Making an app
 
-**Make app…** turns the project into a **lilOS app**: a package with the windows of the project, which opens with a double click and runs with the engine of this lilOS. You need a project (not a schema alone) and lilOS 1.37.0 or later.
+**Make app…** turns the project into a **lilOS app**: a package with the windows of the project, which opens with a double click and runs with the engine of this lilOS. You need a project (not a schema alone).
 
 > For now the app **is not installed**: it runs from its folder, **only for you**, and only **while its windows are open**. It does not appear in the apps menu or in the AppStore.
 
@@ -34,7 +34,7 @@ With **Make the app anyway** it goes on as below.
 
 The id, the icon and the colour stay in the project for next time; version and description update those of the project (Options → General). The project is saved.
 
-If something goes wrong: **The app could not be made** with the reason. With a lilOS older than 1.37.0, **Make and run** says «Running apps made from projects needs lilOS 1.37.0 or later».
+If something goes wrong: **The app could not be made** with the reason.
 
 ## What is in the package
 
@@ -54,7 +54,7 @@ If something goes wrong: **The app could not be made** with the reason. With a l
 
 - The **Apps made** folder is created in your home if it is not there.
 - When you **make the app again** with the same id, the old folder goes to the **Trash** and a new one is written: do not put files of your own in it.
-- The manifest `lilos.json` lists as dependencies the engine and the **packages** of the blocks and components the project uses (with the version installed now as the minimum), the windows with an entry point and the file types they open. See [File formats](ide/formats).
+- The manifest `lilos.json` lists as dependencies Logic Studio and its engine, and in the field `logicstudio.modules` the **modules** of the blocks and components the project uses (with the version installed now as the minimum), the windows with an entry point and the file types they open. See [File formats](ide/formats).
 
 ## Starting the app
 
@@ -91,7 +91,7 @@ Below is the path of the `.lsapp` file, with the advice to run it only if you tr
 
 - The app is not **installed**: no item in the apps menu, no updates from the AppStore, no use by other users.
 - The **entry points** of the windows (opening a type of file, item in the menu of files, call from other apps, when the user signs in) are written in the manifest but, until the app is installed, **do nothing**.
-- The app uses the engine and the packages of **this** lilOS: on another lilOS it works only if the same packages are installed there.
+- The app uses Logic Studio and the engine of **this** lilOS. If whoever opens it lacks the modules it needs, Logic Studio says so and offers them from the [Marketplace](ide/marketplace) (**Modules missing for this project**).
 
 ## Examples
 

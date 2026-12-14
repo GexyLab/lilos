@@ -54,7 +54,8 @@
   "signature": "مینی فیسٹ: غلط دستخط",
   "tooLarge": "مینی فیسٹ: بہت بڑا ہے",
   "entry.shape": "مینی فیسٹ: انٹری پوائنٹ {entry}: غلط نام یا ساخت",
-  "entry.kind": "مینی فیسٹ: انٹری پوائنٹ {entry}: kind کو \"window\"، \"background\" یا \"service\" ہونا چاہیے",
+  "entry.kind": "مینی فیسٹ: انٹری پوائنٹ {entry}: kind کو \"window\"، \"background\"، \"service\" یا \"panel\" ہونا چاہیے",
+  "entry.panelSystem": "مینی فیسٹ: انٹری پوائنٹ {entry}: صرف سسٹم ایپس میں panel ہوتا ہے",
   "entry.file": "مینی فیسٹ: انٹری پوائنٹ {entry}: فائل پیکیج میں نہیں یا .js نہیں",
   "entry.label": "مینی فیسٹ: انٹری پوائنٹ {entry}: غلط لیبل",
   "entry.window": "مینی فیسٹ: انٹری پوائنٹ {entry}: ونڈو کا غلط سائز",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: غلط reason",
   "moduleDep.modulesOnly": "module.json: dependencies: ماڈیول صرف ماڈیولز پر منحصر ہوتا ہے",
   "fileMissing": "فائل {path} موجود نہیں",
-  "fileHash": "فائل {path} مینی فیسٹ والی فائل سے مختلف ہے (hash)"
+  "fileHash": "فائل {path} مینی فیسٹ والی فائل سے مختلف ہے (hash)",
+  "controlPanel": "مینی فیسٹ: controlPanel درست نہیں ({ entry: \"panel\" قسم کا انٹری پوائنٹ، admin?: true })"
 }

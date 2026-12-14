@@ -3,7 +3,7 @@
 La documentazione di Logic Studio si legge dentro l'IDE, nella finestra **Documentazione di Logic Studio**. Ha tre parti:
 
 - la **guida dell'IDE** (questa), che parte dalla [panoramica](ide/index);
-- una pagina per ogni **pacchetto**, con l'elenco dei suoi blocchi o delle sue componenti (per esempio [Blocchi di base](logicstudio-core)), e le pagine del [motore](logicstudio-engine);
+- una pagina per ogni **modulo**, con l'elenco dei suoi blocchi o delle sue componenti (per esempio [Blocchi di base](core)), e le pagine del [motore](logicstudio-engine);
 - una pagina per ogni **blocco** e ogni **componente**, con porte, impostazioni, come funziona ed esempi (per esempio [Somma (+)](core.add) o [Pulsante](ui.button)).
 
 ## Come si apre
@@ -24,13 +24,13 @@ La finestra è una sola: se è già aperta, va in primo piano e mostra la pagina
 
 ## Come si usa
 
-- A sinistra c'è l'**indice**: la guida dell'IDE, poi un gruppo per ogni pacchetto installato, con la **Panoramica** del pacchetto e i suoi blocchi o componenti divisi per categoria e sottocategoria, come nella palette. La pagina aperta è evidenziata.
-- I **collegamenti** nel testo portano ad altre pagine: un blocco, un pacchetto, una pagina di questa guida. Quelli che vanno fuori da lilOS si aprono in una nuova scheda del browser.
+- A sinistra c'è l'**indice**: la guida dell'IDE, poi un gruppo per ogni modulo installato, con la **Panoramica** del modulo e i suoi blocchi o componenti divisi per categoria e sottocategoria, come nella palette. La pagina aperta è evidenziata.
+- I **collegamenti** nel testo portano ad altre pagine: un blocco, un modulo, una pagina di questa guida. Quelli che vanno fuori da lilOS si aprono in una nuova scheda del browser.
 - **Indietro** e **Avanti** (le frecce in alto a sinistra, oppure **Alt+←** e **Alt+→**) ripercorrono le pagine viste; la casetta torna alla **Pagina iniziale** (la panoramica della guida).
 - La **ricerca** (casella sopra l'indice, oppure **Ctrl+F**) filtra l'indice per titolo e per tipo: scrivi il nome di un blocco (`somma`) o il suo tipo (`core.add`). **Invio** apre la prima pagina trovata.
 - Le pagine sono nella lingua di lilOS; se una pagina non c'è nella tua lingua si vede in inglese, e se non c'è nemmeno in inglese in italiano.
-- Ci sono le pagine dei **pacchetti installati**: un pacchetto che non hai non ha pagine. Le pagine arrivano con il pacchetto e si aggiornano con lui. Un blocco senza pagina mostra «Pagina non trovata», con il suo nome, la sua descrizione e un collegamento alla pagina del pacchetto.
-- La documentazione non si modifica dall'IDE. Per scrivere quella di un tuo pacchetto vedi [Scrivere un pacchetto](logicstudio-engine/packages).
+- Ci sono le pagine dei **moduli installati**: un modulo che non hai non ha pagine. Le pagine arrivano con il modulo e si aggiornano con lui. Un blocco senza pagina mostra «Pagina non trovata», con il suo nome, la sua descrizione e un collegamento alla pagina del modulo.
+- La documentazione non si modifica dall'IDE. Per scrivere quella di un tuo modulo vedi [Scrivere un modulo](logicstudio-engine/modules).
 
 ## Vedi anche
 

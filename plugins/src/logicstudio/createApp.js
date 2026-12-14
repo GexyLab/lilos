@@ -1,5 +1,6 @@
 import { h, fs, kernel, messageBox, appIcon } from '@lilos/sdk';
-import * as system from '@lilos/system';   // logicHost: lilOS ≥ 1.37.0
+import { programWindows } from './lib/host.js';
+import { typesOf } from './market.js';
 import { t } from './i18n.js';
 import { projectType } from './projectTypes.js';
 
@@ -60,8 +61,7 @@ export async function createApp(studio) {
   try {
     const marker = await writePackage(studio, v);
     if (res.button === 'run') {
-      if (!system.logicHost?.runApp) throw new Error(t('app.needsLilos'));
-      await system.logicHost.runApp(marker);
+      await programWindows.runApp(marker);
     } else {
       await messageBox(studio.win, { icon: 'blocks', title: t('app.done', { name: v.name }), text: t('app.doneText', { path: fs.path(fs.get(marker).parent) }) });
     }
@@ -86,16 +86,23 @@ async function copyFolder(fromId, toParentId, name) {
 }
 
 /** The modules the project needs: the engine, and the packages of the blocks and components it uses. */
-async function dependencies(studio, documents) {
-  const types = new Set();
-  for (const s of Object.values(documents.schemas)) for (const b of s.blocks ?? []) types.add(b.type);
-  const walk = n => { if (n?.type) types.add(n.type); (n?.children ?? []).forEach(walk); };
-  for (const w of Object.values(documents.windows)) walk(w.root);
-  const out = [{ module: 'logicstudio-engine', reason: 'Runs the project of the app' }];
-  for (const p of studio.catalog?.packages ?? []) {
-    if (p.blocks.some(b => types.has(b.type)) || p.components.some(c => types.has(c.type))) out.push({ module: p.name, version: `>=${p.version}`, reason: 'Blocks or components of the project' });
-  }
-  return out;
+/**
+ * What the app needs: Logic Studio (it runs the project and opens its windows) and its engine as
+ * lilOS packages; the Logic Studio modules of its blocks and components go apart, in the manifest's
+ * own field `logicstudio.modules` (lilOS ignores it; Logic Studio offers the missing ones).
+ */
+function dependencies() {
+  return [
+    { app: 'logicstudio', version: '>=2.0.0', reason: 'Runs the project of the app and opens its windows' },
+    { module: 'logicstudio-engine', version: '>=2.0.0', reason: 'Runs the project of the app' },
+  ];
+}
+
+function modulesOf(studio, documents) {
+  const types = typesOf(documents);
+  return (studio.catalog?.packages ?? [])
+    .filter(p => p.blocks.some(b => types.has(b.type)) || p.components.some(c => types.has(c.type)))
+    .map(p => ({ name: p.name, version: `>=${p.version}` }));
 }
 
 async function writePackage(studio, v) {
@@ -123,11 +130,11 @@ async function writePackage(studio, v) {
     id: v.id, version: v.version, kind: 'local', name: v.name, description: v.description || v.name,
     category: 'other', icon: { glyph: v.glyph, color: v.color },
     publisher: { id: 'local', name: kernel.user?.name ?? 'lilOS' },
-    sdk: '2', lilos: '>=1.37.0', entrypoints,
-    dependencies: await dependencies(studio, documents),
+    sdk: '2', lilos: '>=1.69.0', entrypoints,
+    dependencies: dependencies(),
     permissions: [],
     ...(fileTypes.length && { contributes: { fileTypes: [...new Set(fileTypes)] } }),
-    logicstudio: { project: `project/${projName}`, runs: 'open' },
+    logicstudio: { project: `project/${projName}`, runs: 'open', modules: modulesOf(studio, documents) },
   };
   const write = async (name, text) => { const n = fs.create(folder, { type: 'file', name }); await fs.write(n.id, text); return n.id; };
   await write('lilos.json', `${JSON.stringify(manifest, null, 2)}\n`);
@@ -147,11 +154,11 @@ function localesOf(project, v) {
 }
 
 const APP_CODE = `/**
- * An app made with Logic Studio IDE from a project (folder project/). lilOS runs its project in
- * the Logic Studio engine and opens its windows: each entry point is one of its windows.
- * Made by «Crea app»: change the project in Logic Studio and make the app again.
+ * An app made with Logic Studio IDE from a project (folder project/). Logic Studio runs it: open
+ * its .lsapp file (next to this one), and Logic Studio runs the project in its engine and opens its
+ * windows. Made by «Crea app»: change the project in Logic Studio and make the app again.
  */
-export default function main({ lilos, entry = 'main', args } = {}) {
-  return lilos?.logic?.runApp?.({ entry, args });
+export default function main() {
+  throw new Error('Open the .lsapp file of this app with Logic Studio');
 }
 `;

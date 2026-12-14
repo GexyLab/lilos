@@ -1,6 +1,6 @@
 # Fare un'app
 
-**Crea app…** trasforma il progetto in un'**app di lilOS**: un pacchetto con le finestre del progetto, che si apre con un doppio clic e gira con il motore di questo lilOS. Serve un progetto (non uno schema da solo) e lilOS dalla 1.37.0.
+**Crea app…** trasforma il progetto in un'**app di lilOS**: un pacchetto con le finestre del progetto, che si apre con un doppio clic e gira con il motore di questo lilOS. Serve un progetto (non uno schema da solo).
 
 > Per ora l'app **non si installa**: gira dalla sua cartella, **solo per te**, e solo **finché le sue finestre sono aperte**. Non compare nel menu delle applicazioni né nell'AppStore.
 
@@ -34,7 +34,7 @@ Con **Crea l'app lo stesso** si va avanti come sotto.
 
 L'id, l'icona e il colore restano nel progetto per la volta successiva; versione e descrizione aggiornano quelle del progetto (Opzioni → Generale). Il progetto viene salvato.
 
-Se qualcosa va storto: **Non si è potuta creare l'app** con il motivo. Con un lilOS più vecchio di 1.37.0, **Crea ed esegui** dice «Eseguire le app fatte dai progetti richiede lilOS 1.37.0 o successivo».
+Se qualcosa va storto: **Non si è potuta creare l'app** con il motivo.
 
 ## Cosa c'è nel pacchetto
 
@@ -54,7 +54,7 @@ Se qualcosa va storto: **Non si è potuta creare l'app** con il motivo. Con un l
 
 - La cartella **App create** si crea nella tua home se non c'è.
 - **Rifacendo** l'app con lo stesso id, la cartella vecchia va nel **Cestino** e ne viene scritta una nuova: non metterci file tuoi.
-- Il manifesto `lilos.json` elenca come dipendenze il motore e i **pacchetti** dei blocchi e delle componenti che il progetto usa (con la versione installata adesso come minima), le finestre con un punto d'ingresso e i tipi di file che aprono. Vedi [Formati dei file](ide/formats).
+- Il manifesto `lilos.json` elenca come dipendenze Logic Studio e il suo motore, e nel campo `logicstudio.modules` i **moduli** dei blocchi e delle componenti che il progetto usa (con la versione installata adesso come minima), le finestre con un punto d'ingresso e i tipi di file che aprono. Vedi [Formati dei file](ide/formats).
 
 ## Far partire l'app
 
@@ -91,7 +91,7 @@ Sotto c'è il percorso del file `.lsapp`, con il consiglio di eseguirla solo se 
 
 - L'app non si **installa**: niente voce nel menu delle applicazioni, niente aggiornamenti dall'AppStore, niente uso da parte di altri utenti.
 - I **punti d'ingresso** delle finestre (aprire un tipo di file, voce nel menu dei file, chiamata da altre app, all'ingresso dell'utente) vengono scritti nel manifesto ma, finché l'app non si installa, **non fanno niente**.
-- L'app usa il motore e i pacchetti di **questo** lilOS: su un altro lilOS funziona solo se lì sono installati gli stessi pacchetti.
+- L'app usa Logic Studio e il motore di **questo** lilOS. Se chi la apre non ha i moduli che servono, Logic Studio lo dice e li offre dal [Marketplace](ide/marketplace) (**Moduli mancanti per questo progetto**).
 
 ## Esempi
 

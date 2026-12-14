@@ -17,7 +17,7 @@ Un programma dalla riga di comando conta come un programma attivo per le quote e
 
 ## Dalla riga di comando
 
-Il comando `lilos` (modulo del kernel `terminal-cli`, dalla 1.1.0) fa girare un programma da un terminale del computer, come uno script:
+Il comando `lilos` (modulo del kernel `terminal-cli`, dalla 1.2.0: il comando `logic` lo registra il motore stesso) fa girare un programma da un terminale del computer, come uno script:
 
 ```
 lilos logic run [-q] [--active] [--name NOME] FILE [ARGOMENTI…]
@@ -51,7 +51,7 @@ Quando premi **Prova** o **Attiva**, l'IDE manda al motore i documenti del proge
 Il motore fa questi passi, in ordine. Se uno non va, il programma non parte e l'IDE mostra il messaggio nella scheda **Problemi**.
 
 1. **Le tue quote.** Controlla che tu abbia posto per un'altra prova o per un altro programma attivo, e che lilOS non abbia già troppi programmi attivi in tutto. Vedi [Limiti e quote](logicstudio-engine/limits).
-2. **I documenti.** Ricontrolla tutto il progetto: che ogni blocco venga da un pacchetto installato, che ogni collegamento vada da un'uscita che esiste a un ingresso che esiste, che ogni oggetto di componente punti a una componente della sua finestra, che i limiti (blocchi, collegamenti, schemi, finestre…) siano rispettati. Il messaggio dice dove sta il problema, per esempio «Il blocco b3 (esempio.media) non c'è: manca il suo pacchetto» (al posto di b3 c'è l'etichetta che hai dato al blocco, o il suo id).
+2. **I documenti.** Ricontrolla tutto il progetto: che ogni blocco venga da un modulo installato, che ogni collegamento vada da un'uscita che esiste a un ingresso che esiste, che ogni oggetto di componente punti a una componente della sua finestra, che i limiti (blocchi, collegamenti, schemi, finestre…) siano rispettati. Il messaggio dice dove sta il problema, per esempio «Il blocco b3 (esempio.media) non c'è: manca il suo modulo» (al posto di b3 c'è l'etichetta che hai dato al blocco, o il suo id).
 3. **Il salvataggio.** Un programma attivo viene salvato nel motore, con una copia del progetto. Al massimo 2 MB di progetto: oltre, «Progetto troppo grande per un programma attivo (al massimo 2 MB)».
 4. **Il worker.** Se non hai ancora un worker (il thread dove girano i tuoi programmi), il motore lo apre. Qui conta la memoria di tutti: se non basta, il programma si ferma subito con il messaggio «Logic Studio usa già … MB: al massimo … MB per tutti».
 5. **L'avvio dei blocchi.** Nel worker il programma parte così:
@@ -73,7 +73,7 @@ Da qui in avanti il programma va avanti da solo: ogni valore che arriva a un ing
 | **In esecuzione** | Gira |
 | **Fermo** | Si è fermato: l'hai fermato tu (o un amministratore), è finito il tempo di una prova, un blocco [Exit](core.exit) l'ha chiuso, o la riga di comando che l'aveva avviato non c'è più |
 | **Fermo per un errore** | Si è fermato da solo per un problema; il messaggio è sotto il nome |
-| **Aspetta un pacchetto** | Un programma attivo che non può ripartire perché manca un pacchetto: riparte da solo quando il pacchetto torna |
+| **Aspetta un modulo** | Un programma attivo che non può ripartire perché manca un modulo: riparte da solo quando il modulo torna |
 
 Vedi i tuoi programmi in due posti:
 
@@ -90,7 +90,7 @@ Vedi i tuoi programmi in due posti:
 | Il motore si è fermato: … | Il tuo worker si è chiuso per un altro motivo. Anche qui si fermano tutti i tuoi programmi |
 | Il motore non risponde | Il worker non ha risposto in tempo mentre caricava i blocchi |
 | Logic Studio usa già … MB: al massimo … MB per tutti | Non c'era memoria per aprire il tuo worker |
-| Blocco sconosciuto: … | Il worker non conosce un blocco del progetto (un pacchetto arrivato a metà) |
+| Blocco sconosciuto: … | Il worker non conosce un blocco del progetto (un modulo arrivato a metà) |
 | Gruppo 1: memoria finita nel thread del gruppo | Il thread a parte di un gruppo ha finito la sua memoria (metà della tua quota) |
 | Gruppo 1: il thread del gruppo si è fermato (…) | Il thread a parte di un gruppo si è chiuso per un altro motivo |
 
@@ -115,11 +115,11 @@ Se premi **Attiva** su un progetto che ha già un programma attivo (anche fermo)
 
 ## Quando il kernel riparte
 
-Il motore salva i programmi attivi. Pochi secondi dopo che il kernel è ripartito (e ogni volta che arriva un pacchetto nuovo):
+Il motore salva i programmi attivi. Pochi secondi dopo che il kernel è ripartito (e ogni volta che arriva un modulo nuovo):
 
 - i programmi attivi che erano **in esecuzione** ripartono, con lo stesso nome;
 - quelli **fermi** (anche quelli fermati da un errore) restano fermi;
-- quelli a cui manca un pacchetto vanno in **Aspetta un pacchetto**, con il messaggio del problema, e riprovano ogni volta che si presenta un pacchetto.
+- quelli a cui manca un modulo vanno in **Aspetta un modulo**, con il messaggio del problema, e riprovano ogni volta che si presenta un modulo.
 
 Le quote non si ricontrollano quando un programma riparte; i limiti (blocchi, collegamenti…) invece sì: se un amministratore li ha abbassati e il progetto non ci sta più, il programma resta in attesa con il messaggio del limite.
 

@@ -84,7 +84,7 @@ Un **Pulsante** con **Azione al clic** (Apri una finestra, Chiudi questa finestr
 | Hai eliminato o rinominato la finestra | Alla prova: «Il blocco component1 rappresenta una componente della finestra «Vecchio nome», che non c'è». | Scegli di nuovo **Finestra** e **Componente**. |
 | Due oggetti della stessa componente nello stesso schema (per esempio dopo **Duplica**) | Il motore rifiuta: «La componente Principale › button1 ha già il suo oggetto in questo schema: main/component1». | Elimina uno dei due, o cambia la componente della copia. |
 | L'oggetto non ha componente (—) | Alla prova: «Il blocco component2 rappresenta la componente «», che non c'è». | Scegli la **Componente**. |
-| Il pacchetto della componente non è installato | Il motore: «La componente button1 (ui.button) non c'è: manca il suo pacchetto». | Installa il pacchetto dall'AppStore → Kernel. |
+| Il modulo della componente non è installato | Il motore: «La componente button1 (ui.button) non c'è: manca il suo modulo». | Installa il modulo dalil Marketplace → Kernel. |
 
 ## Componenti con porte aggiuntive
 
@@ -128,11 +128,11 @@ Su **Confronto**, **b** ha valore iniziale `0` e **lo avvia** tolto. Appena scri
 [Tabella] riga scelta ──▶ valore [Print (console.log): JSON leggibile]
 ```
 
-`~/spesa.json` contiene `[{"cosa": "pane", "quanto": 2}, {"cosa": "latte", "quanto": 1}]`. La tabella mostra le due righe; un clic su una riga la scrive in console. **readFile** è nel pacchetto [Blocchi di lilOS](logicstudio-lilos).
+`~/spesa.json` contiene `[{"cosa": "pane", "quanto": 2}, {"cosa": "latte", "quanto": 1}]`. La tabella mostra le due righe; un clic su una riga la scrive in console. **readFile** è nel modulo [Blocchi di lilOS](lilos).
 
 ## Vedi anche
 
 - [Finestre](ide/windows)
-- [Componenti UI](logicstudio-ui)
+- [Componenti UI](ui)
 - [Componente UI](core.component)
 - [Collegamenti e tipi delle porte](ide/links)

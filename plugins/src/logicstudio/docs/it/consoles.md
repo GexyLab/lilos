@@ -6,7 +6,7 @@ Le console stanno nel **motore**, non nell'IDE: un programma attivo continua a s
 
 ## I blocchi delle console
 
-Sono nel pacchetto [Blocchi di base](logicstudio-core), categoria **Console**.
+Sono nel modulo [Blocchi di base](core), categoria **Console**.
 
 ### Print (console.log)
 
@@ -134,7 +134,7 @@ Le righe delle prove non vanno mai nel registro. Il registro è uno solo per ute
 
 ## Una console in una finestra
 
-La componente **Console** (pacchetto [Componenti UI](logicstudio-ui)) mostra una console del progetto dentro una finestra, con la proprietà **Console** e **Altezza (px)**. Le domande di quella console si possono rispondere lì.
+La componente **Console** (modulo [Componenti UI](ui)) mostra una console del progetto dentro una finestra, con la proprietà **Console** e **Altezza (px)**. Le domande di quella console si possono rispondere lì.
 
 ## Esempi
 

@@ -26,7 +26,7 @@ const { t } = locale.define('lilos:apps.appProperties', {
     signed: 'Signature verified', official: 'Verified: from the official repository', unsigned: 'Not verified: no known signature',
     source: 'Source', installed: 'Installed', updated: 'Updated',
     entrypoints: 'Entry points', mainWindow: 'Main window', mainHint: 'Opens when you open the app', otherHint: 'Started by the system and by other apps',
-    window: 'Window', background: 'In the background',
+    window: 'Window', background: 'In the background', panel: 'Tab of the Control Panel',
     permissions: 'Permissions', noPermissions: 'No permissions', noPermissionsHint: 'The app uses only its own data and the files you open with it',
     modes: 'The two modes',
     isolatedHint: 'The app runs in a sandbox: it sees only what its permissions allow. Safer.',
@@ -77,7 +77,7 @@ function generalSections(app) {
       rows: entries.map(([name, ep]) => ({
         label: name === 'main' ? t('mainWindow') : ep.label ?? name,
         description: name === 'main' ? t('mainHint') : t('otherHint'),
-        control: ep.kind === 'window' ? t('window') : t('background'),
+        control: ep.kind === 'window' ? t('window') : ep.kind === 'panel' ? t('panel') : t('background'),
       })),
     },
   ];

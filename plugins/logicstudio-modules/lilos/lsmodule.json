@@ -1,0 +1,43 @@
+{
+  "name": "lilos",
+  "version": "2.0.0",
+  "label": {
+    "en": "lilOS blocks",
+    "it": "Blocchi di lilOS"
+  },
+  "description": {
+    "en": "lilOS blocks: notifications, reading and writing the files of your home, listing folders, events to the pages of lilOS",
+    "it": "I blocchi di lilOS (notifiche, leggere e scrivere i file della propria home, elencare cartelle, eventi verso le pagine di lilOS)"
+  },
+  "icon": {
+    "glyph": "chip",
+    "color": "#6e56cf"
+  },
+  "category": "lilos",
+  "publisher": {
+    "id": "gexylab",
+    "name": "GexyLab"
+  },
+  "engine": ">=2.0.0",
+  "dependencies": [
+    {
+      "module": "core",
+      "version": ">=2.0.0",
+      "reason": {
+        "en": "The base blocks, needed together with these (values, text, time)",
+        "it": "I blocchi di base, che servono insieme a questi (valori, testo, tempo)"
+      }
+    }
+  ],
+  "replaces": [
+    "logicstudio-lilos"
+  ],
+  "blocks": "blocks.js",
+  "docs": "docs",
+  "server": "server.js",
+  "capabilities": [
+    "files",
+    "notifications",
+    "events"
+  ]
+}

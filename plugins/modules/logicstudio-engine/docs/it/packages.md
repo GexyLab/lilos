@@ -1,65 +1,120 @@
-# Scrivere un pacchetto
+# Scrivere un modulo
 
 `logicstudio-engine` · [Logic Studio Engine](logicstudio-engine) · per chi scrive codice
 
-Un **pacchetto** porta a Logic Studio blocchi nuovi, Componenti UI nuove per le finestre, le **azioni** che i suoi blocchi chiedono al kernel e la sua documentazione. È un normale modulo del kernel di lilOS che, quando parte, si presenta al motore con `register()`.
+Un **modulo** di Logic Studio porta blocchi nuovi, Componenti UI nuove per le finestre, le **azioni** che i suoi blocchi chiedono al kernel e la sua documentazione. Dal motore 2.0.0 non è più un modulo del kernel di lilOS: è una cartella con un file `lsmodule.json`, che il motore installa e carica da sé (dal **Marketplace** dell'IDE, senza AppStore e senza riavviare il kernel).
 
-Questa pagina è per chi scrive il codice di un pacchetto. Alla fine c'è un pacchetto completo da copiare.
+Questa pagina è per chi scrive il codice di un modulo. Alla fine c'è un modulo completo da copiare. Se hai scritto un «pacchetto» per il motore 1.x, vedi **Da un pacchetto a un modulo** più sotto.
 
 ## Come è fatto
 
 ```
-logicstudio-esempio/
-  module.json          il modulo del kernel
-  index.js             si registra presso il motore (e definisce le azioni)
+plugins/logicstudio-modules/esempio/
+  lsmodule.json        il manifesto del modulo
   blocks.js            i blocchi: girano nel worker di ogni utente
   components.js        le Componenti UI: girano nel browser
+  server.js            facoltativo: gira nel kernel (azioni, rotte HTTP)
+  credits.json         facoltativo: le librerie esterne che usa
   docs/
     it/
-      index.md         la pagina del pacchetto
+      index.md         la pagina del modulo
       esempio.media.md la pagina di un blocco (il nome è il tipo)
       come-iniziare.md un'altra pagina
     en/
       index.md
 ```
 
-Tutti i file tranne `module.json` e `index.js` sono facoltativi: un pacchetto può avere solo blocchi, solo componenti, solo azioni.
+Il nome della cartella è il **nome breve** del modulo (`core`, `db`, `ui`…) e deve essere uguale a `name` in `lsmodule.json`. Tutti i file tranne `lsmodule.json` sono facoltativi: un modulo può avere solo blocchi, solo componenti, solo azioni. I file che il modulo usa vanno **nominati** in `lsmodule.json` (`blocks`, `components`, `docs`, `server`): il motore non li cerca da solo.
+
+I tipi dei blocchi e delle componenti **tengono il loro prefisso** (`db.query`, `core.add`): il prefisso non è il nome del modulo, ma i prefissi che un modulo usa si elencano in `types`.
 
 Dove gira ogni parte:
 
 | File | Dove gira | Cosa può usare |
 |---|---|---|
-| `index.js` e le **azioni** | Nel thread principale del kernel | Tutto il kernel, i servizi (`ctx.service('fs')`…), Node |
+| `server.js` e le **azioni** | Nel thread principale del kernel | Quello che gli dà il motore (`ctx`), Node, e i servizi del kernel che `capabilities` permette |
 | `blocks.js` | Nel **worker** di ogni utente; il thread principale lo importa solo per leggere le definizioni | Solo quello che gli dà il motore (il contesto `b`). Niente variabili d'ambiente |
 | `components.js` | Nel **browser** (lilOS e l'IDE); il kernel lo importa solo per leggere le definizioni | Solo quello che gli passa `render(el, c)`: non può importare niente |
 
-## module.json
+## lsmodule.json
 
-Il pacchetto **richiede** il servizio `logicstudio` (così parte dopo il motore) e **dipende** dal motore e dai blocchi di base (così l'AppStore li installa insieme):
+Il manifesto dice chi è il modulo, da cosa dipende e cosa può fare. Il motore lo controlla quando lo legge; un manifesto che non va bene fa rifiutare il modulo con un messaggio che dice il campo.
 
 ```json
 {
-  "name": "logicstudio-esempio",
+  "name": "esempio",
   "version": "1.0.0",
-  "description": "Logic Studio: blocchi di esempio",
+  "label": { "en": "Example blocks", "it": "Blocchi di esempio" },
+  "description": { "en": "Example blocks and a traffic light", "it": "Blocchi di esempio e un semaforo" },
   "icon": { "glyph": "chip", "color": "#2da44e" },
-  "kernel": "1",
-  "provides": ["logicblock.esempio"],
-  "requires": ["logicstudio"],
+  "category": "other",
+  "publisher": { "id": "tu", "name": "Il tuo nome" },
+  "engine": ">=2.0.0",
   "dependencies": [
-    { "module": "logicstudio-engine", "reason": "Il motore che fa girare i blocchi" },
-    { "module": "logicstudio-core", "reason": "I blocchi di base, che servono insieme a questi" }
-  ]
+    { "module": "core", "version": ">=2.0.0", "reason": { "en": "The base blocks, needed together with these", "it": "I blocchi di base, che servono insieme a questi" } }
+  ],
+  "blocks": "blocks.js",
+  "components": "components.js",
+  "docs": "docs",
+  "server": "server.js",
+  "capabilities": ["net"]
 }
 ```
 
-Il nome che comincia con `logicstudio-` è solo un'abitudine: il motore non cerca i moduli per nome. Un modulo che non chiama `register()` non è un pacchetto.
+| Campo | Obbligatorio | Cosa è |
+|---|---|---|
+| `name` | Sì | Il nome breve: `[a-z][a-z0-9-]{0,40}` (al massimo 41 caratteri). È anche il nome con cui l'IDE apre la documentazione del modulo |
+| `version` | Sì | `X.Y.Z`. Il motore importa i file con `?v=<versione>` e tiene ogni versione in una cartella sua, quindi una versione nuova carica il codice nuovo |
+| `label` | Sì | Il nome da mostrare: `{ en, it }` (le altre lingue sono ignorate), con almeno `en`. Al massimo 80 caratteri |
+| `description` | No | Una frase `{ en, it }`, al massimo 300 caratteri: la si legge nel Marketplace |
+| `icon` | No | `{ glyph, color }`: il nome di un'icona di lilOS e un colore `#rrggbb` |
+| `category` | No | Dove lo elenca il Marketplace: `base`, `math`, `signals`, `ui`, `charts`, `data`, `net`, `lilos`, `hardware`, `other` (di serie) |
+| `publisher` | No | `{ id, name }` |
+| `engine` | No | Le versioni del motore con cui funziona, per esempio `">=2.0.0"` (di serie). Un modulo che chiede un motore più nuovo non parte |
+| `dependencies` | No | `[{ module, version, reason }]`: i moduli che servono insieme a questo (al massimo 20). Il Marketplace li installa prima e dice il perché |
+| `replaces` | No | I nomi dei vecchi moduli del kernel che questo sostituisce (`["logicstudio-db"]`): vedi **Da un pacchetto a un modulo** |
+| `types` | No | I prefissi dei suoi blocchi e delle sue componenti (`["db"]`). Lo scrive la build |
+| `blocks`, `components`, `docs` | No | I percorsi, dentro il modulo, di `blocks.js`, `components.js` e della cartella `docs` |
+| `server` | No | Il percorso di `server.js` (vedi sotto) |
+| `capabilities` | No | Cosa può fare il modulo, mostrato prima di installarlo: `net`, `files`, `notifications`, `events`, `hardware`, `processes`. Dà anche a `server.js` i servizi del kernel (vedi sotto) |
+| `settings`, `defaultConfig` | No | Le impostazioni che regolano gli amministratori (Pannello di controllo → Logic Studio → Moduli), e i loro valori di serie: vedi `ctx.config` |
+| `credits` | No | Le librerie esterne usate: lo scrive la build da `credits.json` |
+| `blockCount`, `componentCount` | No | Scritti dalla build |
+
+## server.js (facoltativo)
+
+Senza `server.js` il motore registra da sé i blocchi, le componenti e la documentazione che `lsmodule.json` nomina: per un modulo che ha solo blocchi basta il manifesto. Serve `server.js` quando il modulo ha **azioni** (vedi sotto), rotte HTTP, o qualcosa da preparare all'avvio.
+
+`server.js` ha la forma del `index.js` di un modulo del kernel:
+
+```js
+export default {
+  async init(ctx) { /* … */ },
+  async stop() { /* … */ },
+};
+```
+
+Il suo `ctx` lo fa il motore:
+
+| Membro | Cosa è |
+|---|---|
+| `ctx.name`, `ctx.version`, `ctx.dir` | Il nome, la versione e la cartella del modulo (percorso assoluto) |
+| `ctx.dataDir` | Una cartella per i dati del modulo, che **resta tra una versione e l'altra** |
+| `ctx.config` | Le impostazioni: `defaultConfig` coperto da quello che gli amministratori hanno scelto (per un modulo installato «per me», solo i valori di serie) |
+| `ctx.onConfig(fn)` | Chiama `fn` quando un amministratore cambia le impostazioni |
+| `ctx.log.info/warn/error(testo)` | Scrive nel log del kernel, con il nome del modulo davanti |
+| `ctx.fail` | Come nel kernel: per lanciare un errore con un codice |
+| `ctx.service(nome)` | `'logicstudio'` dà `register()` (sotto). I servizi del kernel solo se `capabilities` li permette: `files` dà `fs`, `notifications` dà `notifications`. Un altro servizio lancia un errore |
+| `ctx.route(metodo, percorso, gestore)` | Risponde a una richiesta HTTP (`GET`, `POST`, `PUT`, `DELETE`) su `/api/modules/logicstudio-engine/m/<nome><percorso>`. Un modulo installato «per me» risponde solo al suo utente. Niente WebSocket |
+| `ctx.emit(utente, evento, dati)` | Manda un evento alle pagine di lilOS di un utente |
+| `ctx.jsonStore`, `ctx.paths`, `ctx.settings` | Come nei moduli del kernel |
+| `ctx.provide()` | Non fa niente: un modulo di Logic Studio non fornisce servizi |
 
 ## register()
 
 ```js
 const handle = await ctx.service('logicstudio').register({
-  name, version, label, blocks, components, actions, docs,
+  label, blocks, components, actions, docs,
 });
 // …e quando il modulo si ferma:
 handle.unregister();
@@ -67,47 +122,57 @@ handle.unregister();
 
 | Campo | Obbligatorio | Cosa è |
 |---|---|---|
-| `name` | Sì | Il nome del pacchetto: `[a-z][a-z0-9-]{0,40}`. Usa `ctx.name`, il nome del modulo: è anche il nome con cui l'IDE apre la sua documentazione |
-| `version` | No | La versione, come testo (di serie `0.0.0`). Usa `ctx.version`: il motore importa i file con `?v=<versione>`, quindi una versione nuova carica il codice nuovo |
-| `label` | No | Il nome da mostrare: `{ en, it }` (le altre lingue sono ignorate) o un testo. Di serie è `name` |
-| `blocks` | No | Il **percorso assoluto** di `blocks.js` |
+| `label` | No | Il nome da mostrare: `{ en, it }` o un testo. Di serie è il nome del modulo |
+| `blocks` | No | Il **percorso assoluto** di `blocks.js` (`join(ctx.dir, 'blocks.js')`) |
 | `components` | No | Il **percorso assoluto** di `components.js` |
 | `actions` | No | Un oggetto `{ 'chiave': async (user, args, tools) => risultato }` |
 | `docs` | No | Il **percorso assoluto** della cartella `docs` |
 
-`register()` ritorna `{ unregister() }`: chiamalo nello `stop()` del modulo, così i blocchi spariscono dal catalogo quando il modulo si ferma.
+`name`, `version` e `replaces` li mette il motore, dal manifesto: quello che passi è ignorato.
 
-Ogni registrazione fa riprovare, mezzo secondo dopo, i programmi attivi che aspettavano un pacchetto.
+`register()` ritorna `{ unregister() }`: chiamalo nello `stop()`, così i blocchi spariscono dal catalogo quando il modulo si ferma (il motore lo fa comunque quando toglie il modulo).
+
+Ogni registrazione fa riprovare, mezzo secondo dopo, i programmi attivi che aspettavano un modulo.
 
 ### Quando register() rifiuta
 
-`register()` lancia un errore (e il modulo non parte) in questi casi:
+`register()` lancia un errore (e il modulo non parte: nel Marketplace e nel Pannello di controllo risulta **non partito**, con il messaggio) in questi casi:
 
 | Messaggio | Perché |
 |---|---|
-| Pacchetto di Logic Studio senza nome valido: … | `name` non va bene |
-| logicstudio-esempio: il file dei blocchi deve essere un percorso assoluto | `blocks` è relativo |
-| logicstudio-esempio: il file delle componenti deve essere un percorso assoluto | `components` è relativo |
-| logicstudio-esempio: la cartella della documentazione deve essere un percorso assoluto | `docs` è relativo |
+| esempio: il file dei blocchi deve essere un percorso assoluto | `blocks` è relativo |
+| esempio: il file delle componenti deve essere un percorso assoluto | `components` è relativo |
+| esempio: la cartella della documentazione deve essere un percorso assoluto | `docs` è relativo |
 
-Lancia anche se `blocks.js` o `components.js` non si importano (un errore di sintassi, un `import` che non c'è).
+Lancia anche se `blocks.js` o `components.js` non si importano (un errore di sintassi, un `import` che non c'è). Un modulo che non parte non ferma gli altri.
 
 Un **singolo** blocco o componente che non va bene, invece, è scartato con un avviso nel log del kernel, e gli altri restano:
 
 | Avviso nel log | Perché |
 |---|---|
-| logicstudio-esempio: blocco esempio.x scartato: non è un oggetto | La voce della lista non è un oggetto |
-| … scartato: tipo non valido (pacchetto.nome) | `type` non è `pacchetto.nome` |
+| esempio: blocco esempio.x scartato: non è un oggetto | La voce della lista non è un oggetto |
+| … scartato: tipo non valido (prefisso.nome) | `type` non è `prefisso.nome` |
 | … scartato: versione non valida | `version` non è un intero da 1 in su |
 | … scartato: porta non valida: error | Un nome di porta non va bene, o è `error` |
 | … scartato: porta ripetuta: a | Due porte con lo stesso nome dalla stessa parte |
 | … scartato: tipo non valido: numero | Il tipo di una porta non è uno di quelli elencati sotto |
 | … scartato: grow.inputs.max non valido | Vedi **grow** più sotto (anche `grow.lati non valido`, `grow.inputs.type non valido`, `grow.inputs.name non valido`) |
 | … scartato: un blocco «loop» deve avere step() | `execution: 'loop'` senza `step` |
-| logicstudio-esempio: componente esempio.x scartata: manca render() | Una componente senza `render` |
-| logicstudio-esempio: blocco esempio.x già dato da un altro pacchetto: scartato | Il tipo c'è già, in un pacchetto registrato prima |
+| esempio: componente esempio.x scartata: manca render() | Una componente senza `render` |
+| esempio: blocco esempio.x già dato da un altro modulo: scartato | Il tipo c'è già, in un altro modulo registrato prima |
 
-Quando tutto va bene il log dice: `Logic Studio: pacchetto logicstudio-esempio 1.0.0 (5 blocchi, 1 componenti)`.
+Quando tutto va bene il log dice: `Logic Studio: modulo esempio 1.0.0 (5 blocchi, 1 componenti)`.
+
+### Da un pacchetto a un modulo
+
+Prima del motore 2.0.0 un «pacchetto» era un modulo del kernel (`module.json`, `index.js`, nome `logicstudio-…`) che chiamava `ctx.service('logicstudio').register(…)` quando il kernel partiva, e si installava dall'AppStore. Per passare a un modulo di Logic Studio:
+
+- `module.json` diventa `lsmodule.json` (campi sopra); `kernel`, `provides`, `requires` e `uses` spariscono, e `dependencies` ha `module` e `reason` come prima, ma con i nomi brevi (`core` al posto di `logicstudio-core`);
+- `index.js` diventa un `server.js` facoltativo, con la stessa forma (`export default { init(ctx), stop() }`) e la stessa `register()`; se il modulo non ha azioni né altro da fare all'avvio, non serve più;
+- il nome diventa breve (`db`, non `logicstudio-db`): metti il vecchio nome in `replaces`, e il motore sa che il nuovo prende il suo posto;
+- i tipi dei blocchi non cambiano (`db.query`), e i collegamenti tra pagine usano il nome breve (`](core)`, `](db.query)`).
+
+I vecchi moduli del kernel (`logicstudio-*`) continuano a funzionare, come «vecchi», finché un amministratore non li sostituisce dal Pannello di controllo → Logic Studio → Moduli.
 
 ## I blocchi: blocks.js
 
@@ -117,7 +182,7 @@ Quando tutto va bene il log dice: `Logic Studio: pacchetto logicstudio-esempio 1
 
 | Campo | Cosa è |
 |---|---|
-| `type` | `pacchetto.nome`: `[a-z][a-z0-9]*\.[a-zA-Z][a-zA-Z0-9]{0,40}`, per esempio `esempio.media`. Unico fra tutti i pacchetti |
+| `type` | `prefisso.nome`: `[a-z][a-z0-9]*\.[a-zA-Z][a-zA-Z0-9]{0,40}`, per esempio `esempio.media`. Unico fra tutti i moduli |
 | `version` | Un intero da 1. Alzalo quando cambi il comportamento o le impostazioni (vedi **upgrade**) |
 | `category` | Dove sta nella scheda **Blocchi**: `value` (Valori), `logic` (Logica), `math` (Matematica), `text` (Testo), `object` (Oggetti), `list` (Liste), `matrix` (Matrici), `units` (Conversioni unità di misura), `geometry` (Geometria: piana e solida), `trig` (Trigonometria), `functions` (Funzioni), `integrals` (Integrali), `analysis` (Analisi numerica), `signal` (Segnali), `time` (Tempo), `console` (Console), `schema` (Porte di schema), `ui` (Componenti UI), `lilos` (lilOS), `net` (Rete), `hardware` (Hardware), `db` (Database), `exception` (Eccezioni). Un'altra parola, o niente: **Altro** |
 | `subcategory` | Come per i blocchi |
@@ -138,7 +203,7 @@ Quando tutto va bene il log dice: `Logic Studio: pacchetto logicstudio-esempio 1
 | `role` | Riservato ai blocchi di base (`schemaIn`, `schemaOut`, `component`, `catchAll`): non usarlo |
 | `showError` | `true`: l'uscita **Exception** si vede nel disegno da subito, invece di essere nascosta di serie (dal motore 1.4.1 e lilOS 1.44.0). Per i blocchi il cui scopo è proprio lanciare eccezioni, come [Throw](core.throw) |
 | `obsolete` | Un'etichetta `{ en, it }` (o `true`) per un blocco sostituito da altri. Il motore lo esegue ancora negli schemi già salvati (dal motore 1.8.0), il catalogo lo dà come `obsolete`, l'IDE (dal 1.17.0) non lo mostra nell'elenco **Blocchi** e scrive il testo nel pannello **Proprietà**. Per esempio `core.convert`, sostituito da [Cast in numero (Number())](core.toNumber) e dagli altri quattro Cast |
-| `subcategory` | Facoltativo, dal motore 1.9.0 e dall'IDE 1.18.0: `{ id, label: { en, it }, order }`, la **sottocategoria** dentro la categoria, per le categorie con molti blocchi. `id`: lettere e cifre; `order`: un intero da 0 a 999 che mette in ordine le sottocategorie della stessa categoria, anche tra pacchetti diversi (per esempio `logicstudio-plane` usa 0-2 e `logicstudio-solid` 3-4 in `geometry`). Nella palette i blocchi di una categoria con sottocategorie vanno sotto un titolo più piccolo; quelli senza vanno in **Altri**. Un valore non valido vale come niente; un motore più vecchio lo ignora |
+| `subcategory` | Facoltativo, dal motore 1.9.0 e dall'IDE 1.18.0: `{ id, label: { en, it }, order }`, la **sottocategoria** dentro la categoria, per le categorie con molti blocchi. `id`: lettere e cifre; `order`: un intero da 0 a 999 che mette in ordine le sottocategorie della stessa categoria, anche tra moduli diversi (per esempio `plane` usa 0-2 e `solid` 3-4 in `geometry`). Nella palette i blocchi di una categoria con sottocategorie vanno sotto un titolo più piccolo; quelli senza vanno in **Altri**. Un valore non valido vale come niente; un motore più vecchio lo ignora |
 | `glyph` | Facoltativo, dal motore 1.11.0 e dall'IDE 1.22.0: un testo corto (da 1 a 6 caratteri: `+`, `π`, `sin`, `AND`) che la finestra dei blocchi **come icone** mostra al posto dell'icona. Serve quando tanti blocchi hanno la stessa icona. Un valore non valido viene ignorato. |
 
 Un blocco senza `run` tiene i valori che riceve e non fa altro (serve, per esempio, a un blocco `loop` che li legge a ogni giro).
@@ -191,12 +256,12 @@ L'utente può dare a ogni ingresso un **valore iniziale**, che il motore manda a
 
 Dal motore 1.12.0 (IDE 1.24.0, lilOS 1.60.0) l'utente può far diventare un'impostazione un ingresso del blocco, con **Collega** nelle Proprietà (vedi [Impostazioni collegabili](ide/linked-settings)). L'ingresso si chiama `$` + la chiave (`$baudRate`) e di serie non avvia il blocco. Il valore che arriva viene controllato con le regole del campo (`type`, `min`, `max`, `step` intero, `options`) e messo in `b.config[key]` finché il programma gira; un valore sbagliato va sull'**Exception** e l'impostazione resta com'era; `null` rimette il valore salvato.
 
-Niente da fare nel pacchetto: un blocco che legge `b.config` quando lo usa prende il valore nuovo **dal prossimo uso**. Per il resto:
+Niente da fare nel modulo: un blocco che legge `b.config` quando lo usa prende il valore nuovo **dal prossimo uso**. Per il resto:
 
 | Campo | Cosa fa |
 |---|---|
 | `linkable: false` | L'impostazione non si collega. Mettilo sulle impostazioni lette **solo in `start()`** (un intervallo di lettura, una modalità scelta all'avvio): cambiarle dopo non farebbe niente. Non si collegano mai `secret`, `code`, `console` e `atStart` |
-| `input: 'nome'` | Il blocco ha già un ingresso che fa la stessa cosa: **Collega** mostra quello invece di aggiungerne uno. Un ingresso con lo **stesso nome** della chiave vale già così (per esempio `path` di [SerialPort](logicstudio-hardware/hw.serial)) |
+| `input: 'nome'` | Il blocco ha già un ingresso che fa la stessa cosa: **Collega** mostra quello invece di aggiungerne uno. Un ingresso con lo **stesso nome** della chiave vale già così (per esempio `path` di [SerialPort](hardware/hw.serial)) |
 | `portLabel: { en, it }` | Il nome dell'ingresso nel disegno; di serie è `label` senza la parte tra parentesi finale («Velocità (baud)» → «Velocità») |
 | `reconfigure(key, value, b)` (nella definizione) | Per applicare il valore **subito**: per esempio una connessione aperta da riaprire. Quello che lancia va sull'**Exception** |
 
@@ -284,7 +349,7 @@ upgrade(config, from, added)   // → le impostazioni nuove, o { config: le impo
 | `b.setTimeout(fn, ms)` | Un timer che chiama `fn` una volta. Ritorna il timer |
 | `b.setInterval(fn, ms)` | Un timer che chiama `fn` ogni `ms` (almeno 10). Ritorna il timer |
 | `b.clearTimer(timer)` | Ferma un timer del blocco (anche `null`: non fa niente) |
-| `b.call(azione, args)` | Chiede al kernel un'azione di un pacchetto, come l'utente. Ritorna una `Promise` con il risultato; se l'azione lancia, rifiuta con un `Error` con lo stesso messaggio |
+| `b.call(azione, args)` | Chiede al kernel un'azione di un modulo, come l'utente. Ritorna una `Promise` con il risultato; se l'azione lancia, rifiuta con un `Error` con lo stesso messaggio |
 | `b.console.write(console, testo, livello)` | Scrive una riga. `livello`: `'normal'` (di serie), `'info'`, `'warning'`, `'error'` |
 | `b.console.clear(console)` | Svuota una console |
 | `b.console.read(console, opzioni)` | Fa una domanda e aspetta: `{ value }` oppure `{ cancelled: true, reason }` |
@@ -321,7 +386,7 @@ async run(inputs, b) {
 
 ## Le azioni
 
-Il worker di un utente non vede i file e non dovrebbe andare in rete da solo. Quando un blocco ha bisogno di qualcosa di fuori, chiama un'**azione** con `b.call('chiave', args)`. L'azione è una funzione del pacchetto, data a `register()`, che gira nel **thread principale del kernel**:
+Il worker di un utente non vede i file e non dovrebbe andare in rete da solo. Quando un blocco ha bisogno di qualcosa di fuori, chiama un'**azione** con `b.call('chiave', args)`. L'azione è una funzione del modulo, data a `register()`, che gira nel **thread principale del kernel**:
 
 ```js
 actions: {
@@ -341,11 +406,11 @@ actions: {
 
 Regole:
 
-- La chiave è `[a-z][a-z0-9]*\.[a-zA-Z][\w.]{0,60}`; usa il prefisso del tuo pacchetto (`esempio.…`). Se due pacchetti danno la stessa chiave, vince quello registrato prima. Una chiave che non va bene è ignorata senza avviso.
+- La chiave è `[a-z][a-z0-9]*\.[a-zA-Z][\w.]{0,60}`; usa il prefisso del tuo modulo (`esempio.…`). Se due moduli danno la stessa chiave, vince quello registrato prima. Una chiave che non va bene è ignorata senza avviso.
 - Un blocco che chiama un'azione che non c'è riceve «Azione sconosciuta: esempio.x».
 - Il risultato è copiato come JSON: niente funzioni, le date diventano testi.
 - Quello che l'azione lancia arriva al blocco come `Error` con il messaggio (`err.text`, o `err.message`). Lo leggerà l'utente: scrivilo per lui e non metterci segreti.
-- Chiedi i servizi quando servono, dentro l'azione (`ctx.service('fs')`), non in `init`: il kernel li avvolge con le sue guardie dopo che tutti i moduli sono partiti.
+- Chiedi i servizi quando servono, dentro l'azione (`ctx.service('fs')`, con `files` tra le `capabilities`), non in `init`: il kernel li avvolge con le sue guardie dopo che tutti i moduli del kernel sono partiti.
 - Un'azione chiamata quando il programma si è già fermato riceve «Il programma non è in esecuzione».
 - Controlla sempre `args`: arrivano da un programma dell'utente, e l'utente può scrivere quello che vuole nelle impostazioni dei blocchi.
 
@@ -416,12 +481,12 @@ Regole:
 
 ## La documentazione: docs/
 
-Se passi `docs` a `register()`, il motore serve all'IDE le pagine della tua cartella `docs`, e l'IDE le mostra nella sua finestra della documentazione (anche con **F1** su un blocco selezionato).
+Se nomini `docs` in `lsmodule.json` (o lo passi a `register()`), il motore serve all'IDE le pagine della tua cartella `docs`, e l'IDE le mostra nella sua finestra della documentazione (anche con **F1** su un blocco selezionato).
 
 ```
 docs/
   it/
-    index.md              la pagina del pacchetto
+    index.md              la pagina del modulo
     esempio.media.md      la pagina del blocco esempio.media
     esempio.semaforo.md   la pagina della componente esempio.semaforo
     come-iniziare.md      un'altra pagina
@@ -431,28 +496,30 @@ docs/
 ```
 
 - Una cartella per lingua (`it`, `en`…). Il motore cerca la pagina nella lingua di chi legge, poi nella lingua senza variante (`pt` per `pt-BR`), poi in inglese, poi in italiano.
-- `index.md` è la pagina del pacchetto. La pagina di un blocco o di una componente ha come nome il suo **tipo**. Le altre pagine hanno nomi `[a-z][a-z0-9-]{0,40}`. File con altri nomi sono ignorati.
+- `index.md` è la pagina del modulo. La pagina di un blocco o di una componente ha come nome il suo **tipo**. Le altre pagine hanno nomi `[a-z][a-z0-9-]{0,40}`. File con altri nomi sono ignorati.
 - Il titolo di una pagina, nell'elenco, è la sua prima riga `# …`.
 - Una pagina è al massimo 512 KB.
-- L'elenco delle pagine è letto una volta per versione del pacchetto: se aggiungi pagine, alza la versione (o riavvia il kernel).
+- L'elenco delle pagine è letto una volta per versione del modulo: se aggiungi pagine, alza la versione.
 
 I collegamenti tra pagine si scrivono così (niente `.md`, niente percorsi):
 
 | Scrivi | Apre |
 |---|---|
 | `[Media](esempio.media)` | La pagina di un blocco o di una componente, per tipo |
-| `[Blocchi di esempio](logicstudio-esempio)` | La pagina `index` di un pacchetto |
-| `[Come iniziare](logicstudio-esempio/come-iniziare)` | Un'altra pagina di un pacchetto |
+| `[Blocchi di esempio](esempio)` | La pagina `index` di un modulo |
+| `[Come iniziare](esempio/come-iniziare)` | Un'altra pagina di un modulo |
 | `[Progetti](ide/projects)` | Una pagina della guida dell'IDE |
 | `[sito](https://…)` | Un indirizzo esterno |
 
 Il Markdown che si vede: titoli da `#` a `####`, paragrafi, elenchi, grassetto, corsivo, codice, blocchi di codice, citazioni, righe, tabelle. Niente HTML, niente immagini.
 
-## Un pacchetto completo
+## Un modulo completo
 
-Un pacchetto `logicstudio-esempio` con cinque blocchi (una media con porte aggiunte, un saluto e un cambio di valuta con le azioni, un lampeggiatore con i timer e `upgrade`, una rampa `loop`) e una componente (un semaforo). `module.json` è quello sopra.
+Un modulo `esempio` con cinque blocchi (una media con porte aggiunte, un saluto e un cambio di valuta con le azioni, un lampeggiatore con i timer e `upgrade`, una rampa `loop`) e una componente (un semaforo). `lsmodule.json` è quello sopra.
 
-### index.js
+### server.js
+
+Serve solo perché il modulo ha azioni. Un modulo senza azioni non lo ha: il motore registra da sé `blocks.js`, `components.js` e `docs/`.
 
 ```js
 import { join } from 'node:path';
@@ -488,10 +555,7 @@ const actions = {
 
 export default {
   async init(ctx) {
-    ctx.provide('logicblock.esempio', { api: 1 });
     handle = await ctx.service('logicstudio').register({
-      name: ctx.name,          // 'logicstudio-esempio'
-      version: ctx.version,    // '1.0.0'
       label: { en: 'Example blocks', it: 'Blocchi di esempio' },
       blocks: join(ctx.dir, 'blocks.js'),
       components: join(ctx.dir, 'components.js'),
@@ -536,7 +600,7 @@ export const blocks = [
     },
   },
 
-  // 2. Un'azione del pacchetto, nel kernel
+  // 2. Un'azione del modulo, nel kernel
   {
     type: 'esempio.saluto', version: 1, category: 'text', icon: 'bell',
     label: L('Greeting', 'Saluto'),
@@ -711,7 +775,7 @@ Nello schema il suo oggetto ha a sinistra **colore**, **abilitato** e **visibile
 ~~~markdown
 # Media
 
-`esempio.media` · Matematica · [Blocchi di esempio](logicstudio-esempio) · versione 1
+`esempio.media` · Matematica · [Blocchi di esempio](esempio) · versione 1
 
 La media degli ingressi che hanno un valore.
 
@@ -741,20 +805,25 @@ Scrive 4, poi 5.
 
 ## Provarlo
 
-1. Metti la cartella del modulo tra i moduli del kernel (o installalo dall'AppStore) e riavvia il kernel.
-2. Nel log del kernel cerca `Logic Studio: pacchetto logicstudio-esempio 1.0.0 (5 blocchi, 1 componenti)` e gli eventuali avvisi «scartato».
-3. Nell'IDE i blocchi sono nella scheda **Blocchi** (Matematica, Testo, Rete, Tempo), la componente nella scheda **Componenti** di una finestra (Testo e valori). Il pacchetto compare anche in **Logic Studio → Impostazioni → Pacchetti**.
-4. Fai uno schema con i tuoi blocchi, premi **Prova** e guarda i valori sui collegamenti.
+1. Costruisci il modulo: dalla cartella `plugins/` del repository, `node scripts/build.mjs lsmodule/esempio`. Il risultato è in `build/logicstudio-modules/esempio/`: ogni `.js` della cartella (`blocks.js`, `components.js`, `server.js`) è raccolto in un file solo, e `lsmodule.json` ha in più `types`, `blockCount`, `componentCount` e `credits` (da `credits.json`, se c'è).
+2. Metti il modulo in una **fonte**: un repository git con una cartella (di serie `logicstudio-modules`) che contiene `catalog.json` (`{ "name": "La mia fonte", "format": 1, "modules": ["esempio"] }`) e la cartella `esempio/` costruita. Fai il commit e metti al repository un tag `v1.0.0`: il motore legge la versione col tag `vX.Y.Z` più nuovo (senza tag, il ramo di serie). Il nome in `lsmodule.json` deve essere quello della cartella.
+3. Nell'IDE apri il **Marketplace** (**File → Marketplace**). Se sei amministratore, **Fonti** → **Aggiungi la fonte**: l'indirizzo del repository (e la cartella, se non è `logicstudio-modules`). Il motore usa il `git` del computer: per un repository privato servono le credenziali che git ha già.
+4. Cerca il modulo e premi **Installa per me** (o **Installa per tutti**, se sei amministratore). Nel log del kernel cerca `Logic Studio: pacchetto esempio 1.0.0 (5 blocchi, 1 componenti)` e gli eventuali avvisi «scartato».
+5. Nell'IDE i blocchi sono nella scheda **Blocchi** (Matematica, Testo, Rete, Tempo), la componente nella scheda **Componenti** di una finestra (Testo e valori). Il modulo compare anche in **Logic Studio → Impostazioni → Moduli**.
+6. Fai uno schema con i tuoi blocchi, premi **Prova** e guarda i valori sui collegamenti.
+
+Per una nuova versione: alza `version`, ricostruisci, fai il commit e il tag `v1.0.1`, e nel Marketplace premi **Controlla di nuovo** e poi **Aggiorna**. Gli aggiornamenti si fanno a mano; un programma attivo prende la versione nuova quando riparte. Vedi [Marketplace e moduli](ide/marketplace).
 
 ## Da sapere
 
-- **Il codice dei blocchi non è isolato.** Gira nel worker con tutte le possibilità di Node, perché i pacchetti li installa un amministratore. Un blocco che usa `node:fs`, `fetch` o altro per conto suo salta i permessi, le quote e le regole di rete dell'utente: usa sempre un'azione.
+- **Il codice dei blocchi non è isolato.** Gira nel worker con tutte le possibilità di Node, perché i moduli li installa un amministratore (o l'utente stesso, per sé): un modulo ha la fiducia di chi lo installa. Un blocco che usa `node:fs`, `fetch` o altro per conto suo salta i permessi, le quote e le regole di rete dell'utente: usa sempre un'azione. Le `capabilities` si leggono prima di installare, ma non limitano il codice.
 - **Il motore non interrompe il codice che non si ferma.** Il tempo massimo di un blocco funziona solo se `run` aspetta (`await`). Un ciclo senza fine che non aspetta mai (`while (true) {}`) blocca il worker dell'utente e tutti i suoi programmi. Spezza i lavori lunghi con `await` o con un blocco `loop`.
 - **`stop()` non gira sempre.** Non gira quando il kernel si spegne, né quando il worker dell'utente si chiude per un errore o per la memoria. Non affidare a `stop()` niente che debba essere salvato.
-- **Un worker tiene i blocchi che ha caricato.** Un worker carica i blocchi dei pacchetti registrati quando parte, e quelli dei pacchetti arrivati dopo quando parte il programma successivo; ma un blocco che conosce già non viene ricaricato finché il worker è aperto. Dopo aver cambiato `blocks.js` alza la versione e riavvia il kernel.
+- **Un worker tiene i blocchi che ha caricato.** Un worker carica i blocchi dei moduli installati quando parte, e quelli dei moduli arrivati dopo quando parte il programma successivo; ma un blocco che conosce già non viene ricaricato finché il worker è aperto. Dopo aver cambiato `blocks.js` alza la versione e aggiorna il modulo: i programmi che ripartono prendono quella nuova.
 - **La memoria è dell'utente.** Tutti i programmi di un utente stanno nello stesso worker, con la sua quota di memoria (128 MB di serie). Un blocco che tiene liste enormi in `b.memory()` può far fermare tutti i programmi di quell'utente.
 - **I valori viaggiano come JSON.** Gli argomenti e i risultati delle azioni, le righe di console e i valori per le finestre lasciano il worker: usa solo valori JSON (numeri, testi, sì/no, liste, oggetti semplici).
-- Tieni `en` e `it` in tutte le etichette: i pacchetti di lingua di lilOS non traducono i pacchetti.
+- **Le librerie esterne vanno nei riconoscimenti.** Metti in `credits.json` le librerie che il modulo usa: la build le scrive in `lsmodule.json` e il Marketplace le mostra.
+- Tieni `en` e `it` in tutte le etichette: i pacchetti di lingua di lilOS non traducono i moduli.
 
 ## Vedi anche
 
@@ -762,4 +831,5 @@ Scrive 4, poi 5.
 - [I programmi](logicstudio-engine/programs)
 - [Limiti e quote](logicstudio-engine/limits)
 - [Permessi](logicstudio-engine/permissions)
+- [Marketplace e moduli](ide/marketplace)
 - [Come funziona un blocco](ide/blocks) e [Le componenti nello schema](ide/components)

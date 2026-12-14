@@ -1,0 +1,29 @@
+{
+  "name": "constants",
+  "version": "2.0.0",
+  "label": {
+    "en": "Constants",
+    "it": "Costanti"
+  },
+  "description": {
+    "en": "Blocks of the fundamental constants: mathematical such as π and e, physical (CODATA 2022) such as c, h and G, astronomical and of the Earth",
+    "it": "I blocchi delle costanti fondamentali (matematiche come π ed e, fisiche CODATA 2022 come c, h e G, astronomiche e della Terra)"
+  },
+  "icon": {
+    "glyph": "calculator",
+    "color": "#8250df"
+  },
+  "category": "math",
+  "publisher": {
+    "id": "gexylab",
+    "name": "GexyLab"
+  },
+  "engine": ">=2.0.0",
+  "dependencies": [],
+  "replaces": [
+    "logicstudio-constants"
+  ],
+  "blocks": "blocks.js",
+  "docs": "docs",
+  "capabilities": []
+}

@@ -115,6 +115,8 @@ export class Palette {
       }
     }
     if (!rows.length) rows.push(h('p', { class: 'ls-empty' }, studio.engineError ? t('palette.noEngine') : q ? t('palette.noMatch') : t('palette.empty')));
+    // More blocks and components: the Marketplace
+    if (!studio.engineError) rows.push(h('button', { type: 'button', class: 'ls-pal-more', onclick: () => studio.openMarket() }, icon('plus'), t('palette.more')));
     this.#list.replaceChildren(...rows);
   }
 }

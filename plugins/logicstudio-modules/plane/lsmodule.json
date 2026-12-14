@@ -1,0 +1,29 @@
+{
+  "name": "plane",
+  "version": "2.0.0",
+  "label": {
+    "en": "Plane geometry",
+    "it": "Geometria piana"
+  },
+  "description": {
+    "en": "Blocks of plane geometry: 2D points, distances, lines, intersections, circles, polygons, conics, 2D transformations with 3×3 matrices, SVG drawing",
+    "it": "I blocchi di geometria piana (punti 2D, distanze, rette, intersezioni, cerchi, poligoni, coniche, trasformazioni 2D con le matrici 3×3, disegno SVG)"
+  },
+  "icon": {
+    "glyph": "grid",
+    "color": "#ff9f43"
+  },
+  "category": "math",
+  "publisher": {
+    "id": "gexylab",
+    "name": "GexyLab"
+  },
+  "engine": ">=2.0.0",
+  "dependencies": [],
+  "replaces": [
+    "logicstudio-plane"
+  ],
+  "blocks": "blocks.js",
+  "docs": "docs",
+  "capabilities": []
+}

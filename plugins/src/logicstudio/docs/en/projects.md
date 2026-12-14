@@ -324,7 +324,7 @@ In the `.lsproj`: `"schemas": { "comandi": "schemi/comandi.lsch", "nord": "schem
 2. Open the project **Orto** again (Home → **Recent**).
 3. In the list **allarme** appears with the dot of the modified project: press **Save all**.
 
-If the schema uses blocks of a package that is not installed here, you see them dashed with **The package is missing** (see [Schemas](ide/schemas)).
+If the schema uses blocks of a module that is not installed here, you see them dashed with **The module is missing** (see [Schemas](ide/schemas)).
 
 ### 3. A second window that opens from a button
 

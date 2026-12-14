@@ -1,4 +1,6 @@
-import { h, icon, textField, selectField, checkbox, actionButton, messageBox, portsOf, PORT_TYPES, logic, SETTING_PORT, settingPortLabel } from '@lilos/sdk';
+import { h, icon, textField, selectField, checkbox, actionButton, messageBox } from '@lilos/sdk';
+import { portsOf, PORT_TYPES, SETTING_PORT, settingPortLabel } from './lib/model.js';
+import { logic } from './lib/engine.js';
 import { docButton, blockDocAddress } from './docs.js';
 import { textareaField, colorField } from './fields.js';
 import { t, i18n } from './i18n.js';

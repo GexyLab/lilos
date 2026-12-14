@@ -21,6 +21,7 @@ export { fileApps, appFor, defaultAppFor, setAppFor, resetAppsFor, knownExtensio
 export { handleCommand } from './apps/commands.js';
 export { callEntrypoint, connectEntrypoint, entrypointsOf } from './apps/entrypoints.js';
 export { filePreview, previewAppFor, PREVIEW_ENTRY } from './apps/filePreview.js';
+export { controlPanels, loadControlPanel } from './apps/controlPanels.js';
 export { fileThumbnail, canThumbnail } from './apps/thumbnails.js';
 export { appActionEntries } from './apps/appActions.js';
 export { appPipes } from './apps/pipes.js';
@@ -44,4 +45,3 @@ export { sendKey } from './input/sendKey.js';
 export { tray } from './taskbar/tray.js';
 export { deskCorners } from './canvas/deskCorners.js';
 export { automations } from './automation/index.js';
-export { logicHost } from './logic/host.js';

@@ -54,7 +54,8 @@
   "signature": "清单：签名无效",
   "tooLarge": "清单：过大",
   "entry.shape": "清单：入口点 {entry}：名称或结构无效",
-  "entry.kind": "清单：入口点 {entry}：kind 必须为 \"window\"、\"background\" 或 \"service\"",
+  "entry.kind": "清单：入口点 {entry}：kind 必须为 \"window\"、\"background\"、\"service\" 或 \"panel\"",
+  "entry.panelSystem": "清单：入口点 {entry}：只有系统应用才能有 panel",
   "entry.file": "清单：入口点 {entry}：文件不在软件包中或不是 .js",
   "entry.label": "清单：入口点 {entry}：label 无效",
   "entry.window": "清单：入口点 {entry}：窗口大小无效",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json：dependencies：{key}：reason 无效",
   "moduleDep.modulesOnly": "module.json：dependencies：模块只能依赖模块",
   "fileMissing": "缺少文件 {path}",
-  "fileHash": "文件 {path} 与清单中的不同（哈希值）"
+  "fileHash": "文件 {path} 与清单中的不同（哈希值）",
+  "controlPanel": "清单：controlPanel 无效（{ entry: 类型为 \"panel\" 的入口点, admin?: true }）"
 }

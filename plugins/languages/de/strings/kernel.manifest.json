@@ -54,7 +54,8 @@
   "signature": "Manifest: ungültige Signatur",
   "tooLarge": "Manifest: zu groß",
   "entry.shape": "Manifest: Einstiegspunkt {entry}: Name oder Form ungültig",
-  "entry.kind": "Manifest: Einstiegspunkt {entry}: kind muss \"window\", \"background\" oder \"service\" sein",
+  "entry.kind": "Manifest: Einstiegspunkt {entry}: kind muss \"window\", \"background\", \"service\" oder \"panel\" sein",
+  "entry.panelSystem": "Manifest: Einstiegspunkt {entry}: nur System-Apps haben ein Panel",
   "entry.file": "Manifest: Einstiegspunkt {entry}: Datei nicht im Paket oder nicht .js",
   "entry.label": "Manifest: Einstiegspunkt {entry}: ungültige Bezeichnung",
   "entry.window": "Manifest: Einstiegspunkt {entry}: ungültige Fenstergröße",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: ungültiges reason",
   "moduleDep.modulesOnly": "module.json: dependencies: Ein Modul hängt nur von Modulen ab",
   "fileMissing": "Datei {path} fehlt",
-  "fileHash": "Die Datei {path} weicht von der im Manifest ab (Hash)"
+  "fileHash": "Die Datei {path} weicht von der im Manifest ab (Hash)",
+  "controlPanel": "Manifest: controlPanel ungültig ({ entry: ein Einstiegspunkt der Art \"panel\", admin?: true })"
 }

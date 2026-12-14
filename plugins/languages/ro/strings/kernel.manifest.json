@@ -54,7 +54,8 @@
   "signature": "Manifest: semnătură nevalidă",
   "tooLarge": "Manifest: prea mare",
   "entry.shape": "Manifest: punctul de intrare {entry}: nume sau formă nevalidă",
-  "entry.kind": "Manifest: punctul de intrare {entry}: kind trebuie să fie \"window\", \"background\" sau \"service\"",
+  "entry.kind": "Manifest: punctul de intrare {entry}: kind trebuie să fie \"window\", \"background\", \"service\" sau \"panel\"",
+  "entry.panelSystem": "Manifest: punctul de intrare {entry}: doar aplicațiile de sistem au un panou",
   "entry.file": "Manifest: punctul de intrare {entry}: fișierul nu este în pachet sau nu este .js",
   "entry.label": "Manifest: punctul de intrare {entry}: etichetă nevalidă",
   "entry.window": "Manifest: punctul de intrare {entry}: dimensiunile ferestrei nevalide",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: reason nevalid",
   "moduleDep.modulesOnly": "module.json: dependencies: un modul depinde doar de module",
   "fileMissing": "Lipsește fișierul {path}",
-  "fileHash": "Fișierul {path} diferă de cel din manifest (hash)"
+  "fileHash": "Fișierul {path} diferă de cel din manifest (hash)",
+  "controlPanel": "Manifest: controlPanel nevalid ({ entry: un punct de intrare de tipul \"panel\", admin?: true })"
 }

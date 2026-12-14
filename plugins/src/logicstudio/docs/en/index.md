@@ -1,6 +1,6 @@
 # Logic Studio IDE
 
-`logicstudio` · lilOS app · needs lilOS 1.40.0 or later
+`logicstudio` · lilOS app · needs lilOS 1.69.0 or later
 
 Logic Studio lets you build small programs **without writing code**. You put **blocks** on a sheet (the **schema**) and **link** them together: values travel along the links and each block does something with them. One block adds two numbers, one waits a second, one writes a line to a console, one sends you a notification. With **windows** (buttons, fields, gauges, charts) the program also gets an interface, and it can become an app.
 
@@ -20,7 +20,7 @@ The IDE is the place where you draw and test. What runs the programs is the **en
 | Console | A place where the program writes lines and asks questions. |
 | Test | The project running for a few minutes, as it is in the editors. |
 | Active program | The saved project that runs until you stop it, even with lilOS closed. |
-| Package | A kernel module that brings blocks or components. |
+| Module | Brings blocks or components; installed from Logic Studio's **Marketplace**. |
 
 ## What the IDE window looks like
 
@@ -34,7 +34,7 @@ The IDE is the place where you draw and test. What runs the programs is the **en
 │              ├────────────────────────────────────┤                  │
 │              │ ★ Main │ + │ Problems              │                  │  consoles and Problems
 ├──────────────┴────────────────────────────────────┴──────────────────┤
-│ Logic Studio Engine · 7 packages   Blocks 4 / 200 …   Project Garden  │  status bar
+│ Logic Studio Engine · 7 modules    Blocks 4 / 200 …   Project Garden  │  status bar
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -54,7 +54,7 @@ The IDE is the place where you draw and test. What runs the programs is the **en
 - From 1.28.0 the **Properties** add, rename and remove the additional ports of the components that provide them (the series of **Real time** and **Lines**, the states of **Steps**), both in the window editor and on the object in the schema: see [The object of a component](ide/components).
 - From 1.29.0 blocks and components are **cut, copied and pasted** (Ctrl+X, Ctrl+C, Ctrl+V), also between projects, and a part of a schema, a schema, a window, a part of a window or a whole project can be saved as a **template** to use again (palettes, **Start from** in New project / New schema / New window, **My templates**): see [Templates, cut, copy and paste](ide/templates).
 - **At the bottom** there is a tab for each console of the project and the **Problems** tab.
-- **At the very bottom** is the status bar: whether the engine answers and how many packages it has, the numbers of the open editor (blocks and links, components, zoom), the time of the test in progress, the name of the project.
+- **At the very bottom** is the status bar: whether the engine answers and how many modules it has, the numbers of the open editor (blocks and links, components, zoom), the time of the test in progress, the name of the project.
 
 The two side panels get wider and narrower when you drag the bar between them and the sheet (from 170 to 480 pixels; a double click on the bar puts them back as they were at the start). The width is kept for the next times.
 
@@ -72,46 +72,47 @@ The two side panels get wider and narrower when you drag the bar between them an
 | [The object of a component](ide/components) | How a schema talks with a component of a window. |
 | [Consoles](ide/consoles) | Writing and asking; the panel at the bottom; what the consoles do outside the IDE. |
 | [Test and active programs](ide/run) | Testing, seeing the live values, the Problems, activating, stopping, the limits. |
+| [Marketplace and modules](ide/marketplace) | Installing, updating and removing the modules of blocks and components, for you or for everybody; sources; a project's missing modules. |
 | [Making an app](ide/create-app) | **Make app…**: a lilOS app made from the project. |
 | [Templates, cut, copy and paste](ide/templates) | The clipboard of blocks and components; saving, using and managing templates. |
 | [File formats](ide/formats) | `.lsproj`, `.lsch`, `.lsui`, `.lsapp`, `.lstpl` in JSON, with complete examples. |
 | [Keyboard shortcuts](ide/shortcuts) | All the keys of the IDE on one page. |
 | [The documentation](ide/docs) | How to open and use this documentation. |
 
-## The packages
+## The modules
 
-Blocks and components come from **packages**, kernel modules that you install from the **AppStore → Kernel**. The engine and the base blocks install themselves with the IDE, because the IDE needs them; an administrator adds the others when they are needed. Each package has its own page with the list of its blocks or components.
+Blocks and components come from **Logic Studio modules**, installed from the IDE's [Marketplace](ide/marketplace): each user for themselves, an administrator also for everybody. The engine (`logicstudio-engine`) is the only kernel module: it installs with the IDE from the AppStore and carries the base blocks. Each module has its own page with the list of its blocks or components.
 
-| Package | What it brings |
+| Module | What it brings |
 |---|---|
-| [Base blocks](logicstudio-core) (`logicstudio-core`) | Values, logic, math, text, objects, time, the two consoles, the schema ports, the object of the UI components. Installs with the IDE. |
-| [Lists and matrices](logicstudio-collections) (`logicstudio-collections`) | Blocks for lists (sort, filter, for each item…) and matrices (product, transpose, determinant…). |
-| [Constants](logicstudio-constants) (`logicstudio-constants`) | The fundamental constants, one block each: mathematical (π, e, golden ratio…), CODATA 2022 physical ones (c, h, G, particle masses…) with unit and uncertainty, astronomical and Earth ones. |
-| [Quantities and units](logicstudio-units) (`logicstudio-units`) | Conversions between units of measure (length, mass, temperature, pressure, energy, data…), SI prefixes, reading and writing measures like `12.5 km`. |
-| [Solid geometry](logicstudio-solid) (`logicstudio-solid`) | Volumes, areas, diagonals and radii of cube, prism, pyramid, cylinder, cone, sphere and its parts, regular polyhedra; mass from volume and material; points, vectors, planes and coordinates in space. |
-| [Plane geometry](logicstudio-plane) (`logicstudio-plane`) | 2D points, distances, lines (parallel, perpendicular, bisectors), intersections, circles, polygons (regular too), conics, point inside a figure, bounds and convex hull, transformations and 3×3 matrices, drawing in SVG. |
-| [Trigonometry](logicstudio-trig) (`logicstudio-trig`) | Sine, cosine, tangent and their inverses, hyperbolic functions, angles in degrees, radians, gradians and turns, degrees minutes seconds, right and general triangles, polar coordinates, waves. |
-| [Functions and derivatives](logicstudio-functions) (`logicstudio-functions`) | Functions written as text (`3x^2 + 2sin(x)`): evaluating them, tables of values, equations, polynomials and roots, exponentials and logarithms, symbolic and numeric derivatives, tangent, limits, Taylor, study of a function. |
-| [Integrals](logicstudio-integrals) (`logicstudio-integrals`) | Definite integrals (improper too) and antiderivatives, integral function, mean value, area between curves, solids of revolution, arc length, double and triple integrals, data and signals, differential equations. |
-| [Numerical analysis](logicstudio-numeric) (`logicstudio-numeric`) | Sampling a function, composing it, simplifying it, gradient, maxima, minima and inflections, sequences, Σ and Π series, real-time simulation of differential equations, derivative of data, interpolation, regression, complex numbers. |
-| [Signals](logicstudio-signals) (`logicstudio-signals`) | Signal theory: generators (sine, square, noise, chirp…), FFT and IFFT, power spectral density, spectrogram, IIR, FIR and biquad filters with their frequency response, convolution and correlation, measures (RMS, THD, SNR), AM, FM and PM modulation. |
-| [Automatic control](logicstudio-control) (`logicstudio-control`) | Continuous and discrete linear systems: transfer functions, zeros and poles, state space, PID, series, parallel, feedback, delay, discretisation, frequency response, stability margins, root locus, step and impulse responses. |
-| [lilOS blocks](logicstudio-lilos) (`logicstudio-lilos`) | Notifications, reading and writing the files of your home, listing folders, events towards lilOS pages. |
-| [Network](logicstudio-net) (`logicstudio-net`) | **HTTP request** over HTTP and HTTPS. |
-| [Hardware](logicstudio-hardware) (`logicstudio-hardware`) | The devices of the computer lilOS runs on: serial ports, USB, HID, webcam, audio, voice, MIDI, system information, printers, GPIO and I²C on Linux. Only for who has the permission. |
-| [Databases (SQL)](logicstudio-db) (`logicstudio-db`) | PostgreSQL, MySQL and MariaDB, SQL Server, SQLite, Oracle, ClickHouse: queries with parameters, tables without SQL, transactions, cursors. |
-| [MongoDB](logicstudio-mongodb) (`logicstudio-mongodb`) | Find, insert, update, delete, aggregate and watch MongoDB documents. |
-| [Redis](logicstudio-redis) (`logicstudio-redis`) | Redis keys, counters, hashes, lists and channels. |
-| [InfluxDB](logicstudio-influxdb) (`logicstudio-influxdb`) | Write points and query time series (Flux, InfluxQL, SQL). |
-| [Elasticsearch](logicstudio-elasticsearch) (`logicstudio-elasticsearch`) | Index, read and search documents in Elasticsearch and OpenSearch. |
-| [UI components](logicstudio-ui) (`logicstudio-ui`) | The components of the windows: labels, values, gauges, buttons, fields, tables, containers. |
-| [Charts](logicstudio-charts) (`logicstudio-charts`) | 16 charts for the windows: lines, areas, columns, bars, pie, real time, spectrogram, box plot…, with logarithmic scales. |
-| [Cartesian charts](logicstudio-cartesian) (`logicstudio-cartesian`) | The Cartesian plane: (x, y) points on one, two or four quadrants, linear or logarithmic axes, zoom; contour plot, colour map, vector field, field lines, polar chart. |
-| [Control charts](logicstudio-controlcharts) (`logicstudio-controlcharts`) | Bode diagram, Nyquist diagram, Nichols chart, pole-zero map, root locus, time response. |
-| [3D charts](logicstudio-plot3d) (`logicstudio-plot3d`) | 3D surface, 3D bars, 3D line, waterfall, turned with the mouse. |
+| [Base blocks](core) (`core`) | Values, logic, math, text, objects, time, the two consoles, the schema ports, the object of the UI components. Always there: the engine carries it. |
+| [Lists and matrices](collections) (`collections`) | Blocks for lists (sort, filter, for each item…) and matrices (product, transpose, determinant…). |
+| [Constants](constants) (`constants`) | The fundamental constants, one block each: mathematical (π, e, golden ratio…), CODATA 2022 physical ones (c, h, G, particle masses…) with unit and uncertainty, astronomical and Earth ones. |
+| [Quantities and units](units) (`units`) | Conversions between units of measure (length, mass, temperature, pressure, energy, data…), SI prefixes, reading and writing measures like `12.5 km`. |
+| [Solid geometry](solid) (`solid`) | Volumes, areas, diagonals and radii of cube, prism, pyramid, cylinder, cone, sphere and its parts, regular polyhedra; mass from volume and material; points, vectors, planes and coordinates in space. |
+| [Plane geometry](plane) (`plane`) | 2D points, distances, lines (parallel, perpendicular, bisectors), intersections, circles, polygons (regular too), conics, point inside a figure, bounds and convex hull, transformations and 3×3 matrices, drawing in SVG. |
+| [Trigonometry](trig) (`trig`) | Sine, cosine, tangent and their inverses, hyperbolic functions, angles in degrees, radians, gradians and turns, degrees minutes seconds, right and general triangles, polar coordinates, waves. |
+| [Functions and derivatives](functions) (`functions`) | Functions written as text (`3x^2 + 2sin(x)`): evaluating them, tables of values, equations, polynomials and roots, exponentials and logarithms, symbolic and numeric derivatives, tangent, limits, Taylor, study of a function. |
+| [Integrals](integrals) (`integrals`) | Definite integrals (improper too) and antiderivatives, integral function, mean value, area between curves, solids of revolution, arc length, double and triple integrals, data and signals, differential equations. |
+| [Numerical analysis](numeric) (`numeric`) | Sampling a function, composing it, simplifying it, gradient, maxima, minima and inflections, sequences, Σ and Π series, real-time simulation of differential equations, derivative of data, interpolation, regression, complex numbers. |
+| [Signals](signals) (`signals`) | Signal theory: generators (sine, square, noise, chirp…), FFT and IFFT, power spectral density, spectrogram, IIR, FIR and biquad filters with their frequency response, convolution and correlation, measures (RMS, THD, SNR), AM, FM and PM modulation. |
+| [Automatic control](control) (`control`) | Continuous and discrete linear systems: transfer functions, zeros and poles, state space, PID, series, parallel, feedback, delay, discretisation, frequency response, stability margins, root locus, step and impulse responses. |
+| [lilOS blocks](lilos) (`lilos`) | Notifications, reading and writing the files of your home, listing folders, events towards lilOS pages. |
+| [Network](net) (`net`) | **HTTP request** over HTTP and HTTPS. |
+| [Hardware](hardware) (`hardware`) | The devices of the computer lilOS runs on: serial ports, USB, HID, webcam, audio, voice, MIDI, system information, printers, GPIO and I²C on Linux. Only for who has the permission. |
+| [Databases (SQL)](db) (`db`) | PostgreSQL, MySQL and MariaDB, SQL Server, SQLite, Oracle, ClickHouse: queries with parameters, tables without SQL, transactions, cursors. |
+| [MongoDB](mongodb) (`mongodb`) | Find, insert, update, delete, aggregate and watch MongoDB documents. |
+| [Redis](redis) (`redis`) | Redis keys, counters, hashes, lists and channels. |
+| [InfluxDB](influxdb) (`influxdb`) | Write points and query time series (Flux, InfluxQL, SQL). |
+| [Elasticsearch](elasticsearch) (`elasticsearch`) | Index, read and search documents in Elasticsearch and OpenSearch. |
+| [UI components](ui) (`ui`) | The components of the windows: labels, values, gauges, buttons, fields, tables, containers. |
+| [Charts](charts) (`charts`) | 16 charts for the windows: lines, areas, columns, bars, pie, real time, spectrogram, box plot…, with logarithmic scales. |
+| [Cartesian charts](cartesian) (`cartesian`) | The Cartesian plane: (x, y) points on one, two or four quadrants, linear or logarithmic axes, zoom; contour plot, colour map, vector field, field lines, polar chart. |
+| [Control charts](controlcharts) (`controlcharts`) | Bode diagram, Nyquist diagram, Nichols chart, pole-zero map, root locus, time response. |
+| [3D charts](plot3d) (`plot3d`) | 3D surface, 3D bars, 3D line, waterfall, turned with the mouse. |
 | [Logic Studio Engine](logicstudio-engine) (`logicstudio-engine`) | The engine: it runs tests and active programs, with [limits](logicstudio-engine/limits) and [permissions](logicstudio-engine/permissions). Installs with the IDE. |
 
-If in the status bar you read **The engine does not answer**, the `logicstudio-engine` module is not installed or is stopped: the Home says so with **The engine of Logic Studio (module logicstudio-engine) is not installed or does not answer.** and the **Open the AppStore** button. Without the engine the Blocks tab is empty and says **The engine of Logic Studio does not answer**; with the engine but no packages it says **No package installed**.
+If in the status bar you read **The engine does not answer**, the `logicstudio-engine` module is not installed or is stopped: the Home says so with **The engine of Logic Studio (module logicstudio-engine) is not installed or does not answer.** and the **Open the AppStore** button. Without the engine the Blocks tab is empty and says **The engine of Logic Studio does not answer**; with the engine but no modules it says **No module installed**.
 
 ## The first program in 5 minutes
 
@@ -178,5 +179,5 @@ To understand why the counter starts from 1 and what happens when two values arr
 ## See also
 
 - [How a block works](ide/blocks)
-- [Base blocks](logicstudio-core)
+- [Base blocks](core)
 - [Logic Studio Engine](logicstudio-engine)

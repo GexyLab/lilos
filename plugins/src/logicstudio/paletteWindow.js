@@ -1,4 +1,5 @@
-import { Window, h, icon, storage, setLogicTypeColors } from '@lilos/sdk';
+import { Window, h, icon, storage } from '@lilos/sdk';
+import { setLogicTypeColors } from './lib/ui/LogicCanvas.js';
 import { t } from './i18n.js';
 import { prefs } from './prefs.js';
 import { paletteItems, matches, byCategory, subgroups, byLabel, categoryLabel, wireItem, CATEGORY_ICONS } from './paletteItems.js';
@@ -225,6 +226,8 @@ export class PaletteWindow {
         }
       }
     }
+    // More blocks and components: the Marketplace
+    if (!studio.engineError && !group) out.push(h('button', { type: 'button', class: 'ls-pal-more', onclick: () => studio.openMarket() }, icon('plus'), t('palette.more')));
     this.#body.replaceChildren(...out);
   }
 

@@ -22,6 +22,7 @@
   "otherHint": "Gestart door het systeem en door andere apps",
   "window": "Venster",
   "background": "Op de achtergrond",
+  "panel": "Tabblad van het Configuratiescherm",
   "permissions": "Machtigingen",
   "noPermissions": "Geen machtigingen",
   "noPermissionsHint": "De app gebruikt alleen haar eigen gegevens en de bestanden die je ermee opent",

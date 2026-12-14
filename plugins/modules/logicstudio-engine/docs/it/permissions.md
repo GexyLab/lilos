@@ -56,17 +56,17 @@ I blocchi non toccano niente da soli. Girano nel tuo worker, che non vede i file
 
 - con i tuoi permessi sui file: quello che non puoi aprire tu, il programma non lo apre;
 - dentro le tue quote: lo spazio della tua home, le dimensioni dei file, le richieste di rete al minuto;
-- con le regole del pacchetto che dà quel blocco.
+- con le regole del modulo che dà quel blocco.
 
 Per esempio:
 
 | Blocchi | Cosa possono fare, e cosa no |
 |---|---|
-| [Blocchi di lilOS](logicstudio-lilos) | Solo i file della **tua home** (`~/…`). Mai la cartella `.config`, mai i file il cui contenuto è protetto da un'app (come FileCrypt). Al massimo 5 MB letti o scritti alla volta |
-| [HTTP (fetch)](net.request) | Solo indirizzi pubblici di internet. Questo computer e la rete locale solo se un amministratore lo permette nelle impostazioni del modulo `logicstudio-net`. Ogni richiesta conta nella tua quota di rete |
+| [Blocchi di lilOS](lilos) | Solo i file della **tua home** (`~/…`). Mai la cartella `.config`, mai i file il cui contenuto è protetto da un'app (come FileCrypt). Al massimo 5 MB letti o scritti alla volta |
+| [HTTP (fetch)](net.request) | Solo indirizzi pubblici di internet. Questo computer e la rete locale solo se un amministratore lo permette nelle impostazioni del modulo `net`. Ogni richiesta conta nella tua quota di rete |
 | [Notify](lilos.notify) | Solo a te, a nome del programma |
 | [Emit (evento a lilOS)](lilos.event) | Solo alle tue pagine di lilOS |
-| [Hardware](logicstudio-hardware) | I dispositivi del **computer su cui gira lilOS** (porte seriali, USB, HID, webcam, audio, MIDI, informazioni di sistema, stampanti, GPIO e I²C), non quelli del computer da cui guardi lilOS nel browser. Solo se la **classe** del dispositivo ti è permessa (vedi sotto) |
+| [Hardware](hardware) | I dispositivi del **computer su cui gira lilOS** (porte seriali, USB, HID, webcam, audio, MIDI, informazioni di sistema, stampanti, GPIO e I²C), non quelli del computer da cui guardi lilOS nel browser. Solo se la **classe** del dispositivo ti è permessa (vedi sotto) |
 
 ### I permessi dell'hardware
 
@@ -77,11 +77,11 @@ I blocchi Hardware hanno un permesso per ogni classe di dispositivi: `serial`, `
 
 Senza il permesso il blocco esce dalla porta **Exception** con «Non hai il permesso di usare le porte seriali: chiedi a un amministratore (Pannello di controllo → Logic Studio → Hardware)». Se il permesso viene tolto mentre un dispositivo è aperto, il dispositivo si chiude alla lettura successiva. Un dispositivo aperto è **di un programma alla volta** (e di un solo utente): un altro programma non lo vede. Ogni utente ne può aprire al massimo 16.
 
-Nella stessa scheda, **Trovati su questo computer** dice quali librerie del pacchetto e quali programmi del sistema (come `ffmpeg`) ci sono; **Cerca di nuovo** li cerca un'altra volta. I permessi stanno nei dati del modulo `logicstudio-hardware`.
+Nella stessa scheda, **Trovati su questo computer** dice quali librerie del modulo e quali programmi del sistema (come `ffmpeg`) ci sono; **Cerca di nuovo** li cerca un'altra volta. I permessi stanno nei dati del modulo `hardware`.
 
 Un programma attivo lavora come te **anche quando non hai fatto l'accesso**: a lilOS chiuso, dopo che sei uscito, dopo un riavvio. Il motore ricorda chi eri quando l'hai attivato. Se non vuoi più che lavori a tuo nome, fermalo.
 
-> Il codice dei blocchi non è chiuso in una gabbia: i pacchetti li installa un amministratore, e un pacchetto scritto male potrebbe fare più di quanto dice. Installa solo pacchetti di cui ti fidi. Vedi [Scrivere un pacchetto](logicstudio-engine/packages).
+> Il codice dei blocchi non è chiuso in una gabbia: i moduli li installa un amministratore (o un utente, per sé, dal Marketplace), e un modulo scritto male potrebbe fare più di quanto dice. Installa solo moduli di cui ti fidi. Vedi [Scrivere un modulo](logicstudio-engine/packages).
 
 ## Le app
 
@@ -127,7 +127,7 @@ Prima di farla partire lilOS guarda i blocchi del progetto. Se ci sono blocchi c
 | la rete ([HTTP (fetch)](net.request)) | fare richieste su internet |
 | le notifiche ([Notify](lilos.notify)) | mandarti notifiche |
 | gli eventi ([Emit (evento a lilOS)](lilos.event)) | mandare eventi a lilOS |
-| i blocchi [Hardware](logicstudio-hardware) | usare l'hardware del computer su cui gira lilOS (porte seriali, USB, webcam, audio…) |
+| i blocchi [Hardware](hardware) | usare l'hardware del computer su cui gira lilOS (porte seriali, USB, webcam, audio…) |
 
 …apre una finestra con l'elenco, la cartella da cui viene l'app e i pulsanti **Esegui** e **Annulla**. Esegui l'app solo se ti fidi di chi l'ha fatta.
 
@@ -157,4 +157,4 @@ Il programma attivo «Serra» di Marta chiede in console «Accendo l'irrigazione
 - [Limiti e quote](logicstudio-engine/limits)
 - [I programmi](logicstudio-engine/programs)
 - [Crea app](ide/create-app)
-- [Blocchi di lilOS](logicstudio-lilos) e [Blocchi di rete](logicstudio-net)
+- [Blocchi di lilOS](lilos) e [Blocchi di rete](net)

@@ -50,7 +50,7 @@ The **Problems** tab in the panel at the bottom lists what stopped the test from
 
 | Message | Severity | When |
 |---|---|---|
-| The block add1 (net.request) comes from a package that is not installed | error | A block of a missing package. |
+| The block add1 (net.request) comes from a module that is not installed | error | A block of a missing module. |
 | The block component1 stands for a component of the window «Vecchia», which is not there | error | The object points to a window that is not there. |
 | The block component1 stands for the component «button3», which is not there | error | The object points to a component that is not there. |
 | A schema port has no name | error | A Schema input or output with an empty **Port name**. |
@@ -71,7 +71,7 @@ The engine checks everything again and stops at the **first** problem. These mes
 | Troppe componenti nella finestra Principale: al massimo 200 (Too many components in the window Principale: at most 200) | More components than the limit (containers included). |
 | Troppi collegamenti tra gli schemi: al massimo 200 (Too many links between the schemas: at most 200) | More links in the map than the limit. |
 | Troppe console: al massimo 10 (Too many consoles: at most 10) | More consoles than the limit. |
-| Il blocco … (…) non c'è: manca il suo pacchetto (The block … (…) is not there: its package is missing) | A block of a missing package. |
+| Il blocco … (…) non c'è: manca il suo modulo (The block … (…) is not there: its module is missing) | A block of a missing module. |
 | Due blocchi con lo stesso id (add1) nello schema main (Two blocks with the same id (add1) in the schema main) | A file edited by hand. |
 | Lo schema main: il blocco add1 non ha l'ingresso c (The schema main: the block add1 does not have the input c) | A link to a port that is no longer there. |
 | Lo schema main ha un collegamento verso un blocco che non c'è (The schema main has a link to a block that is not there) | A file edited by hand. |
@@ -133,7 +133,7 @@ The **My programs** section of the Home lists your tests, active programs and ru
 |---|---|
 | **Program** | The name, under it the file it comes from and, if it stopped because of an error, the error. |
 | **Kind** | **Test**, **Active** or **App (not installed)**. |
-| **State** | **Starting**, **Running**, **Stopped**, **Stopped by an error**, **Waiting for a package**. |
+| **State** | **Starting**, **Running**, **Stopped**, **Stopped by an error**, **Waiting for a module**. |
 | **Since** | Date and time of start. |
 
 And the buttons:
@@ -143,11 +143,11 @@ And the buttons:
 | **Open its window** | Running, with windows | Opens the main window of the program. |
 | **Open the project** | The project file exists | Opens the project in the IDE. |
 | **Stop** | Running or starting | Stops the program. For an active program it asks **Stop «Name»?** — «It does not start again with lilOS until you activate it again.» |
-| **Remove** | Stopped, stopped by an error or waiting for a package | Removes it from the list (an active program that is removed is forgotten and no longer starts). |
+| **Remove** | Stopped, stopped by an error or waiting for a module | Removes it from the list (an active program that is removed is forgotten and no longer starts). |
 
 A stopped active program stays in the list as **Stopped**, even after a restart, until you remove it. Finished tests and apps disappear by themselves after a minute.
 
-**Waiting for a package** means that the program uses a block of a package that is not (any more) installed: it starts again by itself when the package comes back.
+**Waiting for a module** means that the program uses a block of a module that is not (any more) installed: it starts again by itself when the module comes back.
 
 If an active program stops because of an error, you receive a **notification** with the reason.
 
@@ -171,13 +171,13 @@ The **Logic Studio settings** window opens with **File → Settings** or with **
 | Tab | Who sees it | What is in it |
 |---|---|---|
 | **My use** | Everybody | How much of your quotas your programs use; your programs, with **Stop** and **Remove** |
-| **Packages** | Everybody | The packages of blocks and components installed, with how many blocks and components they give |
+| **Modules** | Everybody | The modules of blocks and components installed, with how many blocks and components they give |
 | **Blocks and components** | Everybody | Where blocks and components are: **In a window, as icons** (default, from Logic Studio IDE 1.25.0; before it was **In the left panel**) or **In the left panel**; for the window the **Icon size**, **Name under the icon**, **Always on top**, **Open by itself** and the **Open** button. It is yours, for every project, and applies at once: see [Blocks in a window, as icons](ide/schemas) |
 | **Panels** | Everybody | **Open the panels when needed** (on by default, from Logic Studio IDE 1.25.0): Properties and the consoles start folded; Properties opens when you select something, the consoles when a line arrives. Off, the panels stay as you leave them. Questions and problems always open the consoles. |
 | **Schemas** | Everybody | From Logic Studio IDE 1.27.0. **Values on the ports** and **Values on the links** (on by default; both off: values hidden, the engine does not send them), **Direction of the links** (arrows, on by default) and **Colours of the types**, one per type, with **Reset the colours**. It is yours, for every project, and applies at once; the three switches are in **View → Links** too. See [Links and port types](ide/links) |
 The numbers are read again each time you change tab.
 
-What administrators decide for everybody is in the **Control Panel → Logic Studio** (Control Panel 1.27.0; from Logic Studio IDE 1.21.0 to 1.25.x it was in this window, **Administration** group). An administrator also opens it from here: **My use** tab, **Administration** section, **Open Control Panel**. Logic Studio IDE 1.26.0 needs Control Panel 1.27.0: the AppStore updates the two together.
+What administrators decide for everybody is in the **Control Panel → Logic Studio** (Control Panel 1.27.0; from Logic Studio IDE 1.21.0 to 1.25.x it was in this window, **Administration** group). An administrator also opens it from here: **My use** tab, **Administration** section, **Open Control Panel**. Logic Studio IDE 1.26.0 needs Control Panel 1.27.0: the Marketplace updates the two together.
 
 | Control Panel tab | What is in it |
 |---|---|

@@ -27,7 +27,7 @@ Nella barra del titolo disegnata, accanto al titolo, delle etichette ricordano c
 
 ## Le componenti
 
-La scheda **Componenti** elenca le componenti dei pacchetti installati, divise in **Testo e valori**, **Comandi**, **Contenitori**, **Grafici** e **Disegno** (comprimibili con un clic sul nome, come i [blocchi](ide/schemas)), con una ricerca (**Cerca…**). Le componenti di base sono in [Componenti UI](logicstudio-ui), i grafici in [Grafici](logicstudio-charts); **Disegno** ha [Testo formattato](core.uiText) e [Forma](core.uiShape), dei [Blocchi di base](logicstudio-core). Le proprietà di colore si scelgono con il quadratino o si scrivono (`#rrggbb`, un nome); le proprietà di testo lungo hanno un campo su più righe. Se nelle impostazioni hai scelto i blocchi **in una finestra, come icone**, anche le componenti sono lì: la finestra diventa **Componenti** quando la scheda aperta è una finestra (vedi [I blocchi in una finestra, come icone](ide/schemas)).
+La scheda **Componenti** elenca le componenti dei moduli installati, divise in **Testo e valori**, **Comandi**, **Contenitori**, **Grafici** e **Disegno** (comprimibili con un clic sul nome, come i [blocchi](ide/schemas)), con una ricerca (**Cerca…**). Le componenti di base sono in [Componenti UI](ui), i grafici in [Grafici](charts); **Disegno** ha [Testo formattato](core.uiText) e [Forma](core.uiShape), dei [Blocchi di base](core). Le proprietà di colore si scelgono con il quadratino o si scrivono (`#rrggbb`, un nome); le proprietà di testo lungo hanno un campo su più righe. Se nelle impostazioni hai scelto i blocchi **in una finestra, come icone**, anche le componenti sono lì: la finestra diventa **Componenti** quando la scheda aperta è una finestra (vedi [I blocchi in una finestra, come icone](ide/schemas)).
 
 ### Aggiungere
 
@@ -151,7 +151,7 @@ I testi che scrivi nelle proprietà (etichette, testi dei pulsanti, nomi delle s
 
 Quando la finestra è piena compare **Al massimo 200 componenti per finestra**. Il numero nella barra di stato conta solo le componenti con porte, non i contenitori: la finestra può essere piena anche se la barra dice meno di 200.
 
-Una componente di un pacchetto non installato si vede come un riquadro con il suo tipo e un segno di avviso; selezionandola le Proprietà dicono «Questa componente (charts.line) viene da un pacchetto che non è installato.»
+Una componente di un modulo non installato si vede come un riquadro con il suo tipo e un segno di avviso; selezionandola le Proprietà dicono «Questa componente (charts.line) viene da un modulo che non è installato.»
 
 ## Esempi
 
@@ -198,7 +198,7 @@ Quando il progetto gira, finché **Conferma** è aperta la finestra **Principale
 ## Vedi anche
 
 - [L'oggetto di una componente](ide/components)
-- [Componenti UI](logicstudio-ui)
-- [Grafici](logicstudio-charts)
+- [Componenti UI](ui)
+- [Grafici](charts)
 - [Opzioni del progetto](ide/projects)
 - [Template, taglia, copia e incolla](ide/templates)

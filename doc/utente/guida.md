@@ -1692,7 +1692,7 @@ Ogni nota è un file di testo con estensione `.sticky` nella cartella Scrivania.
 
 Un programma di Logic Studio può girare **anche quando lilOS è chiuso nel browser**: lo fa il computer su cui gira lilOS. Per questo, prima di attivarne uno, leggi «[Da sapere](#da-sapere-8)».
 
-Logic Studio non c'è di serie. Serve lilOS dalla 1.37.0 (dalla 1.40.0 per la documentazione, vedi «[La documentazione](#la-documentazione)»; dalla 1.48.0 per i testi e le forme, vedi «[Testi e forme sul foglio](#testi-e-forme-sul-foglio)»; dalla 1.49.0 per gli argomenti e il codice di uscita, vedi «[Programmi da riga di comando](#programmi-da-riga-di-comando)») e l'app **Logic Studio IDE** (categoria **Sviluppo**), che un amministratore installa dall'[AppStore](#lappstore): l'AppStore installa con lei anche le parti che le servono (il motore e i blocchi di base). Altri blocchi arrivano con altri pacchetti dello stesso AppStore, nella scheda **Kernel**: liste e matrici, grandezze e unità di misura, i segnali (generatori, FFT, filtri, modulazione), geometria solida e geometria piana, trigonometria, funzioni e derivate, integrali, analisi numerica (campionare una funzione, serie, equazioni differenziali, interpolazione, regressione, numeri complessi), i blocchi di lilOS (notifiche, file), la rete, l'hardware del computer (porte seriali, USB, webcam, audio…), i database, le componenti delle finestre, i grafici e il piano cartesiano (lilOS dalla 1.65.0, vedi «[Il piano cartesiano](#il-piano-cartesiano)»), i controlli automatici e i loro grafici (lilOS dalla 1.66.0, vedi «[I grafici scientifici](#i-grafici-scientifici)»), i grafici 3D, dei campi e polari (lilOS dalla 1.67.0, vedi «[I grafici 3D, dei campi e polari](#i-grafici-3d-dei-campi-e-polari)»). I blocchi dei database e le password cifrate nelle Proprietà chiedono lilOS dalla 1.50.0 e l'IDE dalla 1.15.0 (vedi «[I database](#i-database)»); i blocchi dell'hardware chiedono lilOS dalla 1.51.0 e l'IDE dalla 1.16.0 (vedi «[L'hardware](#lhardware)»).
+Logic Studio non c'è di serie. Serve lilOS dalla 1.69.0 (Logic Studio 2.0.0). Le funzioni arrivarono con lilOS più vecchi, dalla 1.37.0 (dalla 1.40.0 per la documentazione, vedi «[La documentazione](#la-documentazione)»; dalla 1.48.0 per i testi e le forme, vedi «[Testi e forme sul foglio](#testi-e-forme-sul-foglio)»; dalla 1.49.0 per gli argomenti e il codice di uscita, vedi «[Programmi da riga di comando](#programmi-da-riga-di-comando)») e l'app **Logic Studio IDE** (categoria **Sviluppo**), che un amministratore installa dall'[AppStore](#lappstore): l'AppStore installa con lei anche il motore, che fa girare i programmi; i blocchi di base ci sono già. Altri blocchi arrivano con altri **moduli** di Logic Studio, che si installano dal **Marketplace** (vedi «[I moduli e il Marketplace](#i-moduli-e-il-marketplace)»), non dall'AppStore: liste e matrici, grandezze e unità di misura, i segnali (generatori, FFT, filtri, modulazione), geometria solida e geometria piana, trigonometria, funzioni e derivate, integrali, analisi numerica (campionare una funzione, serie, equazioni differenziali, interpolazione, regressione, numeri complessi), i blocchi di lilOS (notifiche, file), la rete, l'hardware del computer (porte seriali, USB, webcam, audio…), i database, le componenti delle finestre, i grafici e il piano cartesiano (lilOS dalla 1.65.0, vedi «[Il piano cartesiano](#il-piano-cartesiano)»), i controlli automatici e i loro grafici (lilOS dalla 1.66.0, vedi «[I grafici scientifici](#i-grafici-scientifici)»), i grafici 3D, dei campi e polari (lilOS dalla 1.67.0, vedi «[I grafici 3D, dei campi e polari](#i-grafici-3d-dei-campi-e-polari)»). I blocchi dei database e le password cifrate nelle Proprietà chiedono lilOS dalla 1.50.0 e l'IDE dalla 1.15.0 (vedi «[I database](#i-database)»); i blocchi dell'hardware chiedono lilOS dalla 1.51.0 e l'IDE dalla 1.16.0 (vedi «[L'hardware](#lhardware)»).
 
 ### Le parole
 
@@ -1720,7 +1720,7 @@ Apri **Logic Studio IDE** dal menu di avvio. Si apre sulla **Home**:
   Il tipo si cambia in **Opzioni del progetto → Generale**; non toglie niente (un servizio può avere finestre).
 - **Apri…** apre un progetto (`.lsproj`) o uno schema da solo (`.lsch`). Un doppio clic su questi file, dal [File Manager](#il-file-manager) o dalla scrivania, apre Logic Studio.
 - **Recenti** elenca gli ultimi progetti aperti.
-- **I miei programmi** elenca i tuoi programmi in esecuzione: prove, programmi attivi, app. Per ognuno puoi **Apri la finestra**, **Apri il progetto** e **Ferma**; un programma fermo si toglie dall'elenco con **Togli**.
+- **I miei programmi** elenca i tuoi programmi in esecuzione: prove, programmi attivi, app. Per ognuno puoi **Apri la finestra**, **Apri il progetto** e **Ferma**; un programma fermo si toglie dall'elenco con **Togli**. Un programma attivo ha anche **Riavvia ora**: lo fa ripartire con i moduli come sono adesso (serve dopo aver aggiornato un modulo).
 - **Quello che uso** mostra quanti programmi attivi, prove, richieste di rete e quanto registro stai usando rispetto al tuo limite.
 
 La Home è una scheda come le altre: si chiude con la sua × o con il clic del tasto centrale. Per riaprirla usa **Visualizza → Home** nella barra di uno schema, di una finestra o della mappa (o il pulsante che compare quando non c'è nessuna scheda aperta).
@@ -1740,7 +1740,7 @@ Con un progetto aperto la finestra ha, a sinistra, le schede **Progetto** (l'ele
 5. Le porte che non usi si possono **nascondere**: nella barra **Proprietà**, accanto a ogni porta, l'**occhio** la nasconde nel disegno (occhio barrato) o la mostra di nuovo. Una porta **collegata** non si nasconde: il suo occhio è spento finché non togli il collegamento. La porta **Exception** parte nascosta (tranne nel blocco **Throw**, dove è l'unica uscita): per collegarla premi prima il suo occhio. Anche alcune porte che servono di rado partono nascoste, per esempio **invia** e **imposta** di **Costante · Variabile**. Nascondere una porta cambia solo il disegno: un ingresso nascosto tiene il suo valore all'avvio.
 6. Per ogni ingresso, nelle **Proprietà**, scegli se **lo avvia** (se arriva un valore, il blocco lavora) e se ha un **valore iniziale** da quando parte il programma. Un ingresso che non avvia il blocco serve solo a tenere un valore da usare quando il blocco parte per un altro ingresso.
 
-I nomi dei blocchi richiamano le funzioni equivalenti dei linguaggi di programmazione: **If · Else**, **Switch · Case**, **Intervallo (setInterval)**, **Ritardo (setTimeout)**, **Print (console.log)**, **Push · Unshift**, **readFile**… (dalla 1.1.0 dei pacchetti di blocchi; gli schemi salvati prima non cambiano).
+I nomi dei blocchi richiamano le funzioni equivalenti dei linguaggi di programmazione: **If · Else**, **Switch · Case**, **Intervallo (setInterval)**, **Ritardo (setTimeout)**, **Print (console.log)**, **Push · Unshift**, **readFile**… (dalla 1.1.0 dei moduli di blocchi; gli schemi salvati prima non cambiano).
 
 Il blocco **Costante · Variabile** dà un valore (numero, testo, sì/no o JSON). Di serie è una **costante** e il valore esce all'avvio dello schema. Ha due ingressi nascosti, che mostri con l'occhio nelle Proprietà:
 
@@ -1749,7 +1749,7 @@ Il blocco **Costante · Variabile** dà un valore (numero, testo, sì/no o JSON)
 
 Sul foglio: trascina lo sfondo per selezionare con un rettangolo; per spostare la vista tieni premuto **Spazio** (o usa il tasto centrale del mouse) e trascina; la **rotella** ingrandisce e rimpicciolisce; **Adatta** mostra tutto il foglio; un collegamento che porta a un blocco fuori vista ha sul bordo un'etichetta con il nome di quel blocco, e un clic sul nome lo porta al centro; **Allinea** (con almeno 2 blocchi selezionati) li mette in fila: in orizzontale sui bordi a sinistra, sui centri o sui bordi a destra, in verticale sui bordi in alto, sui centri o sui bordi in basso, oppure (da 3 blocchi) li **distribuisce** con lo stesso spazio fra l'uno e l'altro; si annulla con Ctrl Z. Con il foglio in primo piano: **Canc** elimina quello che hai selezionato, **Ctrl A** seleziona tutto, **Ctrl D** duplica, **Ctrl G** raggruppa, **Ctrl Maiusc G** scioglie i gruppi, le **frecce** spostano, **Esc** toglie la selezione. **Specchia** (nella barra in alto, o con il tasto destro su un blocco) mette gli ingressi dei blocchi selezionati a destra e le uscite a sinistra, e premuto di nuovo li rimette com'erano: serve quando un blocco riceve da destra e manda a sinistra, e cambia solo il disegno (i testi e le forme non si specchiano). Tasto destro su un blocco: **Duplica**, **Specchia**, **Etichetta…**, **Allinea** (con più blocchi selezionati), **Raggruppa**, **Aggiungi al gruppo**, **Togli dal gruppo**, **Elimina il blocco** (i gruppi: vedi «[Gruppi di blocchi](#gruppi-di-blocchi)»); su un collegamento: **Elimina il collegamento**; sul foglio: **Aggiungi un blocco qui**, **Seleziona tutto**. **Ctrl Z** e **Ctrl Y** annullano e ripetono, **Ctrl S** salva tutto.
 
-Un blocco che viene da un pacchetto che non è installato è segnato con **Manca il pacchetto**: installalo dall'AppStore, oppure togli il blocco.
+Un blocco che viene da un modulo che non è installato è segnato con **Manca il modulo**: installalo dal [Marketplace](#i-moduli-e-il-marketplace), oppure togli il blocco.
 
 ### Testi e forme sul foglio
 
@@ -1770,9 +1770,9 @@ Anche le finestre dei progetti hanno **Testo formattato** e **Forma** (categoria
 
 ### I database
 
-I pacchetti dei database portano blocchi per leggere e scrivere dati in un database. Si installano dall'[AppStore](#lappstore), nella scheda **Kernel**, e nella scheda **Blocchi** stanno nella categoria **Database**. Ogni blocco ha un nome che comincia con la famiglia: «SQL · », «MongoDB · », «Redis · », «InfluxDB · », «Elasticsearch · ».
+I moduli dei database portano blocchi per leggere e scrivere dati in un database. Si installano dal [Marketplace](#i-moduli-e-il-marketplace) e nella finestra dei blocchi stanno nella categoria **Database**. Ogni blocco ha un nome che comincia con la famiglia: «SQL · », «MongoDB · », «Redis · », «InfluxDB · », «Elasticsearch · ».
 
-| Pacchetto | Database |
+| Modulo | Database |
 | --- | --- |
 | Database SQL | PostgreSQL, MySQL e MariaDB, SQL Server, SQLite (un file della tua home), Oracle, ClickHouse |
 | MongoDB | MongoDB |
@@ -1793,20 +1793,20 @@ I pacchetti dei database portano blocchi per leggere e scrivere dati in un datab
 **Cosa non si può fare.**
 
 - I database di lilOS stesso non si raggiungono mai, in nessun modo.
-- Di serie non si arriva ai database di **questo computer** né della **rete locale**: solo a quelli su internet. Un amministratore può permetterlo nelle impostazioni del modulo del pacchetto. Lo stesso amministratore può anche spegnere un tipo di database, e fissare quante righe e quanti KB al massimo restituisce un risultato (di serie 10000 righe e 4096 KB), il tempo massimo di un'operazione (30 secondi), quante connessioni aperte può avere ogni utente (10) e quante operazioni al minuto (600).
+- Di serie non si arriva ai database di **questo computer** né della **rete locale**: solo a quelli su internet. Un amministratore può permetterlo nelle impostazioni del modulo (Pannello di controllo → Logic Studio → Moduli). Lo stesso amministratore può anche spegnere un tipo di database, e fissare quante righe e quanti KB al massimo restituisce un risultato (di serie 10000 righe e 4096 KB), il tempo massimo di un'operazione (30 secondi), quante connessioni aperte può avere ogni utente (10) e quante operazioni al minuto (600).
 - **SQLite** apre un file della tua home e lo tiene in memoria mentre lavora; sopra un limite (di serie 1024 MB) non lo apre. Le modifiche si scrivono nel file un attimo dopo.
 - **ClickHouse** non ha le transazioni: le modifiche non si possono annullare.
 - Come gli altri blocchi che toccano i dati, un programma attivo scrive **davvero** nel database, anche quando non guardi. Prova prima su una copia.
 
 ### L'hardware
 
-I blocchi **Hardware** (categoria **Hardware**) fanno usare a un programma i dispositivi del **computer su cui gira lilOS**: le porte seriali (per esempio un Arduino), i dispositivi USB, le webcam, il microfono e gli altoparlanti, la voce che legge un testo, le tastiere e le schede MIDI, le informazioni sul computer (processore, memoria, batteria, dischi, rete), le stampanti e, su Linux, i pin GPIO e il bus I²C (per esempio su un Raspberry Pi). Non sono i dispositivi del computer da cui guardi lilOS nel browser: se lilOS gira su un altro computer, la webcam è la sua. Si installano dall'[AppStore](#lappstore), scheda **Kernel**, e funzionano anche a lilOS chiuso. Il pacchetto chiede lilOS dalla 1.51.0 e l'IDE dalla 1.16.0.
+I blocchi **Hardware** (categoria **Hardware**) fanno usare a un programma i dispositivi del **computer su cui gira lilOS**: le porte seriali (per esempio un Arduino), i dispositivi USB, le webcam, il microfono e gli altoparlanti, la voce che legge un testo, le tastiere e le schede MIDI, le informazioni sul computer (processore, memoria, batteria, dischi, rete), le stampanti e, su Linux, i pin GPIO e il bus I²C (per esempio su un Raspberry Pi). Non sono i dispositivi del computer da cui guardi lilOS nel browser: se lilOS gira su un altro computer, la webcam è la sua. Si installano dal [Marketplace](#i-moduli-e-il-marketplace) (il modulo **Hardware**, per tutti) e funzionano anche a lilOS chiuso. Il modulo chiede la versione 2.0.0 di Logic Studio; le funzioni sono arrivate con lilOS 1.51.0 e l'IDE 1.16.0.
 
 - **Chi può usarli.** Di serie **solo gli amministratori**. Un amministratore può permettere ogni tipo di dispositivo (porte seriali, USB, HID, webcam, audio, MIDI, informazioni di sistema e stampanti, GPIO e I²C) a tutti, o a singoli utenti, nel **Pannello di controllo → Logic Studio → Hardware**. Senza il permesso il blocco esce dalla porta **Exception** con un messaggio che lo dice.
 - **Un dispositivo alla volta per programma.** Una porta, una webcam o un dispositivo aperti da un programma non li può usare un altro programma finché il primo non li chiude o non si ferma. Ogni utente ne può tenere aperti al massimo 16.
 - **Webcam e registrazioni** (foto, fotogrammi, video, registrazione audio, livello del microfono) usano il programma **ffmpeg**, che deve essere già installato sul computer: lilOS non lo porta con sé. Anche la voce, i suoni, il volume e la stampa usano programmi del sistema operativo; la pagina di ogni blocco dice quali.
 - **USB su Windows.** I trasferimenti diretti con un dispositivo USB funzionano solo se il dispositivo ha il driver **WinUSB** (si installa con un programma come Zadig). Le tastiere non si aprono mai; nei trasferimenti USB diretti non si usano nemmeno le memorie di massa, gli hub e i dispositivi HID.
-- **Una foto in una finestra.** Il blocco della foto dà anche l'immagine pronta per il pezzo **Immagine** di una finestra (serve il pacchetto delle componenti dalla 1.2.0).
+- **Una foto in una finestra.** Il blocco della foto dà anche l'immagine pronta per il pezzo **Immagine** di una finestra (serve il modulo delle componenti dalla 1.2.0).
 - **Cosa non c'è.** SPI, Bluetooth e i dispositivi del browser (la webcam o il microfono del computer da cui guardi).
 - **Non provato.** Webcam e microfoni veri, e Linux e macOS, non sono ancora stati provati su dispositivi reali.
 
@@ -1873,7 +1873,7 @@ Un pulsante può anche, al clic, **aprire un'altra finestra** del progetto o **c
 
 ### Il piano cartesiano
 
-Con il pacchetto **Grafici cartesiani** (AppStore → Kernel, lilOS dalla 1.65.0 e l'IDE dalla 1.30.0) nelle finestre c'è anche il **Piano cartesiano**: punti (x, y) su assi con lo 0 al centro, su tutti e quattro i quadranti o solo su una parte (I, I e II, I e IV, oppure scelti dai punti).
+Con il modulo **Grafici cartesiani** (dal Marketplace, lilOS dalla 1.65.0 e l'IDE dalla 1.30.0) nelle finestre c'è anche il **Piano cartesiano**: punti (x, y) su assi con lo 0 al centro, su tutti e quattro i quadranti o solo su una parte (I, I e II, I e IV, oppure scelti dai punti).
 
 - **La scala**: bloccata, gli assi vanno da −massimo a +massimo (Massimo x, Massimo y) e i punti oltre escono dal grafico (con **Segna i punti fuori scala** un triangolo sul bordo dice da che parte); sbloccata, i massimi sono grigi e gli assi seguono i punti, a passi tondi (1, 2, 5, 10…).
 - **Gli stream**: nelle Proprietà, **Aggiungi ingresso** per ogni serie di punti. Il pulsante ⚙ accanto alla porta apre le sue impostazioni: solo punti, punti e linea, linea interpolata (una curva morbida), il colore uniforme o un **gradiente**, sul valore del punto (distanza dall'origine, x, y, un terzo valore z, l'età del punto) o sulla sua posizione (un cerchio dallo 0, orizzontale o verticale dagli assi o da bordo a bordo, anche come sfondo tenue).
@@ -1884,7 +1884,7 @@ Con il pacchetto **Grafici cartesiani** (AppStore → Kernel, lilOS dalla 1.65.0
 Da lilOS 1.66.0 i grafici di Logic Studio servono anche per l'ingegneria e la scienza.
 
 - **Scala logaritmica.** Nelle Proprietà di Linee, Dispersione e Piano cartesiano scegli **Scala dell'asse x** e **Scala dei valori** tra lineare e logaritmica (nel Piano cartesiano, la scala di ogni asse); in Aree, Colonne, Barre e Istogramma la **Scala dei valori**. Con **Etichette degli assi logaritmici** le decadi si scrivono con i prefissi (1k, 10k) o come potenze (10³). I valori zero o negativi non si possono mettere su un asse logaritmico: il grafico non li disegna e scrive quanti sono.
-- **Controlli automatici.** Con il pacchetto **Controlli automatici** (AppStore → Kernel) negli schemi ci sono i blocchi per descrivere un sistema (funzione di trasferimento, zeri e poli, spazio degli stati, regolatore PID), collegarne più d'uno (serie, parallelo, retroazione, ritardo, discretizzazione) e calcolarne la risposta in frequenza, i margini di stabilità, i poli, il luogo delle radici e le risposte al gradino, all'impulso o a un ingresso. Un polinomio si scrive come nei libri, per esempio `s^2 + 2*s + 5` o `(s+1)*(s+3)`. Con il pacchetto **Grafici dei controlli** nelle finestre ci sono il **diagramma di Bode**, il **diagramma di Nyquist**, la **carta di Nichols**, la **mappa di poli e zeri**, il **luogo delle radici** (un clic su una curva dice il guadagno e i poli) e la **risposta nel tempo** (con salita, picco e assestamento).
+- **Controlli automatici.** Con il modulo **Controlli automatici** (dal Marketplace) negli schemi ci sono i blocchi per descrivere un sistema (funzione di trasferimento, zeri e poli, spazio degli stati, regolatore PID), collegarne più d'uno (serie, parallelo, retroazione, ritardo, discretizzazione) e calcolarne la risposta in frequenza, i margini di stabilità, i poli, il luogo delle radici e le risposte al gradino, all'impulso o a un ingresso. Un polinomio si scrive come nei libri, per esempio `s^2 + 2*s + 5` o `(s+1)*(s+3)`. Con il pacchetto **Grafici dei controlli** nelle finestre ci sono il **diagramma di Bode**, il **diagramma di Nyquist**, la **carta di Nichols**, la **mappa di poli e zeri**, il **luogo delle radici** (un clic su una curva dice il guadagno e i poli) e la **risposta nel tempo** (con salita, picco e assestamento).
 - **Spettrogramma.** Mostra come cambia lo spettro di un suono nel tempo: la forma d'onda sopra, sotto il tempo in orizzontale, la frequenza in verticale (lineare, logaritmica o mel, quella della voce) e l'energia in colore, con la barra dei colori a destra. Si collega all'uscita **spettrogramma** del blocco Spettrogramma (STFT) dei Segnali; in **tempo reale** scorre sugli ultimi secondi.
 - **Steli, barre di errore, box plot.** Gli steli per i segnali a campioni, le barre di errore per le misure con la loro incertezza, il box plot per confrontare la distribuzione di più gruppi di valori (mediana, quartili, valori anomali).
 
@@ -1894,8 +1894,8 @@ Come tutti i grafici: riquadro al passaggio del mouse, vista tabella, PNG e CSV,
 
 Da lilOS 1.67.0 i grafici di Logic Studio mostrano anche le grandezze che dipendono da due variabili e quelle che dipendono da una direzione.
 
-- **Grafici 3D.** Con il pacchetto **Grafici 3D** (AppStore → Kernel) nelle finestre ci sono la **superficie 3D** (una grandezza z che dipende da x e y, colorata secondo l'altezza, come facce, rete o tutte e due, con le linee di livello sul pavimento e i punti misurati sopra), le **barre 3D** (una tabella di numeri come barre in fila), la **linea 3D** (una traiettoria nello spazio, anche un punto alla volta) e la **cascata** (curve una dietro l'altra, per esempio gli spettri di un suono nel tempo: va bene l'uscita del blocco Spettrogramma). Un grafico 3D **si gira** trascinandolo con il mouse, si avvicina con la rotella o con due dita, torna alla prima vista con un doppio clic; da tastiera le frecce lo girano, **+** e **−** lo avvicinano e allontanano, **0** torna alla prima vista.
-- **Campi.** Con il pacchetto **Grafici cartesiani** ci sono anche le **curve di livello** (le linee dove la grandezza ha lo stesso valore, come le isoipse di una carta, anche a fasce piene), la **mappa di colori** (un colore per cella), il **campo vettoriale** (frecce, per una velocità o una forza) e le **linee di campo** (le linee che seguono le frecce).
+- **Grafici 3D.** Con il modulo **Grafici 3D** (dal Marketplace) nelle finestre ci sono la **superficie 3D** (una grandezza z che dipende da x e y, colorata secondo l'altezza, come facce, rete o tutte e due, con le linee di livello sul pavimento e i punti misurati sopra), le **barre 3D** (una tabella di numeri come barre in fila), la **linea 3D** (una traiettoria nello spazio, anche un punto alla volta) e la **cascata** (curve una dietro l'altra, per esempio gli spettri di un suono nel tempo: va bene l'uscita del blocco Spettrogramma). Un grafico 3D **si gira** trascinandolo con il mouse, si avvicina con la rotella o con due dita, torna alla prima vista con un doppio clic; da tastiera le frecce lo girano, **+** e **−** lo avvicinano e allontanano, **0** torna alla prima vista.
+- **Campi.** Con il modulo **Grafici cartesiani** ci sono anche le **curve di livello** (le linee dove la grandezza ha lo stesso valore, come le isoipse di una carta, anche a fasce piene), la **mappa di colori** (un colore per cella), il **campo vettoriale** (frecce, per una velocità o una forza) e le **linee di campo** (le linee che seguono le frecce).
 - **Grafico polare.** Valori secondo una direzione: il diagramma di un'antenna o di un microfono, il vento per direzione. Può mettere lo 0° a destra o in alto, girare in senso orario o antiorario, mostrare i decibel, la larghezza del fascio a −3 dB e il lobo laterale più alto.
 - **I dati.** Nei blocchi: **Griglia z = f(x, y)** calcola una superficie da una formula, **Campo vettoriale (u, v)** un campo (anche il gradiente di una funzione), **Da punti sparsi a una griglia** costruisce una superficie da misure prese qua e là, **Interpolazione su una griglia** la infittisce; **Interpolazione** ha nuovi metodi (pchip e makima, che non fanno ondulazioni, la spline not-a-knot, e a gradini); **Diagramma di un array** dei Segnali calcola il diagramma di un array di antenne o microfoni da mandare al grafico polare.
 
@@ -1935,7 +1935,7 @@ Se un programma fa una domanda e nessuna finestra del progetto è aperta, ricevi
 
 - **Argomenti…** (accanto a **Prova**) apre una finestra con una riga di testo: sono gli argomenti che le prove danno al programma, come se lo avviassi dal terminale. Gli spazi li separano; per un argomento con degli spazi usa le virgolette (`-o "Il mio file.txt"`). Quando c'è qualcosa scritto, il pulsante resta premuto e passandoci sopra mostra gli argomenti. La riga si ricorda per ogni progetto (gli ultimi 50). Vale solo per le prove: **Attiva** parte senza argomenti.
 
-Se un programma attivo si ferma per un errore, ricevi una notifica. Un programma attivo che usa un blocco di un pacchetto che non è più installato resta in attesa (**Aspetta un pacchetto**) e riparte quando il pacchetto torna.
+Se un programma attivo si ferma per un errore, ricevi una notifica. Un programma attivo che usa un blocco di un modulo che non è più installato resta in attesa (**Aspetta un modulo**) e riparte quando il modulo torna.
 
 ### Programmi da riga di comando
 
@@ -1948,13 +1948,13 @@ Un progetto può comportarsi come un programma del terminale: riceve **argomenti
 Dove si usano:
 
 - **Nell'IDE**, con il pulsante **Argomenti** (vedi [Provare e attivare](#provare-e-attivare)). Quando un blocco **Exit** chiude la prova, la barra di stato dice «Chiuso dal programma con il valore …» fino alla prova seguente.
-- **Da un terminale**, con il comando `lilos logic run` (vedi [Programmi di Logic Studio: logic](#programmi-di-logic-studio-logic)). Serve il motore di Logic Studio dalla 1.6.0.
+- **Da un terminale**, con il comando `lilos logic run` (vedi [Programmi di Logic Studio: logic](#programmi-di-logic-studio-logic)). Serve il motore di Logic Studio.
 
 Un programma attivo chiuso da **Exit** si ferma e **non riparte** quando riparte lilOS. Nel Pannello di controllo e nella Home, un programma lanciato da terminale ha il tipo **Riga di comando**.
 
-### I progetti nel menu applicazioni
+### Le finestre dei programmi attivi
 
-I programmi attivi che hanno finestre compaiono nella scheda **Progetti** del [menu di avvio](#il-menu-di-avvio) (la scheda c'è solo se ne hai): un clic apre la finestra main del progetto, senza aprire l'IDE. Le finestre si comportano come quelle delle app, e le console si aprono secondo la scelta fatta nelle Opzioni del progetto. Se il programma si ferma, le sue finestre si chiudono.
+Le finestre di un programma attivo si aprono dalla **Home** di Logic Studio, nell'elenco **I miei programmi** (**Apri la finestra**). Le finestre si comportano come quelle delle app, e le console si aprono secondo la scelta fatta nelle Opzioni del progetto. Se il programma si ferma, le sue finestre si chiudono. Fino a lilOS 1.68 i programmi attivi con finestre comparivano anche in una scheda **Progetti** del menu di avvio: dalla 1.69.0 quella scheda non c'è più.
 
 Altre due scelte, in **Opzioni del progetto → L'app e le sue finestre**, valgono per tutte le finestre del progetto:
 
@@ -1977,7 +1977,19 @@ L'app **non si installa**. Il suo pacchetto sta nella cartella **App create** de
 
 L'app gira **con i tuoi permessi**. Se i suoi blocchi usano i file, la rete, le notifiche, gli eventi o l'hardware, prima di partire lilOS apre una finestra con **Esegui** e **Annulla** e ti elenca cosa potrà fare (leggere e cambiare i tuoi file, fare richieste su internet o parlare con dei database, mandarti notifiche, mandare eventi a lilOS, usare l'hardware del computer su cui gira lilOS) e da quale cartella viene. Esegui un'app solo se ti fidi di chi l'ha fatta (o se l'hai fatta tu). Se premi **Esegui**, lilOS non te lo richiede finché quell'app non cambia; se cambia, te lo chiede di nuovo.
 
-L'app ha le finestre del progetto e usa il motore di questo lilOS: serve lilOS dalla 1.37.0, e funziona solo dove sono installati i pacchetti che il progetto usa.
+L'app ha le finestre del progetto e usa il motore di questo lilOS: serve Logic Studio IDE dalla 2.0.0 (è lui che apre il file `.lsapp`) e il motore dalla 2.0.0, e funziona solo dove sono installati i moduli che il progetto usa. L'elenco dei moduli è scritto nell'app; se ne mancano, Logic Studio propone di installarli (vedi «[I moduli e il Marketplace](#i-moduli-e-il-marketplace)»).
+
+### I moduli e il Marketplace
+
+I blocchi e le componenti di Logic Studio vengono da **moduli**: ogni modulo porta un gruppo di pezzi (per esempio i **Blocchi di base**, i **Grafici**, i **Database SQL**, l'**Hardware**). I moduli non si installano dall'AppStore: li installa Logic Studio stesso, dal **Marketplace**. Il **Marketplace** si apre con **File → Logic Studio IDE → Marketplace**, con **Altri moduli** in fondo all'elenco dei blocchi e delle componenti, o con il pulsante nelle **Impostazioni di Logic Studio → Moduli**.
+
+- **Cercare.** Scrivi nella ricerca, scegli una categoria, e in **Mostra** scegli **Tutti i moduli**, **Installati** o **Con aggiornamenti**. Ogni modulo dice cosa porta e cosa potrà fare (per esempio fare richieste in rete, o leggere e cambiare i tuoi file).
+- **Installare.** **Installa per me** mette il modulo solo per te: lo può fare ogni utente. **Installa per tutti** lo mette per ogni utente di lilOS: lo possono fare solo gli amministratori. Gli altri vedono **Chiedi per tutti**, che manda una notifica agli amministratori. Prima di installare vedi cosa arriva insieme al modulo (i moduli di cui ha bisogno, con il perché).
+- **Le fonti.** I moduli arrivano da **fonti**: indirizzi di repository git che contengono una cartella di moduli di Logic Studio. Quella di GexyLab c'è di serie. **Solo gli amministratori** aggiungono, accendono, spengono e tolgono le fonti (in **Fonti**); ogni utente installa da quelle accese. Serve `git` sul computer su cui gira lilOS, che lilOS usa comunque per l'AppStore.
+- **Aggiornare.** Logic Studio cerca i moduli nuovi a ogni avvio e quando apri il Marketplace, e ti manda una notifica per ogni versione nuova. Non si aggiorna da solo: usa **Aggiorna** (o **Aggiorna tutto**). I programmi attivi prendono la versione nuova **solo quando ripartono**: usa **Riavvia ora** in **I miei programmi**.
+- **Rimuovere.** **Rimuovi** toglie un modulo: il tuo, o (gli amministratori) quello di tutti. Un modulo di cui un altro ha bisogno non si toglie. I programmi che usano un modulo tolto restano in attesa finché non torna.
+- **Moduli mancanti.** Quando apri un progetto (o un file `.lsapp`) che usa blocchi o componenti che nessun tuo modulo ha, compare **Moduli mancanti per questo progetto**: ti dice quali moduli del Marketplace li hanno e ti propone di installarli (per te, o per tutti se sei un amministratore). Se nessuna fonte li ha, te lo dice.
+- **Chi aveva già Logic Studio.** I blocchi che prima si installavano dall'AppStore, nella scheda **Kernel**, continuano a funzionare. Per passare ai moduli, un amministratore li **sostituisce** in **Pannello di controllo → Logic Studio → Moduli** (**Sostituisci**) e poi toglie il vecchio pacchetto (**Togli il vecchio pacchetto**: lilOS lo toglie al prossimo riavvio).
 
 ### Le impostazioni di Logic Studio
 
@@ -1986,19 +1998,21 @@ Le impostazioni di Logic Studio hanno una finestra loro, **Impostazioni di Logic
 | Scheda | Cosa c'è |
 | --- | --- |
 | Il mio uso | Quanti programmi attivi e prove hai, le richieste di rete di questo minuto, il registro, la CPU e la memoria che puoi usare; i tuoi programmi, con **Ferma** e **Togli**. Per gli amministratori anche la sezione **Amministrazione**, con **Apri il Pannello di controllo** |
-| Pacchetti | I pacchetti di blocchi e componenti installati, con quanti blocchi e componenti danno |
+| Moduli | I moduli di blocchi e componenti installati (i tuoi e quelli per tutti), con quanti blocchi e componenti danno, e il pulsante che apre il Marketplace |
 | Blocchi e componenti | Se i blocchi e le componenti stanno in una finestra a parte, come icone, o nel pannello a sinistra, e come appare quella finestra |
 | Pannelli | Se Proprietà e le console si aprono da sole quando servono |
 | Schemi | Dove vedere i valori durante la prova: **sulle porte**, **sui collegamenti** (tutti e due, di serie) o da nessuna parte (tutti e due spenti: valori nascosti, la prova lavora meno); le **frecce** con la direzione dei collegamenti; i **colori dei tipi**, con **Ripristina i colori**. Gli stessi interruttori sono in **Visualizza → Collegamenti** (dalla 1.27.0 dell'IDE) |
 
-Quello che gli amministratori decidono per tutti gli utenti di Logic Studio sta nel **Pannello di controllo → Logic Studio**, che vedono solo loro (Pannello di controllo 1.27.0; da Logic Studio IDE 1.21.0 alla 1.25.x era nella finestra delle impostazioni, gruppo **Amministrazione**). Logic Studio IDE 1.26.0 chiede il Pannello di controllo 1.27.0, e l'AppStore li aggiorna insieme. I numeri si rileggono ogni volta che apri la scheda:
+Quello che gli amministratori decidono per tutti gli utenti di Logic Studio sta nel **Pannello di controllo → Logic Studio**, che vedono solo loro. Dalla 2.0.0 non è più una scheda del Pannello di controllo stesso: è Logic Studio a darla, e compare nel gruppo **App**, prima di **Informazioni** (serve il Pannello di controllo dalla 1.29.0, e l'AppStore li aggiorna insieme). I numeri si rileggono ogni volta che apri la scheda:
 
 | Scheda | Cosa c'è |
 | --- | --- |
 | Limiti | I limiti per tutti: programmi attivi e memoria in tutto, esecuzioni di blocchi, tempo massimo di un blocco, durata di una prova, gruppi in un thread a parte per utente, blocchi e collegamenti per schema, schemi, finestre e componenti per progetto, console. Valgono per i programmi che partono dopo |
 | Quote | Le quote di ogni utente (programmi attivi, prove, CPU %, memoria, richieste al minuto, registro) e, per un utente, quote sue: una casella vuota vuol dire la quota di tutti; **Predefinita** toglie le quote sue |
 | In esecuzione | I programmi di tutti gli utenti, da fermare |
-| Hardware | Chi può usare quali dispositivi del computer (porte seriali, USB, HID, webcam, audio, MIDI, informazioni di sistema, GPIO e I²C): un interruttore **Permesso a tutti** per ogni tipo e, per ogni utente, **Come tutti**, **Sì** o **No**. In **Trovati su questo computer** vedi quali librerie e quali programmi del sistema (come ffmpeg) ci sono; **Cerca di nuovo** li cerca un'altra volta. Se il pacchetto non c'è, dice «Il pacchetto Hardware non è installato» |
+| Hardware | Chi può usare quali dispositivi del computer (porte seriali, USB, HID, webcam, audio, MIDI, informazioni di sistema, GPIO e I²C): un interruttore **Permesso a tutti** per ogni tipo e, per ogni utente, **Come tutti**, **Sì** o **No**. In **Trovati su questo computer** vedi quali librerie e quali programmi del sistema (come ffmpeg) ci sono; **Cerca di nuovo** li cerca un'altra volta. Se il modulo non c'è, dice «Il modulo Hardware non è installato» |
+| Moduli | I moduli installati per tutti e quelli che gli utenti hanno installato per sé, con le loro impostazioni (si possono cambiare per tutti), **Aggiorna** e **Rimuovi**, e **Apri il Marketplace**. Qui un amministratore sostituisce i vecchi pacchetti dell'AppStore con i moduli (**Vecchi pacchetti da sostituire**) |
+| Riconoscimenti | Le librerie esterne usate dai moduli installati, con le loro licenze |
 
 ### La documentazione
 
@@ -2008,10 +2022,11 @@ Logic Studio ha la sua guida, scritta in italiano e in inglese e **dentro l'IDE*
 - fai clic con il tasto destro su un blocco, un collegamento, un punto vuoto dello schema, una componente, una finestra, una voce dell'elenco dei blocchi o dei progetti e scegli **Documentazione**;
 - premi il pulsante **?** accanto al nome del blocco nelle **Proprietà**, oppure **Aiuto → Documentazione** nella barra.
 
-Si apre una finestra con l'indice a sinistra (la guida dell'IDE e poi un gruppo per ogni pacchetto, con i blocchi divisi per categoria) e la pagina a destra. Con le frecce in alto, o **Alt+←** e **Alt+→**, torni alle pagine già viste; la casetta riporta alla pagina iniziale; la ricerca (o **Ctrl+F**) cerca nei titoli. Le pagine sono nella lingua di lilOS; se una non c'è, la vedi in inglese. Le pagine dei blocchi arrivano con il loro pacchetto: se togli un pacchetto, spariscono le sue pagine. La documentazione si può solo leggere.
+Si apre una finestra con l'indice a sinistra (la guida dell'IDE e poi un gruppo per ogni modulo, con i blocchi divisi per categoria) e la pagina a destra. Con le frecce in alto, o **Alt+←** e **Alt+→**, torni alle pagine già viste; la casetta riporta alla pagina iniziale; la ricerca (o **Ctrl+F**) cerca nei titoli. Le pagine sono nella lingua di lilOS; se una non c'è, la vedi in inglese. Le pagine dei blocchi arrivano con il loro modulo: se togli un modulo, spariscono le sue pagine. La documentazione si può solo leggere.
 
 ### Da sapere
 
+- **Chiudere Logic Studio** ferma le sue prove in corso e i programmi che ha avviato; i programmi attivi e i servizi continuano a girare.
 - **Un programma attivo fa davvero quello che dice, anche quando non guardi.** Un blocco **writeFile** sovrascrive il file; **appendFile** lo allunga; **HTTP (fetch)** chiama davvero il sito. Provalo prima con **Prova**, con file di prova.
 - I blocchi di lilOS lavorano **solo sui file della tua home** (mai la cartella `.config`, né i file protetti da un'app come FileCrypt) e con i tuoi permessi: quello che non puoi fare tu, non lo fa il programma. Si leggono e si scrivono al massimo 5 MB alla volta.
 - Il blocco **HTTP (fetch)** non arriva a questo computer né alla rete locale, a meno che un amministratore non lo permetta nelle impostazioni del modulo.
@@ -2500,7 +2515,7 @@ Le modifiche valgono subito e restano salvate.
 | Avvio | Servizi | Le parti delle app che lavorano in sottofondo: se sono accese, quando partono, e i pulsanti per accenderle, spegnerle e leggerne il registro (vedi [Servizi in sottofondo](#servizi-in-sottofondo)) |
 | Avvio | App | Quali app si aprono da sole, con quale finestra e con quali scelte (cartella, file…) |
 | Rete | — | Solo amministratori, dalla 1.25.0: dove il computer di lilOS può collegarsi per gli utenti (cartella Rete, Terminale, NetTest). Con più utenti, **Questo computer (localhost)** e **Tutta la rete locale** (due interruttori) e **Solo questi indirizzi** (un elenco separato da virgole, per esempio `192.168.1.50/32`) sono le eccezioni; valgono subito. Gli indirizzi link-local (come i metadati dei servizi cloud), multicast e riservati restano sempre chiusi, anche con **Solo questi indirizzi**. Con un solo utente, senza accesso, tutto è già aperto e la scheda lo dice |
-| Logic Studio | Limiti, Quote, In esecuzione, Hardware | Solo amministratori, con il motore di Logic Studio installato: i limiti e le quote di tutti, i programmi di tutti gli utenti da fermare, chi può usare quali dispositivi (vedi [Le impostazioni di Logic Studio](#le-impostazioni-di-logic-studio)). Le impostazioni di ognuno sono nell'IDE, **File → Impostazioni** |
+| Logic Studio | Limiti, Quote, In esecuzione, Hardware, Moduli, Riconoscimenti | Nel gruppo **App**, prima di **Informazioni**; solo amministratori, con Logic Studio e il suo motore installati: i limiti e le quote di tutti, i programmi di tutti gli utenti da fermare, chi può usare quali dispositivi, i moduli (vedi [Le impostazioni di Logic Studio](#le-impostazioni-di-logic-studio)). Le impostazioni di ognuno sono nell'IDE, **File → Impostazioni** |
 | OneDrive | — | Compare solo se il tuo lilOS ha OneDrive. L'app su Azure e le cartelle condivise (le cambia un amministratore), dove va **Carica su OneDrive e apri**, il doppio clic sui documenti Office (vedi [La scheda OneDrive](#la-scheda-onedrive-del-pannello-di-controllo)) |
 | Archiviazione | Il mio spazio | Quanto spazio usano le tue impostazioni e il contenuto dei tuoi file, quanto ne hai a disposizione e il file più grande che puoi salvare; ripristino di impostazioni (anche colore e immagine di sfondo), scorciatoie e app dei tipi di file; ripristino della scrivania e dei file iniziali (con i workspace). Vedi [Spazio e limiti dei file](#spazio-e-limiti-dei-file) |
 | Archiviazione | Limiti | Solo amministratori: la dimensione massima di un file e le altre soglie |
@@ -3012,7 +3027,7 @@ Il comando non ha una pagina davanti, quindi non tutto è possibile:
 - **I comandi che aggiungono le app**.
 - **Le sessioni remote** (`ssh`, `telnet`, …) e il comando `nettest`.
 - **Cambiare i tag** dei file.
-- **Il comando `logic`** (`logic` per i progetti di Logic Studio) c'è solo nel comando `lilos`, non nell'app Terminale.
+- **Il comando `logic`** (`logic` per i progetti di Logic Studio) c'è solo nel comando `lilos`, non nell'app Terminale, e solo con il motore di Logic Studio installato.
 
 ### Moduli e lingue: appstore
 
@@ -3040,7 +3055,7 @@ lilos appstore restart              # riavvia il kernel e aspetta che torni
 
 ### Programmi di Logic Studio: logic
 
-Il comando `logic` fa girare i progetti di Logic Studio come programmi del terminale. Serve il motore di Logic Studio dalla 1.6.0.
+Il comando `logic` fa girare i progetti di Logic Studio come programmi del terminale. Non è incorporato in `lilos`: lo aggiunge il motore di Logic Studio dalla 2.0.0 (e serve `terminal-cli` dalla 1.2.0), quindi senza il motore `lilos logic` non esiste.
 
 ```
 lilos logic run Documenti/ciao.lsch --name Eugenio    # esegue e aspetta la fine

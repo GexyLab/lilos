@@ -84,7 +84,7 @@ A **Button** with **Action on click** (Open a window, Close this window) does it
 | You removed or renamed the window | When you test: «The block component1 stands for a component of the window «Old name», which is not there». | Choose **Window** and **Component** again. |
 | Two objects of the same component in the same schema (for example after **Duplicate**) | The engine rejects it: «La componente Principale › button1 ha già il suo oggetto in questo schema: main/component1» ("The component Principale › button1 already has its object in this schema: main/component1"). | Remove one of the two, or change the component of the copy. |
 | The object has no component (—) | When you test: «The block component2 stands for the component «», which is not there». | Choose the **Component**. |
-| The package of the component is not installed | The engine: «La componente button1 (ui.button) non c'è: manca il suo pacchetto» ("The component button1 (ui.button) is not there: its package is missing"). | Install the package from the AppStore → Kernel. |
+| The module of the component is not installed | The engine: «La componente button1 (ui.button) non c'è: manca il suo modulo» ("The component button1 (ui.button) is not there: its module is missing"). | Install the module from the Marketplace → Kernel. |
 
 ## Components with additional ports
 
@@ -128,11 +128,11 @@ On **Compare**, **b** has start value `0` and **starts it** unticked. As soon as
 [Table] chosen row ──▶ value [Print (console.log): readable JSON]
 ```
 
-`~/spesa.json` contains `[{"cosa": "pane", "quanto": 2}, {"cosa": "latte", "quanto": 1}]`. The table shows the two rows; a click on a row writes it to the console. **readFile** is in the [lilOS blocks](logicstudio-lilos) package.
+`~/spesa.json` contains `[{"cosa": "pane", "quanto": 2}, {"cosa": "latte", "quanto": 1}]`. The table shows the two rows; a click on a row writes it to the console. **readFile** is in the [lilOS blocks](lilos) module.
 
 ## See also
 
 - [Windows](ide/windows)
-- [UI components](logicstudio-ui)
+- [UI components](ui)
 - [UI component](core.component)
 - [Links and port types](ide/links)

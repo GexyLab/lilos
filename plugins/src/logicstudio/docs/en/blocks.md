@@ -1,6 +1,6 @@
 # How a block works
 
-This is the reference page on **how a block runs**. It holds for all the blocks of all the packages: the pages of the single blocks only say what each one does.
+This is the reference page on **how a block runs**. It holds for all the blocks of all the modules: the pages of the single blocks only say what each one does.
 
 In short: values arrive on the **inputs**; when a value arrives on an input that **starts it**, the block works with **the last value of every input** and sends the results from the **outputs** along the links.
 
@@ -53,7 +53,7 @@ When a program starts (test, active program or app), the engine:
 
 1. calls the start of every block that has one, in the order of the blocks in the file: for example **Constant · Variable** with nothing linked to **send** sends its value, **On start** sends a pulse, **Interval** with **Starts on its own** turns its clock on, **Increment** and **Decrement** set themselves to the **Start from** value;
 2. gives every input its **start value**;
-3. starts the blocks that run continuously (if a package has any).
+3. starts the blocks that run continuously (if a module has any).
 
 The values sent in this phase reach the blocks only once every block has done its start: a block never works before its own start (for example an **Increment** does not count before setting itself to **Start from**). Then they travel like all the others: a block that receives two values at start works twice.
 

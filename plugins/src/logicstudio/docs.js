@@ -1,9 +1,10 @@
-import { Window, h, icon, logic, markdown } from '@lilos/sdk';
+import { Window, h, icon, markdown } from '@lilos/sdk';
+import { logic } from './lib/engine.js';
 import { t, i18n } from './i18n.js';
 
 /**
  * The documentation, in a window of its own (one per IDE): the IDE's guide (docs/<lang>/*.md of
- * this app, pages ide/<page>) and the pages of every package (their docs/ folders, served by the
+ * this app, pages ide/<page>) and the pages of every module (their docs/ folders, served by the
  * engine). A page is reached by an address:
  *
  *   ide/<page>        a page of the IDE's guide          core.add       the page of a block or component type
@@ -12,8 +13,11 @@ import { t, i18n } from './i18n.js';
  * The same addresses are the links inside the pages ([Somma](core.add)). Opened from the context
  * menus («Documentazione»), F1, the «?» of Proprietà and the toolbar.
  */
-const IDE_ORDER = ['index', 'projects', 'schemas', 'blocks', 'linked-settings', 'links', 'groups', 'windows', 'components', 'consoles', 'run', 'create-app', 'templates', 'formats', 'shortcuts', 'docs'];
-const PACK_ORDER = ['logicstudio-core', 'logicstudio-collections', 'logicstudio-constants', 'logicstudio-units', 'logicstudio-signals', 'logicstudio-control', 'logicstudio-solid', 'logicstudio-plane', 'logicstudio-trig', 'logicstudio-functions', 'logicstudio-integrals', 'logicstudio-numeric', 'logicstudio-lilos', 'logicstudio-net', 'logicstudio-hardware', 'logicstudio-db', 'logicstudio-mongodb', 'logicstudio-redis', 'logicstudio-influxdb', 'logicstudio-elasticsearch', 'logicstudio-ui', 'logicstudio-charts', 'logicstudio-cartesian', 'logicstudio-controlcharts', 'logicstudio-plot3d', 'logicstudio-engine'];
+const IDE_ORDER = ['index', 'projects', 'schemas', 'blocks', 'linked-settings', 'links', 'groups', 'windows', 'components', 'consoles', 'run', 'marketplace', 'create-app', 'templates', 'formats', 'shortcuts', 'docs'];
+// Logic Studio modules by their short names (engine ≥ 2.0.0); the links of the pages written before name them
+// logicstudio-<name> (the kernel packs of before): those addresses lead to the module, unless such a pack is there
+const PACK_ORDER = ['core', 'collections', 'constants', 'units', 'signals', 'control', 'solid', 'plane', 'trig', 'functions', 'integrals', 'numeric', 'lilos', 'net', 'hardware', 'db', 'mongodb', 'redis', 'influxdb', 'elasticsearch', 'ui', 'charts', 'cartesian', 'controlcharts', 'plot3d', 'logicstudio-engine'];
+const shortName = pack => (pack.startsWith('logicstudio-') && pack !== 'logicstudio-engine' ? pack.slice('logicstudio-'.length) : pack);
 const TYPE = /^[a-z][a-z0-9]*\.[a-zA-Z][a-zA-Z0-9]{0,40}$/;
 const PAGE = /^[a-z][a-z0-9-]{0,40}$/;
 const PACK = /^[a-z][a-z0-9-]{0,40}$/;
@@ -102,9 +106,10 @@ export class DocsViewer {
       const pack = (this.#studio.catalog?.packages ?? []).find(p => p.blocks.some(b => b.type === a) || p.components.some(c => c.type === a));
       return pack ? { pack: pack.name, page: a } : { pack: null, page: a };
     }
-    const [pack, page = 'index', more] = a.split('/');
-    if (more !== undefined || !PACK.test(pack) || !(page === 'index' || PAGE.test(page) || TYPE.test(page))) return null;
-    return { pack, page };
+    const [named, page = 'index', more] = a.split('/');
+    if (more !== undefined || !PACK.test(named) || !(page === 'index' || PAGE.test(page) || TYPE.test(page))) return null;
+    const there = name => (this.#index ?? []).some(x => x.pack === name);
+    return { pack: there(named) ? named : shortName(named), page };
   }
 
   /** Whether a link inside a page leads somewhere: the markdown() link option. */
@@ -237,7 +242,7 @@ export class DocsViewer {
   }
 }
 
-const rank = pack => { const i = PACK_ORDER.indexOf(pack); return i < 0 ? PACK_ORDER.length : i; };
+const rank = pack => { const i = PACK_ORDER.indexOf(shortName(pack)); return i < 0 ? PACK_ORDER.length : i; };
 
 /** The documentation's window of this IDE, opened (or brought forward) on a page. */
 export function showDoc(studio, address = 'ide/index') {

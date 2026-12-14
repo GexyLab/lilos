@@ -54,7 +54,8 @@
   "signature": "Manifest: μη έγκυρη υπογραφή",
   "tooLarge": "Manifest: πολύ μεγάλο",
   "entry.shape": "Manifest: σημείο εισόδου {entry}: μη έγκυρο όνομα ή μορφή",
-  "entry.kind": "Manifest: σημείο εισόδου {entry}: το kind πρέπει να είναι \"window\", \"background\" ή \"service\"",
+  "entry.kind": "Manifest: σημείο εισόδου {entry}: το kind πρέπει να είναι \"window\", \"background\", \"service\" ή \"panel\"",
+  "entry.panelSystem": "Manifest: σημείο εισόδου {entry}: μόνο οι εφαρμογές συστήματος έχουν panel",
   "entry.file": "Manifest: σημείο εισόδου {entry}: το αρχείο δεν είναι στο πακέτο ή δεν είναι .js",
   "entry.label": "Manifest: σημείο εισόδου {entry}: μη έγκυρη ετικέτα",
   "entry.window": "Manifest: σημείο εισόδου {entry}: μη έγκυρο μέγεθος παραθύρου",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: μη έγκυρο reason",
   "moduleDep.modulesOnly": "module.json: dependencies: μια λειτουργική μονάδα εξαρτάται μόνο από λειτουργικές μονάδες",
   "fileMissing": "Λείπει το αρχείο {path}",
-  "fileHash": "Το αρχείο {path} διαφέρει από αυτό του manifest (hash)"
+  "fileHash": "Το αρχείο {path} διαφέρει από αυτό του manifest (hash)",
+  "controlPanel": "Manifest: μη έγκυρο controlPanel ({ entry: σημείο εισόδου τύπου \"panel\", admin?: true })"
 }

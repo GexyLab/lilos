@@ -22,6 +22,7 @@
   "otherHint": "Los inician el sistema y otras apps",
   "window": "Ventana",
   "background": "En segundo plano",
+  "panel": "Pestaña del Panel de control",
   "permissions": "Permisos",
   "noPermissions": "Ningún permiso",
   "noPermissionsHint": "La app usa solo sus propios datos y los archivos que abres con ella",

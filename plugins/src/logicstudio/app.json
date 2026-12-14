@@ -1,9 +1,9 @@
 {
   "id": "logicstudio",
-  "version": "1.33.1",
+  "version": "2.0.0",
   "kind": "local",
   "name": "Logic Studio IDE",
-  "description": "Logic blocks linked together, as in OpenBack: schemas, projects with windows made of UI components, consoles. The engine runs them in lilOS, also with lilOS closed.",
+  "description": "Logic blocks linked together, as in OpenBack: schemas, projects with windows made of UI components, consoles. The engine runs them in lilOS, also with lilOS closed; the Marketplace installs the modules of blocks.",
   "category": "development",
   "icon": {
     "glyph": "blocks",
@@ -15,26 +15,26 @@
   },
   "sdk": "2",
   "system": true,
-  "lilos": ">=1.65.0",
+  "lilos": ">=1.69.0",
   "entrypoints": {
     "main": {
       "kind": "window"
+    },
+    "panel": {
+      "kind": "panel",
+      "label": "Logic Studio"
     }
   },
   "dependencies": [
     {
       "module": "logicstudio-engine",
-      "version": ">=1.13.0",
-      "reason": "Runs the schemas and projects"
-    },
-    {
-      "module": "logicstudio-core",
-      "reason": "The base blocks"
+      "version": ">=2.0.0",
+      "reason": "Runs the schemas and projects, and installs the modules of blocks"
     },
     {
       "app": "settings",
-      "version": ">=1.27.0",
-      "reason": "Shows the administrators' settings of Logic Studio (limits, quotas, programs, hardware)"
+      "version": ">=1.29.0",
+      "reason": "Shows the administrators' tab of Logic Studio (limits, quotas, programs, hardware, modules)"
     }
   ],
   "permissions": [
@@ -51,6 +51,10 @@
       "lsui",
       "lsapp",
       "lstpl"
-    ]
+    ],
+    "controlPanel": {
+      "entry": "panel",
+      "admin": true
+    }
   }
 }

@@ -1,0 +1,390 @@
+{
+  "libraries": [
+    {
+      "name": "@julusian/midi",
+      "version": "3.8.1",
+      "license": "MIT",
+      "copyright": "Copyright (C) 2011-2021 by Justin Latimer.",
+      "url": "https://github.com/Julusian/node-midi"
+    },
+    {
+      "name": "@node-usb/usb-darwin-arm64",
+      "version": "3.2.1",
+      "license": "MIT",
+      "copyright": "",
+      "url": "https://www.npmjs.com/package/@node-usb/usb-darwin-arm64",
+      "via": [
+        "usb"
+      ],
+      "optional": true
+    },
+    {
+      "name": "@node-usb/usb-darwin-x64",
+      "version": "3.2.1",
+      "license": "MIT",
+      "copyright": "",
+      "url": "https://www.npmjs.com/package/@node-usb/usb-darwin-x64",
+      "via": [
+        "usb"
+      ],
+      "optional": true
+    },
+    {
+      "name": "@node-usb/usb-linux-arm-gnueabihf",
+      "version": "3.2.1",
+      "license": "MIT",
+      "copyright": "",
+      "url": "https://www.npmjs.com/package/@node-usb/usb-linux-arm-gnueabihf",
+      "via": [
+        "usb"
+      ],
+      "optional": true
+    },
+    {
+      "name": "@node-usb/usb-linux-arm64-gnu",
+      "version": "3.2.1",
+      "license": "MIT",
+      "copyright": "",
+      "url": "https://www.npmjs.com/package/@node-usb/usb-linux-arm64-gnu",
+      "via": [
+        "usb"
+      ],
+      "optional": true
+    },
+    {
+      "name": "@node-usb/usb-linux-arm64-musl",
+      "version": "3.2.1",
+      "license": "MIT",
+      "copyright": "",
+      "url": "https://www.npmjs.com/package/@node-usb/usb-linux-arm64-musl",
+      "via": [
+        "usb"
+      ],
+      "optional": true
+    },
+    {
+      "name": "@node-usb/usb-linux-x64-gnu",
+      "version": "3.2.1",
+      "license": "MIT",
+      "copyright": "",
+      "url": "https://www.npmjs.com/package/@node-usb/usb-linux-x64-gnu",
+      "via": [
+        "usb"
+      ],
+      "optional": true
+    },
+    {
+      "name": "@node-usb/usb-linux-x64-musl",
+      "version": "3.2.1",
+      "license": "MIT",
+      "copyright": "",
+      "url": "https://www.npmjs.com/package/@node-usb/usb-linux-x64-musl",
+      "via": [
+        "usb"
+      ],
+      "optional": true
+    },
+    {
+      "name": "@node-usb/usb-win32-arm64-msvc",
+      "version": "3.2.1",
+      "license": "MIT",
+      "copyright": "",
+      "url": "https://www.npmjs.com/package/@node-usb/usb-win32-arm64-msvc",
+      "via": [
+        "usb"
+      ],
+      "optional": true
+    },
+    {
+      "name": "@node-usb/usb-win32-ia32-msvc",
+      "version": "3.2.1",
+      "license": "MIT",
+      "copyright": "",
+      "url": "https://www.npmjs.com/package/@node-usb/usb-win32-ia32-msvc",
+      "via": [
+        "usb"
+      ],
+      "optional": true
+    },
+    {
+      "name": "@node-usb/usb-win32-x64-msvc",
+      "version": "3.2.1",
+      "license": "MIT",
+      "copyright": "",
+      "url": "https://github.com/node-usb/node-usb-rs",
+      "via": [
+        "usb"
+      ],
+      "optional": true
+    },
+    {
+      "name": "@serialport/binding-mock",
+      "version": "10.2.2",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2021 Francis Gulotta",
+      "url": "https://github.com/serialport/binding-mock",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/bindings-cpp",
+      "version": "13.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/bindings-cpp",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/bindings-interface",
+      "version": "1.2.2",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2021 Francis Gulotta",
+      "url": "https://github.com/serialport/bindings-interface",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/parser-byte-length",
+      "version": "13.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/parser-cctalk",
+      "version": "13.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/parser-delimiter",
+      "version": "12.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/parser-delimiter",
+      "version": "13.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/parser-inter-byte-timeout",
+      "version": "13.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/parser-packet-length",
+      "version": "13.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/parser-readline",
+      "version": "12.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/parser-readline",
+      "version": "13.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/parser-ready",
+      "version": "13.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/parser-regex",
+      "version": "13.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/parser-slip-encoder",
+      "version": "13.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/parser-spacepacket",
+      "version": "13.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "@serialport/stream",
+      "version": "13.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "debug",
+      "version": "4.4.0",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2014-2017 TJ Holowaychuk <tj@vision-media.ca>",
+      "url": "https://github.com/debug-js/debug",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "ms",
+      "version": "2.1.3",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2020 Vercel, Inc.",
+      "url": "https://github.com/vercel/ms",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "node-addon-api",
+      "version": "6.1.0",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2017 Node.js API collaborators",
+      "url": "https://github.com/nodejs/node-addon-api",
+      "via": [
+        "@julusian/midi"
+      ]
+    },
+    {
+      "name": "node-addon-api",
+      "version": "8.3.0",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2017 [Node.js API collaborators](https://github.com/nodejs/node-addon-api#collaborators)",
+      "url": "https://github.com/nodejs/node-addon-api",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "node-addon-api",
+      "version": "8.9.2",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2017 [Node.js API collaborators](https://github.com/nodejs/node-addon-api#collaborators)",
+      "url": "https://github.com/nodejs/node-addon-api",
+      "via": [
+        "node-hid"
+      ]
+    },
+    {
+      "name": "node-gyp-build",
+      "version": "4.8.4",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2017 Mathias Buus",
+      "url": "https://github.com/prebuild/node-gyp-build",
+      "via": [
+        "serialport"
+      ]
+    },
+    {
+      "name": "node-hid",
+      "version": "3.4.0",
+      "license": "(MIT OR X11)",
+      "copyright": "© Hans Hübner",
+      "url": "https://github.com/node-hid/node-hid"
+    },
+    {
+      "name": "pkg-prebuilds",
+      "version": "1.1.0",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Julian Waller",
+      "url": "https://github.com/Julusian/pkg-prebuilds",
+      "via": [
+        "@julusian/midi",
+        "node-hid"
+      ]
+    },
+    {
+      "name": "serialport",
+      "version": "13.0.0",
+      "license": "MIT",
+      "copyright": "Copyright 2010 Christopher Williams. All rights reserved.",
+      "url": "https://github.com/serialport/node-serialport"
+    },
+    {
+      "name": "systeminformation",
+      "version": "5.33.16",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2014-2026 Sebastian Hildebrandt",
+      "url": "https://systeminformation.io"
+    },
+    {
+      "name": "tslib",
+      "version": "2.9.1",
+      "license": "0BSD",
+      "copyright": "Copyright (c) Microsoft Corporation.",
+      "url": "https://www.typescriptlang.org/",
+      "via": [
+        "@julusian/midi"
+      ]
+    },
+    {
+      "name": "usb",
+      "version": "3.2.1",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Rob Moran",
+      "url": "https://github.com/node-usb/node-usb-rs"
+    }
+  ]
+}

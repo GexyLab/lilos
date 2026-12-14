@@ -22,6 +22,7 @@
   "otherHint": "Lancé par le système et par d’autres apps",
   "window": "Fenêtre",
   "background": "En arrière-plan",
+  "panel": "Onglet du Panneau de configuration",
   "permissions": "Autorisations",
   "noPermissions": "Aucune autorisation",
   "noPermissionsHint": "L’app n’utilise que ses propres données et les fichiers que vous ouvrez avec elle",

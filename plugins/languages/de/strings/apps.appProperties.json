@@ -22,6 +22,7 @@
   "otherHint": "Wird vom System und von anderen Apps gestartet",
   "window": "Fenster",
   "background": "Im Hintergrund",
+  "panel": "Registerkarte der Systemsteuerung",
   "permissions": "Berechtigungen",
   "noPermissions": "Keine Berechtigungen",
   "noPermissionsHint": "Die App verwendet nur ihre eigenen Daten und die Dateien, die Sie mit ihr öffnen",

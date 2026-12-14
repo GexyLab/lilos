@@ -54,7 +54,8 @@
   "signature": "Manifest: imza geçersiz",
   "tooLarge": "Manifest: çok büyük",
   "entry.shape": "Manifest: {entry} giriş noktası: ad veya yapı geçersiz",
-  "entry.kind": "Manifest: {entry} giriş noktası: kind \"window\", \"background\" veya \"service\" olmalıdır",
+  "entry.kind": "Manifest: {entry} giriş noktası: kind \"window\", \"background\", \"service\" veya \"panel\" olmalıdır",
+  "entry.panelSystem": "Manifest: {entry} giriş noktası: yalnızca sistem uygulamalarının paneli olabilir",
   "entry.file": "Manifest: {entry} giriş noktası: dosya pakette değil veya .js değil",
   "entry.label": "Manifest: {entry} giriş noktası: etiket geçersiz",
   "entry.window": "Manifest: {entry} giriş noktası: pencere boyutu geçersiz",
@@ -157,5 +158,6 @@
   "moduleDep.reason": "module.json: dependencies: {key}: reason geçersiz",
   "moduleDep.modulesOnly": "module.json: dependencies: bir modül yalnızca modüllere bağımlı olabilir",
   "fileMissing": "{path} dosyası eksik",
-  "fileHash": "{path} dosyası manifest içindekinden farklı (karma değeri)"
+  "fileHash": "{path} dosyası manifest içindekinden farklı (karma değeri)",
+  "controlPanel": "Manifest: controlPanel geçersiz ({ entry: \"panel\" türünde bir giriş noktası, admin?: true })"
 }

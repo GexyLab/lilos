@@ -84,7 +84,7 @@ Il messaggio è **Non si è potuto aprire**, con il motivo:
 |---|---|
 | Il file non c'è più | Il file è stato cancellato o spostato. |
 | Non è un progetto (.lsproj) o uno schema (.lsch) di Logic Studio | Il file ha un'altra estensione. |
-| «This is not a Logic Studio project (.lsproj)» o «This is not a Logic Studio schema (.lsch)» (il testo viene dall'SDK di lilOS: lo vedi tradotto se c'è il pacchetto di lingua) | Il file è JSON ma il suo campo `format` non è quello giusto. |
+| «This is not a Logic Studio project (.lsproj)» o «This is not a Logic Studio schema (.lsch)» (il testo viene dall'SDK di lilOS: lo vedi tradotto se c'è il modulo di lingua) | Il file è JSON ma il suo campo `format` non è quello giusto. |
 | Un errore di JSON | Il file non è JSON valido (per esempio è stato troncato o modificato a mano). |
 | Manca il file … | Un elemento del progetto non si trova quando lo apri. |
 
@@ -324,7 +324,7 @@ Nel `.lsproj`: `"schemas": { "comandi": "schemi/comandi.lsch", "nord": "schemi/z
 2. Riapri il progetto **Orto** (Home → **Recenti**).
 3. Nell'elenco compare **allarme** con il pallino del progetto modificato: premi **Salva tutto**.
 
-Se lo schema usa blocchi di un pacchetto che qui non è installato, li vedi tratteggiati con **Manca il pacchetto** (vedi [Schemi](ide/schemas)).
+Se lo schema usa blocchi di un modulo che qui non è installato, li vedi tratteggiati con **Manca il modulo** (vedi [Schemi](ide/schemas)).
 
 ### 3. Una seconda finestra che si apre da un pulsante
 
