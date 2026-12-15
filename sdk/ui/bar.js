@@ -104,12 +104,16 @@ export const checked = item => (typeof item.checked === 'function' ? !!item.chec
 export function keysOf(item) {
   const out = [];
   const add = (text, fixed) => { if (text && !out.some(k => k.text === text)) out.push({ text, fixed }); };
-  add(textOf(item.shortcut), true);
+  const shortcut = textOf(item.shortcut);
+  if (shortcut) add(String(shortcut).split(/,\s*/).map(p => (COMBO.test(p) ? shortcuts.format(p) : p)).join(', '), true);
   for (const id of [item.command, item.keys]) {
     if (id) for (const combo of shortcuts.get(id)) add(shortcuts.format(combo), false);
   }
   return out;
 }
+
+/** A canonical combo written by hand in `shortcut` ('Ctrl+Z'): shown as the registry shows its keys ('Ctrl Z'). */
+const COMBO = /^(Ctrl\+)?(Alt\+)?(Shift\+)?[^\s+]+$/;
 
 /** The keys of an item as one text, for tips and menus ('Ctrl V, Ctrl Shift V'), or ''. */
 export const shortcutOf = item => keysOf(item).map(k => k.text).join(', ');
@@ -361,6 +365,7 @@ export class KeyLabels {
   #els = [];
   #marked = [];
   #rows = [];     // 'below': the ends taken on each line, in the bar's pixels
+  #markRows = [];  // 'mark': the places taken on each line, in the page's pixels
 
   constructor(host) {
     this.#host = host;
@@ -401,6 +406,26 @@ export class KeyLabels {
     this.#host.append(label);
     this.#els.push(label);
     if (place === 'below') this.#stagger(label, x / k, y / k);
+    if (place === 'mark') this.#fitMark(label);
+  }
+
+  /**
+   * Tab marks are wider than most tabs and grow towards the tab before: one that would cover a mark
+   * already there goes one line higher (over the row above the tabs, only while the keys show).
+   */
+  #fitMark(label) {
+    const top = parseFloat(label.style.top);
+    const lift = label.offsetHeight + 2;
+    let row = 0;
+    const covers = () => {
+      const a = label.getBoundingClientRect();
+      return (this.#markRows[row] ?? []).some(b => a.left < b.right + 2 && a.right > b.left - 2);
+    };
+    while (covers() && row < 4) {
+      row++;
+      label.style.top = `${top - row * lift}px`;
+    }
+    (this.#markRows[row] ??= []).push(label.getBoundingClientRect());
   }
 
   /** A button with keys (shown elsewhere, as in the quick access line): it does not fade. */
@@ -424,16 +449,20 @@ export class KeyLabels {
     this.#els = [];
     this.#marked = [];
     this.#rows = [];
+    this.#markRows = [];
   }
 }
 
-/** The keys of the items of a tab, for its mark: at most three, then '+n'. */
+/**
+ * The keys of the items of a tab, for its mark: at most three, then '+n'. Fixed keys (Ctrl Z of an
+ * editor) are left out: they are the same on every sheet, and the mark is for the keys to look for.
+ */
 export function tabKeys(items) {
   const all = [];
   const walk = list => {
     for (const item of list) {
       if (!isItem(item)) continue;
-      for (const k of keysOf(item)) if (!all.some(x => x.text === k.text)) all.push(k);
+      for (const k of keysOf(item)) if (!k.fixed && !all.some(x => x.text === k.text)) all.push(k);
     }
   };
   walk(items);

@@ -3834,7 +3834,7 @@ Le voci (`items`) sono le stesse per tutte e tre:
 | `action()` | Cosa fa. |
 | `command` | Id di un comando di `shortcuts`: i suoi tasti compaiono accanto alla voce (o nel suggerimento), senza `action` la voce lo esegue (`shortcuts.run`), ed è spenta mentre il comando non è attivo. |
 | `keys` | Id di un comando di `shortcuts` i cui tasti si **mostrano soltanto** (suggerimento, menu, doppio Ctrl): il comando è la scorciatoia della voce stessa, che di solito chiama `run(id)` della barra; la voce non lo esegue. Serve per dare tasti anche a un pulsante che apre solo un menu. Da SDK 0.54.0. |
-| `shortcut` | Tasti che l'app gestisce da sola (Ctrl+Z di un editor): si mostrano come fissi, in grigio (meglio `command`, o un comando `fixed`). |
+| `shortcut` | Tasti che l'app gestisce da sola (Ctrl+Z di un editor): si mostrano come fissi, in grigio (meglio `command`, o un comando `fixed`). Scritti come combinazioni del registro (`'Ctrl+Z'`, più d'una separate da virgole) si mostrano come quelle (`Ctrl Z`); un altro testo resta com'è. |
 | `tip` | Testo del suggerimento al passaggio del mouse, se diverso dal nome (`Toolbar`, `Ribbon`). |
 | `disabled`, `enabled()` | Voce spenta: sempre, o finché la funzione restituisce `false`. |
 | `checked` | `true`/`false` o una funzione: la voce è un interruttore (pulsante premuto, ✓ nei menu). |
@@ -3971,7 +3971,7 @@ Eventi: `change` con `{ collapsed, titles, quick }`; `tab` con `{ id }`.
 
 **Tastiera.** Il doppio Ctrl, quando il focus è nello `scope` (da SDK 0.54.0; prima Alt rilasciato da solo o F10, che ora non fanno nulla):
 
-- **Premuto due volte e tenuto**: finché il secondo Ctrl non si rilascia, sopra i pulsanti compaiono i loro tasti (accanto al nome dei piccoli, sotto i grandi; quelli fissi in grigio) e le lettere delle schede; le altre schede hanno un segno con i loro tasti (fino a tre, poi `+n`), l'accesso rapido una riga prima della puntina, e i pulsanti senza tasti si sbiadiscono. Con la barra a scomparsa i pannelli si aprono finché Ctrl è giù. Una combinazione premuta intanto funziona come sempre e fa sparire le etichette.
+- **Premuto due volte e tenuto**: finché il secondo Ctrl non si rilascia, sopra i pulsanti compaiono i loro tasti (accanto al nome dei piccoli, sotto i grandi; quelli fissi in grigio) e le lettere delle schede; le altre schede hanno un segno con i loro tasti (fino a tre, poi `+n`; senza i tasti fissi, uguali in ogni foglio; un segno che coprirebbe quello di una scheda prima sale di una riga), l'accesso rapido una riga prima della puntina, e i pulsanti senza tasti si sbiadiscono. Con la barra a scomparsa i pannelli si aprono finché Ctrl è giù. Una combinazione premuta intanto funziona come sempre e fa sparire le etichette.
 - **Premuto due volte e rilasciato subito** (meno di 300 ms): compaiono le etichette con le lettere sulle schede (e 1-9 sull'accesso rapido), che restano; una lettera apre la scheda e mostra le lettere dei suoi comandi.
 - Il secondo Ctrl deve arrivare entro 500 ms dal primo, senza altri tasti in mezzo; su Mac vale Cmd.
 
