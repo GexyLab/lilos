@@ -1912,6 +1912,18 @@ Da lilOS 1.68.0 un grafico di Logic Studio può mostrare grandezze con unità di
 - **Cursori A e B.** Con **Cursori A e B** un clic sul grafico mette il cursore A, il secondo il cursore B; un riquadro mostra la distanza Δx, la sua inversa 1/Δx (una frequenza, se la x è un tempo) e la differenza di ogni serie. Esc li toglie.
 - **Nello schema.** Le porte nascoste **vista x** (ingresso e uscita), **cursore** e **differenza** portano la parte di x mostrata, i cursori e le differenze in uno schema, per esempio per salvarle o per collegare grafici di finestre diverse.
 
+### Configurazione automatica dei grafici
+
+Da lilOS 1.72.0 i grafici di Logic Studio (tutti tranne Torta e Spettrogramma) hanno in cima alle Proprietà **Configurazione automatica**: il grafico legge i dati che arrivano e si imposta da solo per mostrarli bene.
+
+- **Spenta** (di serie): valgono le tue impostazioni, come prima.
+- **All'avvio**: impara dai primi 200 punti (o dai primi 2 secondi) e poi resta fermo; **pulisci** lo fa ripartire.
+- **Continua**: segue i dati. Si allarga subito se un valore esce, si stringe con calma quando i valori grandi sono passati.
+
+Sceglie minimo e massimo, i decimali, il prefisso dell'unità (0,0008 V diventa 0,8 mV), la scala logaritmica quando i valori coprono più di 3 decadi, un asse in più per le serie molto diverse (una pressione e una temperatura), il tempo mostrato del Tempo reale (5 periodi di un segnale che si ripete) e quanti punti tenere, le classi dell'istogramma, i colori della mappa di calore. Non cambia mai i dati, il titolo, le unità, i nomi o i colori.
+
+Nell'editor delle finestre le impostazioni che sceglie sono grigie con «Auto»; durante **Prova** mostrano il valore scelto e **Fissa questi valori** lo copia nelle impostazioni. Sotto possono comparire dei consigli (per esempio «Il segnale ha solo 2 valori: «Gradini» lo mostra meglio»). Il pulsante **Auto** in alto a destra nel grafico la mette in pausa; uno zoom con il mouse la ferma finché non torni alla vista intera.
+
 ### Le console
 
 Un programma scrive righe in una **console** e può fare domande a chi lo usa. Il blocco **Print (console.log)** scrive (con un livello: normale, informazione, avviso, errore); **Input (readline)** fa una domanda e aspetta la risposta, di un tipo che scegli: testo, numero, booleano, un tasto. Puoi dargli un valore predefinito, un tempo massimo e la richiesta di nascondere quello che si scrive (per le password). Se la risposta non va bene, la domanda si ripete (si può spegnere); **Esc** annulla.

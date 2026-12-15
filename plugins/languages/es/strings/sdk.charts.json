@@ -95,5 +95,9 @@
   "sidelobe": "Lóbulo lateral más alto",
   "difference": "Diferencia",
   "keysCursors": "Clic: cursor A, luego B. Esc: sin cursores.",
-  "keysAxis": "Rueda sobre un eje: zoom de ese eje."
+  "keysAxis": "Rueda sobre un eje: zoom de ese eje.",
+  "autoOn": "Configuración automática: activada (clic para pausarla)",
+  "autoPaused": "Configuración automática: en pausa (clic para reanudarla)",
+  "autoWindow": "tiempo mostrado {s} s",
+  "autoPeriod": "periodo {s} s"
 }

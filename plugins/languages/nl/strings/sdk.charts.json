@@ -95,5 +95,9 @@
   "sidelobe": "Hoogste zijlob",
   "difference": "Verschil",
   "keysCursors": "Klik: cursor A, dan B. Esc: geen cursors.",
-  "keysAxis": "Muiswiel boven een as: zoom die as."
+  "keysAxis": "Muiswiel boven een as: zoom die as.",
+  "autoOn": "Automatische configuratie: aan (klik om te pauzeren)",
+  "autoPaused": "Automatische configuratie: gepauzeerd (klik om te hervatten)",
+  "autoWindow": "getoonde tijd {s} s",
+  "autoPeriod": "periode {s} s"
 }

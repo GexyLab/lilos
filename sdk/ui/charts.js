@@ -40,6 +40,15 @@
  *     the hover cursor and their margins; time only with time), cursors (click: A, then B; Esc:
  *     none), onViewX({ min, max } | null), onCursor({ cursor, x, values }), onDiff({ a, b, dx, dy });
  *   onPick(point): a click (or Enter) on a point, bar, slice, cell…
+ *   auto ('off' | 'once' | 'follow'; SDK 0.56.0, D118): the chart reads its data and chooses min,
+ *     max, decimals, the SI prefix, the log scales, the value axes, the time shown, the points kept,
+ *     the classes, the colour range (line, area, column, bar, scatter, histogram, live, step,
+ *     heatmap, radar, spark, stem, errorbar, box) — see charts/auto.js; its choices go over the
+ *     options given (which stay as they are), a zoom stops it until the whole view; pointsLimit
+ *     (the most points kept it may choose, 100000); onAuto(info) when its choices change; the
+ *     «Auto» button among the tools pauses it; ch.auto is the last info;
+ *   prefix (false): a linear value axis in an SI unit (V, A, W, Hz, Ω, Pa, B…) writes its labels and
+ *     tooltips with a prefix (0,8 mV, 101,3 kPa); the table and the CSV keep the values as they are;
  * cartesian draws its points on a canvas over the SVG and zooms (wheel, drag, Shift+drag, double
  * click, two fingers, + − 0); ch.resetView() goes back to the whole view. The control kinds and the
  * fields zoom the same way (bode: the frequency only). The 3D kinds turn instead: drag, arrows,
@@ -55,11 +64,12 @@ import { locale } from '../core/locale.js';
 import { icon } from './icons.js';
 import { KINDS, slicesOf, s } from './charts/kinds.js';
 import { toSeries, toGrid, pointOf, ISO_DATE, finite, toNumber, safeColor } from './charts/data.js';
-import { formatNumber, withUnit } from './charts/scale.js';
+import { formatNumber, withUnit, siPrefix } from './charts/scale.js';
 import { tableOf, cellText, csvOf, pngOf } from './charts/export.js';
 import { cartesianStyle } from './charts/cartesian.js';
 import { view3dOf } from './charts/view3d.js';
 import { axisOfSeries, axisSpec } from './charts/axes.js';
+import { autoConfig, AUTO_KINDS } from './charts/auto.js';
 
 export const CHART_KINDS = Object.freeze(Object.keys(KINDS));
 
@@ -88,6 +98,8 @@ const { t: chartText } = locale.define('lilos:sdk.charts', {
     keysRotate: 'Drag or arrows: turn. + and −: zoom. 0: first view.', reduced: 'Many points: some rows and columns are left out',
     level: 'Level', angle: 'Angle', beamwidth: '−3 dB width', sidelobe: 'Highest side lobe',
     difference: 'Difference', keysCursors: 'Click: cursor A, then B. Esc: no cursors.', keysAxis: 'Wheel over an axis: zoom that axis.',
+    autoOn: 'Automatic configuration: on (click to pause it)', autoPaused: 'Automatic configuration: paused (click to resume it)',
+    autoWindow: 'time shown {s} s', autoPeriod: 'period {s} s',
   } },
 });
 
@@ -104,12 +116,15 @@ let counter = 0;
 export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   if (!KINDS[kind]) throw new Error(`chart: unknown kind ${kind}`);
   const spark = kind === 'spark';
-  const opts = {
+  // base: the options given; opts: those in use (base, and over it the automatic configuration's)
+  const base = {
     title: '', lang: document.documentElement.lang || 'en', height: spark ? 28 : 200, legend: !spark, tools: !spark,
     unit: '', decimals: null, min: null, max: null, maxPoints: 1000, colors: 'standard', window: kind === 'live' ? 60 : 0,
     paused: false, stacked: false, donut: false, sort: 'none', bins: 'auto', texts: {}, onPick: null,
+    auto: 'off', prefix: false, pointsLimit: 100000,
     ...options,
   };
+  let opts = { ...base };
   const id = `lch${++counter}`;
   const t = (key, vars) => {
     if (!opts.texts?.[key]) return chartText(key, vars);
@@ -144,7 +159,10 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   const tableBtn = toolButton('grid', () => setTableView(!tableOn));
   const pngBtn = toolButton('image', async () => save(await handle.toPNG(), 'png'));
   const csvBtn = toolButton('download', () => save(handle.toCSV(), 'csv'));
-  tools.append(tableBtn, pngBtn, csvBtn);
+  // «Auto» (options.auto): pauses and resumes the automatic configuration
+  const autoBtn = h('button', { type: 'button', class: 'lui-chart-tool lui-chart-autobtn', hidden: true }, 'Auto');
+  autoBtn.addEventListener('click', e => { e.stopPropagation(); autoPaused = !autoPaused; autoAt = 0; request(); });
+  tools.append(autoBtn, tableBtn, pngBtn, csvBtn);
 
   function toolButton(name, fn) {
     const b = h('button', { type: 'button', class: 'lui-chart-tool' }, icon(name));
@@ -259,6 +277,53 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     return model.series[i];
   }
 
+  // ---------------------------------------------------------------- the automatic configuration (options.auto, D118)
+  const auto = AUTO_KINDS.has(kind) ? autoConfig(kind) : null;
+  let overlay = {}, autoInfo = null, autoAt = 0, autoPaused = false, autoTimer = 0, autoSig = '';
+  const autoOn = () => !!auto && (base.auto === 'once' || base.auto === 'follow');
+  /** opts again from base and the automatic choices; the timer when the time shown changed. */
+  function applyOptions() {
+    const win = opts.window;
+    opts = autoOn() ? { ...base, ...overlay } : { ...base };
+    if (opts.window !== win) startTimer();
+  }
+  /** The automatic choices for the data now (at most every 250 ms, never during a zoom). */
+  function refreshAuto() {
+    if (!autoOn() || autoPaused || view) return;
+    const now = Date.now();
+    if (now - autoAt < 250) { clearTimeout(autoTimer); autoTimer = setTimeout(request, 250 - (now - autoAt)); return; }
+    autoAt = now;
+    const r = auto.compute({ model, base, now, height: plotHeight(), limit: Math.max(10, Math.round(toNumber(base.pointsLimit)) || 100000) });
+    if (!r) return;
+    clearTimeout(autoTimer);
+    // a range waiting to shrink: a drawing then, even with no new data
+    if (r.wake > 0) autoTimer = setTimeout(request, r.wake + 20);
+    if (JSON.stringify(r.overlay) !== JSON.stringify(overlay)) {
+      if (view?.axes && JSON.stringify(r.overlay.axes ?? null) !== JSON.stringify(overlay.axes ?? null)) view = null;
+      overlay = r.overlay;
+      applyOptions();
+    }
+    const sig = JSON.stringify(r.info);
+    if (sig !== autoSig) {
+      autoSig = sig;
+      autoInfo = { ...r.info, paused: false };
+      if (typeof base.onAuto === 'function') { try { base.onAuto(autoInfo); } catch (err) { console.error('chart onAuto', err); } }
+    }
+  }
+  /** The tooltip of «Auto»: on or paused, and what it chose. */
+  function autoTitle() {
+    if (autoPaused) return t('autoPaused');
+    const v = autoInfo?.values ?? {};
+    const parts = [];
+    if (finite(v.min) && finite(v.max)) {
+      const pre = v.prefix ? siPrefix(opts.unit, v.min, v.max) : null, k = pre?.k ?? 1;
+      parts.push(`${formatNumber(v.min / k, opts.lang)} – ${withUnit(formatNumber(v.max / k, opts.lang), pre?.unit ?? opts.unit)}`);
+    }
+    if (finite(v.window)) parts.push(t('autoWindow', { s: formatNumber(v.window, opts.lang) }));
+    if (finite(autoInfo?.period)) parts.push(t('autoPeriod', { s: formatNumber(autoInfo.period, opts.lang) }));
+    return [t('autoOn'), ...parts].join(' · ');
+  }
+
   // ---------------------------------------------------------------- drawing
   const request = () => { if (!frame && !destroyed) frame = requestAnimationFrame(draw); };
 
@@ -275,6 +340,13 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
   function draw() {
     frame = 0;
     if (destroyed) return;
+    refreshAuto();
+    autoBtn.hidden = !autoOn();
+    if (!autoBtn.hidden) {
+      autoBtn.title = autoTitle();
+      autoBtn.setAttribute('aria-label', autoBtn.title);
+      autoBtn.setAttribute('aria-pressed', String(!autoPaused));
+    }
     title.textContent = opts.title || '';
     head.hidden = !opts.title && !opts.tools;
     tools.hidden = !opts.tools;
@@ -309,7 +381,9 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     const ctx = {
       g, w, h: height, kind, opts, lang: opts.lang, t, model, series: visibleSeries(), hidden, clipId: id, colorOf,
       font: `${cs.getPropertyValue('--lui-chart-font-size').trim() || '10.5px'} ${cs.fontFamily}`,
-      fmt: v => withUnit(formatNumber(v, opts.lang, decimals()), opts.unit),
+      // valueScale: the SI prefix the value axis chose (options.prefix), set by the kind as it draws
+      valueScale: null,
+      fmt: v => (ctx.valueScale && typeof v === 'number' ? withUnit(formatNumber(v / ctx.valueScale.k, opts.lang, decimals()), ctx.valueScale.unit) : withUnit(formatNumber(v, opts.lang, decimals()), opts.unit)),
       decimals: decimals(), svg: s, styleOf, view: zoomable() ? view : null, align: linkedMargins(),
       rot: rot ? { ...rot, moving: turning } : null,
       /** A CSS colour as the browser computes it (for the canvas), cached for this drawing. */
@@ -857,7 +931,8 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
     timer = 0;
     const win = toNumber(opts.window);
     if (opts.paused || !(kind === 'live' || (kind === 'step' && win > 0))) return;
-    const every = Math.max(100, Math.min(1000, (win || 60) * 1000 / Math.max(200, plot.clientWidth || 600)));
+    // a short time shown (options.auto: 0,1 s) scrolls smoothly: down to a frame
+    const every = Math.max(16, Math.min(1000, (win || 60) * 1000 / Math.max(200, plot.clientWidth || 600)));
     timer = setInterval(() => {
       if (!root.isConnected) { if (wasConnected) handle.destroy(); return; }
       wasConnected = true;
@@ -900,6 +975,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
         model.xType = xTypeOf([{ points: [p] }]);
       }
       fixX(p, se);
+      if (auto) auto.observe(se.index, p.x, p.y);
       const pts = se.points;
       if (sorted() && pts.length && p.x < pts[pts.length - 1].x) pts.splice(pts.findIndex(q => q.x > p.x), 0, p);
       else pts.push(p);
@@ -934,6 +1010,8 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
       for (const se of model.series) { se.points = []; if (payload) se.data = null; }
       model.categories = []; model.catIndex = new Map();
       if (model.grid) model.grid = { rows: [], cols: [], values: [] };
+      // the automatic configuration learns again
+      if (auto) { auto.reset(); overlay = {}; autoSig = ''; autoAt = 0; applyOptions(); }
       focus = -1;
       request();
     },
@@ -944,7 +1022,10 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
       if (['xScale', 'yScale', 'freqScale', 'freqUnit', 'magnitude', 'phaseUnit', 'panels', 'quadrants', 'layout'].some(k => k in o && o[k] !== opts[k])) view = null;
     if ('axes' in o && JSON.stringify(o.axes ?? null) !== JSON.stringify(opts.axes ?? null) && view?.axes) view = null;
     if ('cursors' in o && !o.cursors) marks = [];
-      Object.assign(opts, o);
+      Object.assign(base, o);
+      // the automatic configuration turned off (or to another mode): its choices go, it learns again
+      if ('auto' in o && auto) { auto.reset(); overlay = {}; autoSig = ''; autoAt = 0; autoInfo = null; }
+      applyOptions();
       if (rotates && 'view' in o) rot = view3dOf(o.view);
       if (rebuild && kind === 'heatmap' && model.grid) model.grid = toGrid({ values: model.grid.values }, listOf(opts.rows), listOf(opts.cols));
       startTimer();
@@ -968,6 +1049,8 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
       const lx = !!layout?.logX, ly = !!layout?.logY;
       return { x0: lx ? 10 ** view.x0 : view.x0, x1: lx ? 10 ** view.x1 : view.x1, y0: ly ? 10 ** view.y0 : view.y0, y1: ly ? 10 ** view.y1 : view.y1 };
     },
+    /** The last choices of the automatic configuration (options.auto): { mode, values, period, rate, levels, logBlocked, limited, learning, paused } or null. */
+    get auto() { return autoOn() && autoInfo ? { ...autoInfo, paused: autoPaused, values: { ...autoInfo.values } } : null; },
     /** The view of a 3D kind { az, el, zoom } (null for the other kinds). */
     get view3d() { return rot ? { ...rot } : null; },
     /** Turns a 3D kind to a view { az, el, zoom } (missing fields: the first view's). */
@@ -991,6 +1074,7 @@ export function chart(el, { kind = 'line', series = [], options = {} } = {}) {
       if (linked) LINKS.get(linked.scope)?.get(linked.name)?.delete(member);
       ro?.disconnect();
       clearInterval(timer);
+      clearTimeout(autoTimer);
       if (frame) cancelAnimationFrame(frame);
       root.remove();
     },

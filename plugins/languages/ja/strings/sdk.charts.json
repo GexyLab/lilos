@@ -95,5 +95,9 @@
   "sidelobe": "最大サイドローブ",
   "difference": "差",
   "keysCursors": "クリック: カーソル A、次に B。Esc: カーソルなし。",
-  "keysAxis": "軸の上でホイール: その軸をズーム。"
+  "keysAxis": "軸の上でホイール: その軸をズーム。",
+  "autoOn": "自動設定: オン(クリックで一時停止)",
+  "autoPaused": "自動設定: 一時停止中(クリックで再開)",
+  "autoWindow": "表示時間 {s} 秒",
+  "autoPeriod": "周期 {s} 秒"
 }

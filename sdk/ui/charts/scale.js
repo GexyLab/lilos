@@ -80,6 +80,27 @@ export function logTicks(min, max, count = 6, { fixedMin, fixedMax } = {}) {
 const SI = [[1e12, 'T'], [1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']];
 const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 
+// the units that take an SI prefix on a value axis (options.prefix, D118); s never grows to ks
+// (that would be minutes), bytes and bits never shrink (no mB)
+export const SI_UNITS = Object.freeze(['V', 'A', 'W', 'VA', 'var', 'Hz', 'Ω', 'S', 's', 'm', 'g', 'Pa', 'J', 'Wh', 'N', 'F', 'H', 'T', 'Wb', 'B', 'bit']);
+const PREFIXES = { 12: 'T', 9: 'G', 6: 'M', 3: 'k', 0: '', '-3': 'm', '-6': 'µ', '-9': 'n', '-12': 'p' };
+
+/**
+ * The SI prefix for a value axis from lo to hi in `unit`: { k (the factor: shown value = v / k),
+ * unit (with the prefix) }, or null when the unit takes none or the values need none.
+ */
+export function siPrefix(unit, lo, hi) {
+  const u = String(unit ?? '').trim();
+  if (!SI_UNITS.includes(u)) return null;
+  const big = Math.max(Math.abs(lo), Math.abs(hi));
+  if (!(big > 0) || !Number.isFinite(big)) return null;
+  let e = 3 * Math.floor(Math.log10(big) / 3 + 1e-9);
+  e = Math.max(-12, Math.min(12, e));
+  if (u === 's') e = Math.min(0, e);
+  if (u === 'B' || u === 'bit') e = Math.max(0, e);
+  return e === 0 ? null : { k: 10 ** e, unit: `${PREFIXES[e]}${u}` };
+}
+
 /**
  * A value of a logarithmic axis: style 'si' (1, 10, 100, 1k, 10k, 1M; 0,1 and 0,01 between 0,001
  * and 1) or 'pow' (10⁰, 10³, 2·10³). Outside 10⁻¹² … 10¹⁵ always as a power.
@@ -106,7 +127,8 @@ export function axisScale(log) {
 }
 
 const S = 1000, M = 60 * S, H = 60 * M, D = 24 * H;
-const TIME_STEPS = [S, 2 * S, 5 * S, 10 * S, 15 * S, 30 * S, M, 2 * M, 5 * M, 10 * M, 15 * M, 30 * M, H, 2 * H, 3 * H, 6 * H, 12 * H, D, 2 * D, 7 * D, 14 * D, 30 * D, 91 * D, 182 * D, 365 * D];
+// under a second too (a real-time chart showing 0,1 s: options.auto)
+const TIME_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, S, 2 * S, 5 * S, 10 * S, 15 * S, 30 * S, M, 2 * M, 5 * M, 10 * M, 15 * M, 30 * M, H, 2 * H, 3 * H, 6 * H, 12 * H, D, 2 * D, 7 * D, 14 * D, 30 * D, 91 * D, 182 * D, 365 * D];
 
 /** Ticks for a time axis (ms), on round local times: { ticks, step }. */
 export function timeTicks(min, max, count = 5) {
@@ -142,12 +164,15 @@ export function withUnit(text, unit) {
 const timeFormats = new Map();
 /** A time for an axis or a tooltip, as precise as `step` (ms) asks. */
 export function formatTime(t, lang = 'en', step = M, full = false) {
-  const kind = full ? (step < M ? 'fs' : step < D ? 'fm' : 'fd') : step < M ? 's' : step < D ? 'm' : step < 182 * D ? 'd' : 'y';
-  const key = `${lang}|${kind}`;
+  const kind = full ? (step < M ? 'fs' : step < D ? 'fm' : 'fd') : step < S ? 'ms' : step < M ? 's' : step < D ? 'm' : step < 182 * D ? 'd' : 'y';
+  // under a second: the decimals of the seconds the step needs (1 ms: 3, 10 ms: 2, 100 ms: 1)
+  const digits = kind === 'ms' ? (step < 10 ? 3 : step < 100 ? 2 : 1) : 0;
+  const key = `${lang}|${kind}${digits || ''}`;
   let f = timeFormats.get(key);
   if (!f) {
     const o = {
       s: { hour: '2-digit', minute: '2-digit', second: '2-digit' },
+      ms: { minute: '2-digit', second: '2-digit', fractionalSecondDigits: digits },
       m: { hour: '2-digit', minute: '2-digit' },
       d: { day: 'numeric', month: 'short' },
       y: { month: 'short', year: 'numeric' },

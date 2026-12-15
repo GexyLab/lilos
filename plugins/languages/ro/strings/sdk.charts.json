@@ -95,5 +95,9 @@
   "sidelobe": "Cel mai înalt lob lateral",
   "difference": "Diferență",
   "keysCursors": "Clic: cursorul A, apoi B. Esc: fără cursoare.",
-  "keysAxis": "Rotița peste o axă: zoom pe acea axă."
+  "keysAxis": "Rotița peste o axă: zoom pe acea axă.",
+  "autoOn": "Configurare automată: activă (clic pentru a o întrerupe)",
+  "autoPaused": "Configurare automată: întreruptă (clic pentru a o relua)",
+  "autoWindow": "timp afișat {s} s",
+  "autoPeriod": "perioadă {s} s"
 }

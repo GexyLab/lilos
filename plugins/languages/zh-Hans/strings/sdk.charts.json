@@ -95,5 +95,9 @@
   "sidelobe": "最高旁瓣",
   "difference": "差值",
   "keysCursors": "单击：光标 A，然后 B。Esc：无光标。",
-  "keysAxis": "在坐标轴上滚动滚轮：缩放该轴。"
+  "keysAxis": "在坐标轴上滚动滚轮：缩放该轴。",
+  "autoOn": "自动配置:开启(点击暂停)",
+  "autoPaused": "自动配置:已暂停(点击继续)",
+  "autoWindow": "显示时长 {s} 秒",
+  "autoPeriod": "周期 {s} 秒"
 }

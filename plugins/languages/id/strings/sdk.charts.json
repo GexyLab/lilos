@@ -95,5 +95,9 @@
   "sidelobe": "Lobus samping tertinggi",
   "difference": "Selisih",
   "keysCursors": "Klik: kursor A, lalu B. Esc: tanpa kursor.",
-  "keysAxis": "Roda di atas sumbu: perbesar sumbu itu."
+  "keysAxis": "Roda di atas sumbu: perbesar sumbu itu.",
+  "autoOn": "Konfigurasi otomatis: aktif (klik untuk menjeda)",
+  "autoPaused": "Konfigurasi otomatis: dijeda (klik untuk melanjutkan)",
+  "autoWindow": "waktu yang ditampilkan {s} d",
+  "autoPeriod": "periode {s} d"
 }

@@ -95,5 +95,9 @@
   "sidelobe": "Najwyższy listek boczny",
   "difference": "Różnica",
   "keysCursors": "Kliknięcie: kursor A, potem B. Esc: bez kursorów.",
-  "keysAxis": "Kółko nad osią: powiększenie tej osi."
+  "keysAxis": "Kółko nad osią: powiększenie tej osi.",
+  "autoOn": "Konfiguracja automatyczna: włączona (kliknij, aby wstrzymać)",
+  "autoPaused": "Konfiguracja automatyczna: wstrzymana (kliknij, aby wznowić)",
+  "autoWindow": "pokazany czas {s} s",
+  "autoPeriod": "okres {s} s"
 }

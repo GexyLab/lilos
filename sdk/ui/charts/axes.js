@@ -56,7 +56,7 @@ function nextStep(step) {
 }
 
 /** Ticks with exactly n divisions, round, covering [lo, hi]: aligned to another axis's grid. */
-function alignedTicks(ctx, lo, hi, n) {
+function alignedTicks(ctx, lo, hi, n, pre = null) {
   if (!(hi > lo)) { const d = Math.abs(lo) * 0.1 || 1; lo -= d; hi += d; }
   let step = niceTicks(lo, hi, n).step, a = 0;
   for (let k = 0; k < 60; k++) {
@@ -66,7 +66,8 @@ function alignedTicks(ctx, lo, hi, n) {
   }
   const dec = decimalsOf(step);
   const ticks = Array.from({ length: n + 1 }, (_, k) => Number((a + k * step).toFixed(Math.min(15, dec + 2))));
-  return { min: a, max: a + n * step, step, ticks, minor: [], log: false, labels: ticks.map(v => formatNumber(v, ctx.lang, dec)) };
+  const k = pre?.k ?? 1;
+  return { min: a, max: a + n * step, step, ticks, minor: [], log: false, labels: ticks.map(v => formatNumber(v / k, ctx.lang, decimalsOf(step / k))), ...(pre && { k: pre.k, unit: pre.unit }) };
 }
 
 /** A part [f0, f1] (fractions) of a range [lo, hi], in log space on a log axis. */
@@ -131,17 +132,21 @@ export function drawAxes(ctx, { mode, x, list, base = 0, dropped = 0 }) {
     const part = own ?? (stacked || !v ? null : { y0: v.y0, y1: v.y1 });
     let yt;
     // the whole range: round ends (or the written ones)
-    const whole = valueTicks(ctx, lo, hi, count, { log: sp.log, fixedMin: sp.min, fixedMax: sp.max, room: zero });
+    const whole = valueTicks(ctx, lo, hi, count, { log: sp.log, fixedMin: sp.min, fixedMax: sp.max, room: zero, unit: sp.unit });
+    // an SI prefix (options.prefix): the whole axis's, also for a zoomed part of it
+    const pre = whole.k ? { k: whole.k, unit: whole.unit } : null;
     if (part && (part.y0 !== 0 || part.y1 !== 1)) {
       const [a, b] = partOf(whole.min, whole.max, part.y0, part.y1, sp.log);
-      yt = valueTicks(ctx, a, b, count, { log: sp.log, fixedMin: a, fixedMax: b });
+      yt = valueTicks(ctx, a, b, count, { log: sp.log, fixedMin: a, fixedMax: b, prefix: pre });
     } else if (!stacked && firstTicks && opts.alignTicks !== false && !sp.log && !firstTicks.log && !finite(sp.min) && !finite(sp.max) && !part) {
-      yt = alignedTicks(ctx, lo, hi, Math.max(1, Math.round((firstTicks.max - firstTicks.min) / (firstTicks.step || 1))));
+      yt = alignedTicks(ctx, lo, hi, Math.max(1, Math.round((firstTicks.max - firstTicks.min) / (firstTicks.step || 1))), pre);
     } else yt = whole;
+    const shown = pre ? { ...sp, unit: pre.unit, k: pre.k } : sp;
+    if (n === 1) ctx.valueScale = pre;
     if (!firstTicks) firstTicks = yt;
     // the fractions of the whole range this axis shows (for the zoom of one axis)
     const frac = part ?? { y0: 0, y1: 1 };
-    axes.set(n, { n, sp, yt, whole, frac, sy: mapper(yt, pn.b, pn.t), fromY: unmapper(yt, pn.b, pn.t), t: pn.t, b: pn.b, color: null, width: 0 });
+    axes.set(n, { n, sp: shown, yt, whole, frac, sy: mapper(yt, pn.b, pn.t), fromY: unmapper(yt, pn.b, pn.t), t: pn.t, b: pn.b, color: null, width: 0 });
   }
   // an axis holding one series (of the visible ones) takes its colour, when there are several axes
   for (const ax of axes.values()) {
@@ -253,7 +258,7 @@ export function drawAxes(ctx, { mode, x, list, base = 0, dropped = 0 }) {
   nonPositiveNote(ctx, dropped, x1, Math.max(6, yTop - 4));
 
   // ---- tooltips: a vertical cursor (values of every series at that x) or the nearest point
-  const fmtOf = ax => val => withUnit(formatNumber(val, ctx.lang, ax.sp.decimals), ax.sp.unit);
+  const fmtOf = ax => val => withUnit(formatNumber(val / (ax.sp.k ?? 1), ctx.lang, ax.sp.decimals), ax.sp.unit);
   const span = vx1 - vx0;
   const xs = mode === 'scatter' ? [] : [...new Set(list.flatMap(it => it.points.filter(p => finite(p.y) && p.x >= vx0 && p.x <= vx1).map(p => p.x)))].sort((a, b) => a - b);
   const sampleAt = (it, xv2, within = 3) => {

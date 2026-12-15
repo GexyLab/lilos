@@ -95,5 +95,9 @@
   "sidelobe": "En yüksek yan lob",
   "difference": "Fark",
   "keysCursors": "Tıklama: imleç A, sonra B. Esc: imleç yok.",
-  "keysAxis": "Bir eksen üzerinde tekerlek: o ekseni yakınlaştır."
+  "keysAxis": "Bir eksen üzerinde tekerlek: o ekseni yakınlaştır.",
+  "autoOn": "Otomatik yapılandırma: açık (duraklatmak için tıklayın)",
+  "autoPaused": "Otomatik yapılandırma: duraklatıldı (sürdürmek için tıklayın)",
+  "autoWindow": "gösterilen süre {s} sn",
+  "autoPeriod": "periyot {s} sn"
 }

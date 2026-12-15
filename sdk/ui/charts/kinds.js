@@ -6,7 +6,7 @@
  * The time-series kinds (line, area, live, step, spark) only need { points: [{ x, y }] } sorted
  * by x, so a faster renderer (canvas, WebGL) can take their place behind the same layout.
  */
-import { niceTicks, logTicks, formatLog, decimalsOf, timeTicks, formatNumber, formatTime, textWidth, fitText, nearest, lastAtOrBefore } from './scale.js';
+import { niceTicks, logTicks, formatLog, decimalsOf, timeTicks, formatNumber, formatTime, textWidth, fitText, nearest, lastAtOrBefore, siPrefix } from './scale.js';
 import { finite, boolState, toNumber } from './data.js';
 import { cartesian } from './cartesian.js';
 import { CONTROL_KINDS } from './control.js';
@@ -34,7 +34,7 @@ const S = 1000, M = 60 * S, D = 24 * 60 * M;
 /** The title of a point's x in a tooltip. */
 export function xTitle(ctx, x, span = 0) {
   const type = ctx.model.xType;
-  if (type === 'time') return span && span < D ? formatTime(x, ctx.lang, span < 15 * M ? S : M) : formatTime(x, ctx.lang, M, true);
+  if (type === 'time') return span && span < 10 * S ? formatTime(x, ctx.lang, 1) : span && span < D ? formatTime(x, ctx.lang, span < 15 * M ? S : M) : formatTime(x, ctx.lang, M, true);
   if (type === 'cat') return String(ctx.model.categories[x] ?? x);
   return formatNumber(x, ctx.lang);
 }
@@ -68,8 +68,13 @@ export function xLabels(ctx, items, y, minX = 0, maxX = ctx.w) {
 export const yLogOf = opts => opts.yScale === 'log';
 export const xLogOf = opts => opts.xScale === 'log';
 
-/** The ticks of a value axis, linear or logarithmic: { min, max, step, ticks, minor, labels, log }. */
-export function valueTicks(ctx, lo, hi, count, { log = false, integer = false, fixedMin, fixedMax, room = false } = {}) {
+/**
+ * The ticks of a value axis, linear or logarithmic: { min, max, step, ticks, minor, labels, log }.
+ * unit: the axis's unit; with options.prefix (D118) a linear axis in an SI unit writes its labels
+ * with a prefix, and the result has k (the factor) and unit (prefixed). prefix: { k, unit } forces
+ * the prefix of another range (a zoomed part keeps the whole axis's).
+ */
+export function valueTicks(ctx, lo, hi, count, { log = false, integer = false, fixedMin, fixedMax, room = false, unit = '', prefix } = {}) {
   if (log) {
     const fixed = { fixedMin: fixedMin > 0 ? fixedMin : undefined, fixedMax: fixedMax > 0 ? fixedMax : undefined };
     let lt = logTicks(lo, hi, count, fixed);
@@ -78,8 +83,10 @@ export function valueTicks(ctx, lo, hi, count, { log = false, integer = false, f
     return { ...lt, log: true, labels: lt.ticks.map(v => formatLog(v, ctx.lang, ctx.opts.logLabels === 'pow' ? 'pow' : 'si')) };
   }
   const nt = niceTicks(lo, hi, count, { fixedMin, fixedMax, integer });
-  const dec = decimalsOf(nt.step);
-  return { ...nt, minor: [], log: false, labels: nt.ticks.map(v => formatNumber(v, ctx.lang, dec)) };
+  const pre = prefix !== undefined ? prefix : ctx.opts.prefix ? siPrefix(unit, nt.min, nt.max) : null;
+  const k = pre?.k ?? 1;
+  const dec = decimalsOf(nt.step / k);
+  return { ...nt, minor: [], log: false, labels: nt.ticks.map(v => formatNumber(v / k, ctx.lang, dec)), ...(pre && { k: pre.k, unit: pre.unit }) };
 }
 
 /** A map from a value to px along [a, b] for ticks t ({ min, max, log }): NaN where it has no place. */
@@ -118,7 +125,9 @@ function axesXY(ctx, { yMin, yMax, includeZero = false, integer = false, x, top 
   if (includeZero && !yLog) { yMin = Math.min(0, yMin); yMax = Math.max(0, yMax); }
   const y0 = top ?? (opts.unit ? 20 : 10), bottom = 24;
   const count = Math.max(2, Math.min(8, Math.floor((h - y0 - bottom) / 34)));
-  const yt = valueTicks(ctx, yMin, yMax, count, { log: yLog, integer, fixedMin: toNumber(opts.min), fixedMax: toNumber(opts.max), room: includeZero });
+  const yt = valueTicks(ctx, yMin, yMax, count, { log: yLog, integer, fixedMin: toNumber(opts.min), fixedMax: toNumber(opts.max), room: includeZero, unit: opts.unit });
+  // an SI prefix on the axis (options.prefix): the tooltips write their values with it too
+  ctx.valueScale = yt.k ? { k: yt.k, unit: yt.unit } : null;
   const labels = yt.labels;
   const left = Math.ceil(Math.max(0, ...labels.map(l => textWidth(l, font)))) + 14;
   const x0 = left, x1 = w - 14, y1 = h - bottom;
@@ -131,7 +140,7 @@ function axesXY(ctx, { yMin, yMax, includeZero = false, integer = false, x, top 
     if (v !== yt.min) s('line', { x1: x0, x2: x1, y1: y, y2: y }, grid);
     s('text', { x: x0 - 8, y, 'text-anchor': 'end', dy: '0.32em', text: labels[i] }, yl);
   });
-  if (opts.unit) s('text', { x: x0 - 8, y: y0 - 11, class: 'unit', 'text-anchor': 'end', text: opts.unit }, g);
+  if (opts.unit) s('text', { x: x0 - 8, y: y0 - 11, class: 'unit', 'text-anchor': 'end', text: yt.unit ?? opts.unit }, g);
   let sx, band = 0, fromX = null;
   if (x.type === 'cat') {
     const n = Math.max(1, x.cats.length);
@@ -216,7 +225,7 @@ function xy(ctx, mode) {
   }
   const live = mode === 'live';
   if (live) {
-    const win = Math.max(1, toNumber(opts.window) || 60) * 1000;
+    const win = Math.max(0.01, toNumber(opts.window) || 60) * 1000;
     xMax = opts.paused && finite(xMax) ? xMax : Date.now();
     xMin = xMax - win;
   }
@@ -407,14 +416,15 @@ function bar(ctx) {
   const valueW = showValues ? Math.max(0, ...flat.map(v => textWidth(ctx.fmt(v), font))) + 8 : 0;
   const labelW = Math.min(w * 0.38, Math.max(0, ...cats.map(c => textWidth(c, font))) + 12);
   const x0 = Math.ceil(labelW), x1 = w - 14 - valueW, y0 = opts.unit || dropped ? 18 : 6, y1 = h - 24;
-  const xt = valueTicks(ctx, vLog ? lo : Math.min(0, lo), vLog ? hi : Math.max(0, hi), Math.max(3, Math.floor((x1 - x0) / 80)), { log: vLog, fixedMin: toNumber(opts.min), fixedMax: toNumber(opts.max), room: true });
+  const xt = valueTicks(ctx, vLog ? lo : Math.min(0, lo), vLog ? hi : Math.max(0, hi), Math.max(3, Math.floor((x1 - x0) / 80)), { log: vLog, fixedMin: toNumber(opts.min), fixedMax: toNumber(opts.max), room: true, unit: opts.unit });
+  ctx.valueScale = xt.k ? { k: xt.k, unit: xt.unit } : null;
   const sxRaw = mapper(xt, x0, x1);
   const sx = v => (vLog && !(v > 0) ? x0 : sxRaw(v));
   const grid = s('g', { class: 'grid' }, g);
   for (const v of xt.minor) s('line', { class: 'minor', x1: crisp(sx(v)), x2: crisp(sx(v)), y1: y0, y2: y1 }, grid);
   xt.ticks.forEach(v => { if (v !== xt.min) s('line', { x1: crisp(sx(v)), x2: crisp(sx(v)), y1: y0, y2: y1 }, grid); });
   xLabels(ctx, xt.ticks.map((v, i) => ({ x: sx(v), text: xt.labels[i] })), y1 + 16, 0, w);
-  if (opts.unit) s('text', { x: x1, y: y0 - 7, class: 'unit', 'text-anchor': 'end', text: opts.unit }, g);
+  if (opts.unit) s('text', { x: x1, y: y0 - 7, class: 'unit', 'text-anchor': 'end', text: xt.unit ?? opts.unit }, g);
   nonPositiveNote(ctx, dropped, opts.unit ? x1 - textWidth(opts.unit, font) - 12 : x1, y0 - 9);
   const zx = vLog ? x0 : sx(Math.max(xt.min, Math.min(xt.max, 0)));
   s('line', { class: 'base', x1: crisp(zx), x2: crisp(zx), y1: y0, y2: y1 }, g);

@@ -8,6 +8,7 @@
  *   f.marks: an SVG group clipped to the box;  f.layout(extra): the range/full/plot charts.js zooms
  *
  * Axis: min, max (the whole range, values), log (true: log10 scale, only values > 0), label, unit,
+ *   k (an SI prefix: the labels are v / k, unit is then the prefixed one),
  * step (force the tick step: 45 for degrees…), fmt(v) (the text of a tick), ticks (false: none),
  * tickAt(a, b, count) (the ticks of an axis of its own, in axis units: the mel scale),
  * top/bottom/left/right: where the box sits (panels of Bode stack two frames).
@@ -47,8 +48,10 @@ function ticksOf(ctx, ax, a, b, count) {
     return { ticks: stepTicks(a, b, st), minor: [], text: ax.fmt ?? (v => formatNumber(v, ctx.lang, decimalsOf(st))) };
   }
   const nt = niceTicks(a, b, count, { fixedMin: a, fixedMax: b });
-  const d = decimalsOf(nt.step);
-  return { ticks: nt.ticks, minor: [], text: ax.fmt ?? (v => formatNumber(v, ctx.lang, d)) };
+  // k: an SI prefix of the axis (options.prefix): labels in the prefixed unit
+  const k = ax.k > 0 ? ax.k : 1;
+  const d = decimalsOf(nt.step / k);
+  return { ticks: nt.ticks, minor: [], text: ax.fmt ?? (v => formatNumber(v / k, ctx.lang, d)) };
 }
 
 const f = (log, v) => (log ? Math.log10(v) : v);

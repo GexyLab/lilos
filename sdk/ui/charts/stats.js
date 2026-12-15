@@ -11,7 +11,7 @@
  * (true); box: whisker (1.5: Tukey's fences in IQR, 0: min and max), mean (false: a mark at the
  * mean), points (false: every value beside its box). All take yScale 'log' (values ≤ 0 left out).
  */
-import { formatNumber, niceTicks } from './scale.js';
+import { formatNumber, niceTicks, siPrefix } from './scale.js';
 import { finite, isPlain, toNumber, safeColor, axisField } from './data.js';
 import { s, positiveExtent, nonPositiveText } from './kinds.js';
 import { frame, pathThrough, nearestPoint } from './plane2d.js';
@@ -55,7 +55,8 @@ function xAxisOf(series) {
 }
 
 const empty = ctx => { s('text', { x: ctx.w / 2, y: ctx.h / 2, class: 'empty', 'text-anchor': 'middle', dy: '0.32em', text: ctx.t('empty') }, ctx.g); return { size: 0 }; };
-const fmt = (ctx, v) => (finite(v) ? formatNumber(Number(v.toPrecision(6)), ctx.lang, ctx.decimals) : '—');
+// with an SI prefix on the value axis (options.prefix) the values are written in the prefixed unit
+const fmt = (ctx, v) => (finite(v) ? formatNumber(Number((v / (ctx.valueScale?.k ?? 1)).toPrecision(6)), ctx.lang, ctx.decimals) : '—');
 const unitOf = ctx => ctx.opts.unit || '';
 /** The value axis: [lo, hi] with room, log or linear. */
 function valueAxis(ctx, values, base = null) {
@@ -72,7 +73,11 @@ function valueAxis(ctx, values, base = null) {
   if (base === null || lo < base) lo -= pad;
   if (base === null || hi > base) hi += pad;
   const nt = niceTicks(lo, hi, 5);
-  return { min: nt.min, max: nt.max, unit: unitOf(ctx), ...(finite(toNumber(ctx.opts.min)) && { min: toNumber(ctx.opts.min) }), ...(finite(toNumber(ctx.opts.max)) && { max: toNumber(ctx.opts.max) }) };
+  const out = { min: nt.min, max: nt.max, unit: unitOf(ctx), ...(finite(toNumber(ctx.opts.min)) && { min: toNumber(ctx.opts.min) }), ...(finite(toNumber(ctx.opts.max)) && { max: toNumber(ctx.opts.max) }) };
+  // an SI prefix (options.prefix): the frame writes the labels in it, the tooltips too (fmt)
+  const pre = ctx.opts.prefix ? siPrefix(out.unit, out.min, out.max) : null;
+  ctx.valueScale = pre;
+  return pre ? { ...out, unit: pre.unit, k: pre.k } : out;
 }
 /** The x axis: numbers with room, or categories at 0…n−1 with their names. */
 function xAxis(ctx, ax, xs) {

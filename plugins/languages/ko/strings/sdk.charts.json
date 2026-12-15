@@ -95,5 +95,9 @@
   "sidelobe": "최대 사이드로브",
   "difference": "차이",
   "keysCursors": "클릭: 커서 A, 다음 B. Esc: 커서 없음.",
-  "keysAxis": "축 위에서 휠: 그 축 확대/축소."
+  "keysAxis": "축 위에서 휠: 그 축 확대/축소.",
+  "autoOn": "자동 구성: 켜짐(클릭하여 일시 중지)",
+  "autoPaused": "자동 구성: 일시 중지됨(클릭하여 재개)",
+  "autoWindow": "표시 시간 {s}초",
+  "autoPeriod": "주기 {s}초"
 }

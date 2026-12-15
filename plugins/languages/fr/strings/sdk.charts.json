@@ -95,5 +95,9 @@
   "sidelobe": "Lobe secondaire le plus haut",
   "difference": "Différence",
   "keysCursors": "Clic : curseur A, puis B. Échap : aucun curseur.",
-  "keysAxis": "Molette sur un axe : zoom de cet axe."
+  "keysAxis": "Molette sur un axe : zoom de cet axe.",
+  "autoOn": "Configuration automatique : active (cliquer pour la mettre en pause)",
+  "autoPaused": "Configuration automatique : en pause (cliquer pour la reprendre)",
+  "autoWindow": "durée affichée {s} s",
+  "autoPeriod": "période {s} s"
 }

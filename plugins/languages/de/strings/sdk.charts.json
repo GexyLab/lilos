@@ -95,5 +95,9 @@
   "sidelobe": "Höchste Nebenkeule",
   "difference": "Differenz",
   "keysCursors": "Klick: Cursor A, dann B. Esc: keine Cursor.",
-  "keysAxis": "Mausrad über einer Achse: diese Achse zoomen."
+  "keysAxis": "Mausrad über einer Achse: diese Achse zoomen.",
+  "autoOn": "Automatische Konfiguration: an (Klick zum Anhalten)",
+  "autoPaused": "Automatische Konfiguration: angehalten (Klick zum Fortsetzen)",
+  "autoWindow": "gezeigte Zeit {s} s",
+  "autoPeriod": "Periode {s} s"
 }

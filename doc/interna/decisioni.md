@@ -3114,3 +3114,31 @@ Rischi: chi usava Alt o F10 per le lettere deve imparare il doppio Ctrl (nessuna
 **Alternative scartate.** Ferma che azzera subito, con una scheda «ultimo stato» a parte. Il Debugger dentro l'IDE invece che plugin. Sonde sempre accese. Regole che girano nell'IDE (ordine degli eventi non esatto, ritardi). Una pausa del Debugger diversa da quella dei test. Il Debugger anche sui programmi attivi.
 
 **Conseguenze e rischi.** Dopo Azzera spariscono anche gli eventi del Debugger; le console restano leggibili fino alla prova seguente. Trascinare un blocco nel pannello per osservarlo non è stato fatto. `lilos logic test` dalla riga di comando non usa il Debugger. Guide: `debugger/index`, `ide/run`, `ide/plugins`, `ide/shortcuts`, `logicstudio-engine/plugins` e `programs` (it + en), `doc/api.md`.
+
+## D118. La configurazione automatica dei grafici
+
+15 dicembre 2026, SDK 0.56.0, lilOS 1.72.0, Logic Studio Grafici 2.2.0, Logic Studio IDE 3.2.0, pacchetti di lingua 1.12.0 (il numero D117 della proposta era già usato). Proposta: `design/logic-studio-grafici-auto.html` di LogicStudio4Lilos; approvata con tutti i consigli («vai»).
+
+**Contesto.** Un grafico si impostava a mano: minimo e massimo, decimali, scala, assi, tempo mostrato, punti tenuti. Con le impostazioni sbagliate un segnale si vede male: un sensore in millivolt in un Tempo reale di 60 s a 1000 punti al secondo tiene solo l'ultimo secondo, schiacciato sul bordo destro; una pressione in pascal schiaccia una temperatura sullo zero; un'impedenza su 4 decadi ha i punti tutti in un angolo.
+
+**Decisione.**
+
+1. **Una proprietà a scelta «Configurazione automatica»**: Spenta (predefinita: i progetti salvati non cambiano), All'avvio, Continua. In tutti i grafici del modulo Grafici tranne Torta e Spettrogramma.
+2. **Due modalità.** All'avvio impara dai primi 200 punti (o dai primi 2 s) e resta fissa fino a «pulisci»; Continua segue i dati.
+3. **Che cosa sceglie**: minimo e massimo, decimali, prefisso SI dell'unità, scala logaritmica, assi dei valori, tempo mostrato e punti tenuti, classi dell'istogramma, colori della mappa di calore. Titolo, unità, nomi, colori delle serie, legenda e altezza mai.
+4. **Le impostazioni scelte sono grigie** nell'editor delle finestre, con il valore scelto durante Prova; **Fissa questi valori** le copia nelle impostazioni e spegne l'automatico (un passo di Ctrl+Z).
+5. **Tutti i punti**: l'intervallo li comprende sempre, anche un picco solo; i percentili (1°–99°) solo per i colori della mappa di calore.
+6. **Isteresi** (Continua): si allarga subito con il 5 % di margine; si stringe solo quando i dati usano meno del 40 % dell'intervallo per un tempo mostrato intero (almeno 3 s). Valori fissi.
+7. **Prefissi SI** solo per V, A, W, VA, var, Hz, Ω, S, s, m, g, Pa, J, Wh, N, F, H, T, Wb, B, bit; `s` non sale a ks, B e bit non scendono sotto l'unità.
+8. **Assi separati** per serie che differiscono di almeno 10 volte (fino a 4, sovrapposti, con il nome della serie); di nuovo insieme sotto 5 volte. L'Asse dei valori delle porte serie è grigio.
+9. **Tempo reale**: 5 periodi di un segnale periodico (passaggi per la media con un'isteresi del 10 % dell'ampiezza, almeno 3 periodi con uno scarto sotto il 10 %), altrimenti circa 500 campioni, tra 10 ms e 1 ora. Il periodo si cerca in una piramide di medie a coppie (fino a 12 livelli da 2048 campioni), così si trova anche un periodo più lungo del tempo mostrato.
+10. **Zoom**: lo zoom (anche dalla porta «vista x») ferma l'automatico fino alla vista intera.
+11. **Consigli solo nell'IDE** (due livelli → Gradini; valori ≤ 0 → niente log; limite dei punti). L'automatico non cambia mai il tipo di grafico.
+12. **Uscita nascosta «configurazione automatica»** (`config`) con le scelte quando cambiano.
+13. **Il pulsante «Auto»** tra gli strumenti del grafico: il suggerimento dice che cosa ha scelto, un clic la mette in pausa o la fa ripartire, senza salvare nulla.
+14. **Quali grafici**: Linee, Aree, Colonne, Barre, Dispersione, Istogramma, Tempo reale, Gradini, Mappa di calore, Radar, Mini linea, Steli, Barre di errore, Box plot. Lo Spettrogramma sceglie già da solo la scala dei dB (massimo e 80 dB sotto). Cartesiano, grafici di controllo e 3D in una proposta a parte.
+15. **Nell'SDK**: opzione `auto` di `chart` (`sdk/ui/charts/auto.js`), con `pointsLimit`, `onAuto`, la maniglia `auto` e l'opzione `prefix` usabile anche da sola. Logic Studio la espone come proprietà; il canale `c.report` di `LogicUI` porta le scelte all'IDE e `managedWhen` segna le impostazioni scelte dalla componente.
+
+**Alternative scartate.** Accesa solo nei grafici nuovi (serve una migrazione). Vince il valore manuale (molte proprietà hanno un valore predefinito, non si sa se l'utente le ha scelte). Percentili per tagliare i picchi (nasconde dati). Isteresi come proprietà. Prefissi per tutte le unità. Cambiare il tipo di grafico da solo.
+
+**Conseguenze e rischi.** Le opzioni date restano in `base`: l'automatico mette le sue sopra, e spegnerlo torna alle opzioni date. Il Tempo reale accetta un tempo mostrato da 0,01 s (prima 1 s) e ha le tacche del tempo sotto il secondo; il suo timer di disegno scende fino a 16 ms per i tempi brevi. Con i valori che arrivano a pacchetti (stesso `Date.now()`) il periodo può non essere trovato: vale allora la regola dei 500 campioni. Le scelte si ricalcolano al massimo ogni 250 ms. Su un lilOS più vecchio di 1.72.0 la proprietà non ha effetto. Guide: pagine dei grafici (it + en) del modulo Grafici, guida dell'IDE (finestre), `doc/api.md` di LogicStudio4Lilos, riferimento API e guida utente di lilOS.
