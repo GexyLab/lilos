@@ -354,6 +354,9 @@ export async function restartKernel() {
   progressScreen(host, t('restarting'));
   host.firstChild.classList.add('overlay', 'opaque');
   await kernelRestarted();
+  // What changed while the kernel was off (the windows of the stopped programs…) goes to it now:
+  // still pending, the reload would ask «Leave the site?» and the page would stay on this screen
+  await kernel.flush().catch(() => {});
   location.reload();
   return true;
 }
