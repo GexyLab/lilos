@@ -697,12 +697,12 @@ Registro delle scorciatoie da tastiera. Ogni componente registra i propri comand
 
 | Metodo | Descrizione |
 | --- | --- |
-| `register({ id, label, group, keys, run, when?, whenEditing?, repeat? })` | Registra un comando; restituisce la funzione per toglierlo. `id` stabile (`'desk.fit'`), `label` e `group` per il Pannello di controllo, `keys` predefinite, `run(event)` l'azione. `when()`: il comando è attivo solo se restituisce `true`. `whenEditing`: funziona anche mentre si scrive in un campo (richiede Ctrl o Alt). `repeat`: si ripete tenendo premuto. Lancia un errore se l'`id` esiste già. |
-| `list()` | Comandi registrati, nell'ordine di registrazione: `{ id, label, group, whenEditing, keys, defaults, custom }`. |
+| `register({ id, label, group, keys, run, when?, whenEditing?, repeat?, optional?, fixed? })` | Registra un comando; restituisce la funzione per toglierlo. `id` stabile (`'desk.fit'`), `label` e `group` per il Pannello di controllo, `keys` predefinite, `run(event)` l'azione. `when()`: il comando è attivo solo se restituisce `true`. `whenEditing`: funziona anche mentre si scrive in un campo (richiede Ctrl o Alt). `repeat`: si ripete tenendo premuto. `optional`: un comando che di solito non ha tasti e che l'utente può aggiungere (i pulsanti di una barra): il Pannello di controllo lo elenca solo quando ne ha. `fixed`: i tasti li gestisce l'app da sola (Ctrl+Z di un editor) e non si cambiano; il comando non esegue nulla (`when: () => false`), serve a far sapere che quei tasti sono presi. `optional` e `fixed` da SDK 0.54.0. Lancia un errore se l'`id` esiste già. |
+| `list()` | Comandi registrati, nell'ordine di registrazione: `{ id, label, group, whenEditing, optional, fixed, keys, defaults, custom }`. |
 | `get(id)` | Combinazioni attuali. |
-| `set(id, keys)` | Sostituisce le combinazioni. Lancia un errore se una non è valida (vedi `validate`). Se coincidono con le predefinite, la personalizzazione viene tolta. |
+| `set(id, keys)` | Sostituisce le combinazioni. Lancia un errore se una non è valida (vedi `validate`) o se il comando è `fixed`. Se coincidono con le predefinite, la personalizzazione viene tolta. |
 | `reset(id)`, `resetAll()` | Torna alle predefinite. |
-| `owner(combo, exceptId?)` | `{ id, label }` del comando che usa la combinazione, o `null`. |
+| `owner(combo, exceptId?)` | `{ id, label, fixed }` del comando che usa la combinazione, o `null`. Un comando `fixed` viene prima degli altri: una combinazione fissa non si può sostituire. |
 | `validate(combo, id?)` | Messaggio (in italiano) se la combinazione non si può assegnare, altrimenti `null`. |
 | `matches(event, id)` | `true` se l'evento corrisponde a una combinazione del comando. Per i componenti che gestiscono la tastiera da soli (es. il menu di avvio chiuso con la stessa scorciatoia). |
 | `label(id)` | Prima combinazione formattata per le etichette (`'Ctrl K'`), o `''`. Da usare in tooltip e menu invece di scrivere i tasti a mano. |
@@ -3833,7 +3833,8 @@ Le voci (`items`) sono le stesse per tutte e tre:
 | `icon` | Un simbolo di `icon()`. |
 | `action()` | Cosa fa. |
 | `command` | Id di un comando di `shortcuts`: i suoi tasti compaiono accanto alla voce (o nel suggerimento), senza `action` la voce lo esegue (`shortcuts.run`), ed è spenta mentre il comando non è attivo. |
-| `shortcut` | Tasti da mostrare scritti a mano (meglio `command`). |
+| `keys` | Id di un comando di `shortcuts` i cui tasti si **mostrano soltanto** (suggerimento, menu, doppio Ctrl): il comando è la scorciatoia della voce stessa, che di solito chiama `run(id)` della barra; la voce non lo esegue. Serve per dare tasti anche a un pulsante che apre solo un menu. Da SDK 0.54.0. |
+| `shortcut` | Tasti che l'app gestisce da sola (Ctrl+Z di un editor): si mostrano come fissi, in grigio (meglio `command`, o un comando `fixed`). |
 | `tip` | Testo del suggerimento al passaggio del mouse, se diverso dal nome (`Toolbar`, `Ribbon`). |
 | `disabled`, `enabled()` | Voce spenta: sempre, o finché la funzione restituisce `false`. |
 | `checked` | `true`/`false` o una funzione: la voce è un interruttore (pulsante premuto, ✓ nei menu). |
@@ -3841,7 +3842,7 @@ Le voci (`items`) sono le stesse per tutte e tre:
 | `tone` | Colore dell'icona sulla barra (`Toolbar`, `Ribbon`, accesso rapido): `'blue'`, `'green'`, `'orange'`, `'red'`, `'purple'`, `'teal'`, `'yellow'`; il nome resta del colore del testo. Nei menu l'icona resta senza colore. Da SDK 0.45.0. |
 | `size: 'large'` | Solo `Ribbon`: pulsante grande, icona sopra il nome (piccolo quando manca spazio). |
 | `items` | Array o funzione. Con `action` o `command` è un **pulsante diviso** (la freccia apre le voci; in un menu diventa un sottomenu con la voce stessa in cima); senza, un pulsante (o una voce) che apre un menu. |
-| `id` | Serve all'accesso rapido di `Ribbon`. |
+| `id` | Serve all'accesso rapido di `Ribbon` e a `run(id)` / `can(id)`. |
 | `'-'` | Separatore. |
 
 `enabled`, `checked` e gli `items` scritti come funzioni si leggono ogni volta che la voce si mostra: i menu a ogni apertura; i pulsanti di `Toolbar` e `Ribbon` dopo ogni loro comando, e negli altri casi quando l'app chiama `refresh()`.
@@ -3870,11 +3871,11 @@ win.body.prepend(bar.el);
 | Opzione | Descrizione |
 | --- | --- |
 | `menus` | `[{ label, items }]`: i menu della riga. `items` è un array o una funzione letta a ogni apertura. |
-| `scope` | L'elemento il cui focus fa arrivare Alt e F10 alla barra. Se manca: la finestra (`.window`) che la contiene; fuori da una finestra, tutto il documento. |
+| `scope` | L'elemento il cui focus fa arrivare il doppio Ctrl alla barra. Se manca: la finestra (`.window`) che la contiene; fuori da una finestra, tutto il documento. |
 
 Metodi: `setMenus(menus)` sostituisce i menu; `destroy()` toglie la barra e i suoi ascoltatori. Nessun evento e nessuna scelta salvata.
 
-Un clic apre il menu, e passando con il mouse sugli altri nomi si aprono i loro. Se la finestra è stretta, i menu che non ci stanno vanno in **≡**, come sottomenu. **Tastiera**: Alt premuto e rilasciato da solo, o F10, quando il focus è nello `scope`: compaiono le lettere sottolineate e una lettera apre il suo menu; ← → passano da un menu all'altro (anche da un menu aperto), ↓ o Invio aprono, Esc torna indietro. Le lettere arrivano dopo aver rilasciato Alt, quindi le scorciatoie Alt+… esistenti non cambiano. Un comando scelto da un menu rimette il focus dove era prima. **Accessibilità**: `role="menubar"` con voci `menuitem`; la riga è una sola fermata di Tab.
+Un clic apre il menu, e passando con il mouse sugli altri nomi si aprono i loro. Se la finestra è stretta, i menu che non ci stanno vanno in **≡**, come sottomenu. **Tastiera** (il doppio Ctrl, uguale nelle tre barre, vedi sotto): con il focus nello `scope`, Ctrl premuto due volte e tenuto mostra le lettere sottolineate finché non si rilascia; premuto due volte e rilasciato subito, le lettere restano e una lettera apre il suo menu; ← → passano da un menu all'altro (anche da un menu aperto), ↓ o Invio aprono, Esc torna indietro. Alt e F10 non fanno più nulla (fino a SDK 0.53.0 mostravano le lettere). Un comando scelto da un menu rimette il focus dove era prima. **Accessibilità**: `role="menubar"` con voci `menuitem`; la riga è una sola fermata di Tab.
 
 #### `Toolbar`: la barra degli strumenti
 
@@ -3912,7 +3913,7 @@ win.body.prepend(tools.el);
 | `refresh()` | Ridisegna i pulsanti (rilegge `enabled`, `checked`, `items`). |
 | `destroy()` | Toglie la barra. |
 
-Evento: `tab` con `{ id }`. Il nome e i tasti di un pulsante compaiono passando il mouse; i pulsanti che non ci stanno vanno nel menu **⋯**. Non si chiude e non ha lettere con Alt (Alt resta alla `MenuBar` della finestra, se c'è). **Tastiera**: le schede e la riga sono una fermata di Tab ciascuna; le frecce si muovono al loro interno, ↓ o Invio su una scheda vanno ai suoi pulsanti, ↑ o Esc tornano alla scheda. **Accessibilità**: `tablist` con `tab`; la riga è un `toolbar`. Un clic del mouse sui pulsanti non toglie il focus al contenuto (Taglia e Copia agiscono sulla sua selezione).
+Evento: `tab` con `{ id }`. Il nome e i tasti di un pulsante compaiono passando il mouse; i pulsanti che non ci stanno vanno nel menu **⋯**. Non si chiude e non ha lettere. Ctrl premuto due volte e tenuto, con il focus nello `scope` (opzione come in `MenuBar`, da SDK 0.54.0), mostra sotto i pulsanti i tasti di quelli che ne hanno, finché non si rilascia. **Tastiera**: le schede e la riga sono una fermata di Tab ciascuna; le frecce si muovono al loro interno, ↓ o Invio su una scheda vanno ai suoi pulsanti, ↑ o Esc tornano alla scheda. **Accessibilità**: `tablist` con `tab`; la riga è un `toolbar`. Un clic del mouse sui pulsanti non toglie il focus al contenuto (Taglia e Copia agiscono sulla sua selezione).
 
 #### `Ribbon`: la barra multifunzione
 
@@ -3946,7 +3947,8 @@ Le schede, e sotto i pannelli con pulsanti grandi (icona sopra il nome) e piccol
 | `collapsed` | A scomparsa all'inizio (`false` se manca). |
 | `titles` | Titoli dei pannelli (`true` se manca). |
 | `quick` | Accesso rapido: id di voci (cercate in tutte le schede, anche nei menu `File`), mostrate come icone prima delle schede. |
-| `scope` | L'elemento il cui focus fa arrivare Alt e F10 alla barra (come in `MenuBar`). |
+| `scope` | L'elemento il cui focus fa arrivare il doppio Ctrl alla barra (come in `MenuBar`). |
+| `itemMenu(item)` | Voci da mettere in cima al menu del tasto destro quando il clic è su un pulsante (separate dalle opzioni della barra da una riga); `item` è la voce del pulsante. Logic Studio ci mette **Tasto rapido…**. Da SDK 0.54.0. |
 | `tabs` | `[{ id, label, menu?, items?, groups?, context? }]`. `menu: true`: la scheda apre un menu a discesa con `items` (File). `groups`: i pannelli, `[{ label, icon?, items, more? }]` (`icon` serve quando il pannello è ridotto a un pulsante). `context: true`: scheda contestuale, nascosta finché `context(id, true)`. |
 
 | | Descrizione |
@@ -3958,6 +3960,8 @@ Le schede, e sotto i pannelli con pulsanti grandi (icona sopra il nome) e piccol
 | `select(id)` | Sceglie una scheda (non `menu`). |
 | `context(id, show = true)` | Come in `Toolbar`. |
 | `setTabs(tabs)` | Sostituisce le schede. |
+| `run(id)` | Esegue la voce `id` come un clic, anche se è in un'altra scheda; una voce che apre solo un menu lo apre sotto il suo pulsante (o sotto la scheda scelta, se il pulsante non si vede). Restituisce `true` se ha fatto qualcosa. Da SDK 0.54.0. |
+| `can(id)` | `true` se la voce esiste, non è spenta e fa qualcosa (un'azione, un comando o un menu): il `when()` di un comando che chiama `run(id)`. Da SDK 0.54.0. |
 | `refresh()` | Ridisegna i pulsanti, anche quelli dell'accesso rapido (dalla 0.44.1; prima solo i pannelli): rilegge `enabled`, `checked`, `items`. |
 | `destroy()` | Toglie la barra e i suoi ascoltatori. |
 
@@ -3965,7 +3969,13 @@ Eventi: `change` con `{ collapsed, titles, quick }`; `tab` con `{ id }`.
 
 **Spazio stretto.** La barra non va mai a capo: i pannelli si riducono da destra, prima i pulsanti grandi diventano piccoli, poi il pannello diventa un solo pulsante col suo nome che apre le voci.
 
-**Tastiera.** Alt premuto e rilasciato da solo, o F10, quando il focus è nello `scope`: compaiono etichette con le lettere sulle schede (e 1-9 sull'accesso rapido), una lettera apre la scheda e mostra le lettere dei suoi comandi. ← → passano tra le schede (anche dal menu File aperto), ↓ o Invio entrano, Esc torna indietro. Il tasto menu o Shift+F10 sulla barra apre il menu delle opzioni. Un comando dato con le lettere o da un menu rimette il focus dove era prima; un clic del mouse sui pulsanti non lo toglie al contenuto.
+**Tastiera.** Il doppio Ctrl, quando il focus è nello `scope` (da SDK 0.54.0; prima Alt rilasciato da solo o F10, che ora non fanno nulla):
+
+- **Premuto due volte e tenuto**: finché il secondo Ctrl non si rilascia, sopra i pulsanti compaiono i loro tasti (accanto al nome dei piccoli, sotto i grandi; quelli fissi in grigio) e le lettere delle schede; le altre schede hanno un segno con i loro tasti (fino a tre, poi `+n`), l'accesso rapido una riga prima della puntina, e i pulsanti senza tasti si sbiadiscono. Con la barra a scomparsa i pannelli si aprono finché Ctrl è giù. Una combinazione premuta intanto funziona come sempre e fa sparire le etichette.
+- **Premuto due volte e rilasciato subito** (meno di 300 ms): compaiono le etichette con le lettere sulle schede (e 1-9 sull'accesso rapido), che restano; una lettera apre la scheda e mostra le lettere dei suoi comandi.
+- Il secondo Ctrl deve arrivare entro 500 ms dal primo, senza altri tasti in mezzo; su Mac vale Cmd.
+
+I pulsanti con tasti hanno la classe `.mbar-has-sc`; le etichette sono `.mbar-sc` con un `.mbar-sc-key` per combinazione (`.fixed` per quelle fisse). ← → passano tra le schede (anche dal menu File aperto), ↓ o Invio entrano, Esc torna indietro. Il tasto menu o Shift+F10 sulla barra apre il menu delle opzioni. Un comando dato con le lettere o da un menu rimette il focus dove era prima; un clic del mouse sui pulsanti non lo toglie al contenuto.
 
 **Accessibilità.** `tablist` con `tab` (la scheda File è un `button` con `aria-haspopup`); i pannelli sono un `toolbar`. Ogni riga è una sola fermata di Tab; le frecce si muovono al suo interno.
 

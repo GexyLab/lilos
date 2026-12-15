@@ -3021,3 +3021,17 @@ Rischi della fase 2: il Pannello, le finestre di test e le configurazioni non so
 **Conseguenze e rischi.** I limiti di memoria di Logic Script sono stime; `match()` non si interrompe mentre gira l'espressione regolare (testo e schema limitati, quantificatori annidati rifiutati). Il WASM di Lua pesa circa 0,2 MB per blocco in memoria. Un blocco personalizzato aggiornato in un progetto perde i collegamenti delle porte tolte. Una modifica in conflitto applicata vince sullo schema vero. Non provato ancora dal vivo in un lilOS di sviluppo.
 
 **Quando ripensarla.** Se servono script che toccano il mondo (file, rete): andrebbero con le capacità dei moduli e un permesso, non in questi blocchi. Se Lua serve con le sue librerie complete, o se un debugger passo passo diventa necessario.
+
+## D113. Tasti rapidi per i pulsanti delle barre e doppio Ctrl
+
+15 dicembre 2026, lilOS 1.70.0, SDK 0.54.0, Pannello di controllo 1.29.1, Logic Studio IDE 2.6.0 (numero provvisorio: lo dà il coordinamento delle pubblicazioni). Proposta: `design/logic-studio-tasti-rapidi.html` nel repository LogicStudio4Lilos; approvata con tutti i consigli, più il doppio Ctrl al posto di Alt e F10.
+
+1. **Ogni pulsante può avere tasti**, anche quelli che aprono solo un menu (i tasti aprono il menu). I tasti stanno nel registro `shortcuts` come comandi `optional`: il Pannello di controllo → Scorciatoie li elenca solo quando ne hanno. Nessun tasto nuovo di serie.
+2. **Tasti fissi.** I tasti che un editor gestisce da solo (Ctrl+Z, Ctrl+C, Canc in uno schema) restano fissi: si registrano come comandi `fixed` (`when: () => false`), così `owner()` li segnala per primi e nessun altro comando li può prendere; ai loro pulsanti si possono aggiungere altri tasti. Una combinazione appartiene a un solo comando in tutto lilOS.
+3. **La voce di una barra** ha un campo nuovo, `keys`: l'id di un comando i cui tasti si mostrano soltanto. Il comando è la scorciatoia della voce e chiama `Ribbon.run(id)`; se la voce lo eseguisse (come fa con `command`) un pulsante che apre un menu girerebbe su se stesso. `Ribbon.can(id)` fa da `when()`.
+4. **Dove si assegnano** (in Logic Studio): tasto destro sul pulsante → **Tasto rapido…** (opzione `itemMenu` di `Ribbon`) e Impostazioni → **Tasti rapidi**, con tutti i pulsanti per scheda e pannello, un filtro «solo con tasti» e Ripristina tutti. Niente esportazione.
+5. **Mentre si scrive in un campo** i tasti dei pulsanti non funzionano (non sono `whenEditing`).
+6. **Doppio Ctrl nell'SDK, uguale in `MenuBar`, `Toolbar` e `Ribbon`; Alt e F10 tolti.** Ctrl (Cmd su Mac) premuto da solo due volte entro 500 ms (valore fisso): tenuto, mostra i tasti dei pulsanti e le lettere finché non si rilascia; rilasciato entro 300 ms, le lettere restano come prima con Alt. Le combinazioni mostrate si usano direttamente; il doppio Ctrl serve per vederle e per le lettere singole. Alt rilasciato da solo era scomodo con le scorciatoie Alt+… e F10 è preso da molti browser; un solo gesto per vedere tutto è più facile da ricordare.
+7. **Come si vedono**: accanto al nome dei pulsanti piccoli, sotto i grandi, in una riga prima della puntina per l'accesso rapido; le altre schede hanno un segno con fino a tre tasti (`+n`); i pulsanti senza tasti si sbiadiscono; con la barra a scomparsa i pannelli si aprono finché Ctrl è giù.
+
+Rischi: chi usava Alt o F10 per le lettere deve imparare il doppio Ctrl (nessuna app ufficiale oltre a Logic Studio usa ancora le barre); un doppio Ctrl veloce per caso mostra le lettere, che Esc o un clic tolgono.

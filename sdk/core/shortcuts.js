@@ -122,10 +122,16 @@ class Shortcuts extends Emitter {
    *   when()       optional: the command is active only while it returns true
    *   whenEditing  also runs while typing in a field (needs Ctrl or Alt)
    *   repeat       runs again while the key is held down
+   *   optional     one of many commands that usually have no keys (every button of a bar): lists of
+   *                all the shortcuts, such as Settings, show it only while it has keys
+   *   fixed        keys the component handles itself (Ctrl+V in an editor): they are listed, the user
+   *                cannot change them, and no other command can take them. Usually with when: () => false
+   *                and an empty run, so that the registry leaves the keys to the component
    */
-  register({ id, label, group = null, keys = [], run, when = null, whenEditing = false, repeat = false }) {
+  register({ id, label, group = null, keys = [], run, when = null, whenEditing = false, repeat = false, optional = false, fixed = false }) {
     if (this.#commands.has(id)) throw new Error(t('exists', { id }));
-    this.#commands.set(id, { id, label, group, defaults: [...keys], run, when, whenEditing, repeat });
+    this.#commands.set(id, { id, label, group, defaults: [...keys], run, when, whenEditing, repeat, optional: !!optional, fixed: !!fixed });
+    if (fixed) delete this.#custom[id];
     // Stored combos are untrusted: drop them if any is not valid for this command
     if (Object.hasOwn(this.#custom, id) && this.#custom[id].some(k => this.validate(k, id))) delete this.#custom[id];
     this.emit('change', { id, keys: this.get(id) });
@@ -138,7 +144,7 @@ class Shortcuts extends Emitter {
   /** Registered commands, in registration order, with their current keys. */
   list() {
     return [...this.#commands.values()].map(c => ({
-      id: c.id, label: textOf(c.label), group: textOf(c.group) ?? t('general'), whenEditing: c.whenEditing,
+      id: c.id, label: textOf(c.label), group: textOf(c.group) ?? t('general'), whenEditing: c.whenEditing, optional: c.optional, fixed: c.fixed,
       keys: this.get(c.id), defaults: [...c.defaults], custom: Object.hasOwn(this.#custom, c.id),
     }));
   }
@@ -149,10 +155,11 @@ class Shortcuts extends Emitter {
     return [...(this.#commands.get(id)?.defaults ?? [])];
   }
 
-  /** Replace the combos of a command. Throws if one is invalid (see validate()). */
+  /** Replace the combos of a command. Throws if one is invalid (see validate()), or if the command is fixed. */
   set(id, keys) {
     const cmd = this.#commands.get(id);
     if (!cmd) throw new Error(t('unknown', { id }));
+    if (cmd.fixed) throw new Error(`Shortcut with fixed keys: ${id}`);
     const unique = [...new Set(keys)];
     for (const k of unique) {
       const error = isCombo(k) ? this.validate(k, id) : t('invalid');
@@ -176,12 +183,11 @@ class Shortcuts extends Emitter {
     for (const id of Object.keys(this.#custom)) this.reset(id);
   }
 
-  /** The command (other than `exceptId`) that uses this combo, if any. */
+  /** The command (other than `exceptId`) that uses this combo, if any; a fixed one first. */
   owner(combo, exceptId = null) {
-    for (const c of this.#commands.values()) {
-      if (c.id !== exceptId && this.get(c.id).includes(combo)) return { id: c.id, label: textOf(c.label) };
-    }
-    return null;
+    const all = [...this.#commands.values()].filter(c => c.id !== exceptId && this.get(c.id).includes(combo));
+    const c = all.find(x => x.fixed) ?? all[0];
+    return c ? { id: c.id, label: textOf(c.label), fixed: c.fixed } : null;
   }
 
   /** Why a combo cannot be assigned to the command, or null if it can. */

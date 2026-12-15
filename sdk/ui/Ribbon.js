@@ -4,8 +4,8 @@ import { storage } from '../core/storage.js';
 import { icon } from './icons.js';
 import { openMenu, closeMenu } from './ContextMenu.js';
 import {
-  t, listOf, isItem, rtl, visible, parseLabel, assignKeys, runItem, toMenu, findItem, itemButton,
-  focusBefore, popupUnder, lineKey, watchAlt, keepFocusOnClick,
+  t, listOf, isItem, rtl, visible, parseLabel, assignKeys, runItem, runnable, disabled, toMenu, findItem, itemButton,
+  focusBefore, popupUnder, lineKey, watchCtrl, keepFocusOnClick, keysOf, tabKeys, KeyLabels,
 } from './bar.js';
 
 /**
@@ -23,18 +23,23 @@ import {
  *   collapsed  auto-hide at start (default false)
  *   titles     panel titles (default true)
  *   quick      quick access: ids of items, shown before the tabs
- *   scope      element whose focus lets Alt and F10 reach the bar (default: its window)
+ *   scope      element whose focus lets the double Ctrl reach the bar (default: its window)
+ *   itemMenu   item => entries: what a right click on a button adds on top of the bar's options
+ *              menu (as in openMenu; null or [] adds nothing), e.g. «Keyboard shortcut…»
  *   tabs       [{ id, label, menu?, items?, groups?, context? }]
  *                menu: true     a drop-down menu (File), with `items`
  *                groups         [{ label, icon?, items: [...], more?: [...] }]: the panels
  *                context: true  a contextual tab, hidden until context(id, true)
  *
  * Items:
- *   { id?, label, icon?, action?, command?, shortcut?, tip?, disabled?, enabled?(), checked?, danger?, tone?, size?, items? }
+ *   { id?, label, icon?, action?, command?, keys?, shortcut?, tip?, disabled?, enabled?(), checked?, danger?, tone?, size?, items? }
  *   '-'      separator
  *   label    '&File' makes F the access key ('&&' is a plain '&'); otherwise the first free letter
  *   command  a shortcuts command id: its keys show next to the item, it runs when there is no
  *            action, and the item is disabled while the command is not active
+ *   keys     a shortcuts command id whose keys only show (tip, menus, double Ctrl): the command is
+ *            the item's own keyboard shortcut, which usually calls run(id); the item does not run it
+ *   shortcut keys the app handles itself, shown as fixed
  *   checked  boolean or function: the item is a toggle (pressed, or ✓ in menus)
  *   tone     colour of the icon on the bar: blue, green, orange, red, purple, teal, yellow
  *   size     'large': icon above the name (small when room is short)
@@ -42,8 +47,10 @@ import {
  *            without: a button that opens a menu.
  *   enabled, checked and items as functions are read each time the item is shown; refresh() redraws.
  *
- * Keyboard: Alt (pressed and released) or F10 shows the access keys; ← → move between tabs, ↓
- * enters, Esc goes back. The context-menu key or Shift+F10 on the bar: the options menu.
+ * Keyboard: Ctrl pressed twice and held shows the keys of the buttons (and the access keys of the
+ * tabs) until it is released; pressed twice and released at once, the access keys stay: a letter
+ * opens a tab and shows the letters of its commands. ← → move between tabs, ↓ enters, Esc goes back.
+ * The context-menu key or Shift+F10 on the bar: the options menu. run(id) runs a button as a click.
  * Events: 'change' { collapsed, titles, quick }, 'tab' { id }
  */
 const STORAGE_KEY = 'ribbon';
@@ -70,27 +77,32 @@ export class Ribbon extends Emitter {
   #keys = null;               // { level: 'top' | 'tab' } while the access keys show
   #keysReturn = null;
   #tips = [];
+  #labels;                    // the keys of the buttons (double Ctrl)
+  #peekFloat = false;         // the panels opened for the double Ctrl, with the bar auto-hidden
   #width = -1;
   #frame = 0;
   #ro;
   #unwatch;
 
-  constructor({ id, collapsed = false, titles = true, quick = [], scope = null, tabs = [] } = {}) {
+  constructor({ id, collapsed = false, titles = true, quick = [], scope = null, itemMenu = null, tabs = [] } = {}) {
     super();
     if (!id) throw new Error('Ribbon: id is required');
     this.#o = {
       id: String(id), quick: Array.isArray(quick) ? quick.map(String) : [],
+      itemMenu: typeof itemMenu === 'function' ? itemMenu : null,
       defaults: { collapsed: !!collapsed, titles: titles !== false, quick: true },
     };
     this.#state = this.#load();
     this.#bar = { itemOf: this.#itemOf, run: item => this.#run(item), popup: (anchor, entries) => this.#popup(anchor, entries) };
     this.el = h('div', { class: 'mbar mbar-ribbon' });
+    this.#labels = new KeyLabels(this.el);
     this.el.addEventListener('contextmenu', e => this.#settingsMenu(e));
     this.el.addEventListener('focusout', e => this.#focusOut(e));
     keepFocusOnClick(this.el);
     this.#setTabs(tabs);
-    this.#unwatch = watchAlt(this.el, scope, {
+    this.#unwatch = watchCtrl(this.el, scope, {
       toggle: () => (this.#keys ? this.#exitKeys(true) : this.#enterKeys()),
+      peek: on => this.#peek(on),
       key: e => this.#onKey(e),
       pointer: e => { if (this.#keys && !(e.target instanceof Element && this.el.contains(e.target))) this.#exitKeys(false); },
     });
@@ -170,6 +182,31 @@ export class Ribbon extends Emitter {
     if (changed) this.emit('tab', { id: tab.id });
   }
 
+  /**
+   * Run a button (by its item id) as a click would: nothing when it is disabled; a button that only
+   * opens a menu opens it, under the button if it shows. Works on every tab, and with the bar
+   * auto-hidden: for keyboard shortcuts of the buttons. Returns true when it did something.
+   */
+  run(id) {
+    const item = this.#findItem(String(id));
+    if (!item || disabled(item)) return false;
+    if (runnable(item)) {
+      this.#run(item);
+      return true;
+    }
+    const entries = this.#menu(listOf(item.items));
+    if (!entries.length) return false;
+    const anchor = this.#buttonOf(item) ?? this.#els.tabButtons?.find(b => b.dataset.tab === this.#selected) ?? this.el;
+    this.#popup(anchor, entries, true);
+    return true;
+  }
+
+  /** True when a button with this item id is on the bar (on any tab) and enabled: run(id) would act. */
+  can(id) {
+    const item = this.#findItem(String(id));
+    return !!item && !disabled(item) && (runnable(item) || item.items !== undefined);
+  }
+
   /** Redraw the buttons, quick access included: enabled, checked and items are read again. */
   refresh() {
     this.#renderQuick();
@@ -247,6 +284,12 @@ export class Ribbon extends Emitter {
 
   #menu(items) {
     return toMenu(items, item => this.#run(item));
+  }
+
+  /** The button of an item on show now, if any. */
+  #buttonOf(item) {
+    for (const b of this.el.querySelectorAll('button.mbar-btn')) if (this.#itemOf.get(b) === item && visible(b)) return b;
+    return null;
   }
 
   #findItem(id) {
@@ -658,14 +701,37 @@ export class Ribbon extends Emitter {
     }
   }
 
-  /** Keys in the scope that are not Alt or F10. */
+  /** Keys in the scope (not the double Ctrl). */
   #onKey(e) {
     if (this.#keys) this.#keyTip(e);
     else if (e.key === 'Escape' && this.#slide && !this.#slidePinned && !this.#slide.el.contains(e.target)) this.#closeSlide();
     else if (e.key === 'Escape' && this.#float && !this.el.contains(e.target)) this.#closeFloat(false);
   }
 
+  /** Double Ctrl held: the keys of the buttons, and the access keys of the tabs, until it is released. */
+  #peek(on) {
+    if (on) {
+      if (this.#keys) return;   // the access keys show the keys already
+      if (this.#state.collapsed && !this.#float) {
+        this.#peekFloat = true;
+        this.#openFloat();
+      }
+      this.el.classList.add('mbar-peek');
+      this.#drawTips('top');
+      this.#drawKeys();
+      return;
+    }
+    if (!this.el.classList.contains('mbar-peek')) return;
+    this.el.classList.remove('mbar-peek');
+    this.#clearTips();
+    if (this.#peekFloat) {
+      this.#peekFloat = false;
+      this.#closeFloat(false);
+    }
+  }
+
   #enterKeys() {
+    this.#peek(false);
     this.#keysReturn = this.el.contains(document.activeElement) ? null : document.activeElement;
     this.#keys = { level: 'top' };
     this.el.classList.add('mbar-keys');
@@ -689,12 +755,49 @@ export class Ribbon extends Emitter {
   #clearTips() {
     for (const tip of this.#tips) tip.tip.remove();
     this.#tips = [];
+    this.#labels.clear();
   }
 
+  /** The access keys of the level, with the keys of the buttons. */
   #showTips() {
-    this.#clearTips();
+    this.#drawTips(this.#keys.level);
+    this.#drawKeys();
+  }
+
+  /**
+   * The keys of the buttons on show: after the name of a small button, under a large one; the quick
+   * access in one line on the row of the tabs, before the pin; on the other tabs, a mark with the
+   * keys of their buttons.
+   */
+  #drawKeys() {
+    const quick = [...(this.#els.quick?.querySelectorAll('button.mbar-btn') ?? [])]
+      .map(b => ({ b, item: this.#itemOf.get(b) })).filter(x => x.item)
+      .map(x => ({ ...x, keys: keysOf(x.item) })).filter(x => x.keys.length);
+    if (quick.length) {
+      quick.forEach(x => this.#labels.mark(x.b));
+      const line = quick.map(({ item, keys }) => ({ text: `${parseLabel(item.label).text} ${keys.map(k => k.text).join(', ')}`, fixed: keys.every(k => k.fixed) }));
+      this.#labels.add(this.el.querySelector('.mbar-pin') ?? this.#els.quick, line, 'before');
+    }
+    for (const b of this.#bodyButtons(this.#els.body)) {
+      if (b.classList.contains('mbar-arrow') || b.classList.contains('mbar-slide-pin') || b.classList.contains('mbar-pmore')) continue;
+      const item = this.#itemOf.get(b);
+      if (item) this.#labels.add(b, keysOf(item), b.classList.contains('mbar-large') ? 'under' : 'after');
+    }
+    for (const b of this.#els.tabButtons ?? []) {
+      if (b.dataset.tab === this.#selected) continue;
+      const tab = this.#tabs.find(x => x.id === b.dataset.tab);
+      if (!tab) continue;
+      const items = tab.menu ? listOf(tab.items) : listOf(tab.groups).filter(isItem).flatMap(g => [...listOf(g.items), ...listOf(g.more)]);
+      this.#labels.add(b, tabKeys(items), 'mark');
+    }
+  }
+
+  #drawTips(level) {
+    for (const tip of this.#tips) tip.tip.remove();
+    this.#tips = [];
+    this.#labels.clear();
     const entries = [];
-    if (this.#keys.level === 'top') {
+    if (level === 'top') {
       [...(this.#els.quick?.querySelectorAll('button.mbar-btn') ?? [])].slice(0, 9)
         .forEach((b, i) => entries.push({ el: b, text: '', key: String(i + 1) }));
       for (const b of this.#els.tabButtons) {
@@ -773,7 +876,12 @@ export class Ribbon extends Emitter {
     e.preventDefault();
     const st = this.#state;
     const mark = on => (on ? 'check' : undefined);
+    const target = e.target instanceof Element ? e.target : null;
+    const button = target?.closest('button.mbar-btn');
+    const item = button && (this.#itemOf.get(button) ?? this.#itemOf.get(button.closest('.mbar-split')));
+    const own = item && this.#o.itemMenu ? listOf(this.#o.itemMenu(item)) : [];
     const items = [
+      ...own, ...(own.length ? ['-'] : []),
       { label: t('autoHide'), icon: mark(st.collapsed), action: () => this.setCollapsed(!st.collapsed) },
       { label: t('titles'), icon: mark(st.titles), action: () => this.setTitles(!st.titles) },
     ];

@@ -16,7 +16,7 @@
 .mbar .ico { width: 15px; height: 15px; flex: none; }
 .mbar-noico { display: inline-block; }
 .mbar-label { white-space: nowrap; }
-.mbar-keys .mbar-ak { text-decoration: underline; text-underline-offset: 2px; }
+.mbar-keys .mbar-ak, .mbar-peek .mbar-ak { text-decoration: underline; text-underline-offset: 2px; }
 .mbar-caret { font-size: 9px; line-height: 1; color: var(--faint); }
 
 /* ---------- Classic ---------- */
@@ -149,10 +149,30 @@
 }
 .mbar-slide-pin .ico { width: 12px; height: 12px; }
 
-/* Access keys after Alt / F10 */
+/* Access keys (double Ctrl) */
 .mbar-kt {
   position: absolute; z-index: 30; transform: translate(-50%, -55%); pointer-events: none;
   min-width: 16px; height: 16px; padding: 0 3px; border-radius: 3px;
   background: var(--bar); color: var(--bar-strong); font: 600 10px/16px var(--mono); text-align: center;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
 }
+
+/* Keys of the buttons (double Ctrl): dark the ones the user can change, light the fixed ones (KeyLabels in bar.js) */
+.mbar-sc { position: absolute; z-index: 31; pointer-events: none; display: flex; gap: 3px; white-space: nowrap; }
+.mbar-sc-key {
+  height: 16px; padding: 0 4px; border-radius: 3px;
+  background: var(--bar); color: var(--bar-strong); font: 600 10px/16px var(--mono);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+.mbar-sc-key.fixed { background: var(--surface); color: var(--dim); box-shadow: 0 0 0 1px var(--border), 0 1px 3px rgba(0, 0, 0, .2); }
+.mbar-sc-after { transform: translateY(-50%); }
+.mbar-sc-before { transform: translate(-100%, -50%); }
+.mbar-sc-under { transform: translateX(-50%); }
+.mbar-sc-mark { transform: translate(-100%, -55%); }
+.mbar-sc-mark .mbar-sc-key { height: 13px; padding: 0 3px; font-size: 9px; line-height: 13px; }
+.mbar-sc-below { transform: translateX(-50%); }
+[dir="rtl"] .mbar-sc-before { transform: translate(100%, -50%); }
+[dir="rtl"] .mbar-sc-under { transform: translateX(50%); }
+[dir="rtl"] .mbar-sc-mark { transform: translate(100%, -55%); }
+[dir="rtl"] .mbar-sc-below { transform: translateX(50%); }
+.mbar-peek .mbar-btn:not(.mbar-has-sc):not(.mbar-arrow) { opacity: .5; }

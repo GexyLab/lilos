@@ -1,7 +1,7 @@
 import { h } from '../core/dom.js';
 import { Emitter } from '../core/events.js';
 import { icon } from './icons.js';
-import { t, listOf, isItem, parseLabel, runItem, toMenu, itemButton, focusBefore, popupUnder, lineKey, keepFocusOnClick } from './bar.js';
+import { t, listOf, isItem, parseLabel, runItem, toMenu, itemButton, focusBefore, popupUnder, lineKey, keepFocusOnClick, watchCtrl, keysOf, KeyLabels } from './bar.js';
 
 /**
  * Toolbar for app windows: a row of icon buttons (the name shows on hover). With more than one tab
@@ -17,12 +17,14 @@ import { t, listOf, isItem, parseLabel, runItem, toMenu, itemButton, focusBefore
  *   items  the buttons of a toolbar without tabs (same as one tab)
  *   tabs   [{ id, label, items, context? }]; context: true is a contextual tab, hidden until
  *          context(id, true)
+ *   scope  element whose focus lets the double Ctrl reach the bar (default: its window)
  *
  * Items:
- *   { id?, label, icon, action?, command?, shortcut?, tip?, disabled?, enabled?(), checked?, danger?, tone?, items? }
+ *   { id?, label, icon, action?, command?, keys?, shortcut?, tip?, disabled?, enabled?(), checked?, danger?, tone?, items? }
  *   '-'      separator
  *   command  a shortcuts command id: its keys show in the tip, it runs when there is no action,
  *            and the button is disabled while the command is not active
+ *   keys     a shortcuts command id whose keys only show (tip, double Ctrl), as in Ribbon
  *   checked  boolean or function: the button is a toggle (pressed)
  *   tone     colour of the icon on the bar: blue, green, orange, red, purple, teal, yellow
  *   items    array or function. With action or command: a split button (the arrow opens them);
@@ -30,7 +32,8 @@ import { t, listOf, isItem, parseLabel, runItem, toMenu, itemButton, focusBefore
  *   enabled, checked and items as functions are read each time the button is drawn; refresh() redraws.
  *
  * Keyboard: the tabs and the row are one stop of Tab each; arrows move inside, ↓ or Enter on a tab
- * goes to its buttons, ↑ or Esc back to the tab. Events: 'tab' { id }
+ * goes to its buttons, ↑ or Esc back to the tab. Ctrl pressed twice and held shows the keys of the
+ * buttons under them until it is released. Events: 'tab' { id }
  */
 export class Toolbar extends Emitter {
   #tabs = [];
@@ -42,11 +45,15 @@ export class Toolbar extends Emitter {
   #width = -1;
   #frame = 0;
   #ro;
+  #labels;
+  #unwatch;
 
-  constructor({ items, tabs } = {}) {
+  constructor({ items, tabs, scope = null } = {}) {
     super();
     this.el = h('div', { class: 'mbar mbar-toolbar' });
     keepFocusOnClick(this.el);
+    this.#labels = new KeyLabels(this.el);
+    this.#unwatch = watchCtrl(this.el, scope, { peek: on => this.#peek(on) });
     this.#setTabs(tabs ?? [{ id: 'main', items }]);
     this.#ro = new ResizeObserver(() => this.#scheduleFit());
     this.#ro.observe(this.el);
@@ -99,6 +106,7 @@ export class Toolbar extends Emitter {
   }
 
   destroy() {
+    this.#unwatch();
     this.#ro.disconnect();
     cancelAnimationFrame(this.#frame);
     this.el.remove();
@@ -235,6 +243,18 @@ export class Toolbar extends Emitter {
   }
 
   // ---------- Keyboard ----------
+
+  /** Double Ctrl held: the keys of the buttons on show, under them, until it is released. */
+  #peek(on) {
+    this.#labels.clear();
+    this.el.classList.toggle('mbar-peek', on);
+    if (!on) return;
+    for (const b of this.#buttons()) {
+      if (b.classList.contains('mbar-arrow') || b.classList.contains('mbar-overflow')) continue;
+      const item = this.#itemOf.get(b);
+      if (item) this.#labels.add(b, keysOf(item), 'below');
+    }
+  }
 
   #buttons() {
     const strip = this.#els.strip;

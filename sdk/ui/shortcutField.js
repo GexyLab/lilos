@@ -31,9 +31,9 @@ export function shortcutField(id) {
   const command = () => shortcuts.list().find(c => c.id === id);
   const say = (text, actions = []) => message.replaceChildren(...(text ? [h('span', {}, text), ...actions] : []));
 
-  const keycap = combo => h('span', { class: 'ctl-key', title: shortcuts.format(combo) },
+  const keycap = (combo, fixed = false) => h('span', { class: 'ctl-key', title: shortcuts.format(combo) },
     shortcuts.parts(combo).map(p => h('kbd', {}, p)),
-    h('button', {
+    !fixed && h('button', {
       class: 'ctl-key-remove', type: 'button', 'aria-label': t('removeCombo', { combo: shortcuts.format(combo) }), title: t('remove'),
       onclick: () => { shortcuts.set(id, shortcuts.get(id).filter(k => k !== combo)); say(''); },
     }, icon('x')));
@@ -41,9 +41,11 @@ export function shortcutField(id) {
   function render(focusAdd = false) {
     const cmd = command();
     if (!cmd) return;
-    const items = cmd.keys.map(keycap);
+    const items = cmd.keys.map(k => keycap(k, cmd.fixed));
     if (!cmd.keys.length) items.push(h('span', { class: 'ctl-keys-none' }, t('none')));
-    if (stopRecording) {
+    if (cmd.fixed) {
+      // Keys the component handles itself: shown, not changed
+    } else if (stopRecording) {
       items.push(h('span', { class: 'ctl-key recording', 'aria-live': 'polite' }, t('pressKeys')));
     } else {
       items.push(h('button', { class: 'ctl-key-add', type: 'button', title: t('add'), 'aria-label': t('addFor', { command: cmd.label }), onclick: startRecording }, icon('plus')));
@@ -70,6 +72,7 @@ export function shortcutField(id) {
         if (error) return say(t('invalid', { combo: shortcuts.format(combo), error }));
         if (shortcuts.get(id).includes(combo)) return finish(t('already', { combo: shortcuts.format(combo) }));
         const owner = shortcuts.owner(combo, id);
+        if (owner?.fixed) return finish(t('usedBy', { combo: shortcuts.format(combo), command: owner.label }));
         if (owner) {
           pending = combo;
           finish();

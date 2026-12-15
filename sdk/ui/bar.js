@@ -1,6 +1,7 @@
 /**
  * What the three bars share (MenuBar, Toolbar, Ribbon): texts, labels with access keys, items and
- * their buttons, menus under a button, arrows along a line, and Alt / F10. Internal: not exported
+ * their buttons, menus under a button, arrows along a line, the double Ctrl and the labels of the
+ * keys it shows. Internal: not exported
  * from the SDK, it may change with the bars.
  */
 import { h } from '../core/dom.js';
@@ -95,7 +96,23 @@ export function disabled(item) {
 
 export const checked = item => (typeof item.checked === 'function' ? !!item.checked() : !!item.checked);
 
-export const shortcutOf = item => item.shortcut ?? (item.command ? shortcuts.label(item.command) : '');
+/**
+ * The keys of an item: `shortcut` (keys the app handles itself, fixed) first, then the keys of its
+ * `command` and of its `keys` command in the registry (the user can change them). [{ text, fixed }],
+ * no repeats.
+ */
+export function keysOf(item) {
+  const out = [];
+  const add = (text, fixed) => { if (text && !out.some(k => k.text === text)) out.push({ text, fixed }); };
+  add(textOf(item.shortcut), true);
+  for (const id of [item.command, item.keys]) {
+    if (id) for (const combo of shortcuts.get(id)) add(shortcuts.format(combo), false);
+  }
+  return out;
+}
+
+/** The keys of an item as one text, for tips and menus ('Ctrl V, Ctrl Shift V'), or ''. */
+export const shortcutOf = item => keysOf(item).map(k => k.text).join(', ');
 
 /** Runs the item's action, or its command; nothing when it is disabled. */
 export function runItem(item) {
@@ -230,55 +247,198 @@ export function lineKey(e, list) {
   return true;
 }
 
+/** The second Ctrl must come this soon after the first is released (ms). */
+export const DOUBLE_CTRL_MS = 500;
+/** A second Ctrl released sooner than this is a tap (ms): the access keys stay; held longer, a look. */
+const TAP_MS = 300;
+
 /**
- * Alt pressed and released alone, or F10, while the focus is in the bar's scope: toggle().
+ * The double Ctrl (Cmd on a Mac), pressed alone twice while the focus is in the bar's scope:
+ *   held down the second time   peek(true), then peek(false) when it is released, when another key
+ *                               is pressed (the combination then works as usual) or on a click
+ *   released at once            toggle(): the access keys show, or go away
  * Other keys in the scope go to key(e); a pointer anywhere to pointer(e). Returns the remover.
+ * Alt and F10 do not reach the bars (lilOS ≥ 1.70.0).
  */
-export function watchAlt(el, scope, { toggle, key, pointer }) {
-  let alone = false;
+export function watchCtrl(el, scope, { toggle = null, peek = () => {}, key = () => {}, pointer = () => {} }) {
+  let first = false;      // a lone Ctrl is down
+  let lastTap = 0;        // when a lone Ctrl was released
+  let second = 0;         // when the second press began
+  let peeking = false;
+  const isCtrl = e => e.key === 'Control' || e.key === 'Meta';
   const inScope = () => {
     const s = scope ?? el.closest('.window') ?? document.body;
     const a = document.activeElement;
     if (a && a !== document.body) return s.contains(a);
     return !s.classList.contains('window') || !s.classList.contains('inactive');
   };
-  const ready = () => el.isConnected && !document.querySelector('body > .menu') && inScope();
+  const ready = () => el.isConnected && visible(el) && !document.querySelector('body > .menu') && inScope();
+  const stopPeek = () => {
+    if (!peeking) return;
+    peeking = false;
+    peek(false);
+  };
+  const reset = () => {
+    first = false;
+    lastTap = 0;
+    second = 0;
+    stopPeek();
+  };
   const down = e => {
     if (!el.isConnected) return;
-    if (e.key === 'Alt') {
-      if (!e.repeat) alone = !e.ctrlKey && !e.shiftKey && !e.metaKey;
+    if (isCtrl(e)) {
+      if (e.repeat) return;
+      if (e.altKey || e.shiftKey) return reset();
+      const now = performance.now();
+      if (lastTap && now - lastTap <= DOUBLE_CTRL_MS && ready()) {
+        lastTap = 0;
+        first = false;
+        second = now;
+        peeking = true;
+        peek(true);
+      } else {
+        first = true;
+        second = 0;
+      }
       return;
     }
-    alone = false;
-    if (!ready()) return;
-    if (e.key === 'F10' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
-      e.preventDefault();
-      e.stopPropagation();
-      toggle();
-      return;
+    // Another key: the gesture is over, and the combination goes on as usual (Ctrl, Ctrl+S saves)
+    first = false;
+    lastTap = 0;
+    if (second) {
+      second = 0;
+      stopPeek();
     }
-    key(e);
+    if (ready()) key(e);
   };
   const up = e => {
-    if (e.key !== 'Alt') return;
-    const was = alone;
-    alone = false;
-    if (!was || !ready()) return;
-    e.preventDefault();
-    toggle();
+    if (!isCtrl(e)) return;
+    const now = performance.now();
+    if (second) {
+      const held = now - second;
+      second = 0;
+      stopPeek();
+      if (held < TAP_MS && toggle && ready()) {
+        e.preventDefault();
+        toggle();
+      }
+      return;
+    }
+    if (first) {
+      first = false;
+      lastTap = now;
+    }
   };
-  const ptr = e => { alone = false; pointer(e); };
-  const blur = () => { alone = false; };
+  const ptr = e => {
+    reset();
+    pointer(e);
+  };
   addEventListener('keydown', down, true);
   addEventListener('keyup', up, true);
   addEventListener('pointerdown', ptr, true);
-  addEventListener('blur', blur);
+  addEventListener('blur', reset);
   return () => {
+    stopPeek();
     removeEventListener('keydown', down, true);
     removeEventListener('keyup', up, true);
     removeEventListener('pointerdown', ptr, true);
-    removeEventListener('blur', blur);
+    removeEventListener('blur', reset);
   };
+}
+
+/**
+ * Labels with the keys of the buttons, over a bar (the double Ctrl). Positions are in the bar's own
+ * pixels: the window's contents may be scaled (interface scale, desk zoom).
+ *   place  'after'  after the name of a small button (or after the icon, when there is no name)
+ *          'under'  under a large button, centred, below where its access key shows
+ *          'below'  under the element, centred; labels that would touch go one line lower
+ *          'before' before the element, in the middle of its height (the quick access, before the pin)
+ *          'mark'   a small mark on the top corner at the end of a tab
+ * The buttons with keys get the class mbar-has-sc while the labels show (the others fade).
+ */
+export class KeyLabels {
+  #host;
+  #els = [];
+  #marked = [];
+  #rows = [];     // 'below': the ends taken on each line, in the bar's pixels
+
+  constructor(host) {
+    this.#host = host;
+  }
+
+  get shown() { return this.#els.length > 0; }
+
+  add(el, keys, place) {
+    if (!keys.length) return;
+    const hr = this.#host.getBoundingClientRect(), k = (hr.width / this.#host.offsetWidth) || 1;
+    const r = el.getBoundingClientRect();
+    if (!r.width) return;
+    const end = rtl();
+    const label = h('span', { class: `mbar-sc mbar-sc-${place}`, 'aria-hidden': 'true' },
+      keys.map(x => h('span', { class: x.fixed ? 'mbar-sc-key fixed' : 'mbar-sc-key' }, x.text)));
+    let x, y;
+    if (place === 'after' || place === 'under' || place === 'below') this.mark(el);
+    if (place === 'after') {
+      const name = el.querySelector('.mbar-label') ?? el.querySelector('.ico') ?? el;
+      const nr = name.getBoundingClientRect();
+      x = end ? hr.right - nr.left + 4 * k : nr.right - hr.left + 4 * k;
+      y = r.top - hr.top + r.height / 2;
+    } else if (place === 'under') {
+      x = end ? hr.right - (r.left + r.width / 2) : r.left - hr.left + r.width / 2;
+      y = r.bottom - hr.top + 9 * k;
+    } else if (place === 'before') {
+      x = end ? hr.right - r.right - 8 * k : r.left - hr.left - 8 * k;
+      y = r.top - hr.top + r.height / 2;
+    } else if (place === 'mark') {
+      x = end ? hr.right - r.left - 4 * k : r.right - hr.left - 4 * k;
+      y = r.top - hr.top;
+    } else {
+      x = end ? hr.right - (r.left + r.width / 2) : r.left - hr.left + r.width / 2;
+      y = r.bottom - hr.top + 2 * k;
+    }
+    label.style[end ? 'right' : 'left'] = `${x / k}px`;
+    label.style.top = `${y / k}px`;
+    this.#host.append(label);
+    this.#els.push(label);
+    if (place === 'below') this.#stagger(label, x / k, y / k);
+  }
+
+  /** A button with keys (shown elsewhere, as in the quick access line): it does not fade. */
+  mark(el) {
+    el.classList.add('mbar-has-sc');
+    this.#marked.push(el);
+  }
+
+  /** Labels under a row of icons: one that would touch the label before it goes one line lower. */
+  #stagger(label, x, y) {
+    const half = label.offsetWidth / 2;
+    let row = 0;
+    while (this.#rows[row] != null && this.#rows[row] > x - half - 2) row++;
+    this.#rows[row] = x + half;
+    if (row) label.style.top = `${y + row * (label.offsetHeight + 2)}px`;
+  }
+
+  clear() {
+    for (const el of this.#els) el.remove();
+    for (const el of this.#marked) el.classList.remove('mbar-has-sc');
+    this.#els = [];
+    this.#marked = [];
+    this.#rows = [];
+  }
+}
+
+/** The keys of the items of a tab, for its mark: at most three, then '+n'. */
+export function tabKeys(items) {
+  const all = [];
+  const walk = list => {
+    for (const item of list) {
+      if (!isItem(item)) continue;
+      for (const k of keysOf(item)) if (!all.some(x => x.text === k.text)) all.push(k);
+    }
+  };
+  walk(items);
+  if (all.length <= 3) return all;
+  return [...all.slice(0, 3), { text: `+${all.length - 3}`, fixed: true }];
 }
 
 /** A mouse click on a button does not take the focus from the content (Cut, Copy… act on its selection). */

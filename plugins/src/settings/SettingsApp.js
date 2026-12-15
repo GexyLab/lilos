@@ -480,6 +480,8 @@ function trashSections() {
 function shortcutSections() {
   const groups = new Map();
   for (const cmd of shortcuts.list()) {
+    // optional: one of many commands of an app (every button of a bar), listed only while it has keys
+    if (cmd.optional && !cmd.keys.length) continue;
     if (!groups.has(cmd.group)) groups.set(cmd.group, []);
     groups.get(cmd.group).push(cmd);
   }

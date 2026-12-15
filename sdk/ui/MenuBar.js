@@ -1,7 +1,7 @@
 import { h } from '../core/dom.js';
 import { icon } from './icons.js';
 import { openMenu, closeMenu } from './ContextMenu.js';
-import { t, listOf, isItem, rtl, parseLabel, assignKeys, labelEl, runItem, toMenu, focusBefore, lineKey, watchAlt, keepFocusOnClick } from './bar.js';
+import { t, listOf, isItem, rtl, parseLabel, assignKeys, labelEl, runItem, toMenu, focusBefore, lineKey, watchCtrl, keepFocusOnClick } from './bar.js';
 
 /**
  * Classic menu bar for app windows: a row of menus (File, Edit…) that open drop-down menus.
@@ -14,7 +14,7 @@ import { t, listOf, isItem, rtl, parseLabel, assignKeys, labelEl, runItem, toMen
  * Options:
  *   menus  [{ label, items }]: items as in openMenu, plus `command`, `checked`, `enabled()`, and
  *          `items` as a submenu (with `action` or `command`: the item itself first, then its items)
- *   scope  element whose focus lets Alt and F10 reach the bar (default: its window)
+ *   scope  element whose focus lets the double Ctrl reach the bar (default: its window)
  *
  * Items:
  *   { label, icon?, action?, command?, shortcut?, disabled?, enabled?(), checked?, danger?, items? }
@@ -24,8 +24,9 @@ import { t, listOf, isItem, rtl, parseLabel, assignKeys, labelEl, runItem, toMen
  *            action, and the item is disabled while the command is not active
  *   items    of a menu and of an item: array, or function read each time the menu opens
  *
- * Keyboard: Alt (pressed and released) or F10 underlines the access keys and a letter opens its
- * menu; ← → move between menus (also from an open menu), ↓ or Enter open, Esc goes back.
+ * Keyboard: Ctrl pressed twice and held underlines the access keys until it is released; pressed
+ * twice and released at once, they stay and a letter opens its menu; ← → move between menus (also
+ * from an open menu), ↓ or Enter open, Esc goes back.
  */
 export class MenuBar {
   #menus = [];
@@ -49,8 +50,9 @@ export class MenuBar {
       if (to && !this.el.contains(to) && !to.closest('.menu')) this.#exitKeys(false);
     });
     keepFocusOnClick(this.el);
-    this.#unwatch = watchAlt(this.el, scope, {
+    this.#unwatch = watchCtrl(this.el, scope, {
       toggle: () => (this.#keys ? this.#exitKeys(true) : this.#enterKeys()),
+      peek: on => this.el.classList.toggle('mbar-peek', on),
       key: e => { if (this.#keys) this.#letter(e); },
       pointer: e => { if (this.#keys && !(e.target instanceof Element && this.el.contains(e.target))) this.#exitKeys(false); },
     });
