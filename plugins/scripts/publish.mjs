@@ -2,9 +2,9 @@
  * Puts the built packages into a copy of a repository that lilOS installs from (the official one,
  * the community one or another), ready to commit and tag there:
  *
- *   npm run publish:repo -- <repository folder> [<app | module | lsmodule/<name> | language/<language> | lilos>…] [--sources] [--no-minify] [--no-merge] [--no-lilos]
+ *   npm run publish:repo -- <repository folder> [<app | module | language/<language> | lilos>…] [--sources] [--no-minify] [--no-merge] [--no-lilos]
  *
- * Names as for build.mjs (app/scheduler, module/scheduler, lsmodule/core, language/it). With no names it publishes what changed: every app, module and language pack whose version differs from the
+ * Names as for build.mjs (app/scheduler, module/scheduler, language/it). With no names it publishes what changed: every app, module and language pack whose version differs from the
  * repository's (or that it lacks), and lilOS itself when the root package.json has a version the
  * repository's system/lilos does not (--no-lilos leaves lilOS out: the repository of the development
  * copy, see the root scripts/dev-update.mjs).
@@ -12,13 +12,11 @@
  *   modules/<name>/   build/modules/<name>, code merged and minified
  *   languages/<language>/   build/languages/<language> (language.json, strings.json, README.md):
  *                     only the official repository gets them (lilOS takes them from no other)
- *   logicstudio-modules/<name>/   build/logicstudio-modules/<name>, the Logic Studio modules: only
- *                     the official repository gets them (the GexyLab source of Logic Studio's
- *                     Marketplace, which reads the folder, not catalog.json); with them
- *                     logicstudio-modules/catalog.json, a copy of plugins/logicstudio-modules/catalog.json
  *   system/lilos/     lilOS itself, by the root scripts/release.mjs
  *   catalog.json      the official repository (same name as plugins/catalog.json) gets the lists
- *                     of plugins/catalog.json; any other gets the published packages added
+ *                     of plugins/catalog.json, with the entries it lists as "external" (Logic
+ *                     Studio's app and engine, published by GexyLab/LogicStudio4Lilos); any other
+ *                     gets the published packages added
  * --sources also copies the sources: src/<id>/ (with src/shared/) and src/modules/<name>/. The
  * official repository never gets them. --no-minify and --no-merge are for other repositories,
  * when asked.
@@ -27,7 +25,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { APPS, LS_MODULES, MODULES, buildAll, packagesOf } from './build.mjs';
+import { APPS, MODULES, buildAll, packagesOf } from './build.mjs';
 import { LANGUAGES } from './languages.mjs';
 
 const args = process.argv.slice(2);
@@ -47,13 +45,11 @@ const versions = {
   app: id => [readJson(join(repo, 'apps', id, 'lilos.json'))?.version ?? null, readJson(join('src', id, 'app.json')).version],
   module: name => [readJson(join(repo, 'modules', name, 'module.json'))?.version ?? null, readJson(join('modules', name, 'module.json')).version],
   language: name => [readJson(join(repo, 'languages', name, 'language.json'))?.version ?? null, readJson(join('languages', name, 'language.json')).version],
-  lsmodule: name => [readJson(join(repo, 'logicstudio-modules', name, 'lsmodule.json'))?.version ?? null, readJson(join('logicstudio-modules', name, 'lsmodule.json')).version],
   lilos: () => [readJson(join(repo, 'system', 'lilos', 'system.json'))?.version ?? null, readJson(join('..', 'package.json')).version],
 };
 const all = [
   { kind: 'lilos', name: 'lilos' }, ...APPS.map(a => ({ kind: 'app', name: a.id })), ...MODULES.map(name => ({ kind: 'module', name })),
   ...(official ? LANGUAGES.map(name => ({ kind: 'language', name })) : []),
-  ...(official ? LS_MODULES.map(name => ({ kind: 'lsmodule', name })) : []),
 ];
 const chosen = names.length
   ? [...(names.includes('lilos') ? [all[0]] : []), ...packagesOf(names.filter(n => n !== 'lilos'))]
@@ -61,9 +57,8 @@ const chosen = names.length
 if (!chosen.length) { console.log('Niente da pubblicare: il repository ha già queste versioni'); process.exit(0); }
 
 if (!official && chosen.some(p => p.kind === 'language')) throw new Error('I pacchetti di lingua vanno solo nel repository ufficiale');
-if (!official && chosen.some(p => p.kind === 'lsmodule')) throw new Error('I moduli di Logic Studio vanno solo nel repository ufficiale');
 const packages = chosen.filter(p => p.kind !== 'lilos');
-const FOLDER = { app: 'apps', module: 'modules', language: 'languages', lsmodule: 'logicstudio-modules' };
+const FOLDER = { app: 'apps', module: 'modules', language: 'languages' };
 const report = chosen.map(p => ({ ...p, from: versions[p.kind](p.name)[0] }));
 if (packages.length) await buildAll(packages.map(p => `${p.kind}/${p.name}`), { minify: !flags.has('--no-minify'), merge: !flags.has('--no-merge') });
 
@@ -71,20 +66,19 @@ for (const { kind, name } of packages) {
   const folder = FOLDER[kind];
   rmSync(join(repo, folder, name), { recursive: true, force: true });
   cpSync(join('build', folder, name), join(repo, folder, name), { recursive: true });
-  if (!flags.has('--sources') || kind === 'language' || kind === 'lsmodule') continue;
+  if (!flags.has('--sources') || kind === 'language') continue;
   const [src, dest] = kind === 'app' ? [join('src', name), join(repo, 'src', name)] : [join('modules', name), join(repo, 'src', 'modules', name)];
   rmSync(dest, { recursive: true, force: true });
   cpSync(src, dest, { recursive: true, filter: path => !/[\\/]node_modules$/.test(path) });
   if (kind === 'app' && existsSync(join('src', 'shared'))) cpSync(join('src', 'shared'), join(repo, 'src', 'shared'), { recursive: true });
 }
 
-// The Marketplace's list of the Logic Studio modules
-if (packages.some(p => p.kind === 'lsmodule')) cpSync(join('logicstudio-modules', 'catalog.json'), join(repo, 'logicstudio-modules', 'catalog.json'));
-
-// The catalog before lilOS's release, which adds "system" to it (never the Logic Studio modules)
+// The catalog before lilOS's release, which adds "system" to it
 const listed = { ...catalog };
-if (official) Object.assign(listed, { apps: source.apps, modules: source.modules, ...(source.languages?.length && { languages: source.languages }) });
-for (const { kind, name } of packages.filter(p => p.kind !== 'lsmodule')) {
+// The external entries (Logic Studio's app and engine) only when their folder is there: their own publish puts it
+const present = path => !(source.external ?? []).includes(path) || existsSync(join(repo, path));
+if (official) Object.assign(listed, { apps: source.apps.filter(present), modules: source.modules.filter(present), ...(source.languages?.length && { languages: source.languages }) });
+for (const { kind, name } of packages) {
   const key = FOLDER[kind];
   if (!(listed[key] ??= []).includes(`${key}/${name}`)) listed[key] = [...listed[key], `${key}/${name}`];
 }

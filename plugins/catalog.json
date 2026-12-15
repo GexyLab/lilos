@@ -1,5 +1,9 @@
 {
   "name": "lilOS ufficiale",
+  "external": [
+    "apps/logicstudio",
+    "modules/logicstudio-engine"
+  ],
   "apps": [
     "apps/files",
     "apps/editor",

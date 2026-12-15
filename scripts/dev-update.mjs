@@ -5,8 +5,11 @@
  *
  * 1. git pull --ff-only of this copy, when it is on `development` (--no-pull skips it): the page,
  *    the SDK and the kernel run from these sources, so this is their update;
- * 2. the apps and kernel modules of plugins/ whose version differs from the development repository's
- *    are built and put there (plugins/scripts/publish.mjs --no-lilos), and committed.
+ * 2. Logic Studio (its app, engine and modules), when its repository is checked out next to this copy
+ *    (../LogicStudio4Lilos, or the folder in LOGICSTUDIO_DIR) with its node_modules: what changed is
+ *    built and put there by its own scripts/publish.mjs;
+ * 3. the apps and kernel modules of plugins/ whose version differs from the development repository's
+ *    are built and put there (plugins/scripts/publish.mjs --no-lilos), and everything is committed.
  * The development repository is a git repository on this computer (config.json apps.devRepository,
  * system/kernel/dev-repo by default, not committed) that the kernel of this copy reads in place of
  * the official one (system/kernel/src/apps/sources.js): the system apps come from there at the first
@@ -66,11 +69,28 @@ function ensureRepository(dir) {
   console.log(`Repository di sviluppo creato in ${dir}`);
 }
 
+/** Logic Studio's repository next to this copy (null when it is not there or not installed). */
+function logicStudio() {
+  const dir = resolve(process.env.LOGICSTUDIO_DIR || join(root, '..', 'LogicStudio4Lilos'));
+  if (!existsSync(join(dir, 'scripts', 'publish.mjs'))) {
+    console.log(`Logic Studio: ${dir} non c'è, il repository di sviluppo tiene la sua versione`);
+    return null;
+  }
+  if (!existsSync(join(dir, 'node_modules'))) {
+    console.log(`Logic Studio: in ${dir} manca node_modules (npm ci), il repository di sviluppo tiene la sua versione`);
+    return null;
+  }
+  return dir;
+}
+
 export function devUpdate({ pull: doPull = true } = {}) {
   const dir = devRepository();
   if (!dir) throw new Error('config.json non ha apps.devRepository: il kernel leggerebbe il repository ufficiale da GitHub');
   if (doPull) pull();
   ensureRepository(dir);
+  // First, so that lilOS's publish finds its app and engine and keeps them in the catalog
+  const ls = logicStudio();
+  if (ls) execFileSync(process.execPath, [join('scripts', 'publish.mjs'), dir], { cwd: ls, stdio: 'inherit' });
   execFileSync(process.execPath, [join('scripts', 'publish.mjs'), dir, '--no-lilos'], { cwd: join(root, 'plugins'), stdio: 'inherit' });
   git(['add', '-A'], dir);
   if (!git(['status', '--porcelain'], dir)) return;

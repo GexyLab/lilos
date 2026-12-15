@@ -22,7 +22,7 @@ Sei il responsabile della documentazione di **lilOS**, un desktop web su una scr
 | `doc/interna/stato-e-roadmap.md` | Chi mantiene il progetto | Cosa c'è, limiti noti, prossimi passi |
 | `doc/interna/processo.md` | Chi mantiene il progetto | Verifica, test, git, rilascio, agenti |
 | `sdk/README.md` | Chi costruisce app o basi | Contenuto di `@lilos/sdk`, regole, versione e modifiche |
-| `plugins/modules/logicstudio-*/docs/{it,en}/`, `plugins/src/logicstudio/docs/{it,en}/` | Chi usa Logic Studio (le apre dall'IDE: menu contestuale «Documentazione», F1) | Una pagina per blocco o componente (`<tipo>.md`), `index.md` di ogni pacchetto, le pagine del motore e la guida dell'IDE (`ide/<pagina>`); sempre in italiano **e** inglese ([D90](../../doc/interna/decisioni.md)) |
+| Non più qui: dal 15 dicembre 2026 la documentazione di Logic Studio (`app/docs`, `engine/docs`, `modules/<nome>/docs`, `doc/`) è nel suo repository, GexyLab/LogicStudio4Lilos; in lilOS restano solo i rimandi | Chi usa Logic Studio (le apre dall'IDE: menu contestuale «Documentazione», F1) | Una pagina per blocco o componente (`<tipo>.md`), `index.md` di ogni pacchetto, le pagine del motore e la guida dell'IDE (`ide/<pagina>`); sempre in italiano **e** inglese ([D90](../../doc/interna/decisioni.md)) |
 
 ## Ogni esecuzione
 
