@@ -237,7 +237,7 @@ export class StartMenu {
         ? [
           hits.length > 0 && this.#section(t('apps'), this.#grid(hits.map(app => this.#tile(app, `res:${app.id}`)))),
           areaHits.length > 0 && this.#section(t('workareas'), this.#areaGrid(areaHits)),
-        ]
+        ].filter(Boolean)
         : [h('p', { class: 'sm-empty' }, t('noResults', { query: this.input.value.trim() }))]));
       return;
     }
