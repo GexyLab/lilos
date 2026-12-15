@@ -1742,7 +1742,7 @@ Con un progetto aperto la finestra ha, a sinistra, le schede **Progetto** (l'ele
 
 I nomi dei blocchi richiamano le funzioni equivalenti dei linguaggi di programmazione: **If · Else**, **Switch · Case**, **Intervallo (setInterval)**, **Ritardo (setTimeout)**, **Print (console.log)**, **Push · Unshift**, **readFile**… (dalla 1.1.0 dei moduli di blocchi; gli schemi salvati prima non cambiano).
 
-Il blocco **Costante · Variabile** dà un valore (numero, testo, sì/no o JSON). Di serie è una **costante** e il valore esce all'avvio dello schema. Ha due ingressi nascosti, che mostri con l'occhio nelle Proprietà:
+Il blocco **Costante · Variabile** dà un valore (numero, testo, booleano o JSON). Di serie è una **costante** e il valore esce all'avvio dello schema. Ha due ingressi nascosti, che mostri con l'occhio nelle Proprietà:
 
 - **invia**: se lo colleghi, il valore non esce più all'avvio ma solo a ogni impulso che arriva;
 - **imposta**: se lo colleghi, il blocco diventa una **variabile**: il valore che arriva (convertito nel tipo scelto) prende il posto di quello attuale. Esce subito, oppure al prossimo impulso su **invia** se è collegato. Il valore delle impostazioni è quello di partenza.
@@ -1847,7 +1847,7 @@ Con **Esegui in un thread a parte** (nel menu o nelle Proprietà del gruppo) i b
 
 #### Impulsi
 
-Un **impulso** è un sì che dura un attimo: la porta manda «sì» e torna subito su «no». Un ingresso che riceve un impulso vale «sì» per l'esecuzione che fa partire, poi torna «no» senza far ripartire il blocco. Se togli **Lo avvia** da quell'ingresso, resta «sì» fino alla prossima esecuzione. Un ingresso impulso non parte mai con «no». Un impulso si può collegare anche a un ingresso sì/no, senza segnalazione. Il valore che vedi sull'uscita impulso, mentre il programma gira, torna «no».
+Un **impulso** è un sì che dura un attimo: la porta manda «sì» e torna subito su «no». Un ingresso che riceve un impulso vale «sì» per l'esecuzione che fa partire, poi torna «no» senza far ripartire il blocco. Se togli **Lo avvia** da quell'ingresso, resta «sì» fino alla prossima esecuzione. Un ingresso impulso non parte mai con «no». Un impulso si può collegare anche a un ingresso booleano, senza segnalazione. Il valore che vedi sull'uscita impulso, mentre il programma gira, torna «no».
 
 ### Più schemi: la mappa
 
@@ -1914,7 +1914,7 @@ Da lilOS 1.68.0 un grafico di Logic Studio può mostrare grandezze con unità di
 
 ### Le console
 
-Un programma scrive righe in una **console** e può fare domande a chi lo usa. Il blocco **Print (console.log)** scrive (con un livello: normale, informazione, avviso, errore); **Input (readline)** fa una domanda e aspetta la risposta, di un tipo che scegli: testo, numero, sì/no, un tasto. Puoi dargli un valore predefinito, un tempo massimo e la richiesta di nascondere quello che si scrive (per le password). Se la risposta non va bene, la domanda si ripete (si può spegnere); **Esc** annulla.
+Un programma scrive righe in una **console** e può fare domande a chi lo usa. Il blocco **Print (console.log)** scrive (con un livello: normale, informazione, avviso, errore); **Input (readline)** fa una domanda e aspetta la risposta, di un tipo che scegli: testo, numero, booleano, un tasto. Puoi dargli un valore predefinito, un tempo massimo e la richiesta di nascondere quello che si scrive (per le password). Se la risposta non va bene, la domanda si ripete (si può spegnere); **Esc** annulla.
 
 In basso nell'IDE c'è una scheda per ogni console del progetto: la **principale** (con la stella) c'è sempre. Una console scorre da sola mentre la sua barra di scorrimento è alla fine; se la sposti più su per rileggere si ferma, e riparte quando la riporti alla fine. Nelle **Opzioni del progetto → Console** puoi aggiungerne altre (fino a 10, con nome e colore), scegliere quante righe tenere, e scegliere **cosa succede fuori dall'IDE**, cioè quando il programma gira senza che l'IDE sia aperto:
 
@@ -1942,7 +1942,7 @@ Se un programma attivo si ferma per un errore, ricevi una notifica. Un programma
 Un progetto può comportarsi come un programma del terminale: riceve **argomenti** (`report.csv --verbose --port=8080`) e, alla fine, restituisce un **valore**. Nella scheda **Blocchi**, categoria **Programma**, ci sono tre pezzi:
 
 - **Argomenti (argv)**: dà tutti gli argomenti, quelli che non sono opzioni (i «posizionali») e le opzioni già lette (`--port=8080` diventa `port` con valore 8080).
-- **Opzione (-x · --nome)**: legge una sola opzione, con il nome corto e il nome lungo. Puoi dire se è un interruttore (c'è o non c'è), se vuole un valore, se il valore è un testo, un numero o sì/no, il valore da usare quando manca e se è obbligatoria.
+- **Opzione (-x · --nome)**: legge una sola opzione, con il nome corto e il nome lungo. Puoi dire se è un interruttore (c'è o non c'è), se vuole un valore, se il valore è un testo, un numero o un booleano, il valore da usare quando manca e se è obbligatoria.
 - **Exit (chiudi il programma · return)**: chiude tutto il programma e dà un valore. Per i dettagli apri la pagina del blocco con il tasto destro → **Documentazione**.
 
 Dove si usano:
