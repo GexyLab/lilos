@@ -3035,3 +3035,22 @@ Rischi della fase 2: il Pannello, le finestre di test e le configurazioni non so
 7. **Come si vedono**: accanto al nome dei pulsanti piccoli, sotto i grandi, in una riga prima della puntina per l'accesso rapido; le altre schede hanno un segno con fino a tre tasti (`+n`); i pulsanti senza tasti si sbiadiscono; con la barra a scomparsa i pannelli si aprono finché Ctrl è giù.
 
 Rischi: chi usava Alt o F10 per le lettere deve imparare il doppio Ctrl (nessuna app ufficiale oltre a Logic Studio usa ancora le barre); un doppio Ctrl veloce per caso mostra le lettere, che Esc o un clic tolgono.
+
+## D114. Logic Studio: un pulsante per modulo nel Marketplace e la pagina del modulo
+
+15 dicembre 2026, Logic Studio IDE 2.9.0, `logicstudio-engine` 2.4.0, i 27 moduli di GexyLab con una versione patch (numero provvisorio: lo dà il coordinamento delle pubblicazioni). Proposta: `design/logic-studio-marketplace-schede.html` di LogicStudio4Lilos; scelti tutti i consigli, più l'autore del modulo in vista.
+
+**Contesto.** Nel Marketplace di [D110](#d110-lilos-staccato-da-logic-studio-moduli-e-marketplace-di-logic-studio) ogni scheda aveva fino a cinque pulsanti (Installa per me, Installa per tutti, Chiedi per tutti, Aggiorna…, Rimuovi…), non c'era un posto per leggere di un modulo prima di installarlo e **Aggiorna tutto** era sempre acceso.
+
+**Decisione.**
+
+1. **Un solo pulsante per scheda**: **Installa** se il modulo non è installato né per me né per tutti, altrimenti **Disinstalla**. L'aggiornamento di un solo modulo si fa dalla sua pagina; sulla scheda resta l'etichetta «Aggiornamento x.y.z».
+2. **Installa chiede «Per me / Per tutti»** nella stessa finestra che mostra dipendenze e capacità (una domanda sola). Per chi non è amministratore **Per tutti** manda la richiesta agli amministratori (la vecchia «Chiedi per tutti»).
+3. **Disinstalla chiede «Per me / Per tutti» solo quando la scelta esiste** (amministratore, modulo installato in tutti e due i modi); altrimenti solo la conferma. Spento, con il motivo, per un modulo solo per tutti e chi non è amministratore, e per `core` per tutti.
+4. **La pagina del modulo** si apre con un clic sulla scheda, nella stessa finestra al posto della lista (← Tutti i moduli, Esc, Alt+←): screenshot di esempio, descrizione, autore, cosa contiene, come è installato, dipendenze (con la loro pagina), capacità, documentazione e riconoscimenti, più Aggiorna e Installa anche per tutti / Chiedi per tutti. Una notifica di richiesta apre la pagina di quel modulo.
+5. **Aggiorna tutto** è spento quando non c'è niente da aggiornare e dice quanti moduli: «Aggiorna tutto (3)».
+6. **Due campi nuovi di `lsmodule.json`** (motore 2.4.0): `author` (`{ name, url? }` o un testo; senza, il Marketplace mostra `publisher`) e `screenshots` (fino a 4 immagini `png`/`jpg`/`webp` dentro il modulo, 1 MB l'una, con didascalia it+en). Il motore le serve con `GET /market/screenshot?name=&i=` dalla copia della fonte, o dal modulo installato se nessuna fonte lo offre più; `describe()` manda al browser solo le didascalie, mai i percorsi. Ogni modulo di GexyLab ha un'immagine in WebP (l'IDE con uno schema o una finestra fatti con il modulo, 1600×966) e come autore Eugenio Liguori.
+
+**Alternative scartate.** La pagina in una finestra a parte per modulo (più finestre da chiudere, si perde il punto della lista). Il pulsante della scheda che diventa «Aggiorna» (di nuovo più gesti sulla scheda). Un'immagine generata dall'IDE con i blocchi del modulo invece di uno screenshot (non mostra componenti e grafici come appaiono davvero). Due domande in fila all'installazione.
+
+**Conseguenze e rischi.** Con un motore prima del 2.4.0 la pagina mostra l'icona al posto dello screenshot (il percorso non c'è): per questo l'IDE 2.9.0 chiede il motore `>=2.4.0`. I moduli di GexyLab pesano 35-70 KB in più a testa. Le immagini vanno rifatte quando l'aspetto dell'IDE cambia molto.
