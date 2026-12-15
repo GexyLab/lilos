@@ -1952,6 +1952,19 @@ Dove si usano:
 
 Un programma attivo chiuso da **Exit** si ferma e **non riparte** quando riparte lilOS. Nel Pannello di controllo e nella Home, un programma lanciato da terminale ha il tipo **Riga di comando**.
 
+### I test
+
+Un **test** prova il progetto senza il mondo vero intorno: un regolatore senza forno, un allarme senza sensori, un invio di email senza mandare email. Serve Logic Studio IDE 2.1.0 con il motore 2.1.0, e il modulo **Test** dal Marketplace per i blocchi dei test.
+
+- **Fare un test.** Nell'elenco **Progetto**, gruppo **Test**, premi **+** (o **File → Nuovo test**). Scegli cosa prova: tutto il progetto, alcuni schemi o solo alcuni blocchi di uno schema (come uno unit test). Il test è un file `.lstest` nella cartella `test/` del progetto e non copia gli schemi: tiene solo quello che cambia.
+- **La versione di test di uno schema.** Dall'editor del test, **Apri la versione di test**: qui un blocco reale si **sostituisce** con un blocco di test (tasto destro → **Sostituisci nel test**: un Sostituto, un Sensore simulato con rumore, deriva e guasti, un Segnale di test, una Cattura che registra le chiamate), che tiene posto, collegamenti e porte; si aggiungono sonde e verifiche. I blocchi reali non si cambiano e non si tolgono: lo schema vero resta com'è. Uno schema **modello** (l'impianto, per esempio un forno con un modello del primo ordine) esiste solo nel test e chiude l'anello con il programma.
+- **Scenari e casi.** Uno scenario è una storia nel tempo: Preparazione, Passi (imposta un valore, rampa, onda, valori da un file CSV, aspetta, verifica, usa un componente di una finestra, guasto, ripeti) e Pulizia, che gira sempre. La **tabella dei casi** dà dei valori agli ingressi e dice come devono essere le uscite, una riga per caso.
+- **Il tempo e il caso.** Un test gira nel **tempo del test**, anche 10 o 100 volte più veloce del vero, e i numeri a caso vengono dal suo **seme**: lo stesso test dà sempre lo stesso risultato.
+- **Isolato.** Di serie un test non parte finché resta un blocco reale che tocca il mondo (rete, file, notifiche, hardware…) senza essere sostituito o **lasciato vero** di proposito: nei Problemi c'è l'elenco.
+- **Eseguire.** **Esegui → Esegui test** o **Ctrl+F5**; **Ferma** lo ferma (la Pulizia gira lo stesso). In basso la scheda **Test** mostra passi e verifiche mentre succedono. Alla fine l'IDE salva un **report** (`.lsrep`, in `test/report/`, gli ultimi 20) e lo apre: verdetto, passi, verifiche, grafico delle sonde, console, casi e quanti blocchi del progetto hanno girato.
+
+La **Prova** (F5) non cambia e rifiuta i blocchi dei test. La cartella `test/` non entra in **Crea app** e non gira con **Attiva**. Tutto nella guida dell'IDE, pagina **Test**.
+
 ### Le finestre dei programmi attivi
 
 Le finestre di un programma attivo si aprono dalla **Home** di Logic Studio, nell'elenco **I miei programmi** (**Apri la finestra**). Le finestre si comportano come quelle delle app, e le console si aprono secondo la scelta fatta nelle Opzioni del progetto. Se il programma si ferma, le sue finestre si chiudono. Fino a lilOS 1.68 i programmi attivi con finestre comparivano anche in una scheda **Progetti** del menu di avvio: dalla 1.69.0 quella scheda non c'è più.
