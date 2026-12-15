@@ -174,6 +174,7 @@ export function findItem(lists, id) {
  * bar: { itemOf (WeakMap button → item), run(item), popup(anchor, entries) }.
  */
 export function itemButton(item, kind, key, bar) {
+  // bar.hint: the bar shows its own help box (barHint), so no browser tooltip; the tip stays for screen readers.
   const { text } = parseLabel(item.label);
   const off = disabled(item);
   const toggle = 'checked' in item;
@@ -187,7 +188,8 @@ export function itemButton(item, kind, key, bar) {
   const main = h('button', {
     type: 'button', class: `mbar-btn mbar-${kind}${item.danger ? ' mbar-danger' : ''}`, disabled: off, tabindex: '-1',
     'data-tone': TONES.has(item.tone) ? item.tone : null,
-    title: kind === 'icon' || sc || item.tip ? tip : null,
+    title: !bar.hint && (kind === 'icon' || sc || item.tip) ? tip : null,
+    'aria-description': bar.hint && item.tip ? textOf(item.tip) : null,
     'aria-label': labelInMain ? null : text,
     'aria-pressed': toggle ? String(checked(item)) : null,
     'aria-haspopup': hasMenu && !canRun ? 'menu' : null,
@@ -202,7 +204,7 @@ export function itemButton(item, kind, key, bar) {
   if (!split) return main;
   const arrow = h('button', {
     type: 'button', class: `mbar-btn mbar-arrow mbar-${kind}-arrow`, disabled: off, tabindex: '-1', 'aria-haspopup': 'menu',
-    'aria-label': t('options', { name: text }), title: t('options', { name: text }), dataset: { mbarKey: `${key}/menu` },
+    'aria-label': t('options', { name: text }), title: bar.hint ? null : t('options', { name: text }), dataset: { mbarKey: `${key}/menu` },
   }, kind === 'large' && h('span', { class: 'mbar-label' }, text), h('span', { class: 'mbar-caret', 'aria-hidden': 'true' }, '▾'));
   arrow.addEventListener('click', () => bar.popup(arrow, menu()));
   const wrap = h('span', { class: `mbar-split mbar-split-${kind}` }, main, arrow);

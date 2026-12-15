@@ -2,10 +2,11 @@ import { h } from '../core/dom.js';
 import { Emitter } from '../core/events.js';
 import { storage } from '../core/storage.js';
 import { icon } from './icons.js';
+import { barHint } from './barHint.js';
 import { openMenu, closeMenu } from './ContextMenu.js';
 import {
   t, listOf, isItem, rtl, visible, parseLabel, assignKeys, runItem, runnable, disabled, toMenu, findItem, itemButton,
-  focusBefore, popupUnder, lineKey, watchCtrl, keepFocusOnClick, keysOf, tabKeys, KeyLabels,
+  focusBefore, popupUnder, lineKey, watchCtrl, keepFocusOnClick, keysOf, tabKeys, KeyLabels, textOf, shortcutOf,
 } from './bar.js';
 
 /**
@@ -40,6 +41,7 @@ import {
  *   keys     a shortcuts command id whose keys only show (tip, menus, double Ctrl): the command is
  *            the item's own keyboard shortcut, which usually calls run(id); the item does not run it
  *   shortcut keys the app handles itself, shown as fixed
+ *   tip      what the item does, when the name is not enough: shown in the help box
  *   checked  boolean or function: the item is a toggle (pressed, or ✓ in menus)
  *   tone     colour of the icon on the bar: blue, green, orange, red, purple, teal, yellow
  *   size     'large': icon above the name (small when room is short)
@@ -47,6 +49,8 @@ import {
  *            without: a button that opens a menu.
  *   enabled, checked and items as functions are read each time the item is shown; refresh() redraws.
  *
+ * Help box: the pointer resting 1 s on a button shows its name, tip and keys next to the pointer
+ * (barHint.js), instead of the browser's tooltip.
  * Keyboard: Ctrl pressed twice and held shows the keys of the buttons (and the access keys of the
  * tabs) until it is released; pressed twice and released at once, the access keys stay: a letter
  * opens a tab and shows the letters of its commands. ← → move between tabs, ↓ enters, Esc goes back.
@@ -83,6 +87,7 @@ export class Ribbon extends Emitter {
   #frame = 0;
   #ro;
   #unwatch;
+  #hint;                      // the help box of the buttons
 
   constructor({ id, collapsed = false, titles = true, quick = [], scope = null, itemMenu = null, tabs = [] } = {}) {
     super();
@@ -93,12 +98,16 @@ export class Ribbon extends Emitter {
       defaults: { collapsed: !!collapsed, titles: titles !== false, quick: true },
     };
     this.#state = this.#load();
-    this.#bar = { itemOf: this.#itemOf, run: item => this.#run(item), popup: (anchor, entries) => this.#popup(anchor, entries) };
+    this.#bar = { itemOf: this.#itemOf, run: item => this.#run(item), popup: (anchor, entries) => this.#popup(anchor, entries), hint: true };
     this.el = h('div', { class: 'mbar mbar-ribbon' });
     this.#labels = new KeyLabels(this.el);
     this.el.addEventListener('contextmenu', e => this.#settingsMenu(e));
     this.el.addEventListener('focusout', e => this.#focusOut(e));
     keepFocusOnClick(this.el);
+    this.#hint = barHint(this.el, {
+      find: e => (e.target instanceof Element ? e.target.closest('button.mbar-btn') : null),
+      describe: b => this.#hintOf(b),
+    });
     this.#setTabs(tabs);
     this.#unwatch = watchCtrl(this.el, scope, {
       toggle: () => (this.#keys ? this.#exitKeys(true) : this.#enterKeys()),
@@ -214,6 +223,7 @@ export class Ribbon extends Emitter {
   }
 
   destroy() {
+    this.#hint.destroy();
     this.#closeAll();
     this.#ro.disconnect();
     cancelAnimationFrame(this.#frame);
@@ -438,7 +448,7 @@ export class Ribbon extends Emitter {
     if (more.length) {
       const name = label ? `${label}: ${t('moreCommands')}` : t('moreCommands');
       moreBtn = h('button', {
-        type: 'button', class: 'mbar-btn mbar-pmore', tabindex: '-1', 'aria-expanded': 'false', title: t('moreCommands'),
+        type: 'button', class: 'mbar-btn mbar-pmore', tabindex: '-1', 'aria-expanded': 'false',
         'aria-label': name, dataset: { mbarKey: `${tab.id}/${gi}/more` },
       }, h('span', { 'aria-hidden': 'true' }, '▾'));
       moreBtn.addEventListener('click', () => this.#toggleSlide(panel, gi, more, label, moreBtn, `${tab.id}/${gi}/m`));
@@ -870,6 +880,26 @@ export class Ribbon extends Emitter {
       return this.#slide?.el.querySelector('button.mbar-btn:not(:disabled)')?.focus();
     }
     el.click();
+  }
+
+  /**
+   * What the help box of a button shows: its name, its `tip` and its keys. Nothing for a button whose
+   * name is on it and that has no tip and no keys: the box would only repeat it.
+   */
+  #hintOf(b) {
+    const item = this.#itemOf.get(b) ?? this.#itemOf.get(b.closest('.mbar-split'));
+    if (!item) return null;
+    const name = parseLabel(item.label).text;
+    const tip = String(textOf(item.tip) ?? '').trim();
+    const keys = shortcutOf(item);
+    const named = [...b.querySelectorAll('.mbar-label')].some(visible);
+    if (!tip && !keys && named) return null;
+    if (!name && !tip) return null;
+    return [
+      name && h('div', { class: 'mbar-hint-t' }, name),
+      tip && tip !== name && h('div', { class: 'mbar-hint-d' }, tip),
+      keys && h('div', { class: 'mbar-hint-k' }, keys),
+    ].filter(Boolean);
   }
 
   #settingsMenu(e) {

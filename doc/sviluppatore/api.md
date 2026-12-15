@@ -3835,7 +3835,7 @@ Le voci (`items`) sono le stesse per tutte e tre:
 | `command` | Id di un comando di `shortcuts`: i suoi tasti compaiono accanto alla voce (o nel suggerimento), senza `action` la voce lo esegue (`shortcuts.run`), ed è spenta mentre il comando non è attivo. |
 | `keys` | Id di un comando di `shortcuts` i cui tasti si **mostrano soltanto** (suggerimento, menu, doppio Ctrl): il comando è la scorciatoia della voce stessa, che di solito chiama `run(id)` della barra; la voce non lo esegue. Serve per dare tasti anche a un pulsante che apre solo un menu. Da SDK 0.54.0. |
 | `shortcut` | Tasti che l'app gestisce da sola (Ctrl+Z di un editor): si mostrano come fissi, in grigio (meglio `command`, o un comando `fixed`). Scritti come combinazioni del registro (`'Ctrl+Z'`, più d'una separate da virgole) si mostrano come quelle (`Ctrl Z`); un altro testo resta com'è. |
-| `tip` | Testo del suggerimento al passaggio del mouse, se diverso dal nome (`Toolbar`, `Ribbon`). |
+| `tip` | Cosa fa la voce, se non basta il nome: in `Toolbar` è il suggerimento del browser al passaggio del mouse, in `Ribbon` la descrizione del riquadro di aiuto (vedi sotto). Testo o funzione che lo restituisce. |
 | `disabled`, `enabled()` | Voce spenta: sempre, o finché la funzione restituisce `false`. |
 | `checked` | `true`/`false` o una funzione: la voce è un interruttore (pulsante premuto, ✓ nei menu). |
 | `danger` | Voce rossa. |
@@ -3966,6 +3966,8 @@ Le schede, e sotto i pannelli con pulsanti grandi (icona sopra il nome) e piccol
 | `destroy()` | Toglie la barra e i suoi ascoltatori. |
 
 Eventi: `change` con `{ collapsed, titles, quick }`; `tab` con `{ id }`.
+
+**Riquadro di aiuto.** Da SDK 0.55.0 il puntatore fermo per 1 secondo su un pulsante (anche dell'accesso rapido o del pannello che scende) mostra accanto al puntatore un piccolo riquadro con il nome in grassetto, il `tip` e i tasti; invece del suggerimento del browser (`title`), che i pulsanti della `Ribbon` non hanno più. Sparisce muovendo il puntatore, con un clic, la rotella, un tasto, il tasto destro o uscendo dalla barra; al tocco non compare. Un pulsante con il nome scritto sopra e senza `tip` né tasti non lo mostra: ripeterebbe il nome. Il riquadro va nella finestra della barra (`.window`, classe `mbar-hint`) e segue la dimensione dell'interfaccia. Il `tip` resta per i lettori di schermo come `aria-description`. Per dire cosa fa un pulsante basta quindi il `tip`.
 
 **Spazio stretto.** La barra non va mai a capo: i pannelli si riducono da destra, prima i pulsanti grandi diventano piccoli, poi il pannello diventa un solo pulsante col suo nome che apre le voci.
 

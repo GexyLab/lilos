@@ -176,3 +176,12 @@
 [dir="rtl"] .mbar-sc-mark { transform: translate(100%, -55%); }
 [dir="rtl"] .mbar-sc-below { transform: translateX(50%); }
 .mbar-peek .mbar-btn:not(.mbar-has-sc):not(.mbar-arrow) { opacity: .5; }
+/* Help box of the Ribbon's buttons (barHint.js): name, tip and keys, after the pointer rests 1 s */
+.mbar-hint {
+  position: absolute; z-index: 40; pointer-events: none; max-width: 300px; padding: 6px 9px;
+  border-radius: var(--radius-sm); background: var(--surface); color: var(--text);
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-pop); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere;
+}
+.mbar-hint-t { font-weight: 600; }
+.mbar-hint-d { color: var(--dim); margin-top: 2px; }
+.mbar-hint-k { color: var(--faint); font: 11px/1.4 var(--mono); margin-top: 3px; }

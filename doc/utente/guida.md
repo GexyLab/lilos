@@ -2437,7 +2437,7 @@ Alcune app hanno in cima alla finestra una barra con i loro comandi. Per ora nes
 
 - **Barra dei menu**: File, Modifica, Visualizza… in una riga; un clic apre il menu, e passando con il mouse sugli altri nomi si aprono i loro menu. È sempre visibile.
 - **Barra degli strumenti**: una riga di pulsanti con la sola icona; fermando il mouse su un pulsante vedi il nome e i tasti. Se l'app ha più gruppi di pulsanti, sopra la riga compaiono le schede per passare dall'uno all'altro. È sempre visibile.
-- **Barra multifunzione**: le schede, e sotto i pannelli con pulsanti grandi e piccoli, con icona e nome, e il titolo del pannello in basso.
+- **Barra multifunzione**: le schede, e sotto i pannelli con pulsanti grandi e piccoli, con icona e nome, e il titolo del pannello in basso. Fermando il mouse per un secondo su un pulsante compare un piccolo riquadro con il nome, una breve descrizione di cosa fa e i suoi tasti; sparisce appena muovi il mouse o fai clic (da lilOS 1.71.0).
 
 La barra multifunzione si può tenere **fissa** o **a scomparsa**: a scomparsa si vedono solo le schede, e un clic su una scheda apre i suoi pannelli sopra il contenuto; si richiudono dopo un comando, con Esc o con un clic fuori. La **puntina** a destra delle schede (o il doppio clic su una scheda) passa dall'una all'altra. Con il **tasto destro** sulla barra multifunzione scegli anche:
 
