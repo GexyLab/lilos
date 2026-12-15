@@ -3054,3 +3054,22 @@ Rischi: chi usava Alt o F10 per le lettere deve imparare il doppio Ctrl (nessuna
 **Alternative scartate.** La pagina in una finestra a parte per modulo (più finestre da chiudere, si perde il punto della lista). Il pulsante della scheda che diventa «Aggiorna» (di nuovo più gesti sulla scheda). Un'immagine generata dall'IDE con i blocchi del modulo invece di uno screenshot (non mostra componenti e grafici come appaiono davvero). Due domande in fila all'installazione.
 
 **Conseguenze e rischi.** Con un motore prima del 2.4.0 la pagina mostra l'icona al posto dello screenshot (il percorso non c'è): per questo l'IDE 2.9.0 chiede il motore `>=2.4.0`. I moduli di GexyLab pesano 35-70 KB in più a testa. Le immagini vanno rifatte quando l'aspetto dell'IDE cambia molto.
+
+## D115. Logic Studio: le schede delle sidebar
+
+15 dicembre 2026, Logic Studio IDE 2.11.0 (numeri provvisori: li dà il coordinamento delle pubblicazioni). Proposta: `design/logic-studio-schede.html` di LogicStudio4Lilos; approvata con tutti i consigli.
+
+**Contesto.** Le tre sidebar dell'IDE erano scritte ognuna a modo suo: a sinistra Progetto e Blocchi / Componenti, a destra solo Proprietà, in basso console, Test e Problemi. Nessuna scheda si spostava né si chiudeva; solo una console del test si staccava, e la palette andava in una finestra a icone grazie a una preferenza a parte. I plugin di Logic Studio non avevano modo di aggiungere schede nuove.
+
+**Decisione.**
+
+1. **Un solo modello di scheda nell'IDE** (`app/dock/` di LogicStudio4Lilos, non nell'SDK di lilOS): id, titolo, icona, orientamento, `mount(el, panel)`. Le schede dell'IDE e quelle dei plugin si registrano allo stesso modo (`studio.panels.register`), che prende il posto del filtro `bottom.tabs` previsto per i plugin. Se un'altra app vorrà le stesse sidebar, il modello passerà nell'SDK.
+2. **Orientamento fisso per scheda.** Le verticali stanno nelle sidebar sinistra e destra e passano dall'una all'altra; le orizzontali solo in quella in basso, che resta una sola. Ogni scheda cambia posto nella sua sidebar trascinandola (linea blu) o dal menu della linguetta (anche da tastiera).
+3. **Staccare**: trascinando la linguetta fuori dalla finestra dell'IDE, o «Stacca in una finestra» nel menu. Una scheda per finestra; **Riaggancia** la rimette dov'era. Blocchi staccata è la finestra a icone di prima: la preferenza «pannello / finestra» diventa il posto della scheda.
+4. **Chiudere = nascondere**, anche con la × della finestra staccata. Tutte le schede si chiudono; si riaprono da Visualizza → Schede, dal menu di una linguetta o con «Ripristina la disposizione di serie». Una scheda chiusa resta chiusa quando succede qualcosa (pallino rosso in Visualizza → Schede), tranne una console che fa una domanda, perché il programma aspetta. Una sidebar senza schede sparisce e torna come posto dove lasciarle durante un trascinamento.
+5. **Console**: una linguetta per console, che si spostano insieme; chiuderne una nasconde la vista, toglierla dal progetto è una voce del menu della linguetta.
+6. **Disposizione per persona**, uguale in tutti i progetti (`logicstudio.panels` versione 2, con il passaggio dalla versione 1); il posto di una scheda di un plugin tolto resta salvato.
+
+**Alternative scartate.** Il modello subito nell'SDK (oggi lo usa solo Logic Studio). Più schede in una finestra staccata e una sidebar in basso divisa in due (si aggiungono se servono). La × della finestra che riaggancia (due significati per la stessa ×). Schede chiuse che si riaprono da sole a ogni novità. Un orientamento `'both'`.
+
+**Conseguenze e rischi.** Chi aveva scelto «Blocchi nel pannello a sinistra» ritrova la scheda a sinistra; chi aveva la finestra la ritrova staccata. Un plugin che cambia l'orientamento di una sua scheda la vede tornare nella sua sidebar di serie. Più IDE aperti insieme scrivono la stessa disposizione: vince l'ultimo cambio.
