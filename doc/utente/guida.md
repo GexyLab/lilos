@@ -1957,13 +1957,24 @@ Un programma attivo chiuso da **Exit** si ferma e **non riparte** quando riparte
 Un **test** prova il progetto senza il mondo vero intorno: un regolatore senza forno, un allarme senza sensori, un invio di email senza mandare email. Serve Logic Studio IDE 2.1.0 con il motore 2.1.0, e il modulo **Test** dal Marketplace per i blocchi dei test.
 
 - **Fare un test.** Nell'elenco **Progetto**, gruppo **Test**, premi **+** (o **File → Nuovo test**). Scegli cosa prova: tutto il progetto, alcuni schemi o solo alcuni blocchi di uno schema (come uno unit test). Il test è un file `.lstest` nella cartella `test/` del progetto e non copia gli schemi: tiene solo quello che cambia.
-- **La versione di test di uno schema.** Dall'editor del test, **Apri la versione di test**: qui un blocco reale si **sostituisce** con un blocco di test (tasto destro → **Sostituisci nel test**: un Sostituto, un Sensore simulato con rumore, deriva e guasti, un Segnale di test, una Cattura che registra le chiamate), che tiene posto, collegamenti e porte; si aggiungono sonde e verifiche. I blocchi reali non si cambiano e non si tolgono: lo schema vero resta com'è. Uno schema **modello** (l'impianto, per esempio un forno con un modello del primo ordine) esiste solo nel test e chiude l'anello con il programma.
+- **La versione di test di uno schema.** Dall'editor del test, **Apri la versione di test**: qui un blocco reale si **sostituisce** con un blocco di test (tasto destro → **Sostituisci nel test**: un Sostituto, un Sensore simulato con rumore, deriva e guasti, un Segnale di test, una Cattura che registra le chiamate), che tiene posto, collegamenti e porte; si aggiungono sonde e verifiche. Dall'IDE 2.5.0 si può anche cambiare lo schema con i blocchi normali (impostazioni, blocchi nuovi o tolti, collegamenti, gruppi): sono **modifiche proposte**, segnate in ambra, che restano nel test finché con **Rivedi e applica…** non le porti nello schema vero (o le scarti). Lo schema vero non cambia da solo. Uno schema **modello** (l'impianto, per esempio un forno con un modello del primo ordine) esiste solo nel test e chiude l'anello con il programma.
 - **Scenari e casi.** Uno scenario è una storia nel tempo: Preparazione, Passi (imposta un valore, rampa, onda, valori da un file CSV, aspetta, verifica, usa un componente di una finestra, guasto, ripeti) e Pulizia, che gira sempre. La **tabella dei casi** dà dei valori agli ingressi e dice come devono essere le uscite, una riga per caso.
 - **Il tempo e il caso.** Un test gira nel **tempo del test**, anche 10 o 100 volte più veloce del vero, e i numeri a caso vengono dal suo **seme**: lo stesso test dà sempre lo stesso risultato.
 - **Isolato.** Di serie un test non parte finché resta un blocco reale che tocca il mondo (rete, file, notifiche, hardware…) senza essere sostituito o **lasciato vero** di proposito: nei Problemi c'è l'elenco.
 - **Eseguire.** **Esegui → Esegui test** o **Ctrl+F5**; **Ferma** lo ferma (la Pulizia gira lo stesso). In basso la scheda **Test** mostra passi e verifiche mentre succedono. Alla fine l'IDE salva un **report** (`.lsrep`, in `test/report/`, gli ultimi 20) e lo apre: verdetto, passi, verifiche, grafico delle sonde, console, casi e quanti blocchi del progetto hanno girato.
 
 La **Prova** (F5) non cambia e rifiuta i blocchi dei test. La cartella `test/` non entra in **Crea app** e non gira con **Attiva**. Tutto nella guida dell'IDE, pagina **Test**.
+
+### Script e blocchi personalizzati
+
+Quando un lavoro è troppo complicato per una catena di blocchi (leggere un protocollo, tenere uno stato, rispondere in modo diverso a seconda di quello che arriva), lo scrivi in uno **script**. Serve Logic Studio IDE 2.5.0 con il motore 2.3.0, e il modulo **Linguaggi** dal Marketplace.
+
+- **Due blocchi, categoria Codice.** **Script** usa **Logic Script**, un linguaggio piccolo fatto per i blocchi; **Lua** usa Lua 5.4 senza le librerie che toccano il sistema. Uno script riceve i valori dagli ingressi, manda valori alle uscite, tiene il suo stato, usa i timer e scrive nella console; non legge file, non usa la rete e non tocca altri blocchi, e ha limiti di tempo e memoria. Per questo gira ovunque, anche nelle app, senza permessi.
+- **Le porte le dice lo script.** Le righe in cima (`input`, `output`, `param`; in Lua `-- @input`…) diventano le porte del blocco e le sue impostazioni nelle Proprietà.
+- **L'editor.** Doppio clic sul blocco: lo script si apre in una scheda sua, con i colori, i suggerimenti (**Ctrl+Spazio**) e gli errori con la riga mentre scrivi. Lo script sta nello schema e si salva con lui.
+- **Blocchi personalizzati.** Tasto destro → **Salva come blocco…**: lo script diventa un blocco tuo, con nome, icona e colore, nella palette di ogni progetto (**I miei blocchi**). Può valere ovunque o **solo nei test**, e può prendere il posto di un blocco reale in **Sostituisci nel test**: per esempio un termometro seriale simulato al posto di **SerialPort**.
+
+Tutto nella guida dell'IDE, pagina **Script e blocchi personalizzati**.
 
 ### Le finestre dei programmi attivi
 
