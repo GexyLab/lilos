@@ -4591,6 +4591,8 @@ Il comando `run` riceve dunque `{ services, args, argv, kernel, prompt, ctx }`.
 
 `npm run kernel` esegue `system/kernel/run.js`, che avvia `src/main.js` come processo figlio con `LILOS_SUPERVISED=1` e lo riavvia quando esce con il codice **75** (lo fa `POST /api/kernel/restart`, dopo aver installato, aggiornato o tolto un modulo). Con qualunque altro codice, `run.js` termina con quello (lo fa anche `POST /api/kernel/shutdown`, che esce con 0: lilOS resta spento). Avviare `src/main.js` direttamente funziona, ma senza riavvio automatico.
 
+Prima di uscire il kernel ferma tutto (`Kernel.stop()`): terminali, NetTest, servizi delle app, trasferimenti, connessioni di rete, il server HTTP con i flussi di eventi e i WebSocket ancora aperti (vista dal vivo di Logic Studio, Terminale, NetTest: il browser li riapre quando il kernel torna), poi i moduli. Se l'arresto non finisce entro 15 secondi (per esempio lo `stop()` di un modulo che non torna), il kernel lo scrive nel log ed esce lo stesso: riavvio e arresto non restano mai appesi.
+
 In un lilOS installato (c'è `current.json` accanto a `run.js`) `run.js` avvia `releases/<versione di current.json>/system/kernel/src/main.js`. Una versione appena installata (`trial: true`) è **in prova**: `run.js` ne legge l'output (lo mostra come sempre e tiene le ultime 40 righe) e aspetta che il kernel mandi il messaggio `{ lilos: 'ready' }` (`process.send` in `main.js`, quando ascolta) entro **5 minuti**.
 
 - Se arriva: toglie `trial` e, se c'è una `previous`, scrive `updated: { from, at }`.

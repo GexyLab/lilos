@@ -54,6 +54,8 @@ const { t } = defineStrings('lilos:kernel.kernel', { en: { strings: {
   refused: 'Connection refused',
 } } });
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', '::1', 'localhost']);
+/** How long stop() waits for everything to end: then the kernel stops anyway (a restart must not hang). */
+const STOP_MS = 15_000;
 /** The usual ports of the terminal protocols, for the server keys saved without one when the module is not there. */
 const TERM_PORTS = { ssh: 22, telnet: 23, rlogin: 513, supdup: 95 };
 
@@ -83,6 +85,8 @@ export class Kernel {
   events = new EventEmitter().setMaxListeners(0);   // one listener per open page
   #server = null;
   #web = null;
+  /** The sockets handed over with 'upgrade' (WebSockets): the HTTP server no longer closes them */
+  #upgraded = new Set();
 
   static async start() {
     const kernel = new Kernel();
@@ -332,6 +336,8 @@ export class Kernel {
   /** A WebSocket: same checks as a request, then the route takes the socket. */
   async #upgrade(req, socket, head) {
     socket.on('error', () => {});
+    this.#upgraded.add(socket);
+    socket.once('close', () => this.#upgraded.delete(socket));
     try {
       const url = new URL(req.url, 'http://kernel');
       if (!this.config.ui && !url.pathname.startsWith('/api/')) return socket.end('HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');
@@ -356,18 +362,36 @@ export class Kernel {
     }
   }
 
+  /**
+   * Stops everything; resolves at the latest after STOP_MS, even if something did not end (a
+   * module's stop() that hangs): whoever restarts or stops the kernel exits after it anyway.
+   */
   async stop() {
+    let timer;
+    const late = new Promise(resolve => {
+      timer = setTimeout(() => {
+        log.warn(`Arresto non concluso in ${STOP_MS / 1000} s: il kernel si ferma lo stesso`);
+        resolve();
+      }, STOP_MS);
+    });
+    await Promise.race([this.#stopAll(), late]);
+    clearTimeout(timer);
+  }
+
+  async #stopAll() {
     this.uploads?.stop();
     await this.terminals?.stop().catch(err => log.error('Arresto dei terminali', err));
     await this.calls?.stop().catch(err => log.error('Arresto di NetTest', err));
     await this.appServices?.stopAll();
     await this.transfers?.stop().catch(err => log.error('Arresto dei trasferimenti', err));
     await this.network?.stop().catch(err => log.error('Arresto delle connessioni di rete', err));
-    // Event streams (/api/services-events) stay open: close them, or close() waits for ever
+    // Event streams (/api/services-events) stay open: close them, or close() waits for ever.
+    // WebSockets too (Logic Studio's live view, Terminale, NetTest): closeAllConnections() skips them.
     await new Promise(resolve => {
       if (!this.#server) return resolve();
       this.#server.close(resolve);
       this.#server.closeAllConnections();
+      for (const socket of this.#upgraded) socket.destroy();
     });
     for (const mod of [...this.modules].reverse()) {
       try { await mod.impl.stop?.(); } catch (err) { log.error(`Arresto di ${mod.name}`, err); }
